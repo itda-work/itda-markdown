@@ -73,6 +73,20 @@ I.shift(zero, 4, 0);
 assert.strictEqual(zero.getAttribute('data-line'), '0');
 cases += 6;
 
+// 가린 서명과 베끼기: 위치만 다르면 같고(한 쪽 안에서 미는 양이 달라도), 글·속성 유무·코드 줄 순번이 다르면 다르다
+const wrap = kids => node('DIV', {}, kids);
+ok(I.mask(wrap(grp(10, 3))) === I.mask(wrap(grp(40, 9, 7))), '위치 값만 다르면 같은 서명');
+ok(I.mask(wrap(grp(10, 3))) !== I.mask(wrap(grp(10, 3, 2, '나'))), '내용이 바뀌면 다른 서명');
+ok(I.mask(wrap([node('P', { 'data-line': 1 })])) !== I.mask(wrap([node('P')])), '위치 속성이 있고 없음은 남는다');
+ok(I.mask(wrap(code(10, 3))) === I.mask(wrap(code(50, 20))), '코드 블록의 줄은 가린다');
+ok(I.mask(node('SPAN', { class: 'ln', 'data-n': 1 })) !== I.mask(node('SPAN', { class: 'ln', 'data-n': 2 })), '코드 줄 순번은 내용이다');
+const was = wrap(grp(10, 3)), fresh = wrap(grp(40, 9, 7));
+ok(I.copyPos(fresh, was) === true && was.outerHTML === fresh.outerHTML, '위치를 베끼면 새 쪽과 글자까지 같다');
+const odd = wrap([node('P', { 'data-line': 1 })]), before = odd.outerHTML;
+ok(I.copyPos(fresh, odd) === false && odd.outerHTML === before, '짝이 맞지 않으면 쓰지 않고 false');
+const other = wrap([node('P', { 'data-n': 1 })]), had = other.outerHTML;
+ok(I.copyPos(wrap([node('P', { 'data-line': 1 })]), other) === false && other.outerHTML === had, '속성 종류가 달라도 false');
+
 // 끼우기: 남는 자식은 떼고 새 노드만 끼운다 — 그대로 쓰는 노드는 옮기지 않는다
 function parent(kids) {
   const p = {

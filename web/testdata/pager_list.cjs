@@ -43,8 +43,8 @@ function fit(node, parent) {
   const t = node.cloneNode(false); t.classList.add("cont"); t.textContent = "뒤";
   return { head: h, tail: t };
 }
-const splitChildren = Function("shallow", "fit", "deepClone", "hasContent", "keepWithNext",
-  body + "\nreturn splitChildren;")(shallow, fit, deepClone, hasContent, keepWithNext);
+const splitChildren = Function("shallow", "fit", "deepClone", "hasContent", "keepWithNext", "carry",
+  body + "\nreturn splitChildren;")(shallow, fit, deepClone, hasContent, keepWithNext, (k, c) => c);
 
 let failed = 0, cases = 0;
 function check(name, ok, msg) { cases++; if (!ok) { failed++; console.log("FAIL", name, msg); } }
