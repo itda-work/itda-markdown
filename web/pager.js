@@ -273,19 +273,37 @@
 
   // fit 은 node 를 parent 에 넣어 본다. 다 들어가면 {head: node, tail: null}, 일부만 들어가면 {head, tail}
   // (head 는 parent 안에, tail 은 밖에), 아무것도 안 들어가면 null.
+  // 여러 쪽에 걸친 컨테이너·표의 뒷조각은 넘친 높이를 over 에 적어 두고 쪽마다 본문 높이만큼 뺀다. 한 쪽 반이 넘게 남았으면 통째로 넣어 보지 않고(blind)
+  // 바로 나눈다 — 넣어 보면 쪽마다 남은 전부를 겹의 수만큼 다시 배치해 긴 목차·목록이 쪽 수의 제곱으로 느려진다. 어림은 속도에만 쓴다: 다 들어가 버리면
+  // (AGAIN) 어림을 버리고 통째로 넣는 길로 다시 한다.
+  const over = new WeakMap(), AGAIN = {};
   function fit(node, parent) {
-    parent.appendChild(node);
-    if (fits()) return { head: node, tail: null };
-    parent.removeChild(node);
-    return split(node, parent);
+    const far = over.get(node) || 0;
+    const blind = far > bodyHeight * 1.5 && !atomic(node) && node.tagName !== "PRE" && !isTextBlock(node);
+    let left = far - bodyHeight;
+    if (!blind) {
+      parent.appendChild(node);
+      if (fits()) return { head: node, tail: null };
+      left = deepBottom(body.lastElementChild) - bodyBottom;
+      parent.removeChild(node);
+    }
+    const r = split(node, parent, blind);
+    if (r === AGAIN) { over.delete(node); return fit(node, parent); }
+    if (r && r.tail) over.set(r.tail, left);
+    return r;
+  }
+  // carry 는 사본 c 에 원본 k 의 어림을 옮긴다. 안쪽 겹의 뒷조각은 늘 첫 요소 자식이다(splitChildren 의 partialTail).
+  function carry(k, c) {
+    for (let a = k, b = c; a && b && over.has(a); a = a.firstElementChild, b = b.firstElementChild) over.set(b, over.get(a));
+    return c;
   }
 
-  function split(node, parent) {
+  function split(node, parent, blind) {
     if (atomic(node)) return null;
-    if (node.tagName === "TABLE") return splitTable(node, parent);
+    if (node.tagName === "TABLE") return splitTable(node, parent, blind);
     if (node.tagName === "PRE") return splitPre(node, parent);
     if (isTextBlock(node)) return splitText(node, parent);
-    return splitChildren(node, parent);
+    return splitChildren(node, parent, blind);
   }
 
   function isTextBlock(n) {
@@ -297,7 +315,7 @@
   // ---- 컨테이너: 자식 단위로 채우고, 걸리는 자식은 다시 나눈다(목록·정의 목록·각주·div 컨테이너·인용).
   // 앞 조각은 사본으로만 채운다 — 나누기에 실패하면 원본이 그대로 남아야 다음 쪽에서 통째로 다시 시도한다
   // (원본의 자식을 옮겨 담다가 실패하면 글자가 사라졌다: 1차 실측에서 번호 목록 항목 글자 유실).
-  function splitChildren(node, parent) {
+  function splitChildren(node, parent, blind) {
     const head = shallow(node, false);
     parent.appendChild(head);
     const kids = [...node.childNodes].filter(k => k.nodeType !== 8);
@@ -305,13 +323,14 @@
     for (; i < kids.length; i++) {
       const k = kids[i];
       if (k.nodeType === 3 && !k.data.trim()) { head.appendChild(k.cloneNode(false)); continue; }
-      const r = fit(deepClone(k), head);
+      const r = fit(carry(k, deepClone(k)), head);
       if (r && !r.tail) { if (k.tagName === "LI") placedItems++; continue; }
       if (r && r.tail) { partialTail = r.tail; if (k.tagName === "LI") placedItems++; i++; break; }
       break; // 이 자식은 하나도 안 들어간다
     }
     let rest = kids.slice(i);
     if (i >= kids.length && !partialTail) {
+      if (blind) { parent.removeChild(head); return AGAIN; } // 통째로 안 들어간다는 것을 확인하지 않았다
       // 자식은 다 들어갔는데 전체는 안 들어갔다(아래 여백·테두리). 마지막 요소 자식부터 넘긴다.
       let j = kids.length - 1;
       while (j >= 0 && kids[j].nodeType !== 1) j--;
@@ -349,7 +368,7 @@
   }
 
   // ---- 표: 행 단위. 새 쪽의 조각에 thead 를 다시 넣고, caption 은 첫 조각에만, tfoot 은 마지막 조각에만 둔다.
-  function splitTable(node, parent) {
+  function splitTable(node, parent, blind) {
     const tb = node.tBodies[0];
     if (!tb) return null;
     const head = shallow(node, false);
@@ -371,6 +390,7 @@
       if (tall) rest = splitRow(rows[k], hb);
       break;
     }
+    if (blind && !rest && k >= rows.length) { parent.removeChild(head); return AGAIN; }
     if (!rest && k >= rows.length) { k = rows.length - 1; hb.removeChild(hb.lastChild); } // tfoot 이 넘쳤다 — 마지막 행을 데려간다
     if (!rest && k <= 0) { parent.removeChild(head); return null; }
     const tail = shallow(node, true);
@@ -899,9 +919,17 @@
   // 큰 표 글자·칸 여백의 테마, 좁은 다단·분할 패널 장은 어림으로 알 수 없다. 어림이 푼 칸은 글 열에 자리를 내주려던 것일 수도 있어, 되살릴 때는 행이 쪽의
   // 0.4(20줄 안팎 — tablewords.go wordTextLines) 안일 때만이다. 단계마다 남은 표를 모두 바꾼 뒤 한 번에 잰다 — 표마다 배치를 다시 하지 않게. 나눈 조각은
   // 행이 줄 뿐이라 전체 표보다 넓어지지 않는다. offsetWidth·offsetHeight 는 배치 px 라 확대와 무관하다.
-  function fitQueueWords(queue) {
-    const hosts = queue.filter(n => n.hasAttribute("data-words") || n.querySelector("table[data-words]"));
-    if (!hosts.length) return;
+  // 표가 많으면 이것만으로 키가 막히므로 행 40개쯤씩 나눠 잰다(사이마다 yield — paginateSliced 가 쉴 자리).
+  function* fitQueueWords(queue) {
+    const all = queue.filter(n => n.hasAttribute("data-words") || n.querySelector("table[data-words]"));
+    for (let i = 0; i < all.length;) {
+      const part = [];
+      for (let rows = 0; i < all.length && rows < 40; i++) { part.push(all[i]); rows += all[i].querySelectorAll("tr").length; }
+      fitWords(part);
+      yield;
+    }
+  }
+  function fitWords(hosts) {
     for (const n of hosts) body.appendChild(n);
     let left = [...body.querySelectorAll("table[data-words]")].map(t => {
       const freed = [...t.querySelectorAll('[data-word-break="room"]')], nowrap = [...t.querySelectorAll("[data-word-nowrap]")];
@@ -929,6 +957,43 @@
   // paginate 는 flow 의 블록을 target 안의 쪽 상자로 나눠 담는다. flow 는 비워진다. o.splitTallRows 가 참이면 한 쪽보다 높은 표 행을 칸 글 단위로
   // 나눈다(splitTable·splitRow — itda-hyve#795, 공유 PDF 의 노트·메모 쪽만 켠다). 없으면 그런 행은 잘린 채 담긴다(forceFit, overflow 에 센다).
   function paginate(flow, target, o) {
+    const it = steps(flow, target, o);
+    let r;
+    do r = it.next(); while (!r.done);
+    return r.value;
+  }
+
+  // paginateSliced 는 paginate 와 같은 일을 조금씩 나눠 하고 사이마다 키 입력과 그리기에 자리를 내준다. 쪽은 paginate 와 같다 — 늘 처음부터 나눈다.
+  // s.budget 은 한 번에 이어서 할 시간(ms, 숫자나 함수 — 기본 8)이고, s.stop 이 쉬고 난 뒤 참이면 그만두고 null 을 준다(target 에는 나누던 쪽이 남는다).
+  // 돌려주는 값은 paginate 의 것에 slices(나눈 횟수)·longest(가장 긴 조각 ms)를 더한 것이다. 블록 하나를 놓는 동안에는 쉬지 못해 budget 을 넘을 수 있다.
+  async function paginateSliced(flow, target, o, s) {
+    const it = steps(flow, target, o), cfg = s || {};
+    let kept = null, slices = 0, longest = 0;
+    for (;;) {
+      if (kept) { restore(kept); refreshBody(); } // 쉬는 사이 창이 굴렀으면 쪽의 화면 좌표도 옮겨 갔다 — 바닥 자리를 다시 잰다
+      const t = performance.now(), lim = (typeof cfg.budget === "function" ? cfg.budget() : cfg.budget) || 8;
+      let r;
+      do r = it.next(); while (!r.done && performance.now() - t < lim);
+      slices++;
+      longest = Math.max(longest, performance.now() - t);
+      if (r.done) return { ...r.value, slices, longest: Math.round(longest) };
+      kept = [pages, root, body, bodyBottom, opts, overflow, bodyHeight, leadIns];
+      await breathe();
+      if (cfg.stop && cfg.stop()) return null;
+    }
+  }
+  // 나눔의 상태는 모듈 변수라, 쉬는 사이에 다른 나눔(출력·노트 쪽)이 돌아도 섞이지 않게 떠날 때 챙기고 돌아올 때 되돌린다. target 을 떼거나 비우는 것은 막지 못한다 — 부르는 쪽이 stop 으로 그만둔다
+  function restore(k) { [pages, root, body, bodyBottom, opts, overflow, bodyHeight, leadIns] = k; }
+  // breathe 는 밀린 입력을 먼저 처리하게 한다. 가려진 창에서 늦춰지는 setTimeout·requestAnimationFrame 대신 메시지로 돌아온다
+  let channel = null;
+  const waiting = [];
+  function breathe() {
+    if (!channel) { channel = new MessageChannel(); channel.port1.onmessage = () => { const f = waiting.shift(); if (f) f(); }; }
+    return new Promise(ok => { waiting.push(ok); channel.port2.postMessage(0); });
+  }
+
+  // steps 는 나눔 본체다. yield 는 쉬어도 되는 자리다 — target 이 그동안 화면에 붙어 있고 크기가 그대로면 거기서 멈췄다 이어도 결과가 같다.
+  function* steps(flow, target, o) {
     const t0 = performance.now();
     opts = o || {};
     root = target; pages = []; overflow = 0;
@@ -936,11 +1001,12 @@
     const queue = [...flow.childNodes].filter(n => n.nodeType === 1);
     leadIns = new WeakSet(queue.filter(leadIn));
     newPage(false);
-    fitQueueMath(queue);
-    fitQueueCode(queue);
-    fitQueueWords(queue);
+    fitQueueMath(queue); yield;
+    fitQueueCode(queue); yield;
+    yield* fitQueueWords(queue);
     let guard = 0;
     while (queue.length && guard++ < 200000) {
+      yield;
       const n = queue.shift();
       const empty = !hasContent(body);
       if (n.classList.contains("page-break")) { if (!empty) newPage(false); continue; }
@@ -983,6 +1049,7 @@
       if (f.tail) { queue.unshift(f.tail); newPage(false); }
     }
     if (!hasContent(body) && pages.length > 1) pages.pop().remove();
+    yield;
     decorate();
     return { pages: pages.length, contentPages: pages.filter(p => !p.classList.contains("page-cover")).length, overflow, ms: Math.round(performance.now() - t0) };
   }
@@ -1023,9 +1090,11 @@
       fillSlots(p.querySelector(".page-footer"), opts.footer, numOf.get(p), total);
     }
     // 목차의 쪽번호
-    for (const a of root.querySelectorAll("nav.toc a[href^='#']")) {
+    const links = root.querySelectorAll("nav.toc a[href^='#']"), byId = new Map(); // 항목마다 문서를 훑지 않게 한 번에 모은다(같은 id 는 앞의 것)
+    if (links.length) for (const x of root.querySelectorAll("[id]")) if (!byId.has(x.id)) byId.set(x.id, x);
+    for (const a of links) {
       const id = decodeURIComponent(a.getAttribute("href").slice(1));
-      const target = id && root.querySelector("#" + CSS.escape(id));
+      const target = id && byId.get(id);
       const pg = target && target.closest(".page");
       const span = a.querySelector(".toc-pno");
       if (span) span.textContent = pg && numOf.get(pg) ? String(numOf.get(pg)) : "";
@@ -1237,5 +1306,5 @@
   }
 
   // 정식 이름은 window.ItdaPager 다. window.HyvePager 는 옛 이름(호환용 별칭) — 같은 객체를 한 번에 대입해 둘이 갈라지지 않는다.
-  window.ItdaPager = window.HyvePager = { paginate, prepareTOC, adoptWidths, fitMath, fitImages, containSize, numberBlocks, navKey, typingTarget, hostNavKey, pageNav, pageBandEl, pageBands, currentBandRange, scrollMap, mapScroll };
+  window.ItdaPager = window.HyvePager = { paginate, paginateSliced, breathe, prepareTOC, adoptWidths, fitMath, fitImages, containSize, numberBlocks, navKey, typingTarget, hostNavKey, pageNav, pageBandEl, pageBands, currentBandRange, scrollMap, mapScroll };
 })();

@@ -353,3 +353,27 @@ func TestPagerSizeDiagrams(t *testing.T) {
 		t.Fatalf("실패가 있거나 끝나지 않음\n%s", out)
 	}
 }
+
+// 쪽 나눔을 쪼개 하기(paginateSliced)를 실제 pager.js 로 돌린다(testdata/pager_sliced.cjs): 한 번에 나눈 것과 같은 쪽, 쉬는 사이 낀 다른 나눔,
+// 그만두기, 여러 쪽에 걸친 목록의 배치 양과 어림이 틀렸을 때의 되돌림.
+func TestPaginateSliced(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		if os.Getenv("ITDA_MARKDOWN_STRICT") == "1" {
+			t.Fatal("node 가 없어 실행 검사를 할 수 없다")
+		}
+		t.Skip("node 가 없어 실행 검사를 건너뜀")
+	}
+	src := filepath.Join(t.TempDir(), "pager.js")
+	if err := os.WriteFile(src, []byte(pagerSource(t)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	runner, _ := filepath.Abs(filepath.Join("testdata", "pager_sliced.cjs"))
+	out, err := exec.Command(node, runner, src).CombinedOutput()
+	if err != nil {
+		t.Fatalf("실행 검사 실패: %v\n%s", err, out)
+	}
+	if m := regexp.MustCompile(`PAGERSLICED DONE cases=(\d+) failed=0\s*$`).FindStringSubmatch(string(out)); m == nil || m[1] == "0" {
+		t.Fatalf("실패가 있거나 끝나지 않음\n%s", out)
+	}
+}

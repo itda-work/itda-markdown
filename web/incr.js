@@ -1,11 +1,14 @@
 // 이어 만들기 공통 부품(itda-hyve#658) — 바뀐 묶음만 다시 만들고 나머지는 그대로 쓰는 쪽(슬라이드 slides.js build 의 memo)이 쓴다.
-// 쪽 보기(itda-hyve#659)도 같은 부품을 쓸 수 있게 슬라이드 규칙을 넣지 않는다. 하는 일은 넷이다:
+// 쪽 보기(itda-hyve#659)도 같은 부품을 쓸 수 있게 슬라이드 규칙을 넣지 않는다. 하는 일은 여섯이다:
 //   sig     블록 묶음의 서명 — outerHTML 에서 위치 속성(POS)을 묶음 첫 값에 대한 상대값으로 바꾼 글. 묶음 안 줄 간격·블록 수가 같고
 //           내용이 같으면 같다. 위치가 통째로 밀린 것(앞에서 줄·블록이 늘거나 줄었다)은 같은 서명이다.
 //   shift   그대로 쓰는 쪽의 위치 속성을 차이만큼 민다(줄은 dl, 블록 번호는 dn).
 //   place   상자의 자식을 새 차례(nodes)로 맞춘다 — 남는 자식은 떼고, 새 노드만 끼운다. 그대로 쓰는 노드는 옮기지 않는다
 //           (차례가 같다는 것이 이어 만들기의 전제다 — 어긋나면 끼우는 쪽이 옮긴다).
 //   clear   기억(memo)을 비운다 — 옛 쪽을 붙잡지 않게.
+//   mask    위치 속성의 값을 가린 서명 — 위치만 다르면 같다. 매번 새로 나눈 쪽이 손에 있어 위치를 베낄 수 있는 쪽(호스트의 쪽 보기)이 쓴다. 여러 쪽에
+//           걸친 표·목록의 뒷조각은 블록의 첫 줄을 그대로 지녀 한 쪽 안에서도 미는 양이 다르므로 sig·shift 로는 같은 쪽을 놓친다.
+//   copyPos 새 쪽의 위치 속성을 mask 가 같은 옛 쪽에 차례대로 베낀다.
 (function () {
   "use strict";
 
@@ -51,6 +54,21 @@
     return s;
   }
 
+  // mask 는 요소의 HTML 에서 위치 속성의 값만 비운 글이다. 속성이 있는지는 남는다.
+  function mask(el) {
+    const hide = (m, ln, a) => ln && a === N_ATTR ? m : " " + (ln || "") + a + '=""';
+    return el.outerHTML.replace(TAG, t => t.replace(RE, hide));
+  }
+
+  // copyPos 는 from 과 그 안의 위치 속성을 to 의 같은 차례 요소에 베낀다(값이 다를 때만 쓴다). 두 쪽의 위치 요소가 짝이 맞지 않으면
+  // (붙인 뒤 누가 끼웠거나 뺐다) 아무것도 쓰지 않고 false — 부르는 쪽이 새 요소를 쓴다.
+  function copyPos(from, to) {
+    const list = r => [r, ...r.querySelectorAll(SEL)], a = list(from), b = list(to);
+    if (a.length !== b.length || a.some((x, i) => POS.some(k => x.hasAttribute(k) !== b[i].hasAttribute(k)))) return false;
+    a.forEach((x, i) => { for (const k of POS) { const v = x.getAttribute(k); if (v !== b[i].getAttribute(k)) b[i].setAttribute(k, v); } });
+    return true;
+  }
+
   // shift 는 root 와 그 안의 위치 속성을 민다. 값이 바뀔 때만 쓴다(같은 값을 다시 쓰지 않는다).
   function shift(root, dl, dn) {
     if (!dl && !dn) return;
@@ -86,5 +104,5 @@
     for (const k of Object.keys(memo)) delete memo[k];
   }
 
-  window.ItdaIncr = { POS, LINE_ATTRS, N_ATTR, base, rel, sig, shift, place, clear };
+  window.ItdaIncr = { POS, LINE_ATTRS, N_ATTR, base, rel, sig, shift, place, clear, mask, copyPos };
 })();
