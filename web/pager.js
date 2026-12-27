@@ -970,7 +970,7 @@
     const it = steps(flow, target, o), cfg = s || {};
     let kept = null, slices = 0, longest = 0;
     for (;;) {
-      if (kept) restore(kept);
+      if (kept) { restore(kept); refreshBody(); } // 쉬는 사이 창이 굴렀으면 쪽의 화면 좌표도 옮겨 갔다 — 바닥 자리를 다시 잰다
       const t = performance.now(), lim = (typeof cfg.budget === "function" ? cfg.budget() : cfg.budget) || 8;
       let r;
       do r = it.next(); while (!r.done && performance.now() - t < lim);
@@ -982,7 +982,7 @@
       if (cfg.stop && cfg.stop()) return null;
     }
   }
-  // 나눔의 상태는 모듈 변수라, 쉬는 사이에 다른 나눔(출력·노트 쪽)이 돌아도 섞이지 않게 떠날 때 챙기고 돌아올 때 되돌린다
+  // 나눔의 상태는 모듈 변수라, 쉬는 사이에 다른 나눔(출력·노트 쪽)이 돌아도 섞이지 않게 떠날 때 챙기고 돌아올 때 되돌린다. target 을 떼거나 비우는 것은 막지 못한다 — 부르는 쪽이 stop 으로 그만둔다
   function restore(k) { [pages, root, body, bodyBottom, opts, overflow, bodyHeight, leadIns] = k; }
   // breathe 는 밀린 입력을 먼저 처리하게 한다. 가려진 창에서 늦춰지는 setTimeout·requestAnimationFrame 대신 메시지로 돌아온다
   let channel = null;
@@ -992,7 +992,7 @@
     return new Promise(ok => { waiting.push(ok); channel.port2.postMessage(0); });
   }
 
-  // steps 는 나눔 본체다. yield 는 쉬어도 되는 자리다 — 거기서 멈췄다 이어도 결과가 같다.
+  // steps 는 나눔 본체다. yield 는 쉬어도 되는 자리다 — target 이 그동안 화면에 붙어 있고 크기가 그대로면 거기서 멈췄다 이어도 결과가 같다.
   function* steps(flow, target, o) {
     const t0 = performance.now();
     opts = o || {};

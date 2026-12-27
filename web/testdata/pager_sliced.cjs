@@ -4,7 +4,7 @@
 const fs = require("fs");
 const vm = require("vm");
 
-let H = 100, clock = 0, laid = 0; // clock 은 부를 때마다 3ms 씩 간다, laid 는 재면서 배치한 블록 수다
+let H = 100, clock = 0, laid = 0, scrolled = 0; // clock 은 부를 때마다 3ms 씩 간다, laid 는 재면서 배치한 블록 수다
 const countOf = el => 1 + el.children.reduce((a, c) => a + countOf(c), 0);
 class Text {
   constructor(t) { this.nodeType = 3; this.data = t; this.parentNode = null; }
@@ -55,7 +55,7 @@ class Elem {
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
   get clientHeight() { return this.classes.has("page-body") ? H : heightOf(this); }
   get firstElementChild() { return this.children[0] || null; }
-  getBoundingClientRect() { if (this.parentNode && this.parentNode.classes.has("page-body")) laid += countOf(this); const top = topOf(this), h = heightOf(this); return { top, bottom: top + h, height: h, width: 100 }; }
+  getBoundingClientRect() { if (this.parentNode && this.parentNode.classes.has("page-body")) laid += countOf(this); const top = topOf(this) + scrolled, h = heightOf(this); return { top, bottom: top + h, height: h, width: 100 }; }
 }
 function heightOf(el) {
   if (el.classes.has("page-body")) return H;
@@ -102,6 +102,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok("1 사이에 낀 한 번에 나누기도 같다", mid && same(mid.pages, want[2].pages), mid);
   ok("1 정말 여러 번 쉬었다", x.slices > 5 && y.slices > 3 && x.slices > y.slices, [x.slices, y.slices]);
   ok("1 돌려주는 값", x.pages === want[0].r.pages && x.contentPages === want[0].r.contentPages && x.overflow === 0 && x.longest > 0, x);
+  // 쉬는 사이 창이 굴러 화면 좌표가 옮겨 가도 쪽이 같다
+  let turn = 0;
+  const rs = new Elem("div");
+  await P.paginateSliced(doc(3), rs, {}, { budget: 8, stop: () => { scrolled = ++turn % 3 * -30; return false; } });
+  scrolled = 0;
+  ok("1 쉬는 사이 창이 굴러도 같다", turn > 5 && same(dump(rs), want[0].pages), { got: dump(rs), want: want[0].pages });
   // 2. 그만두기
   let n = 0;
   const r = await P.paginateSliced(doc(3), new Elem("div"), {}, { stop: () => ++n > 2 });
