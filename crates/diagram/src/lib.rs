@@ -4,6 +4,7 @@
 //! 같은 입력은 같은 출력이다(오늘 날짜·난수·로캘·환경변수를 읽지 않는다).
 
 mod entity;
+pub mod er;
 pub mod flowchart;
 mod frontmatter;
 pub mod layered;
@@ -13,6 +14,8 @@ mod policy;
 mod re;
 mod reader;
 pub mod sequence;
+mod shape;
+mod strict;
 mod svg;
 mod text;
 pub mod timeline;

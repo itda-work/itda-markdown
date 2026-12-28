@@ -3,10 +3,11 @@
 
 use super::layout::{Laid, ROUND_RX, cyl_ry, shape_poly};
 use super::{Graph, Shape, Stroke};
-use crate::layered::{Pt, basis, hyp};
+use crate::layered::basis;
 use crate::reader::Head;
+use crate::shape::{arrow_head, poly_path, pull_back};
 use crate::svg::BASELINE;
-use crate::{FONT_SIZE, LINE_H, Writer, f1};
+use crate::{LINE_H, Writer, f1};
 
 pub(super) fn draw(g: &Graph, l: &Laid, head: &Head) -> String {
     let at = &l.at;
@@ -26,20 +27,20 @@ pub(super) fn draw(g: &Graph, l: &Laid, head: &Head) -> String {
     let mut heads = Vec::new();
     s.open("g", &[("class", "edges")]);
     for (e, ep) in shown() {
-        let thick = e.link.stroke == Stroke::Thick;
         let class = match e.link.stroke {
             Stroke::Dotted => "edge dotted",
             Stroke::Thick => "edge thick",
             _ => "edge",
         };
+        let (len, half) = if e.link.stroke == Stroke::Thick { (11.0, 5.5) } else { (9.0, 4.5) };
         let mut pts = ep.pts.clone();
         let last = pts.len() - 1;
         if e.link.arrow {
-            heads.push(arrow_head(pts[last], pts[last - 1], thick));
+            heads.push(arrow_head(pts[last], pts[last - 1], len, half));
             pts[last] = pull_back(pts[last], pts[last - 1], 6.0);
         }
         if e.link.both {
-            heads.push(arrow_head(pts[0], pts[1], thick));
+            heads.push(arrow_head(pts[0], pts[1], len, half));
             pts[0] = pull_back(pts[0], pts[1], 6.0);
         }
         s.path(class, &basis(&pts));
@@ -52,15 +53,7 @@ pub(super) fn draw(g: &Graph, l: &Laid, head: &Head) -> String {
         }
         s.close("g");
     }
-
-    if shown().any(|(_, ep)| !ep.label.is_empty()) {
-        s.open("g", &[("class", "elabels")]);
-        for (_, ep) in shown().filter(|(_, ep)| !ep.label.is_empty()) {
-            s.round_rect("el-bg", [ep.lc.x - ep.lw / 2.0, ep.lc.y - ep.lh / 2.0, ep.lw, ep.lh], 2.0);
-            write_lines(&mut s, "el", ep.lc, &ep.label);
-        }
-        s.close("g");
-    }
+    s.edge_labels(["elabels", "el-bg", "el"], shown().map(|(_, ep)| ep));
 
     s.open("g", &[("class", "nodes")]);
     for ((n, b), lines) in g.nodes.iter().zip(&at.nodes).zip(&l.lines) {
@@ -88,47 +81,8 @@ pub(super) fn draw(g: &Graph, l: &Laid, head: &Head) -> String {
             }
             _ => s.path("node", &poly_path(&shape_poly(b, n.shape))),
         }
-        write_lines(&mut s, "nl", tc, lines);
+        s.center_lines("nl", tc, lines);
     }
     s.close("g");
     s.end()
-}
-
-/// 가운데 `c` 에 줄들을 쓴다(여러 줄이면 줄마다 tspan).
-fn write_lines(s: &mut Writer, class: &str, c: Pt, lines: &[String]) {
-    let top = c.y - lines.len() as f64 * LINE_H / 2.0;
-    if let [line] = lines {
-        s.mid_text(class, c.x, top + LINE_H / 2.0 + BASELINE, FONT_SIZE, line);
-        return;
-    }
-    s.open("text", &[("class", class), ("text-anchor", "middle"), ("font-size", "14")]);
-    for (i, line) in lines.iter().enumerate() {
-        s.span(c.x, top + LINE_H * (i as f64 + 0.5) + BASELINE, line);
-    }
-    s.close("text");
-}
-
-fn poly_path(ps: &[Pt]) -> String {
-    let points: Vec<String> = ps.iter().map(|p| format!("{} {}", f1(p.x), f1(p.y))).collect();
-    format!("M{} Z", points.join(" L"))
-}
-
-/// tip 에서 from 의 반대쪽을 향하는 화살촉 삼각형.
-fn arrow_head(tip: Pt, from: Pt, thick: bool) -> String {
-    let (mut dx, mut dy) = (tip.x - from.x, tip.y - from.y);
-    let mut d = hyp(dx, dy);
-    if d == 0.0 {
-        (dx, dy, d) = (0.0, 1.0, 1.0);
-    }
-    let (ux, uy) = (dx / d, dy / d);
-    let (len, hw) = if thick { (11.0, 5.5) } else { (9.0, 4.5) };
-    let (bx, by) = (tip.x - ux * len, tip.y - uy * len);
-    poly_path(&[tip, Pt::new(bx - uy * hw, by + ux * hw), Pt::new(bx + uy * hw, by - ux * hw)])
-}
-
-/// 선 끝을 화살촉 안쪽으로 당긴다. 짧은 선은 그대로.
-fn pull_back(tip: Pt, from: Pt, by: f64) -> Pt {
-    let (dx, dy) = (tip.x - from.x, tip.y - from.y);
-    let d = hyp(dx, dy);
-    if d <= by * 2.0 { tip } else { Pt::new(tip.x - dx / d * by, tip.y - dy / d * by) }
 }

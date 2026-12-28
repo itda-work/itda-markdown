@@ -18,11 +18,9 @@
 
 use std::collections::HashMap;
 
-use regex::Regex;
-
 use super::{Actor, Arrow, Block, Chart, Event, Group, MAX_ACTORS, MAX_BLOCKS, MAX_BOXES, MAX_DEPTH, MAX_EVENTS, Place, Tip};
 use crate::re::lazy_re;
-use crate::reader::{BLANK, Reader, chop_cr, need_header, source, split_word};
+use crate::reader::{BLANK, Line, Reader, chop_cr, need_header, source, split_word};
 use crate::{Error, Issue, clip, encode_entities, gate, one_line, quote};
 
 const ID: &str = r"[\p{L}_][\p{L}\p{N}_]*";
@@ -140,20 +138,6 @@ fn is_color(s: &str) -> bool {
     color_word(s) || RGB.is_match(s) || HSL.is_match(s)
 }
 
-/// 한 줄 — 앞뒤 공백을 지운 원래 글과, 길이가 같은 ASCII 소문자 글.
-struct Line<'a> {
-    t: &'a str,
-    low: String,
-}
-
-impl<'a> Line<'a> {
-    /// 소문자 글에 맞추고 값은 원래 글에서 자른다. 없는 갈래는 빈 글이다.
-    fn get<const N: usize>(&self, re: &Regex) -> Option<[&'a str; N]> {
-        let m = re.captures(&self.low)?;
-        Some(std::array::from_fn(|i| m.get(i + 1).map_or("", |g| &self.t[g.range()])))
-    }
-}
-
 #[derive(Default)]
 struct Parser {
     r: Reader,
@@ -228,7 +212,7 @@ impl Parser {
 
     /// 줄 하나를 허용 꼴에 맞춰 읽는다. `trail` 은 지운 줄 끝 공백이다.
     fn statement(&mut self, t: &str, trail: &str, line: &str) -> Result<(), Error> {
-        let l = Line { t, low: t.to_ascii_lowercase() };
+        let l = Line::new(t);
         if !self.header {
             if l.low != "sequencediagram" {
                 let head = quote(&clip(split_word(t).0));
@@ -250,9 +234,7 @@ impl Parser {
             if self.group.is_some() {
                 return self.r.fail(ONLY_ACTORS);
             }
-            // { 뒤의 글은 줄 끝 빈칸까지 값이다 — 원래 줄에서 자른다
-            let raw = encode_entities(chop_cr(line));
-            return self.r.acc_start(raw.split_once('{').map_or("", |(_, rest)| rest));
+            return self.r.acc_block(line);
         }
         // 라벨에 이 글자들이 있으면 원본은 그 자리에서 주석·다음 문장으로 넘어간다
         if t.contains('#') {

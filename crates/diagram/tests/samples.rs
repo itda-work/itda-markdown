@@ -56,6 +56,11 @@ fn flowchart_render() {
 }
 
 #[test]
+fn er_render() {
+    check_render("diagram/er.Render", er::render);
+}
+
+#[test]
 fn timeline_render() {
     check_render("diagram/timeline.Render", timeline::render);
 }

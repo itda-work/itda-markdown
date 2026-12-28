@@ -3,10 +3,12 @@
 use std::borrow::Cow;
 use std::collections::HashSet;
 
+use regex::Regex;
+
 use crate::unicode::to_valid;
 use crate::{
-    AccBlock, Diagram, Error, Issue, MAX_SOURCE, Split, TextFn, acc_set, acc_value, caption, clip, directive_problem, has_marker,
-    label, odd_space, parse_frontmatter, split_frontmatter,
+    AccBlock, Diagram, Error, Issue, MAX_SOURCE, Split, TextFn, acc_set, acc_value, caption, clip, directive_problem,
+    encode_entities, has_marker, label, odd_space, parse_frontmatter, split_frontmatter,
 };
 
 /// 줄 안의 빈칸.
@@ -67,6 +69,38 @@ pub(crate) fn chop_cr(line: &str) -> &str {
 /// 첫 낱말과 나머지(빈칸부터).
 pub(crate) fn split_word(s: &str) -> (&str, &str) {
     s.split_at(s.find(BLANK).unwrap_or(s.len()))
+}
+
+/// 식을 `hay` 에 맞추고 앞의 묶음 `N` 개를 같은 자리의 `t` 에서 자른다(두 글은 길이가 같다).
+fn slices<'a, const N: usize>(re: &Regex, hay: &str, t: &'a str) -> Option<[Option<&'a str>; N]> {
+    let m = re.captures(hay)?;
+    Some(std::array::from_fn(|i| m.get(i + 1).map(|g| &t[g.range()])))
+}
+
+/// 식에 맞으면 앞의 묶음 `N` 개. 맞지 않은 묶음은 `None` 이다.
+pub(crate) fn groups<'a, const N: usize>(re: &Regex, t: &'a str) -> Option<[Option<&'a str>; N]> {
+    slices(re, t, t)
+}
+
+/// 한 줄 — 앞뒤 공백을 지운 원래 글과, 길이가 같은 ASCII 소문자 글. 지시자는 소문자 글에 맞추고 값은 원래 글에서 자른다.
+pub(crate) struct Line<'a> {
+    pub t: &'a str,
+    pub low: String,
+}
+
+impl<'a> Line<'a> {
+    pub fn new(t: &'a str) -> Line<'a> {
+        Line { t, low: t.to_ascii_lowercase() }
+    }
+
+    pub fn groups<const N: usize>(&self, re: &Regex) -> Option<[Option<&'a str>; N]> {
+        slices(re, &self.low, self.t)
+    }
+
+    /// [`Line::groups`] 와 같고, 맞지 않은 묶음은 빈 글이다.
+    pub fn get<const N: usize>(&self, re: &Regex) -> Option<[&'a str; N]> {
+        Some(self.groups(re)?.map(Option::unwrap_or_default))
+    }
 }
 
 #[derive(Default)]
@@ -194,6 +228,12 @@ impl Reader {
         self.acc.reset();
         self.acc_open = Some(self.line);
         self.acc_body(rest)
+    }
+
+    /// `accDescr {` 를 연 줄 — `{` 뒤를 원래 줄에서 자른다.
+    pub fn acc_block(&mut self, line: &str) -> Result<(), Error> {
+        let raw = encode_entities(chop_cr(line));
+        self.acc_start(raw.split_once('{').map_or("", |(_, rest)| rest))
     }
 
     pub fn in_acc(&self) -> bool {
