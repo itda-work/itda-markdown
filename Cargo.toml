@@ -18,3 +18,5 @@ port-samples = { path = "crates/port-samples" }
 # float_roundtrip: 표본의 가장 짧은 십진수를 Go 와 같은 float64 로 되돌린다
 serde_json = { version = "1", features = ["float_roundtrip"] }
 base64 = "0.23"
+# 유니코드 표는 끈다 — 글자 범주는 Go 와 같은 판의 표(crates/diagram/src/unicode)로 바꿔 넣는다
+regex = { version = "1.13", default-features = false, features = ["std", "perf"] }

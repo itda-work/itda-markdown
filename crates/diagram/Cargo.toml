@@ -1,0 +1,17 @@
+[package]
+name = "diagram"
+description = "그림(mermaid 7종)을 SVG 로 그린다 — Go 판 diagram/ 과 같은 출력"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regex.workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true
