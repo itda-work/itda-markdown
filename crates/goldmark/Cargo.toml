@@ -1,0 +1,20 @@
+[package]
+name = "goldmark"
+description = "goldmark v1.8.6(Go) 을 옮긴 CommonMark·GFM 파서와 HTML 렌더러"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+memchr.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true
+serde_json.workspace = true
+base64.workspace = true

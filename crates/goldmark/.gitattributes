@@ -1,0 +1,5 @@
+# goldmark 모듈의 바이트 그대로다
+testdata/* -text linguist-vendored
+LICENSE-goldmark -text
+# goldmarkgen 이 만든 바이트와 견준다
+src/util/tables.rs -text linguist-generated

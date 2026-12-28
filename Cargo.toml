@@ -14,7 +14,15 @@ publish = false
 unsafe_code = "deny"
 
 [workspace.dependencies]
+goldmark = { path = "crates/goldmark" }
 port-samples = { path = "crates/port-samples" }
+regex = "1"
+memchr = "2"
 # float_roundtrip: 표본의 가장 짧은 십진수를 Go 와 같은 float64 로 되돌린다
 serde_json = { version = "1", features = ["float_roundtrip"] }
 base64 = "0.23"
+
+# 병적 입력 시험(crates/goldmark/tests/pathological.rs)은 수십 GB 를 훑는다. 최적화하지 않으면 그것만 수십 초다.
+# 정수 넘침 검사와 debug_assert 는 그대로 켜져 있다
+[profile.dev.package.goldmark]
+opt-level = 1
