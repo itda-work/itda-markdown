@@ -55,3 +55,7 @@ rs-check:
 # 시험
 rs-test:
     cargo test
+
+# Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
+rs-data:
+    go run ./porting/rsdata xml crates/texmath/src/tables.rs

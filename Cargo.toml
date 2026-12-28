@@ -13,8 +13,17 @@ publish = false
 [workspace.lints.rust]
 unsafe_code = "deny"
 
+# QuickJS 의 C 는 최적화하지 않으면 호출마다 스택을 9배쯤 써서, 깊은 수식이 시험에서만 스택 한도에 걸린다
+[profile.dev.package.rquickjs-sys]
+opt-level = 2
+
 [workspace.dependencies]
 port-samples = { path = "crates/port-samples" }
 # float_roundtrip: 표본의 가장 짧은 십진수를 Go 와 같은 float64 로 되돌린다
 serde_json = { version = "1", features = ["float_roundtrip"] }
 base64 = "0.23"
+# Temml 을 돌리는 JS 실행기(QuickJS). C 컴파일러가 있어야 빌드된다
+rquickjs = "0.15"
+# wasm 판에서 페이지의 Temml 을 부른다
+js-sys = "0.3"
+wasm-bindgen = "0.2"

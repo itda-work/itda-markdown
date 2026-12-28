@@ -33,6 +33,8 @@
 |---|---|---|
 | `serde_json` | MIT 또는 Apache-2.0 | 표본 읽기(`crates/port-samples` — 시험 전용) |
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples` — 시험 전용) |
+| `rquickjs` | MIT | Temml 을 돌리는 JS 실행기(`crates/texmath` 네이티브 판). `rquickjs-sys` 가 QuickJS(quickjs-ng, MIT — 크레이트 안 `quickjs/LICENSE`)의 C 소스를 함께 싣고 빌드한다 |
+| `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판) |
 
 ## 함께 넣은 자원
 
