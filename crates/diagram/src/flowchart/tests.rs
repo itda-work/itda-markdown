@@ -153,6 +153,15 @@ fn check(src: &str) {
     check_backed(&svg, "el-bg", &["el"], src);
 }
 
+/// flowchart_test.go TestDeterministic
+#[test]
+fn deterministic() {
+    let mut rng = Rng(8);
+    let srcs: Vec<_> = (0..30).map(|i| (5 + rng.below(30), 10 + rng.below(40), i % 2 == 0)).collect();
+    let srcs: Vec<_> = srcs.into_iter().map(|(n, m, grouped)| random_chart(&mut rng, n, m, grouped)).collect();
+    crate::testkit::draws_same(render, &srcs, 3);
+}
+
 #[test]
 fn layout_properties() {
     let mut rng = Rng(117);

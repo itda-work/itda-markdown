@@ -44,6 +44,21 @@ pub fn draws(render: Render, src: &str) -> String {
     svg
 }
 
+/// 원문들을 여러 스레드가 함께 `times` 번씩 그려도 처음 그린 것과 같다(Go 의 `TestDeterminism`·`TestDeterministic`).
+pub fn draws_same(render: Render, srcs: &[String], times: usize) {
+    let draw = |src: &String| render(src.as_bytes()).unwrap_or_else(|e| panic!("{e}\n{src:.400}")).svg;
+    let want: Vec<String> = srcs.iter().map(draw).collect();
+    std::thread::scope(|s| {
+        for _ in 0..8 {
+            s.spawn(|| {
+                for (src, want) in (0..times).flat_map(|_| srcs.iter().zip(&want)) {
+                    assert!(draw(src) == *want, "그릴 때마다 결과가 다름\n{src}");
+                }
+            });
+        }
+    });
+}
+
 /// [x0,x1]×[y0,y1].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Area(pub f64, pub f64, pub f64, pub f64);

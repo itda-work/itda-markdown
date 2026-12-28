@@ -983,3 +983,29 @@
 {"src":"erDiagram\nAb }|..o} Fk: \"\" \n Ab }|..}o a_b\t:  ONERO\rUS \n A ||--o{ LINE-ITEM : \"\" \n\taccDescr  :\ta#b  \nB  ","line":2,"msg":"관계 꼴이 다름 — `이름 왼기호선오른기호 이름 : 역할`(기호와 선은 붙이고 이름과는 빈칸, 왼기호 |o || }o }|, 오른기호 o| || o{ |{)(Ab }|..o} Fk: \"\")"}
 {"src":"erDiagram\n  LINE-ITEM ||--o{ o : \"a b c\"\t\n  style subgraph fill:#f9f,str﻿oke:#333 ","line":3,"msg":"ASCII 밖 공백·서식 문자(U+FEFF)가 있음 — 이 판은 그 줄을 그리지 않는다(일반 빈칸으로 바꿔 쓴다)"}
 {"src":"erDiagram\n\tAb ||--o{ B : 주문_항목\n고객 ||--o{ a_ : \"12) y\"\nA{\n  a,bstring PK,\n  varchar[] varchar[]_1 PK, FK\n  int\n}\n  고객  \n\t고객 ||--o{ 고객 : \"a b c\"","line":3,"msg":"엔티티 이름 “a_” 의 _ 가 글자 사이가 아님 — 원본은 이름을 마크다운으로 그려 기울임이 될 수 있다"}
+{"src":"erDiagram\nA","value":"dir=0 A"}
+{"src":"erDiagram\nA[별칭]","value":"dir=0 A[별칭]"}
+{"src":"erDiagram\nA[\"고객 계정\"]","value":"dir=0 A[고객 계정]"}
+{"src":"erDiagram\nA {\n  string id PK \"번호\"\n  int? qty\n}","value":"dir=0 A{string id PK \"번호\"; int? qty}"}
+{"src":"erDiagram\nA {}\nB { }\nC[c] {\n}","value":"dir=0 A B C[c]"}
+{"src":"erDiagram\nA {\n t1 a\n t2 b\n t3 c\n}\nA {\n t4 d\n}","value":"dir=0 A{t1 a; t2 b; t3 c; t4 d}"}
+{"src":"erDiagram\nA\nA[첫째]\nA[둘째]","value":"dir=0 A[첫째]"}
+{"src":"erDiagram\nA ||--o{ B : places","value":"dir=0 A B | A ONLY_ONE--ZERO_OR_MORE B \"places\""}
+{"src":"erDiagram\nA |o..o| B : \"선택 관계\"","value":"dir=0 A B | A ZERO_OR_ONE..ZERO_OR_ONE B \"선택 관계\""}
+{"src":"erDiagram\nA }|--|{ B : x\nA }o..|| B : \"\"","value":"dir=0 A B | A ONE_OR_MORE--ONE_OR_MORE B \"x\" | A ZERO_OR_MORE..ONLY_ONE B \"\""}
+{"src":"erDiagram\nA ||--o{ A : self","value":"dir=0 A | A ONLY_ONE--ZERO_OR_MORE A \"self\""}
+{"src":"erDiagram\nB ||--|| A : r\nA[에이]","value":"dir=0 B A[에이] | B ONLY_ONE--ONLY_ONE A \"r\""}
+{"src":"erDiagram\ndirection LR\nA\ndirection rl","value":"dir=3 A"}
+{"src":"erDiagram\nDirection Bt\nA","value":"dir=1 A"}
+{"src":"erDiagram\nA:::c1,c2\nB[b]:::c {\n s x\n}\nA:::c ||--o{ B:::d : r","value":"dir=0 A B[b]{s x} | A ONLY_ONE--ZERO_OR_MORE B \"r\"","issues":[{"Line":2,"Msg":"class·::: 지정은 쓰지 않음 — 색·선은 테마가 정한다"}]}
+{"src":"erDiagram\naccTitle: 이름\naccDescr: 설명 #35; ; #\nA","value":"dir=0 A acc=\"이름\"/\"설명 # ; #\""}
+{"src":"erDiagram\naccDescr: 앞\naccDescr {\n}\nA","value":"dir=0 A acc=\"\"/\"앞\""}
+{"src":"erDiagram\naccDescr {\n  첫 줄\n  둘째 줄\n}\nA","value":"dir=0 A acc=\"\"/\"첫 줄\\n둘째 줄\""}
+{"src":"erDiagram\n%% 주석\nA {\n  %% 블록 안 주석\n  string a\n}","value":"dir=0 A{string a}"}
+{"src":"erDiagram\nA[\"비율 #35; #quot;x#quot;\"]","value":"dir=0 A[비율 # \"x\"]"}
+{"src":"erDiagram\n고객_정보 {\n  문자열 이름_1 FK \"설명 a_b\"\n}","value":"dir=0 고객_정보{문자열 이름_1 FK \"설명 a_b\"}"}
+{"src":"erDiagram\nA {\n  decimal(10,2) price PK,FK , UK\n  string[] tags\n}","value":"dir=0 A{decimal(10,2) price PK,FK,UK; string[] tags}"}
+{"src":"erDiagram\nA {\n  string pkey\n  string fk_x\n}","value":"dir=0 A{string pkey; string fk_x}"}
+{"src":"%%{init: {\"theme\": \"dark\"}}%%\nerDiagram\nA","value":"dir=0 A","issues":[{"Line":1,"Msg":"설정 지시(%%{…}%%)는 쓰지 않음 — 색·글꼴은 테마가 정한다"}]}
+{"src":"erDiagram\n  A  \r\n\tB\t","value":"dir=0 A B"}
+{"src":"erDiagram\nA {\n  PKey x\n}","value":"dir=0 A{PKey x}"}

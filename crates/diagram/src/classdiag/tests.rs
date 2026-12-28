@@ -173,6 +173,15 @@ fn judge_answers_in_dir() {
     crate::judge::check_all("classdiag", read);
 }
 
+/// classdiag_test.go TestDeterminism
+#[test]
+fn deterministic() {
+    let mut rng = Rng(7);
+    let srcs: Vec<_> = (0..30).map(|_| (3 + rng.below(25), rng.below(40))).collect();
+    let srcs: Vec<_> = srcs.into_iter().map(|(n, m)| random_chart(&mut rng, n, m)).collect();
+    crate::testkit::draws_same(render, &srcs, 1);
+}
+
 #[test]
 fn layout_properties() {
     let mut rng = Rng(20_261_031);

@@ -47,10 +47,10 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 | TestGateCoversAllText | 옮김 | 종류마다 모듈 안 gate_covers_text |
 | TestLimits | 옮김 | `limits.rs` flowcharts·timelines·sequences·ers·states·classes·gantts, 원문 크기는 source_size |
 | TestLayoutProperties | 옮김 | 흐름도·ER·상태도·클래스도는 모듈 안 layout_properties, 타임라인·순서도·간트는 `layout.rs`(아래 「줄인 것」) |
-| TestDeterminism·TestDeterministic | 표본 | 시험 도구(`tests/common` draws)도 그릴 때마다 두 번 그려 견준다. 여러 고루틴에서 그리기는 옮기지 않았다. 빠짐: 클래스도 28/30, ER 55/60, 흐름도 27/30, 상태도 50/60, 나머지 없음 |
-| TestParseStatements | 표본 | 빠짐: 순서도 72/109, 타임라인 14/60, 간트 9/38, 나머지 없음 |
-| TestIgnoredLines·TestParseIgnored·TestDirectiveLines·TestCommentLines | 표본 | 빠짐 없음 |
-| TestReviewR1 … TestReviewR6 | 표본 | 빠짐 없음 |
+| TestDeterminism·TestDeterministic | 옮김 | 클래스도·ER·흐름도·상태도는 모듈 안 deterministic — 글마다 여덟 스레드에서 그린다. 타임라인·순서도·간트는 표본(빠짐 없음)과, 그릴 때마다 두 번 그려 견주는 시험 도구(`tests/common` draws) |
+| TestParseStatements·TestDirectiveLines | 정답으로 | 읽기만 한 글은 `porting/edges` 의 `edge:read:` 표본이고, 클래스도·ER·상태도·순서도는 읽은 값도 모듈 안 judge_answers 가 견준다. 그린 글은 표본(빠짐 없음) |
+| TestIgnoredLines·TestParseIgnored·TestCommentLines | 표본 | 빠짐 없음 |
+| TestReviewR1 … TestReviewR6 | 정답으로 | 위와 같다. 간트 안쪽 함수를 부르는 단언은 `src/gantt/date.rs` stuck_or_many_ticks·axis_text, `src/gantt/svg.rs` overlapping_labels_name_the_head_line, `src/gantt/mod.rs` inclusive_minutes·excluded_weekdays·even_weeks·after_in_year_zero·settings_anywhere |
 | TestClassCollisions | 옮김 | `crates/web/tests/diagrams.rs` — CSS 가 있는 크레이트에서 본다 |
 | TestJudgeBoundaryProperties(순서도·ER·상태도·클래스도) | 정답으로 | 모듈 안 judge_answers. 원본 문법을 따로 쓴 판정기는 옮기지 않았다. 판정기를 지난 원문에서 고른 것과 Go 읽개의 답을 `porting/judge` 에 두고 Rust 읽개와 견준다(고르는 규칙은 그 `README.md`) |
 
@@ -59,19 +59,21 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 | Go 시험 | 처리 | Rust 시험·빠짐·까닭 |
 |---|---|---|
 | 흐름도 TestSyntaxEdges·TestSyntaxShapes·TestSyntaxStructure | 옮김 | `src/flowchart/tests.rs` syntax_edges·syntax_shapes·syntax_structure |
-| 흐름도 TestUnsupported·TestClusterEdges·TestFrontmatterYAML·TestXMLChars·TestC1Reproduction | 표본 | 빠짐 없음 |
+| 흐름도 TestUnsupported·TestClusterEdges·TestFrontmatterYAML·TestC1Reproduction | 표본 | 빠짐 없음 |
+| 흐름도 TestXMLChars | 옮김 | `src/svg.rs` xml_char_table, 표본 |
 | 흐름도 TestRoundClip | 옮김 | `src/flowchart/layout.rs` round_clip |
 | 흐름도 TestSelfLoops | 옮김 | `src/flowchart/tests.rs` self_loops |
 | 흐름도 TestBounded | 옮김 | `limits.rs` flowcharts_bounded. 시간은 재지 않는다. 빠짐 9/12 |
 | 흐름도 TestSVGAllowlist | 옮김 | `policy.rs` escapes, 허용 목록은 시험 도구가 SVG 를 읽을 때마다 본다. 빠짐 95/101 |
 | 흐름도 TestRandomXMLValid | 옮김 | `layout.rs` risky_characters(일곱 종류). 빠짐 2926/3000 |
 | 흐름도 FuzzRender | 옮김 | `layout.rs` mutated_sources(일곱 종류, 씨를 고정한 무작위). 빠짐 16/34 |
-| 흐름도 TestCorpusHash | 표본 | 무작위 원문 300개의 해시 하나를 고정하는 시험이다. 해시는 옮기지 않았다. 빠짐 294/300 |
+| 흐름도 TestCorpusHash | 정답으로 | 무작위 원문 300개와 SVG 의 지문을 `porting/corpus` 에 두고 `samples.rs` corpus 가 하나씩 견준다. 해시 하나로 묶지 않아 다른 글이 드러난다 |
 | 흐름도·간트 TestPreprocessBoundary, 간트 TestAxisFormatHashSemicolon | 옮김 | `policy.rs` preprocess_boundary |
 | 순서도 TestHashBoundary, 타임라인 TestHashBoundaryProperties | 옮김 | `policy.rs` hash_boundary. 빠짐 332/381, 320/394 |
 | 간트 TestInclusiveEnd·TestAfterUntil·TestMilestone | 옮김 | `src/gantt/mod.rs` inclusive_end·after_until·milestone_middle |
 | 간트 TestExtremeDates | 옮김 | `layout.rs` gantt_extreme_dates(아래 「줄인 것」). 빠짐 573/587 |
-| 간트 TestParseUnsupported·TestSVGShape·TestExcludes·TestTickLadder | 표본 | 빠짐 없음 |
+| 간트 TestParseUnsupported·TestSVGShape·TestExcludes | 표본 | 빠짐 없음 |
+| 간트 TestTickLadder | 옮김 | 무작위 범위 300개는 `src/gantt/date.rs` random_ticks, 표의 글은 표본 |
 | ER·상태도·클래스도 TestSVGEscapeAndElements | 옮김 | `policy.rs` escapes |
 | 상태도 TestEntityNumericRange | 옮김 | `src/policy.rs` entity_numeric_range |
 | 상태도 TestCaptionOutput·TestCaptionPolicy | 옮김 | `policy.rs` captions |
@@ -83,7 +85,7 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 ### 줄인 것
 
 - 순서도 TestLayoutProperties: 배치 구조체를 보는 「활성 막대의 참여자·조건 글의 제 묶음」 은 옮기지 않았다. Rust 시험은 SVG 만 본다.
-- 간트 TestExtremeDates: 「눈금이 간격 경계에 선다」 는 옮기지 않았다. 눈금 값은 TestTickLadder 의 표본이 견준다.
+- 간트 TestExtremeDates: 「눈금이 간격 경계에 선다」 는 옮기지 않았다. 눈금 값은 TestTickLadder 의 표본이, 첫 눈금의 경계는 `src/gantt/date.rs` random_ticks 가 본다.
 - 시간 상한은 어느 시험에서도 재지 않는다.
 
 ### 한 번 견준 것
@@ -93,7 +95,7 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 - 종류마다의 Go 시험이 읽개에 넘긴 원문 87,734개(TestJudgeBoundaryProperties 의 원문을 포함)를 두 판의 `Render` 로 그려
   SVG·캡션·설명·경고·오류를 견주었다. 다른 것이 없었다. 원문 크기 상한을 넘는 입력은 읽개에 닿지 않아 여기에 없다.
 - `samplegen make -max 1000000 -bytes 1000000000` 의 그림 함수 표본 20,163개도 모두 같았다. 여기서도 빠진 `Render`·`Layout` 입력은 TestTime 의
-  하나이고, 공통 함수는 시험마다 60개까지다.
+  하나이고, 공통 함수는 시험마다 60개까지다. 이 견주기는 `just go-all <저장소 밖 폴더>` 로 다시 돌린다(그림은 `Render` 만).
 
 ## YAML
 

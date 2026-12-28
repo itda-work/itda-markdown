@@ -289,6 +289,9 @@ fn sequences() {
         "participant A\nparticipant B",
         "A->>B: x\nloop\nend",
         &format!("participant A as {name}\nA->>B: {name}"),
+        // sequence_test.go TestReviewR1 — 띠보다 긴 무리 이름, 큰 번호
+        &format!("box {}\nparticipant A\nend\nA->>A: x", "가".repeat(100)),
+        "autonumber 9999 33\nA->>A: x\nA->>A: y\nA->>A: z",
     ] {
         check_sequence(&format!("{head}{body}"));
     }

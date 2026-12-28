@@ -131,6 +131,110 @@ mod tests {
         assert_eq!(t.start.add(t.end.since(t.start) / 2), day(2026, 1, 7));
     }
 
+    /// gantt_test.go TestReviewR1 — inclusiveEndDates 는 꼴의 가장 작은 단위(분)만큼이고, 뒤 작업은 그 끝에서 시작한다.
+    #[test]
+    fn inclusive_minutes() {
+        let t = tasks("dateFormat YYYY-MM-DD HH:mm\ninclusiveEndDates\na :2026-01-01 09:00, 2026-01-01 09:30\nb :1h");
+        assert_eq!((t[0].end, t[1].start), (Time::new(2026, 1, 1, 9, 31), Time::new(2026, 1, 1, 9, 31)));
+    }
+
+    /// gantt_test.go TestReviewR2 — 요일 이름만 적은 제외도 끝을 민다.
+    #[test]
+    fn excluded_weekdays() {
+        for (head, end) in [
+            ("excludes friday\n", 11),
+            ("excludes tuesday, friday\n", 12),
+            ("excludes tuesday\nexcludes friday\n", 12),
+            ("excludes Friday\n", 11),
+            ("", 10),
+        ] {
+            assert_eq!(tasks(&format!("{head}a :2026-01-05, 5d"))[0].end, day(2026, 1, end), "{head:?}");
+        }
+    }
+
+    /// 0001-01-01 부터의 날 수 — 구현의 달력(`time::days`)과 따로 센다.
+    fn day_number(year: i64, month: usize, day: i64) -> i64 {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1] + i64::from(leap && month > 2);
+        let y = year - 1;
+        365 * y + y / 4 - y / 100 + y / 400 + before + day - 1
+    }
+
+    /// gantt_test.go TestReviewR2 — 1970년에서 먼 해에도 2주 눈금은 짝수 주의 일요일에 선다.
+    #[test]
+    fn even_weeks() {
+        let epoch = day_number(1969, 12, 28);
+        for year in ["1500", "0001", "2500", "9999", "1969", "2026"] {
+            for head in ["tickInterval 2week\n", ""] {
+                let src = format!("gantt\n{head}a :{year}-01-05, 12w");
+                let svg = crate::testkit::Svg::read(&render(src.as_bytes()).unwrap().svg);
+                let labels = svg.of("gt-alab").flat_map(|e| e.lines.iter().map(|(t, _)| t.clone()));
+                let ticks: Vec<i64> = labels
+                    .map(|t| {
+                        let n: Vec<i64> = t.split('-').map(|n| n.parse().unwrap()).collect();
+                        day_number(n[0], n[1] as usize, n[2])
+                    })
+                    .collect();
+                assert!(ticks.len() >= 2, "{src}: 눈금 {} 개", ticks.len());
+                assert!(ticks.iter().all(|t| (t - epoch).rem_euclid(14) == 0), "{src}: 짝수 주의 일요일이 아님 {ticks:?}");
+                assert!(ticks.windows(2).all(|w| w[1] - w[0] == 14), "{src}: 간격이 2주가 아님 {ticks:?}");
+            }
+        }
+    }
+
+    /// gantt_test.go TestReviewR2 — 0년의 after 도 가장 늦은 끝에서 시작한다.
+    #[test]
+    fn after_in_year_zero() {
+        let t = tasks(
+            "a :a, 0000-01-01, 1d\nb :after a, 1d\nc :c, 0000-12-30, 1d\nd :d, 0000-06-01, 1d\ne :after d c, 1d\n\
+             f :f, 0000-12-31, 2d\ng :after d f, 1d\nh :after d, 1d",
+        );
+        let starts = [1, 4, 6, 7].map(|i| t[i].start);
+        assert_eq!(starts, [day(0, 1, 2), day(0, 12, 31), day(1, 1, 2), day(0, 6, 2)]);
+    }
+
+    /// gantt_test.go TestReviewR3 — 설정 줄은 작업의 앞뒤 어디에 있어도 같은 끝과 같은 그림을 낸다.
+    #[test]
+    fn settings_anywhere() {
+        const A: &str = "a :2026-01-05, 5d\n";
+        const CHAIN: &str = "a :a1, 2026-01-01, 2d\nb :b1, after a1, 3d\n";
+        let times = |body: &str| tasks(body).iter().map(|t| (t.start, t.end)).collect::<Vec<_>>();
+        let svg = |body: &str| render(format!("gantt\n{body}").as_bytes()).unwrap().svg;
+        for (front, back, at, want) in [
+            (format!("excludes friday\n{A}"), format!("{A}excludes friday"), 1, day(2026, 1, 11)),
+            (
+                "inclusiveEndDates\na :2026-01-05, 2026-01-10".into(),
+                "a :2026-01-05, 2026-01-10\ninclusiveEndDates".into(),
+                1,
+                day(2026, 1, 11),
+            ),
+            (
+                format!("excludes tuesday\nexcludes friday\n{A}b :3d\nc :3d"),
+                format!("{A}excludes tuesday\nb :3d\nexcludes friday\nc :3d"),
+                1,
+                day(2026, 1, 12),
+            ),
+            (
+                "dateFormat YYYY/MM/DD\na :2026/01/05, 5d".into(),
+                "a :2026/01/05, 5d\ndateFormat YYYY/MM/DD".into(),
+                1,
+                day(2026, 1, 10),
+            ),
+            // b 의 시작은 밀린 a 의 끝이다
+            (
+                format!("dateFormat YYYY-MM-DD\nexcludes weekends\n{CHAIN}"),
+                format!("{CHAIN}excludes weekends\ndateFormat YYYY-MM-DD"),
+                2,
+                day(2026, 1, 5),
+            ),
+        ] {
+            let got = times(&back);
+            assert_eq!(if at == 1 { got[0].1 } else { got[1].0 }, want, "{back}");
+            assert_eq!(times(&front), got, "{back}");
+            assert_eq!(svg(&front), svg(&back), "{back}");
+        }
+    }
+
     /// policy_test.go TestGateCoversAllText
     #[test]
     fn gate_covers_text() {

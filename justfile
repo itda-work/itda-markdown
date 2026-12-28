@@ -30,7 +30,7 @@ samples commit="":
 
 # Go 판이나 표본이 바뀐 뒤 나머지 정답을 모두 다시 만든다(함께 돌린다)
 [parallel]
-answers: goldmark-samples edges judge codes charts rs-lexers spot-samples
+answers: goldmark-samples edges judge corpus codes charts rs-lexers spot-samples
 
 # 표본의 입력으로 지금 Go 판을 다시 불러 견준다
 samples-check:
@@ -61,6 +61,10 @@ rs-test: node-check
     ITDA_MARKDOWN_STRICT=1 cargo test
     @if command -v pandoc >/dev/null; then cargo test -p mdoc --lib -- --ignored inline_math_like_pandoc; else echo "건너뜀: pandoc 이 없어 inline_math_like_pandoc 을 돌리지 않음"; fi
 
+# 무작위 글로 보는 성질 시험을 릴리스 빌드로. 개발 빌드에서 수를 줄인 것(crates/mdoc/src/nesting_test.rs)을 Go 시험과 같은 수로 본다
+rs-props:
+    cargo test --locked --release -p mdoc --lib -- nesting_test textprop_test linkify footnote_combos
+
 # 문법 단일본 다시 만들기의 Rust 판(crates/syntaxgen). just syntax 와 같은 파일을 쓴다
 rs-syntax:
     cargo run --locked -q -p syntaxgen
@@ -82,9 +86,14 @@ rs-wasm-go seed n: node-check wasm rs-wasm
 edges:
     go run ./porting/edgegen make
 
-# 그림 읽개의 정답(porting/judge)을 다시 만든다 — 판정기 시험(TestJudgeBoundaryProperties)이 지어낸 원문과 그 답(porting/judge/README.md)
-judge:
+# 그림 읽개의 정답(porting/judge)을 다시 만든다 — 판정기 시험(TestJudgeBoundaryProperties)이 지어낸 원문, 읽개만 부르는 시험의 원문
+# (porting/edges 에서 읽는다)과 그 답(porting/judge/README.md)
+judge: edges
     ITDA_JUDGE_ANSWERS=make go test ./diagram/er ./diagram/state ./diagram/classdiag ./diagram/sequence -run '^TestJudgeBoundaryProperties$' -count=1
+
+# 무작위 흐름도 300개의 원문과 그린 결과의 지문(porting/corpus)을 다시 만든다(porting/corpus/README.md)
+corpus:
+    ITDA_CORPUS=make go test ./diagram/flowchart -run '^TestCorpusAnswers$' -count=1
 
 # 고르지 않은 원문까지 모두 두 판의 읽개로 견준다. dir 은 저장소 밖의 있는 폴더(절대 경로)
 judge-all dir:
@@ -115,6 +124,12 @@ meta-fuzz seed n dir:
 mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
+
+# Go 시험이 넣은 입력을 하나도 고르지 않고 모두 두 판으로 견준다 — 문서(Render·Parse·TableAt), 자리 찾기, 그림 일곱 종류의 Render.
+# 표본(porting/samples)은 시험마다 수와 크기를 제한하지만 여기서는 풀고, 큰 입력도 거둔다. 커밋한 상태에서 돌린다. dir 은 저장소 밖의 폴더
+go-all dir:
+    go run ./porting/samplegen make -commit HEAD -max 1000000 -bytes 4000000000 -args 4194304 -out "{{dir}}"
+    MDOC_SAMPLES_DIR="{{dir}}" DIAGRAM_SAMPLES_DIR="{{dir}}" cargo test --locked --release --no-fail-fast -p mdoc -p diagram --lib --test samples -- --ignored --nocapture samples_in_dir matches_go_in_dir
 
 # 테마·폴더 기본값·회사 테마·View JSON 의 입력 n 묶음을 지어내 Go 와 Rust 의 page 를 견준다. dir 은 저장소 밖의 있는 폴더.
 # -d=fmahash=n 은 곱셈·덧셈을 합치지 않게 한다(porting/samplegen/fma.go). 그 값이 빌드에 내는 기록은 실패했을 때만 보인다

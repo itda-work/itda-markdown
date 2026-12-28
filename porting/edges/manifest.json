@@ -22,14 +22,14 @@
     {
       "fn": "diagram/classdiag.Render",
       "file": "diagram-classdiag.Render.jsonl",
-      "samples": 8,
-      "bytes": 7283
+      "samples": 37,
+      "bytes": 44266
     },
     {
       "fn": "diagram/er.Render",
       "file": "diagram-er.Render.jsonl",
-      "samples": 10,
-      "bytes": 10000
+      "samples": 36,
+      "bytes": 34206
     },
     {
       "fn": "diagram/flowchart.Render",
@@ -40,26 +40,26 @@
     {
       "fn": "diagram/gantt.Render",
       "file": "diagram-gantt.Render.jsonl",
-      "samples": 4,
-      "bytes": 5448
+      "samples": 22,
+      "bytes": 35889
     },
     {
       "fn": "diagram/sequence.Render",
       "file": "diagram-sequence.Render.jsonl",
-      "samples": 16,
-      "bytes": 25453
+      "samples": 41,
+      "bytes": 57902
     },
     {
       "fn": "diagram/state.Render",
       "file": "diagram-state.Render.jsonl",
-      "samples": 10,
-      "bytes": 9697
+      "samples": 26,
+      "bytes": 26111
     },
     {
       "fn": "diagram/timeline.Render",
       "file": "diagram-timeline.Render.jsonl",
-      "samples": 8,
-      "bytes": 10815
+      "samples": 14,
+      "bytes": 18239
     },
     {
       "fn": "mdoc.MetaValues",

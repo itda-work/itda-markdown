@@ -172,4 +172,29 @@ mod tests {
         c.put("big", 4, 11);
         assert_eq!((c.get(&"big"), c.bytes), (None, 2));
     }
+
+    /// 결과 기억이 있든 비었든 같은 결과를 내고, 기억에서 꺼낸 그림의 경고도 다시 낸다(Go 의 `TestDiagramTextAndCache`).
+    #[test]
+    fn same_with_or_without_cache() {
+        let draw = |src: &str| {
+            let r = crate::render(format!("```mermaid\n{src}\n```").as_bytes(), &Default::default()).unwrap();
+            (String::from_utf8(r.html).unwrap(), r.warnings)
+        };
+        let src = "flowchart TD\n  A[\"매출 & 비용 <합계>\"] -->|\"승인 '예'\"| B{검토}\n  subgraph 본사 영업팀\n    B\n  end";
+        let first = draw(src).0;
+        for s in ["매출 &amp; 비용 &lt;합계&gt;", "승인 &#39;예&#39;", ">검토<", ">본사 영업팀<"] {
+            assert!(first.contains(s), "{s} 가 없음\n{first}");
+        }
+        *DIAGRAM_CACHE.lock().unwrap() = Lru::new(512, 16 << 20);
+        assert_eq!([draw(src).0, draw(src).0], [&*first, &*first]);
+
+        for _ in 0..2 {
+            let warnings = draw("graph TD\nA-->B\nstyle A fill:red").1;
+            assert_eq!(warnings.iter().map(|w| w.line).collect::<Vec<_>>(), [4]);
+        }
+        // 그리지 못하던 그림을 고치면 그린다
+        assert!(!draw("graph TD\nA --o B").0.contains("<svg"));
+        let (html, warnings) = draw("graph TD\nA --> B");
+        assert!(html.contains("<svg") && warnings.is_empty(), "{html}\n{warnings:?}");
+    }
 }

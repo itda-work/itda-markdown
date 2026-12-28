@@ -208,6 +208,15 @@ fn judge_answers_in_dir() {
     crate::judge::check_all("state", read);
 }
 
+/// state_test.go TestDeterminism
+#[test]
+fn deterministic() {
+    let mut rng = Rng(410);
+    let srcs: Vec<_> = (0..60).map(|_| (1 + rng.below(16), rng.below(26))).collect();
+    let srcs: Vec<_> = srcs.into_iter().map(|(n, m)| random_chart(&mut rng, n, m)).collect();
+    crate::testkit::draws_same(render, &srcs, 1);
+}
+
 #[test]
 fn layout_properties() {
     let mut rng = Rng(4093);

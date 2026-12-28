@@ -127,6 +127,7 @@ func build(root string) (map[string][]byte, error) {
 	if err := addWraps(s); err != nil {
 		return nil, err
 	}
+	addReads(s)
 	if err := addClusters(s, root); err != nil {
 		return nil, err
 	}

@@ -160,7 +160,7 @@ fn result(r: &RenderResult) -> Value {
 }
 
 /// 표본을 스레드 넷으로 나눠 모두 견준다.
-fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
+pub(crate) fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
     let next = AtomicUsize::new(0);
     let run = || {
         let mut bad = Vec::new();

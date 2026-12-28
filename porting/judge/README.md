@@ -18,4 +18,5 @@ Go 시험이 만들고, 손으로 고치지 않는다.
 | `caption`·`issues` | 받은 원문의 캡션과 경고 |
 
 좌표는 없다. 고르는 규칙은 `diagram/policytest/judge.go` 의 `features` 다 — 받은 원문·거부한 원문마다 엔티티, 낱말, 이웃한 기호 둘, 한글 밖의 글자, 오류 문구의
-꼴이 새로 나오면 몇 개까지 고른다.
+꼴이 새로 나오면 몇 개까지 고른다. 그리지 않고 읽기만 하는 시험(`TestParseStatements` 등)의 원문은 고르지 않고 모두 싣는다 — 경계 표본
+(`porting/edges`)의 `edge:read:` 줄에서 읽는다(`AddReads`).

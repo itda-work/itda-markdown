@@ -1427,3 +1427,19 @@
 {"src":"stateDiagram\naccDescr {\n#0000065;\n}\nKick\n\nA\n[*]  -- 검토 \t:#161;\nA %%{init: {}}%%\nstate Pay1 {\n  검토::x#59;y\n  Note\t-> \t접수;#917632;\n  접수 \t->  [*]\n} x\nſtate\t--> ſtate\n","line":8,"msg":"전이는 --> 만 그린다([*]  -- 검토 \t:ﬂ°°161¶ß)"}
 {"src":"stateDiagram-v2\nstate 완료\t{\n  접수:{\n  Đơn \t--> 배송\n}\nstate C {\n  검토\t--> \ta\"b\na:b --> 보류\nroot_start \t: 비율 50\nA\t:\tPay #quot;ok#quot;\nC : \t#57343;\nstate 검토  {\n  [*]:::x --> [*]\n  \n}\nHIDE EMPTY DESCRIPTION\n","line":3,"msg":"상태 설명에 “{” 를 쓰지 못 함 — 원본은 라벨을 마크다운·HTML 로 그리거나 주석·기호로 읽는다(글자는 엔티티 #35; 꼴로)"}
 {"src":"stateDiagram-v2\nstate C <<fo​rk>>\n","line":2,"msg":"ASCII 밖 공백·서식 문자(U+200B)가 있음 — 이 판은 그 줄을 그리지 않는다(일반 빈칸으로 바꿔 쓴다)"}
+{"src":"stateDiagram\nA","value":"dir=0 A | |"}
+{"src":"stateDiagram-v2\nA","value":"dir=0 A | |"}
+{"src":"stateDiagram-v2\n  A : 첫째  \nA : 둘째\nA: 셋째","value":"dir=0 A[첫째/둘째/셋째] | |"}
+{"src":"stateDiagram-v2\nstate \"보이는 이름\" as A\nA : 덧붙임","value":"dir=0 A[보이는 이름/덧붙임] | |"}
+{"src":"stateDiagram-v2\n[*] --> A\nA --> B : 다음\nB --> [*]\n[*] --> B","value":"dir=0 root_start(start) A B root_end(end) | root_start>A A>B\"다음\" B>root_end root_start>B |"}
+{"src":"stateDiagram-v2\nA-->B\nA-->A\nA --> B:x\n[*]-->[*]","value":"dir=0 A B root_start(start) root_end(end) | A>B A>A A>B\"x\" root_start>root_end |"}
+{"src":"stateDiagram-v2\nstate 갈래 <<fork>>\nstate 합류 <<JOIN>>\nstate 고름 <<choice>>\n갈래 --> 합류","value":"dir=0 갈래(막대) 합류(막대) 고름(choice) | 갈래>합류 |"}
+{"src":"stateDiagram-v2\ndirection LR\nA\ndirection bt","value":"dir=1 A | |"}
+{"src":"stateDiagram-v2\n접수 --> 포장\nstate 배송 {\n  [*] --> 포장\n  포장 --> 출고\n  출고 --> [*]\n}\n출고 --> 완료","value":"dir=0 접수 포장@배송 배송_start(start)@배송 출고@배송 배송_end(end)@배송 완료 | 접수>포장 배송_start>포장 포장>출고 출고>배송_end 출고>완료 | 배송\"배송\""}
+{"src":"stateDiagram-v2\nstate \"배송 단계\" as 배송 {\n  가\n}\nstate 나머지 {\nB\n}","value":"dir=0 가@배송 B@나머지 | | 배송\"배송 단계\" 나머지\"나머지\""}
+{"src":"stateDiagram-v2\nA:::강조 --> B:::x : 라벨\nC:::y\nD:::z : 설명","value":"dir=0 A B C D[설명] | A>B\"라벨\" |","issues":[{"Line":2,"Msg":"class·::: 지정은 쓰지 않음 — 색·선은 테마가 정한다"}]}
+{"src":"stateDiagram-v2\nA : 비율 #35; 와 #quot;\nA --> B : a : b","value":"dir=0 A[비율 # 와 \"] B | A>B\"a : b\" |"}
+{"src":"stateDiagram-v2\naccTitle: 제목 ; # 끝\naccDescr {\n 첫 줄\n %% 메모\n 둘째 }\nA","value":"dir=0 A | | | acc=제목 ; # 끝/첫 줄\n둘째"}
+{"src":"---\ntitle: 캡션\n---\nstateDiagram-v2\n%% 주석\n%%\nA\n  %%  ","value":"dir=0 A | |","caption":"캡션"}
+{"src":"stateDiagram-v2\nstate 묶음 {\n%%\nA\n}","value":"dir=0 A@묶음 | | 묶음\"묶음\""}
+{"src":"stateDiagram-v2\nA : #lt;#gt;#amp;#apos;#num;#semi; #169; #8364;\naccTitle: 기호 #169;","value":"dir=0 A[<>&'#; © €] | | | acc=기호 ©/"}

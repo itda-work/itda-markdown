@@ -7,9 +7,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use port_samples::{Value, bytes, check, from_bytes, json, load};
+use port_samples::{Sample, Value, bytes, check, from_bytes, json, load};
 
 use crate::mdoc::normalize;
+use crate::samples::check_all;
 use crate::{
     InsertSpot, Table, chart_values, escape_cell, insert_fits_at, insert_spot_at, insert_text, note_slot_at, notes_at,
     replace_fits_at, tab_block_at, tab_paste_spot, tab_table, top_block_at,
@@ -55,9 +56,29 @@ fn spot(s: InsertSpot) -> Value {
     }
 }
 
+type Call = fn(&Sample) -> Value;
+
 #[test]
 fn matches_samples() {
-    let arg = |s: &port_samples::Sample, i: usize| bytes(&s.args[i]);
+    each_call(|func, call| check(func, call));
+}
+
+/// 저장소 밖 폴더의 표본(상한을 푼 `samplegen make -out`)과 견준다. `just go-all` 이 Go 쪽 정답을 만들고 부른다.
+#[test]
+#[ignore = "MDOC_SAMPLES_DIR 가 필요"]
+fn matches_go_in_dir() {
+    let dir = PathBuf::from(std::env::var("MDOC_SAMPLES_DIR").expect("MDOC_SAMPLES_DIR"));
+    each_call(|func, call| {
+        let lines = std::fs::read_to_string(dir.join(format!("{func}.jsonl"))).unwrap();
+        check_all(func, &lines.lines().map(port_samples::parse_line).collect::<Vec<_>>(), call);
+    });
+}
+
+/// 자리 찾기 함수마다 이름과, 표본의 인자로 불러 표본의 꼴로 적는 것을 `check` 에 넘긴다.
+fn each_call(check: impl Fn(&str, Call)) {
+    fn arg(s: &Sample, i: usize) -> Vec<u8> {
+        bytes(&s.args[i])
+    }
     check("mdoc.EscapeCell", |s| {
         let (out, brs, dropped) = escape_cell(&arg(s, 0));
         json!([out, brs, dropped])

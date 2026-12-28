@@ -1497,3 +1497,32 @@
 {"src":"classDiagram-v2\ndirection lr\nʰa~K,V~  ..*  stylex�y\n<<abstract>>notes\nclass Đơn {\n}\naccDescr { 앞  \n뒤\t}\nclass  ǅx<<service>>\n","line":2,"msg":"direction 낱말이 든 줄은 `direction TB`·`BT`·`LR`·`RL` 한 줄로만 쓴다 — 원본은 이 낱말이 든 줄을 통째로 방향 문장으로 읽는다(direction lr)"}
 {"src":"---\ntitle: 주문 모델\nconfig:\n  theme: dark\n---\nclassDiagram\nNote~int~\to..o ǅx :\t#110;one\n","value":"dir=0 Note<int>{|} ǅx{|} | Note>ǅx:aggregation:aggregation:..\"none\"","caption":"주문 모델","issues":[{"Line":3,"Msg":"frontmatter 의 설정(config)은 쓰지 않음 — 색·글꼴은 테마가 정한다"}]}
 {"src":"classDiagram\nClickero--> \"- 1\" o1\n주문항목~K, V~ *--< \"1\"Đơn\n고객 |>--* A\n결제수단 --<|  Clicker  :  #8364;\n","value":"dir=0 Clickero{|} o1{|} 주문항목<K, V>{|} Đơn{|} 고객{|} A{|} 결제수단{|} Clicker{|} | Clickero>o1:none:dependency:--[,- 1] 주문항목>Đơn:composition:dependency:--[,1] 고객>A:extension:composition:-- 결제수단>Clicker:none:extension:--\"€\""}
+{"src":"classDiagram\nA <|-- B","value":"dir=0 A{|} B{|} | A>B:extension:none:--"}
+{"src":"classDiagram\nA --|> B","value":"dir=0 A{|} B{|} | A>B:none:extension:--"}
+{"src":"classDiagram\nA *-- B\nC o-- D\nE <.. F\nG ..> H","value":"dir=0 A{|} B{|} C{|} D{|} E{|} F{|} G{|} H{|} | A>B:composition:none:-- C>D:aggregation:none:-- E>F:dependency:none:.. G>H:none:dependency:.."}
+{"src":"classDiagram\nA <|--|> B\nA *--o B\nA <--> B","value":"dir=0 A{|} B{|} | A>B:extension:extension:-- A>B:composition:aggregation:-- A>B:dependency:dependency:--"}
+{"src":"classDiagram\nA -- B : 잇는다\nA .. B","value":"dir=0 A{|} B{|} | A>B:none:none:--\"잇는다\" A>B:none:none:.."}
+{"src":"classDiagram\n고객 \"1\" --> \"*\" 주문 : 주문한다","value":"dir=0 고객{|} 주문{|} | 고객>주문:none:dependency:--\"주문한다\"[1,*]"}
+{"src":"classDiagram\nA \"0..1\" -- B\nA -- \" 1..* \" B","value":"dir=0 A{|} B{|} | A>B:none:none:--[0..1,] A>B:none:none:--[,1..*]"}
+{"src":"classDiagram\nAo--B\nA o--B\nA --o B","value":"dir=0 Ao{|} B{|} A{|} | Ao>B:none:none:-- A>B:aggregation:none:-- A>B:none:aggregation:--"}
+{"src":"classDiagram\nA --> A : 자기","value":"dir=0 A{|} | A>A:none:dependency:--\"자기\""}
+{"src":"classDiagram\nclass 고객","value":"dir=0 고객{|}"}
+{"src":"classDiagram\nclass 고객 {\n  +이름 String\n  -전화$\n  +주문하기(상품) 주문\n  +합계()* \n}","value":"dir=0 고객{.0:+이름 String;.1:-전화|.0:+주문하기(상품) : 주문;.2:+합계()}"}
+{"src":"classDiagram\nclass A {}\nclass B { }\nclass C { +x }","value":"dir=0 A{|} B{|} C{.0:+x|}"}
+{"src":"classDiagram\nclass A2\n<<abstract>> A2\nclass B <<service>>\nclass C {\n<<interface>>\n+f()\n}","value":"dir=0 A2«abstract»{|} B«service»{|} C«interface»{|.0:+f()}"}
+{"src":"classDiagram\nA : +a\nA : -b\nA : #c\nA : ~d\nA : e$\nA : f*\nA : + g","value":"dir=0 A{.0:+a;.0:-b;.0:#c;.0:~d;.1:e;.2:f;.0:+ g|}"}
+{"src":"classDiagram\nA : f() int\nA : g(a, b) List$\nA : h()$\nA : + i( x )","value":"dir=0 A{|.0:f() : int;.1:g(a, b) : List;.1:h();.0:+ i(x)}"}
+{"src":"classDiagram\nA : 값 = 1\nA : 경로/이름\nA : #35;태그\nA : x#59;y","value":"dir=0 A{.0:값 = 1;.0:경로/이름;.0:#태그;.0:x;y|}"}
+{"src":"classDiagram\ndirection LR\nclass A\ndirection  RL","value":"dir=3 A{|}"}
+{"src":"classDiagram\naccTitle: 제목\naccDescr {\n  둘째\n}\nclass A","value":"dir=0 A{|} | acc=제목/둘째"}
+{"src":"classDiagram\nclass 목록~T~\n목록~T~ <|-- 구현\n목록 : +크기() int","value":"dir=0 목록<T>{|.0:+크기() : int} 구현{|} | 목록>구현:extension:none:--"}
+{"src":"classDiagram\nclass A\nA~T~ --> B~U~\nclass B~V~\nB~W~ : +x","value":"dir=0 A{|} B<U>{.0:+x|} | A>B:none:dependency:--"}
+{"src":"classDiagram\nA~T~ \"1\" --> \"*\" B~K, V~ : 담는다\nA~X~ .. B","value":"dir=0 A<T>{|} B<K, V>{|} | A>B:none:dependency:--\"담는다\"[1,*] A>B:none:none:.."}
+{"src":"classDiagram\nA~T~o--B\nA~T~--o B1","value":"dir=0 A<T>{|} B{|} B1{|} | A>B:aggregation:none:-- A>B1:none:aggregation:--"}
+{"src":"classDiagram\nclass Map~K,V~ {\n+목록 List~int~\n+찾기(키 List~K~) Map~K, V~\n}","value":"dir=0 Map<K,V>{.0:+목록 List<int>|.0:+찾기(키 List<K>) : Map<K, V>}"}
+{"src":"classDiagram\nclass A~T~ <<interface>>\nclass B~가나_다~:::hot\nclass C~T1, T2~ { +x }\n<<service>> B~Z~","value":"dir=0 A<T>«interface»{|} B<가나_다>«service»{|} C<T1, T2>{.0:+x|}","issues":[{"Line":3,"Msg":"cssClass·::: 지정은 쓰지 않음 — 색·선은 테마가 정한다"}]}
+{"src":"classDiagram\nclass 고객~linker~\nclass 상품~notes, hrefs~","value":"dir=0 고객<linker>{|} 상품<notes, hrefs>{|}"}
+{"src":"classDiagram\nA : ~목록 List~int~\nA : 행렬 Array~Array~int~~$\nA : +f(a List~T~, b Map~K, V~) Map~K, V~*\nA : ~g~T~(x) T","value":"dir=0 A{.0:~목록 List<int>;.1:행렬 Array<Array<int>>|.2:+f(a List<T>, b Map<K, V>) : Map<K, V>;.0:~g<T>(x) : T}"}
+{"src":"classDiagram\nA : 값 List~#35;~\nA : #35;~T~ x","value":"dir=0 A{.0:값 List<#>;.0:#<T> x|}"}
+{"src":"classDiagram-v2\nclass A","value":"dir=0 A{|}"}
+{"src":"classDiagram\nclass A {\n  %% 메모\n  +x\n}","value":"dir=0 A{.0:+x|}"}

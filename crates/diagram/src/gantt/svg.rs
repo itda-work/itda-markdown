@@ -278,3 +278,20 @@ fn choose_ticks(c: &Chart, lo: Time, hi: Time, axis: &Axis) -> Result<(Vec<Time>
     }
     Err(Error::new(c.axis_line, "축 라벨이 겹쳐 그리지 않음 — axisFormat 을 줄인다"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// gantt_test.go TestReviewR2 — axisFormat 줄이 없는 그림에서 사다리 끝까지 라벨이 겹치면 머리 줄의 오류다. 겹침은 축의 라벨만 길게
+    /// 바꿔서 낸다.
+    #[test]
+    fn overlapping_labels_name_the_head_line() {
+        let (c, _) = super::super::parse::parse("%% 메모\ngantt\na :1900-01-01, 100y".as_bytes()).unwrap();
+        let (lo, hi) = c.range();
+        let format = AxisFormat::new(&format!("{} %Y", "가".repeat(190))).unwrap();
+        let axis = Axis { lo, span: hi.since(lo), x0: 0.0, format: &format };
+        let e = choose_ticks(&c, lo, hi, &axis).err().unwrap();
+        assert!(e.line == 2 && e.msg.contains("축 라벨이 겹쳐"), "{e}");
+    }
+}
