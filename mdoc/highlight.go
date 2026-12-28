@@ -31,6 +31,9 @@ var highlightLexers = func() *chroma.LexerRegistry {
 	reg := chroma.NewLexerRegistry()
 	for _, lx := range lexers.GlobalLexerRegistry.Lexers {
 		if !slices.Contains(highlightOff, lx.Config().Name) {
+			if lx.Config().Name == "HTTP" {
+				lx = httpBodyLexer{lx}
+			}
 			reg.Register(lx)
 		} else {
 			for _, name := range append([]string{lx.Config().Name}, lx.Config().Aliases...) {
@@ -44,6 +47,27 @@ var highlightLexers = func() *chroma.LexerRegistry {
 
 // highlightOffNames 는 highlightOff 렉서의 이름·별칭(소문자)이다. 판서가 이 이름을 받으면 다른 언어로 추정하지 않는다(wbLexer).
 var highlightOffNames = map[string]bool{}
+
+// httpBodyLexer 는 chroma 의 HTTP 렉서를 감싸 본문을 잃지 않게 한다. chroma v2.23.1 의 HTTP 렉서(lexers/http.go)는
+// Content-Type 의 렉서로 본문을 넘길 때 EOF 를 한 번 내고 그다음 부름부터 본문 토큰을 낸다 — 받는 쪽은 첫 EOF 에서 멈춘다.
+// 그래서 첫 EOF 는 건너뛰고 한 번 더 부른다. 넘긴 본문이 없으면 다시 EOF 다.
+type httpBodyLexer struct{ chroma.Lexer }
+
+func (l httpBodyLexer) Tokenise(options *chroma.TokeniseOptions, text string) (chroma.Iterator, error) {
+	next, err := l.Lexer.Tokenise(options, text)
+	if err != nil {
+		return nil, err
+	}
+	skipped := false
+	return func() chroma.Token {
+		t := next()
+		if t == chroma.EOF && !skipped {
+			skipped = true
+			t = next()
+		}
+		return t
+	}, nil
+}
 
 // highlightTokens 는 text 를 렉서 lx 로 나눈다. 렉서가 panic 하거나 제자리걸음을 하면 false 다 — 부르는 쪽은 색 없이 그린다.
 //
