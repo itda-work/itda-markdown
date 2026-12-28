@@ -75,6 +75,11 @@ goldmark-fuzz seed n dir:
     go run ./porting/goldmarkgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     GOLDMARK_FUZZ_DIR="{{dir}}" cargo test --release -p goldmark --test samples -- --ignored --nocapture
 
+# 머리말·폴더 기본값·YAML 을 지어낸 글 n 묶음과 소수 20n 개로 Go 와 Rust 를 견준다. dir 은 저장소 밖의 있는 폴더
+meta-fuzz seed n dir:
+    go run ./porting/edgegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    META_FUZZ_DIR="{{dir}}" cargo test --release -p yaml -p mdoc -p diagram matches_go_on_fuzz -- --ignored --nocapture
+
 # 고친 글 n 개를 만들어 Go 와 Rust 의 mdoc 을 견준다. dir 은 저장소 밖의 폴더
 mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"

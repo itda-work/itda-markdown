@@ -1,5 +1,6 @@
 //! `porting/samples`·`porting/edges` 의 표본과 견준다.
 
+use diagram::float::{format_f, format_g};
 use diagram::layered::{self, Dir, Pt, Rect};
 use diagram::*;
 use port_samples::{Sample, Value, check, diff, float, json, load, text};
@@ -101,6 +102,40 @@ fn common() {
     check("diagram.XMLProblem", |s| json!([xml_problem(&arg(s, 0), &arg(s, 1)).unwrap_or_default()]));
 }
 
+/// 소수를 적은 글 — 가장 짧은 꼴 둘과, 정한 자릿수(`porting/edgegen/float.go` 의 `floatPrecs`)의 것.
+fn floats(s: &Sample) -> Value {
+    let f = float(&s.args[0]);
+    let mut out = vec![format_f(f), format_g(f)];
+    // 무한대를 적는 글은 Rust 와 달라 부르는 쪽이 가린다
+    out.extend([0, 1, 2, 3, 4, 5, 6].map(|p| if f.is_infinite() { format_f(f) } else { format!("{f:.p$}") }));
+    json!(out)
+}
+
+#[test]
+fn float_samples() {
+    check("strconv.FormatFloat", floats);
+}
+
+/// 지어낸 소수 견주기. `just meta-fuzz` 가 Go 쪽 정답을 만들고 부른다.
+#[test]
+#[ignore = "META_FUZZ_DIR 가 필요"]
+fn matches_go_on_fuzz() {
+    let dir = std::path::PathBuf::from(std::env::var("META_FUZZ_DIR").expect("META_FUZZ_DIR"));
+    let (mut total, mut ties, mut bad) = (0, 0, Vec::new());
+    for line in std::fs::read_to_string(dir.join("strconv.FormatFloat.jsonl")).unwrap().lines() {
+        let mut v: Value = line.parse().unwrap();
+        let args = v["args"].as_array().unwrap().clone();
+        let s = Sample { id: String::new(), from: Vec::new(), args, calls: Value::Null, out: v["out"].take() };
+        total += 1;
+        ties += usize::from(s.out[0] != json!(float(&s.args[0]).to_string()));
+        if let Some(d) = diff(&s.out, &floats(&s)) {
+            bad.push(format!("{}\n  {d}", s.args[0]));
+        }
+    }
+    println!("strconv.FormatFloat: {total}개 견줌, {}개 다름(Rust 의 `{{}}` 와 답이 다른 수 {ties}개)", bad.len());
+    assert!(bad.is_empty(), "{}", bad[..bad.len().min(10)].join("\n"));
+}
+
 #[test]
 fn frontmatter() {
     check("diagram.ParseFrontmatter", |s| match parse_frontmatter(&arg(s, 0)) {
@@ -127,8 +162,9 @@ fn yaml_messages() {
         // 문구 없이 실패했을 때의 말이다(Go 의 `fail` 과 같다). 읽개·훑개·파서는 모두 문구를 적고 실패한다.
         "unknown problem parsing YAML content",
     ];
-    let source = include_str!("../src/yaml.rs");
-    // `…_error(` 가운데 정의 넷과, 받은 문구를 넘기는 collection_error 안의 하나는 문구가 없다
+    let source = include_str!("../../yaml/src/lib.rs");
+    // `…_error(` 가운데 정의 넷과, 받은 문구를 넘기는 collection_error 안의 하나·decode_char 를 부른 자리 하나는 문구가 없다.
+    // decode_char 의 문구(UTF-16 과 잘못된 UTF-8)는 그림에서는 닿지 않는다 — `crates/yaml/tests/samples.rs` 의 reader_messages 가 센다
     let calls: Vec<&str> = source.split("_error(").skip(1).collect();
     let mut messages: Vec<&str> = calls
         .iter()
@@ -137,7 +173,7 @@ fn yaml_messages() {
             call.split('"').nth(1)
         })
         .collect();
-    assert_eq!(messages.len() + 5, calls.len(), "문구를 뽑지 못한 _error( 가 있음");
+    assert_eq!(messages.len() + 6, calls.len(), "문구를 뽑지 못한 _error( 가 있음");
     messages.sort_unstable();
     messages.dedup();
     assert!(messages.len() >= 40, "문구가 {}개뿐", messages.len());

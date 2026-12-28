@@ -21,9 +21,9 @@ use crate::highlight::{
     highlight_lexers, highlight_tokens,
 };
 use crate::imagebox::{BoxAt, figure_image};
-use crate::later::Meta;
 use crate::math::{math_div, raw_lines};
 use crate::mdoc::{LineIndex, WARN_BAD_ATTRIBUTE, WARN_CODE_SRC_IGNORED, WARN_DIAGRAM};
+use crate::meta::Meta;
 use crate::nodes::{
     ALERT, ALERT_HEADING, Alert, CONTAINER, FIGURE, FIGURE_CAPTION, Figure, MARK, MATH_BLOCK, MATH_INLINE, PAGE_BREAK, PAUSE,
     TABLE_CAPTION, TOC_NAV, TODOS_NAV, alert_heading, container,

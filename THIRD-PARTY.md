@@ -78,8 +78,9 @@
 |---|---|---|---|
 | `github.com/mattn/go-runewidth` v0.0.19 의 너비 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2016 Yasuhiro Matsumoto. 데이터는 Unicode License v3 | `licenses/go-runewidth/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
 | `github.com/clipperhouse/uax29/v2` v2.6.0 의 글자 묶음 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2020 Matt Sherman. 데이터는 Unicode License v3 | `licenses/uax29/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
-| `gopkg.in/yaml.v3` v3.0.1 의 `readerc.go`·`scannerc.go`·`parserc.go`·`yamlh.go`·`yamlprivateh.go`·`apic.go` | `crates/diagram/src/yaml.rs` | MIT — Copyright (c) 2006-2010 Kirill Simonov, Copyright (c) 2006-2011 Kirill Simonov | `licenses/yaml.v3/LICENSE` |
-| `gopkg.in/yaml.v3` v3.0.1 의 `decode.go`·`resolve.go`(노드 만들기) | `crates/diagram/src/yaml.rs` | Apache-2.0 — Copyright (c) 2011-2019 Canonical Ltd. 고쳐서 옮김 | `licenses/yaml.v3/` 의 `LICENSE`·`NOTICE`·`LICENSE-APACHE-2.0.txt` |
+| `gopkg.in/yaml.v3` v3.0.1 의 `readerc.go`·`scannerc.go`·`parserc.go`·`yamlh.go`·`yamlprivateh.go`·`apic.go`·`emitterc.go` | `crates/yaml/src/`(`lib.rs`·`emit.rs`) | MIT — Copyright (c) 2006-2010 Kirill Simonov, Copyright (c) 2006-2011 Kirill Simonov | `licenses/yaml.v3/LICENSE` |
+| `gopkg.in/yaml.v3` v3.0.1 의 `decode.go`·`resolve.go`·`encode.go`(노드 만들기, 태그 풀이, 노드 쓰기) | `crates/yaml/src/` | Apache-2.0 — Copyright (c) 2011-2019 Canonical Ltd. 고쳐서 옮김 | `licenses/yaml.v3/` 의 `LICENSE`·`NOTICE`·`LICENSE-APACHE-2.0.txt` |
+| Go 1.27.4 표준 라이브러리 `strconv`·`time` 의 수·날짜 읽는 규칙 | `crates/yaml/src/resolve.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
 | goldmark v1.8.6 | `crates/goldmark/src/` | MIT — Copyright (c) 2019 Yusuke Inuzuka | `crates/goldmark/LICENSE-goldmark` |
 | 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License v3. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT | `crates/goldmark/LICENSE-Unicode`, `licenses/go/LICENSE`, `crates/goldmark/LICENSE-goldmark` |
 | Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 | `licenses/go/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |

@@ -23,12 +23,12 @@ use goldmark::util::escape_html;
 
 use crate::codetitle::{CodeInfo, parse_code_info};
 use crate::gotext::{cat, contains, count, replace_all, to_lower, trim_space};
-use crate::later::parse_frontmatter;
 use crate::mdoc::{
     Options, WARN_CODE_SRC_EOL, WARN_CODE_SRC_EXT, WARN_CODE_SRC_HIDDEN, WARN_CODE_SRC_IGNORED, WARN_CODE_SRC_LINK,
     WARN_CODE_SRC_MISSING, WARN_CODE_SRC_NOT_ALLOWED, WARN_CODE_SRC_NOT_UTF8, WARN_CODE_SRC_OUTSIDE, WARN_CODE_SRC_TOO_LARGE,
     WARN_CODE_SRC_UNCHECKED, WARN_CODE_SRC_UNCOMMITTED, normalize,
 };
+use crate::meta::parse_frontmatter;
 use crate::nesting::MAX_NESTING_DEPTH;
 use crate::render::{attr, data_attrs, fence_info};
 use crate::state::{Pass, State};

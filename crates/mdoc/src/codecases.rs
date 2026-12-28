@@ -22,8 +22,8 @@ use crate::codesrc::{
 use crate::codetitle::{guess_code_lang, parse_code_info};
 use crate::doc::Doc;
 use crate::gotext::trim_space;
-use crate::later::{Meta, split_frontmatter};
 use crate::mdoc::{Options, Warning, normalize};
+use crate::meta::{Meta, split_frontmatter};
 use crate::nesting::MAX_NESTING_DEPTH;
 use crate::render::EditorCodeToken;
 use crate::state::Pass;

@@ -2,6 +2,7 @@
 
 use std::borrow::Cow;
 
+use crate::float::format_f;
 use crate::reader::Head;
 use crate::{LINE_H, aria_refs};
 
@@ -168,11 +169,7 @@ pub fn xml_chars(s: &str) -> Cow<'_, str> {
 /// SVG 좌표·크기에 쓰는 숫자(소수 한 자리). 무한대는 Go 처럼 `+Inf`·`-Inf` 다.
 pub fn f1(v: f64) -> String {
     let v = (v * 10.0).round() / 10.0;
-    if v.is_infinite() {
-        return if v > 0.0 { "+Inf" } else { "-Inf" }.to_owned();
-    }
-    let v = if v == 0.0 { 0.0 } else { v }; // -0
-    v.to_string()
+    format_f(if v == 0.0 { 0.0 } else { v }) // -0
 }
 
 /// viewBox 단위(글자 14) → 화면 px.
