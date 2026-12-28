@@ -228,7 +228,7 @@ organization: 잇다
 
 ## 7. 알림·그림·표 캡션·목차·각주·정의 목록
 
-**알림**(GFM): `> [!NOTE]`·`[!TIP]`·`[!IMPORTANT]`·`[!WARNING]`·`[!CAUTION]` 다섯 가지와 할 일 `[!TODO]`·질문 `[!QUESTION]`(Obsidian 의 `[!todo]`·`[!question]` 과 같은 표시 — GitHub 은 몰라 글자 그대로의 인용으로 보인다). 표시는 첫 줄 맨 앞에 온다(대소문자 무시). 종류 이름(아래 표의 「제목」 칸)은 `lang` 을 따른다.
+**알림**(GitHub): `> [!NOTE]`·`[!TIP]`·`[!IMPORTANT]`·`[!WARNING]`·`[!CAUTION]` 다섯 가지와 할 일 `[!TODO]`·질문 `[!QUESTION]`(Obsidian 의 `[!todo]`·`[!question]` 과 같은 표시 — GitHub 은 몰라 글자 그대로의 인용으로 보인다). 표시는 첫 줄 맨 앞에 온다(대소문자 무시). 종류 이름(아래 표의 「제목」 칸)은 `lang` 을 따른다.
 
 | 표시 | 제목(한국어) | 제목(그 밖) | 쓰임 |
 |---|---|---|---|
@@ -576,5 +576,5 @@ $ kubectl logs tracker-5c8686c7b6-vcqvd
 - 색·글꼴·크기 지정(`style`·`<font>`) — 테마가 정한다
 - 표 칸 병합, 쪽 아래 각주, 식 번호(`\tag`·`\label`)
 - 인라인 디렉티브 `:이름[…]`·한 줄 `::이름`
-- mermaid 의 흐름도 말고 다른 그림 종류(시퀀스·간트 등)
+- mermaid 의 흐름도·간트 차트·타임라인·순서도·ER 다이어그램·상태도·클래스도 말고 다른 그림 종류(`pie`·`mindmap` 등)
 - 코드 줄 단계별 강조(Deckset 의 `[.code-highlight:]` 여러 개·Slidev 의 `{2|3-4|all}` — 발표에서 넘길 때마다 강조가 바뀜). 첫 단계만 보인다. 원문 주석 표식(`// highlight-next-line`)·MkDocs `hl_lines="…"` 도 받지 않는다

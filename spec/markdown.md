@@ -3,6 +3,7 @@
 Itda Markdown 으로 보고서·제안서·기안문·회의록·발표 자료를 쓰는 사람(과 그 문서를 대신 쓰는 Claude)을 위한 **입구**다.
 문법은 이 안내서와 주제별 안내서가 정본이다 — 차트 [charts.md](charts.md), 수식 [math.md](math.md),
 그림 [diagrams.md](diagrams.md), 발표 [slides.md](slides.md).
+CommonMark·GFM 과 다른 점, 구현이 지킬 것은 [profile.md](profile.md)에 있다.
 회사 테마 만들기는 [themes.md](themes.md)다. 문서를 그리는 앱(편집기·보기 꼴·단축키·PDF·명령줄)의 사용법은 그 앱의 안내서를 본다.
 
 <!-- syntax:index:begin -->
@@ -306,7 +307,7 @@ organization: 잇다
 
 ## 7. 알림·그림·표 캡션·목차·각주·정의 목록
 
-**알림**(GFM): `> [!NOTE]`·`[!TIP]`·`[!IMPORTANT]`·`[!WARNING]`·`[!CAUTION]` 다섯 가지와 할 일 `[!TODO]`·질문 `[!QUESTION]`(Obsidian 의 `[!todo]`·`[!question]` 과 같은 표시 — GitHub 은 몰라 글자 그대로의 인용으로 보인다). 표시는 첫 줄 맨 앞에 온다(대소문자 무시). 종류 이름(아래 표의 「제목」 칸)은 `lang` 을 따른다.
+**알림**(GitHub): `> [!NOTE]`·`[!TIP]`·`[!IMPORTANT]`·`[!WARNING]`·`[!CAUTION]` 다섯 가지와 할 일 `[!TODO]`·질문 `[!QUESTION]`(Obsidian 의 `[!todo]`·`[!question]` 과 같은 표시 — GitHub 은 몰라 글자 그대로의 인용으로 보인다). 표시는 첫 줄 맨 앞에 온다(대소문자 무시). 종류 이름(아래 표의 「제목」 칸)은 `lang` 을 따른다.
 
 <!-- alerts:begin -->
 | 표시 | 제목(한국어) | 제목(그 밖) | 쓰임 |
@@ -664,6 +665,6 @@ $ kubectl logs tracker-5c8686c7b6-vcqvd
 - 색·글꼴·크기 지정(`style`·`<font>`) — 테마가 정한다
 - 표 칸 병합, 쪽 아래 각주, 식 번호(`\tag`·`\label`)
 - 인라인 디렉티브 `:이름[…]`·한 줄 `::이름`
-- mermaid 의 흐름도 말고 다른 그림 종류(시퀀스·간트 등)
+- mermaid 의 흐름도·간트 차트·타임라인·순서도·ER 다이어그램·상태도·클래스도 말고 다른 그림 종류(`pie`·`mindmap` 등)
 - 코드 줄 단계별 강조(Deckset 의 `[.code-highlight:]` 여러 개·Slidev 의 `{2|3-4|all}` — 발표에서 넘길 때마다 강조가 바뀜). 첫 단계만 보인다. 원문 주석 표식(`// highlight-next-line`)·MkDocs `hl_lines="…"` 도 받지 않는다
 <!-- syntax:core:end -->

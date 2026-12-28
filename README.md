@@ -21,7 +21,7 @@
 
 | 자리 | 내용 |
 |---|---|
-| [`spec/`](spec/) | 명세(CC BY 4.0) — 입구 [markdown.md](spec/markdown.md), 차트 [charts.md](spec/charts.md), 수식 [math.md](spec/math.md), 그림 [diagrams.md](spec/diagrams.md), 발표 [slides.md](spec/slides.md), 테마 [themes.md](spec/themes.md), 그림 설계 [diagrams-design.md](spec/diagrams-design.md) |
+| [`spec/`](spec/) | 명세(CC BY 4.0) — 입구 [markdown.md](spec/markdown.md), 프로파일(기반·다른 점·적합성) [profile.md](spec/profile.md), 차트 [charts.md](spec/charts.md), 수식 [math.md](spec/math.md), 그림 [diagrams.md](spec/diagrams.md), 발표 [slides.md](spec/slides.md), 테마 [themes.md](spec/themes.md), 그림 설계 [diagrams-design.md](spec/diagrams-design.md) |
 | `mdoc/` | 참조 렌더러 — `mdoc.Render(src, Options)` 가 원문을 HTML 조각·목차·경고로 바꾼다. `testdata/` 에 골든 5벌 |
 | `texmath/` | 수식(TeX → MathML, Temml) |
 | `diagram/` | mermaid 부분집합 그림 — 공통 `diagram` 과 `flowchart`·`sequence`·`classdiag`·`er`·`state`·`gantt`·`timeline`·`layered` |
