@@ -193,6 +193,16 @@ impl BlockParser for ContainerParser {
 mod tests {
     use super::*;
 
+    /// 정규식 `^:{3,}[ \t]*\n?$` 과 같다.
+    #[test]
+    fn close_lines() {
+        let re = regex::bytes::Regex::new(r"^:{3,}[ \t]*\n?$").unwrap();
+        for s in [":::", ":::\n", "::::  \n", ":: ", "::: x", ":::\t", "", ":::\n\n", " :::", "::::::::\t \n", ":::a", "::: \n "]
+        {
+            assert_eq!(is_close_line(s.as_bytes()), re.is_match(s.as_bytes()), "{s:?}");
+        }
+    }
+
     #[test]
     fn open_lines() {
         for (s, want) in [

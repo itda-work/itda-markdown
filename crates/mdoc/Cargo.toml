@@ -21,3 +21,4 @@ text-width = { path = "../text-width" }
 
 [dev-dependencies]
 port-samples.workspace = true
+serde_json.workspace = true
