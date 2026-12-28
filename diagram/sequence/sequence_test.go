@@ -2025,6 +2025,7 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 	rng := rand.New(rand.NewSource(2032))
 	count := map[string]int{}
 	accepted, rejected := 0, 0
+	answer, done := judgeAnswers(t)
 	for round := 0; round < 15000; round++ { // 정책 B 경계 낱말(거부)을 더해 수락 표본이 줄어 판 수를 늘렸다
 		base := jGen(rng)
 		line := jSpice(rng, base)
@@ -2085,6 +2086,7 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 		}
 		lineNo := strings.Count(pre, "\n") + 1
 		src := pre + line + post
+		answer(src)
 		c, issues, err := Parse(src)
 		if !ok {
 			rejected++
@@ -2101,6 +2103,7 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 		count[w.kind]++
 		jCompare(t, round, line, w, c, issues)
 	}
+	done()
 	t.Logf("판 %d — 수락 %d·거부 %d, 수락 종류 %v", accepted+rejected, accepted, rejected, count)
 	for _, k := range []string{"decl", "msg", "note", "act", "block", "sect", "end", "rect", "box", "auto", "title", "accT", "accD", "comment", "init", "link"} {
 		if count[k] < 20 {

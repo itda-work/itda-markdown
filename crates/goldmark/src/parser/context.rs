@@ -139,6 +139,8 @@ pub(crate) struct Builtin {
     pub link_bottoms: Vec<delimiter::Bottom>,
     pub escaped_pipes: Vec<EscapedPipeCell>,
     pub footnote_list: Option<NodeId>,
+    /// 이름마다 `footnote_list` 의 첫 정의. 참조마다 목록을 훑지 않게 한다.
+    pub footnotes: HashMap<Bytes, NodeId>,
     pub footnote_links: Vec<NodeId>,
 }
 

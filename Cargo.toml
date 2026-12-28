@@ -38,6 +38,7 @@ diagram = { path = "crates/diagram" }
 goldmark = { path = "crates/goldmark" }
 gostd = { path = "crates/gostd" }
 port-samples = { path = "crates/port-samples" }
+testkit = { path = "crates/testkit" }
 yaml = { path = "crates/yaml" }
 memchr = "2"
 # float_roundtrip: 표본의 가장 짧은 십진수를 Go 와 같은 float64 로 되돌린다

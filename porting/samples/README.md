@@ -18,6 +18,8 @@ just samples-dir 문서폴더 결과폴더   # 저장소 밖 문서를 같은 �
 
 만들 때 시험은 작업본이 아니라 정답 커밋의 파일로 돈다. 그래서 이 README 나 `AGENTS.md` 같은 글을 고쳐도 표본은 바뀌지 않는다.
 
+시험·함수마다 300개, 50KB 까지만 고른다. 입력마다 결과를 못 박는 시험 가운데 `porting/samplegen/full.go` 의 `fullTests` 에 적은 것은 이 상한 없이 모두 싣는다. `TestFullTests`(`porting/samplegen`)가 그 시험의 입력 수(`tests.tsv`)와 표본 파일의 `id` 수를 견주어, 하나라도 빠지면 실패한다.
+
 고르기에서 빠진 입력까지 보려면 상한을 늘려 저장소 밖에 만든다: `go run ./porting/samplegen make -out /tmp/표본 -max 5000 -bytes 5000000`.
 
 `mdoc.Render` 표본의 입력을 임의로 자르고 섞은 글로 Go 판과 `crates/mdoc` 을 견주려면 `just mdoc-fuzz <씨> <개수> <저장소 밖 폴더>`.

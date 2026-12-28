@@ -26,7 +26,7 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 |---|---|---|
 | `policy_test.go` TestPolicyOddSpaceDefense | 옮김 | `src/policy.rs` odd_space_defense |
 | 〃 TestPolicyC1Range | 옮김 | `src/policy.rs` c1_range |
-| `c1observe_test.go` TestC1ObserveTable | 옮기지 않음 | Go 시험의 표와 명세의 표를 견주는 시험이라 그리는 코드를 보지 않는다 |
+| `c1observe_test.go` TestC1ObserveTable | 옮김 | `policy.rs` c1_table |
 | `layered` TestRandomProperties | 옮김 | `layered.rs` random_properties. 빠짐 465/474 |
 | 〃 TestExtremes | 옮김 | `layered.rs` extremes. 빠짐 32/40 |
 | 〃 TestCustomClip | 옮김 | `layered.rs` custom_clip. 빠짐 36/40 |
@@ -51,8 +51,8 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 | TestParseStatements | 표본 | 빠짐: 순서도 72/109, 타임라인 14/60, 간트 9/38, 나머지 없음 |
 | TestIgnoredLines·TestParseIgnored·TestDirectiveLines·TestCommentLines | 표본 | 빠짐 없음 |
 | TestReviewR1 … TestReviewR6 | 표본 | 빠짐 없음 |
-| TestClassCollisions | 표본 | SVG 는 표본이 견준다. `web/*.css` 의 선택자와 겹치는지는 옮기지 않았다 — CSS 는 이 크레이트에 없다 |
-| TestJudgeBoundaryProperties(순서도·ER·상태도·클래스도) | 옮기지 않음 | 원본 문법을 따로 쓴 판정기와 Go 파서를 견주는 시험이다. 표본에는 공통 함수의 입력만 있고 `Render` 의 입력은 없다. 아래 「한 번 견준 것」 이 이 시험의 원문도 그려 견주었다 |
+| TestClassCollisions | 옮김 | `crates/web/tests/diagrams.rs` — CSS 가 있는 크레이트에서 본다 |
+| TestJudgeBoundaryProperties(순서도·ER·상태도·클래스도) | 정답으로 | 모듈 안 judge_answers. 원본 문법을 따로 쓴 판정기는 옮기지 않았다. 판정기를 지난 원문에서 고른 것과 Go 읽개의 답을 `porting/judge` 에 두고 Rust 읽개와 견준다(고르는 규칙은 그 `README.md`) |
 
 ### 한 종류에만 있는 시험
 
@@ -76,7 +76,7 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 | 상태도 TestEntityNumericRange | 옮김 | `src/policy.rs` entity_numeric_range |
 | 상태도 TestCaptionOutput·TestCaptionPolicy | 옮김 | `policy.rs` captions |
 | 상태도 TestAccAndWrapSVG | 표본 | 빠짐 없음 |
-| 상태도 TestGateMatchesFieldChecks, 클래스도 TestGateLines | 옮기지 않음 | 읽은 구조의 글자를 바꿔 끼워 관문의 줄 번호를 본다. Rust 는 어느 글이 관문을 지나는지만 본다(gate_covers_text) |
+| 상태도 TestGateMatchesFieldChecks, 클래스도 TestGateLines | 옮김 | 모듈 안 gate_matches_field_checks·gate_lines |
 | 클래스도 TestBoxShape·TestEmptySTR | 표본 | 빠짐 없음 |
 | 클래스도 TestGenericTitleOutput | 표본 | 빠짐 없음 |
 

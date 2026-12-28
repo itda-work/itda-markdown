@@ -29,3 +29,4 @@ js-sys.workspace = true
 
 [dev-dependencies]
 port-samples.workspace = true
+testkit.workspace = true

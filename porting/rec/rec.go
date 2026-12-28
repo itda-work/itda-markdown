@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -31,6 +32,7 @@ const (
 	EnvMax  = "ITDA_SAMPLES_MAX"  // 시험·함수마다 남길 입력 수
 	EnvArgs = "ITDA_SAMPLES_ARGS" // 거둘 입력 하나의 바이트 상한(비면 MaxArgs)
 	EnvRoot = "ITDA_SAMPLES_ROOT" // 저장소 폴더(온 곳을 상대 경로로 적는다)
+	EnvFull = "ITDA_SAMPLES_FULL" // EnvMax 를 걸지 않는 시험들("파일:시험", 쉼표로 잇는다)
 	// OverlayFile 은 감싼 함수가 든 파일 이름이다. 호출 스택에서 이 파일이 두 번 나오면 다른 기록 안의 호출이다.
 	OverlayFile = "zz_samples_rec.go"
 	// DocDir 은 문서 경로의 폴더 자리표다.
@@ -114,7 +116,8 @@ func Size(args []json.RawMessage, calls map[string][]CallLog) int {
 var (
 	mu      sync.Mutex
 	buckets = map[[2]string]*Bucket{}
-	maxKeep = sync.OnceValue(func() int { n, _ := strconv.Atoi(os.Getenv(EnvMax)); return n })
+	maxAll  = sync.OnceValue(func() int { n, _ := strconv.Atoi(os.Getenv(EnvMax)); return n })
+	full    = sync.OnceValue(func() []string { return strings.Split(os.Getenv(EnvFull), ",") })
 	maxArgs = sync.OnceValue(func() int {
 		if n, err := strconv.Atoi(os.Getenv(EnvArgs)); err == nil {
 			return n
@@ -127,6 +130,14 @@ var (
 	themesMu sync.Mutex
 	themesOf = map[any][]byte{}
 )
+
+// maxKeep 은 그 시험이 함수마다 남길 입력 수다.
+func maxKeep(from string) int {
+	if slices.Contains(full(), from) {
+		return math.MaxInt
+	}
+	return maxAll()
+}
 
 // Main 은 시험을 돌리고 거둔 것을 파일에 적는다. samplegen 이 패키지마다 얹는 TestMain 이 부른다.
 func Main(run func() int) {
@@ -361,7 +372,7 @@ func (c *Call) End(results ...any) {
 	b.Total++
 	hash := ""
 	if c.bad == "" {
-		if n := len(b.Lines); n >= maxKeep() && (n == 0 || b.Lines[n-1].Key < key) {
+		if n := len(b.Lines); n >= maxKeep(c.from) && (n == 0 || b.Lines[n-1].Key < key) {
 			return
 		}
 		var err error
@@ -381,7 +392,7 @@ func (c *Call) End(results ...any) {
 	}
 	i := sort.Search(len(b.Lines), func(i int) bool { return b.Lines[i].Key > key })
 	b.Lines = slices.Insert(b.Lines, i, &Line{Key: key, Args: c.args, Calls: c.calls, Hash: hash})
-	b.Lines = b.Lines[:min(len(b.Lines), maxKeep())]
+	b.Lines = b.Lines[:min(len(b.Lines), maxKeep(c.from))]
 }
 
 // localPaths 는 표본에 적지 않는 이 기계의 폴더들이다(임시 폴더·저장소·홈).

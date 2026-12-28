@@ -39,10 +39,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # web 의 JS 시험(crates/web/tests)이 node 를 부른다
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
+      # node 가 없으면 건너뛰지 않고 실패한다
+      - name: cargo test
+        env:
+          ITDA_MARKDOWN_STRICT: "1"
+        run: cargo test --locked
 
   # Rust 판 wasm 을 만들어 node 에서 네이티브와 견준다(just rs-wasm-test 와 같다)
   rust-wasm:

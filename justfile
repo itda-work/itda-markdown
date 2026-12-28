@@ -30,7 +30,7 @@ samples commit="":
 
 # Go 판이나 표본이 바뀐 뒤 나머지 정답을 모두 다시 만든다(함께 돌린다)
 [parallel]
-answers: goldmark-samples edges codes charts rs-lexers spot-samples
+answers: goldmark-samples edges judge codes charts rs-lexers spot-samples
 
 # 표본의 입력으로 지금 Go 판을 다시 불러 견준다
 samples-check:
@@ -56,9 +56,14 @@ rs-check:
     cargo fmt --check
     cargo clippy --all-targets -- -D warnings
 
-# 시험
-rs-test:
-    cargo test
+# 시험. ITDA_MARKDOWN_STRICT=1 — node(web 의 JS 시험)가 없으면 건너뛰지 않고 실패한다(test 와 같은 규칙). Pandoc 대조는 pandoc 이 있을 때만 켠다
+rs-test: node-check
+    ITDA_MARKDOWN_STRICT=1 cargo test
+    @if command -v pandoc >/dev/null; then cargo test -p mdoc --lib -- --ignored inline_math_like_pandoc; else echo "건너뜀: pandoc 이 없어 inline_math_like_pandoc 을 돌리지 않음"; fi
+
+# 문법 단일본 다시 만들기의 Rust 판(crates/syntaxgen). just syntax 와 같은 파일을 쓴다
+rs-syntax:
+    cargo run --locked -q -p syntaxgen
 
 # 브라우저용 렌더 입구의 Rust 판: build/web-rs/ (scripts/build-wasm-rs.sh). wasm32-unknown-unknown 대상과 Cargo.lock 과 같은 판의 wasm-bindgen 명령이 필요하다
 rs-wasm:
@@ -76,6 +81,15 @@ rs-wasm-go seed n: node-check wasm rs-wasm
 # 경계를 겨눈 표본(porting/edges)을 지금 Go 판으로 다시 만든다(porting/edges/README.md)
 edges:
     go run ./porting/edgegen make
+
+# 그림 읽개의 정답(porting/judge)을 다시 만든다 — 판정기 시험(TestJudgeBoundaryProperties)이 지어낸 원문과 그 답(porting/judge/README.md)
+judge:
+    ITDA_JUDGE_ANSWERS=make go test ./diagram/er ./diagram/state ./diagram/classdiag ./diagram/sequence -run '^TestJudgeBoundaryProperties$' -count=1
+
+# 고르지 않은 원문까지 모두 두 판의 읽개로 견준다. dir 은 저장소 밖의 있는 폴더(절대 경로)
+judge-all dir:
+    ITDA_JUDGE_ANSWERS="{{dir}}" go test ./diagram/er ./diagram/state ./diagram/classdiag ./diagram/sequence -run '^TestJudgeBoundaryProperties$' -count=1
+    JUDGE_DIR="{{dir}}" cargo test --release -p diagram --lib -- --ignored --nocapture judge_answers_in_dir
 
 # crates/goldmark 의 정답(Go goldmark 의 지문)·시험 자료·글자 표를 다시 만든다(porting/goldmarkgen/README.md)
 goldmark-samples:

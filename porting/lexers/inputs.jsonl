@@ -396,6 +396,12 @@
 {"name":"sample:72e9815a3ee3c446#0","lang":"JUNGLE","text":"a {\n"}
 {"name":"sample:88b6d74dd00bc15a#0","lang":"go","text":"package a\n"}
 {"name":"sample:9baff84d8cace5e7#0","lang":"JSONata","text":"/* a\n"}
+{"name":"sample:c56edc91a0e7d78a#0","lang":"raku","text":"=begin pod\n"}
+{"name":"sample:c6272468ebd4b396#0","lang":"yang","text":"/* a /* b */ */\n"}
+{"name":"sample:cd5448afe880ab8f#0","lang":"jsonata","text":"/* a\n"}
+{"name":"sample:ce01e0e5f4abf301#0","lang":"psl","text":"#WARN\n"}
+{"name":"sample:d7c22ca8ebbb9ec9#0","lang":"pl6","text":"=begin pod\n"}
+{"name":"sample:e3b761197cb9cc18#0","lang":"SourcePawn","text":"가 f() {\n"}
 {"name":"sample:3d9fd3012238e2ec#0","lang":"raku","text":"say q[a];\n#`( x )\n"}
 {"name":"sample:3d9fd3012238e2ec#1","lang":"raku","text":"my $x = q:to/E/;\n b\n E\n"}
 {"name":"sample:0d79d05c38fd0f58#0","lang":"squidconf","text":"::T\na b <c>\n"}
@@ -470,6 +476,11 @@
 {"name":"sample:ba1aedb7b6d0ea67#0","lang":"rgbasm","text":"opt b.X, g.oOX, p1\n"}
 {"name":"sample:baa26c17cd897716#0","lang":"sed","text":"\\|/usr|d\n"}
 {"name":"sample:c20be6b979faa1a3#0","lang":"ruby","text":"y = %  a\n"}
+{"name":"sample:c5d48cfb0b92832d#0","lang":"sed","text":"s/a/b/g\n"}
+{"name":"sample:cf1d638313219c34#0","lang":"sed","text":"\\,a, d\n"}
+{"name":"sample:d608f8fb91b6d662#0","lang":"caddyfile","text":"# a\n{\n\tdebug\n}\n"}
+{"name":"sample:f752b89a0a2b47f8#0","lang":"odin","text":"#+feature dynamic-lit\n"}
+{"name":"sample:fbe3343f4c1b53d6#0","lang":"rgbasm","text":"ld a, b\n"}
 {"name":"sample:35e31ca4878828ab#0","lang":"go","text":"// 가 😀 é\nvar a = \"나\"\n"}
 {"name":"sample:54937da808b3aa5c#0","lang":"json","text":""}
 {"name":"sample:5e66f644a7cdbfdf#0","lang":"http","text":""}
@@ -503,6 +514,9 @@
 {"name":"sample:14dad86a710ff4ee#0","lang":"python","text":"가\n"}
 {"name":"sample:14dad86a710ff4ee#1","lang":"sh","text":"나\n"}
 {"name":"sample:14dad86a710ff4ee#2","lang":"sh","text":":::speaker\n비밀\n:::\n"}
+{"name":"sample:34a9b2527d279538#0","lang":"sh","text":"다\n"}
+{"name":"sample:5a3cec97b6c350c6#0","lang":"python","text":"가\n\n:::speaker\n비밀\n:::\n\n"}
+{"name":"sample:8e2f1f1bf0c10f1d#0","lang":"markdown","text":":::speaker\n비밀\n:::\n"}
 {"name":"sample:00011806fb47debd#0","lang":"sh","text":"x\n"}
 {"name":"sample:0006657fa8023d96#0","lang":"sh","text":"SECRETMARK\n"}
 {"name":"sample:31064bb362cc3231#0","lang":"c++","text":"x\n"}

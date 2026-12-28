@@ -76,12 +76,101 @@ fn check(src: &str) {
     check_backed(&svg, "cls-lbg", &["cls-lbl"], src);
 }
 
-/// policy_test.go TestGateCoversAllText·TestGateLines(필드 목록만)
+/// policy_test.go TestGateCoversAllText
 #[test]
 fn gate_covers_text() {
     let src = "classDiagram\nclass 값1~값2~ {\n<<interface>>\n+값3\n+값4()\n}\nA \"값5\" --> \"값6\" B : 값7";
     let (c, _) = parse::parse(src.as_bytes()).unwrap();
     check_gate(render, src, |f| c.each_text(f));
+}
+
+/// policy_test.go TestGateLines — 관문이 필드마다 그 값이 나온 줄을 받는다.
+#[test]
+fn gate_lines() {
+    let src = "---\ntitle: 캡션\n---\nclassDiagram\naccTitle: 제목\naccDescr: 설명\nclass A~T~ {\n<<interface>>\n+x\n+f()\n}\n\
+        A \"1\" --> \"*\" B : 라벨";
+    let (c, r) = parse::parse(src.as_bytes()).unwrap();
+    let mut got = Vec::new();
+    let mut see = |_: &str, v: &str, line: usize| {
+        if !v.is_empty() {
+            got.push((v.to_owned(), line));
+        }
+        Ok(())
+    };
+    r.head.each_text(&mut see).unwrap();
+    c.each_text(&mut see).unwrap();
+    let want = [
+        ("캡션", 2),
+        ("제목", 5),
+        ("설명", 6),
+        ("A", 7),
+        ("T", 7),
+        ("interface", 8),
+        ("+x", 9),
+        ("+f()", 10),
+        ("B", 12),
+        ("라벨", 12),
+        ("1", 12),
+        ("*", 12),
+    ];
+    assert_eq!(got, want.map(|(v, line)| (v.to_owned(), line)));
+}
+
+/// classdiag_test.go 의 summary 와 같은 글.
+fn read(src: &str) -> Result<(String, crate::reader::Reader), Error> {
+    let (c, r) = parse::parse(src.as_bytes())?;
+    // 「.」 은 Go 읽개가 따로 두는 가시성의 자리다 — 정답에는 늘 비어 있다
+    let member = |m: &Member| format!(".{}:{}", m.classifier as u8, m.text);
+    let members = |l: &[Member]| l.iter().map(member).collect::<Vec<_>>().join(";");
+    let mut b = format!("dir={}", c.dir as u8);
+    for k in &c.classes {
+        b += &format!(" {}", k.name);
+        if !k.generic.is_empty() {
+            b += &format!("<{}>", k.generic);
+        }
+        if let Some(a) = &k.annotation {
+            b += &format!("«{}»", a.text);
+        }
+        b += &format!("{{{}|{}}}", members(&k.attrs), members(&k.methods));
+    }
+    if !c.relations.is_empty() {
+        b += " |";
+    }
+    let end = |e| match e {
+        End::None => "none",
+        End::Extension => "extension",
+        End::Composition => "composition",
+        End::Aggregation => "aggregation",
+        End::Dependency => "dependency",
+    };
+    for r in &c.relations {
+        let line = if r.dotted { ".." } else { "--" };
+        let (from, to) = (&c.classes[r.from].name, &c.classes[r.to].name);
+        b += &format!(" {from}>{to}:{}:{}:{line}", end(r.ends[0]), end(r.ends[1]));
+        if !r.label.is_empty() {
+            b += &format!("\"{}\"", r.label);
+        }
+        if r.cards.iter().any(|c| !c.is_empty()) {
+            b += &format!("[{},{}]", r.cards[0], r.cards[1]);
+        }
+    }
+    let (title, descr) = (&r.head.acc_title.text, &r.head.acc_descr.text);
+    if !title.is_empty() || !descr.is_empty() {
+        b += &format!(" | acc={title}/{descr}");
+    }
+    Ok((b, r))
+}
+
+/// judge_test.go TestJudgeBoundaryProperties 의 원문
+#[test]
+fn judge_answers() {
+    crate::judge::check("classdiag", read);
+}
+
+#[test]
+#[ignore = "JUDGE_DIR 가 필요"]
+fn judge_answers_in_dir() {
+    crate::judge::check_all("classdiag", read);
 }
 
 #[test]

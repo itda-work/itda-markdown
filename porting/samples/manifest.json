@@ -112,8 +112,8 @@
       "fn": "diagram/gantt.Render",
       "file": "diagram-gantt.Render.jsonl",
       "signature": "func Render(src string) (Result, error)",
-      "samples": 440,
-      "bytes": 491609
+      "samples": 449,
+      "bytes": 506616
     },
     {
       "fn": "diagram/layered.Basis",
@@ -147,8 +147,8 @@
       "fn": "diagram/sequence.Render",
       "file": "diagram-sequence.Render.jsonl",
       "signature": "func Render(src string) (Result, error)",
-      "samples": 444,
-      "bytes": 475643
+      "samples": 516,
+      "bytes": 551620
     },
     {
       "fn": "diagram/state.Render",
@@ -161,8 +161,8 @@
       "fn": "diagram/timeline.Render",
       "file": "diagram-timeline.Render.jsonl",
       "signature": "func Render(src string) (Result, error)",
-      "samples": 425,
-      "bytes": 418022
+      "samples": 437,
+      "bytes": 428700
     },
     {
       "fn": "mdoc.ChartMaxSeries",
@@ -308,15 +308,15 @@
       "fn": "mdoc.Parse",
       "file": "mdoc.Parse.jsonl",
       "signature": "func Parse(src []byte, opts Options) (*Doc, error)",
-      "samples": 141,
-      "bytes": 3728389
+      "samples": 240,
+      "bytes": 3882481
     },
     {
       "fn": "mdoc.Render",
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
-      "samples": 4454,
-      "bytes": 5681955
+      "samples": 5689,
+      "bytes": 7350312
     },
     {
       "fn": "mdoc.RenderTOC",

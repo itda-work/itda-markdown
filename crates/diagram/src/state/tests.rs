@@ -133,6 +133,81 @@ fn gate_covers_text() {
     check_gate(render, src, |f| c.each_text(f));
 }
 
+/// TestGateMatchesFieldChecks — 관문이 문장마다의 검사와 같은 줄 번호·문구를 낸다.
+#[test]
+fn gate_matches_field_checks() {
+    const BAD: &str = "x\u{fffe}y";
+    for src in [
+        "stateDiagram-v2\nB\nA : §",
+        "stateDiagram-v2\nB\nstate \"§\" as A",
+        "stateDiagram-v2\nB\nA --> B : §",
+        "stateDiagram-v2\nB\nstate \"§\" as M {\nA\n}",
+        "stateDiagram-v2\nB\naccTitle: §",
+        "stateDiagram-v2\nB\naccDescr: §",
+        "stateDiagram-v2\nB\naccDescr {\n§\n}",
+    ] {
+        let want = parse::parse(src.replace('§', BAD).as_bytes()).map(|_| ()).expect_err(src);
+        let (c, r) = parse::parse(src.replace('§', "x").as_bytes()).unwrap_or_else(|e| panic!("{e}\n{src}"));
+        let got = crate::gate(|f| {
+            // 읽은 값 「x」 를 나쁜 글자로 바꿔 관문에 넘긴다
+            let mut swap = |what: &str, v: &str, line: usize| f(what, if v == "x" { BAD } else { v }, line);
+            r.head.each_text(&mut swap)?;
+            c.each_text(&mut swap)
+        });
+        assert_eq!(got, Err(want), "{src}");
+    }
+}
+
+/// state_test.go 의 summary 와 같은 글. 갈래와 합류는 Rust 판이 가르지 않아 정답에도 「막대」 로 적혀 있다.
+fn read(src: &str) -> Result<(String, crate::reader::Reader), Error> {
+    let (c, r) = parse::parse(src.as_bytes())?;
+    let mut b = format!("dir={}", c.dir as u8);
+    for s in &c.states {
+        b += &format!(" {}", s.id);
+        b += match s.kind {
+            Kind::Normal => "",
+            Kind::Start => "(start)",
+            Kind::End => "(end)",
+            Kind::Choice => "(choice)",
+            Kind::Bar => "(막대)",
+        };
+        if !s.descr.is_empty() {
+            b += &format!("[{}]", s.descr.iter().map(|d| &*d.text).collect::<Vec<_>>().join("/"));
+        }
+        if let Some(i) = s.composite {
+            b += &format!("@{}", c.composites[i].id);
+        }
+    }
+    b += " |";
+    for t in &c.transitions {
+        b += &format!(" {}>{}", c.states[t.from].id, c.states[t.to].id);
+        if !t.label.is_empty() {
+            b += &format!("\"{}\"", t.label);
+        }
+    }
+    b += " |";
+    for m in &c.composites {
+        b += &format!(" {}\"{}\"", m.id, m.title);
+    }
+    let (title, descr) = (&r.head.acc_title.text, &r.head.acc_descr.text);
+    if !title.is_empty() || !descr.is_empty() {
+        b += &format!(" | acc={title}/{descr}");
+    }
+    Ok((b, r))
+}
+
+/// judge_test.go TestJudgeBoundaryProperties 의 원문
+#[test]
+fn judge_answers() {
+    crate::judge::check("state", read);
+}
+
+#[test]
+#[ignore = "JUDGE_DIR 가 필요"]
+fn judge_answers_in_dir() {
+    crate::judge::check_all("state", read);
+}
+
 #[test]
 fn layout_properties() {
     let mut rng = Rng(4093);

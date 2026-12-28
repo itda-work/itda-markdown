@@ -1,5 +1,4 @@
-//! Go 판 `page/*_test.go` 를 옮긴 것이다. base.css·테마 CSS 의 값만 보는 시험(대비·특이도·토큰 표)은 옮기지 않았다 — 두 판이 같은 파일을
-//! 쓰므로 Go 시험이 지킨다. Go 판을 지울 때 함께 옮겨야 한다.
+//! Go 판 `page/*_test.go` 를 옮긴 것이다. base.css·테마 CSS 의 값만 보는 시험(대비·특이도·토큰 표)은 `csstests` 에 있다.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;

@@ -1,0 +1,17 @@
+charts.md	charts
+./charts.md	charts
+.//charts.md	charts
+/charts.md	charts
+sub/../charts.md	charts
+nowhere/../charts.md	charts
+../spec/charts.md	charts
+../outer.md	slides
+sub/deep.md	math
+./sub/./deep.md	math
+sub/deep.md#절	core
+charts.md#1-처음	core
+./charts.md#1-처음	core
+charts.md?x	core
+sub	core
+none.md	core
+https://example.com/charts.md	core

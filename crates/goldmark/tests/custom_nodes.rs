@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use goldmark::ast::{ExtKind, NodeId, NodeKind, NodeType, Tree, WalkStatus};
+use goldmark::ast::{ExtKind, NodeData, NodeId, NodeKind, NodeType, Tree, WalkStatus};
 use goldmark::extension::{Strikethrough, TaskList};
 use goldmark::html;
 use goldmark::parser::{
@@ -327,6 +327,28 @@ impl References for Scoped {
             return None;
         }
         self.inner.find(key, cx)
+    }
+}
+
+/// 앞뒤가 없는 둘은 차례가 뒤집히고, 앞뒤 이음이 모두 맞는다.
+#[test]
+fn sort_children_reverses_ties() {
+    for keys in [&[][..], &[1], &[2, 1], &[1, 2, 3], &[1, 1, 1], &[3, 1, 2, 1, 3, 2, 2], &[1, 2, 2, 3, 1]] {
+        let mut tree = Tree::new();
+        let doc = tree.new_document();
+        let mut want = Vec::new();
+        for &k in keys {
+            let n = tree.new_inline(NodeKind::EMPHASIS, NodeData::None);
+            tree.set_pos(n, k);
+            tree.append_child(doc, n);
+            want.insert(want.iter().position(|&(w, _)| w >= k).unwrap_or(want.len()), (k, n));
+        }
+        tree.sort_children(doc, |t, a, b| t.pos(a) < t.pos(b));
+        let want: Vec<NodeId> = want.into_iter().map(|(_, n)| n).collect();
+        assert_eq!(tree.children(doc).collect::<Vec<_>>(), want, "{keys:?}");
+        let mut back: Vec<_> = std::iter::successors(tree.last_child(doc), |&n| tree.previous_sibling(n)).collect();
+        back.reverse();
+        assert_eq!(back, want, "{keys:?}");
     }
 }
 

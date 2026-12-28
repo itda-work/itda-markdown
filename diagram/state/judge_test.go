@@ -1185,8 +1185,10 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 	acc, rej := 0, 0
 	// seen 은 받은 판에 나온 정책 B 경계의 수다 — 생성기가 그 꼴을 받는 판에서 실제로 다루는지 본다.
 	seen := map[string]int{}
+	answer, done := judgeAnswers(t)
 	for k := 0; k < rounds; k++ {
 		src := jDoc(rng)
+		answer(src)
 		jm, jl := jJudge(src)
 		c, issues, err := Parse(src)
 		if jm == nil {
@@ -1232,6 +1234,7 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 			}
 		}
 	}
+	done()
 	for _, name := range []string{"acc #+65;", "acc #35; 한 번", "acc 탭", "acc 연속 빈칸", "accDescr 줄바꿈", "라벨 엔티티", "캡션 관문 거부", "캡션 빈칸 거부", "캡션 이스케이프", "캡션 엔티티 글자"} {
 		if seen[name] < 5 {
 			t.Errorf("받은 판에 %s 가 %d 번 — 생성기가 이 경계를 고루 내지 못한다", name, seen[name])

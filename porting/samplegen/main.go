@@ -401,7 +401,7 @@ type row struct {
 }
 
 // selectSamples 는 거둔 입력마다 결과를 붙이고, 시험·함수마다 바이트 상한 안에서 열쇠 순으로 고른다. have 는 파일에서 온 표본이다 —
-// 이미 싣는 것이라 상한에 세지 않고 온 곳만 더한다.
+// 이미 싣는 것이라 상한에 세지 않고 온 곳만 더한다. fullTests 의 시험은 상한 없이 모두 고른다.
 func selectSamples(buckets []*rec.Bucket, maxBytes int, have map[string]bool) ([]*sample, []row, error) {
 	kept := make([][]*sample, len(buckets))
 	rows := make([]row, len(buckets))
@@ -418,7 +418,7 @@ func selectSamples(buckets []*rec.Bucket, maxBytes int, have map[string]bool) ([
 				continue
 			}
 			s := &sample{ID: l.Key, From: []string{b.From}, Args: l.Args, Calls: l.Calls, Out: out, fn: b.Fn}
-			if have[s.ID] {
+			if have[s.ID] || isFull(b.From) {
 				kept[i] = append(kept[i], s)
 				continue
 			}
@@ -439,6 +439,9 @@ func selectSamples(buckets []*rec.Bucket, maxBytes int, have map[string]bool) ([
 			kept[i] = append(kept[i], smallest) // 모두 큰 시험도 하나는 남긴다
 		}
 		rows[i].kept = len(kept[i])
+		if isFull(b.From) {
+			rows[i].drops = append(rows[i].drops, fullMark)
+		}
 		for _, why := range sortedKeys(b.Drops) {
 			d := b.Drops[why]
 			rows[i].dropped += d.N

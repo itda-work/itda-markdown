@@ -2,6 +2,7 @@ package mdsyntax
 
 import (
 	"bytes"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -127,6 +128,61 @@ func TestCompletionsFollowGuideTable(t *testing.T) {
 		if got != nil && strings.ContainsAny(got.Detail, bad) {
 			t.Errorf("후보 뜻에 마크다운 표기가 남음: %q", got.Detail)
 		}
+	}
+}
+
+// 표가 다른 안내서로 링크하면 도움말은 그 안내서의 첫 주제다. 주소는 경로로 푼다(`./`·`../`·폴더). 주소 조각이 붙었거나 없는 파일이면 표가 든
+// 주제 그대로다. 주소와 주제는 Rust 시험(crates/syntaxgen)과 함께 읽는 testdata/links.tsv 에 있다.
+func TestCompletionsLinkedGuides(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("testdata", "links.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows strings.Builder
+	want := map[string][2]string{}
+	for i, l := range strings.Split(strings.TrimSpace(strings.ReplaceAll(string(b), "\r\n", "\n")), "\n") {
+		href, topic, _ := strings.Cut(l, "\t")
+		name := fmt.Sprintf("link%d", i)
+		fmt.Fprintf(&rows, "| `%s` | [뜻](%s) |\n", name, href)
+		want[name] = [2]string{href, topic}
+	}
+	top := t.TempDir()
+	dir := filepath.Join(top, "spec")
+	if err := os.MkdirAll(filepath.Join(dir, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		filepath.Join(dir, "sub", "deep.md"): "<!-- syntax:math:begin -->\n",
+		filepath.Join(top, "outer.md"):       "<!-- syntax:slides:begin -->\r\n",
+	}
+	for _, src := range extract.Sources {
+		b, err := os.ReadFile(filepath.Join("..", "spec", src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		const end = "<!-- containers:end -->"
+		files[filepath.Join(dir, src)] = strings.Replace(string(b), end, rows.String()+end, 1)
+	}
+	for p, text := range files {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cs, err := extract.Completions(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := 0
+	for _, c := range cs {
+		if w, ok := want[c.Name]; ok {
+			seen++
+			if c.Topic != w[1] {
+				t.Errorf("%s: 주제 %s, 기대 %s", w[0], c.Topic, w[1])
+			}
+		}
+	}
+	if seen != len(want) || seen < 10 {
+		t.Errorf("링크한 후보 %d 개, 기대 %d", seen, len(want))
 	}
 }
 

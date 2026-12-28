@@ -56,6 +56,30 @@ func TestSamples(t *testing.T) {
 	}
 }
 
+// 입력을 모두 싣기로 한 시험(fullTests)에 표본에서 빠진 입력이 없다.
+func TestFullTests(t *testing.T) {
+	_, samples, err := readSet("../samples")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile("../samples/tests.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range checkFull(samples, string(b)) {
+		t.Error(s)
+	}
+	// 검사가 살아 있는지 — 표본 한 줄을 빼면 그 시험들이 걸린다
+	const name = "mdoc/security_test.go:FuzzRender"
+	i := slices.IndexFunc(samples, func(s *sample) bool { return slices.Contains(s.From, name) })
+	if i < 0 {
+		t.Fatalf("%s 의 표본이 없음", name)
+	}
+	if bad := checkFull(slices.Delete(samples, i, i+1), string(b)); !slices.ContainsFunc(bad, func(s string) bool { return strings.HasPrefix(s, name+": ") }) {
+		t.Errorf("표본 한 줄을 뺐는데 %s 이 걸리지 않음: %q", name, bad)
+	}
+}
+
 // 상한 표본은 상한에서는 경고가 없고 바로 뒤에서는 있다 — 상한이 옮겨지면 여기서 먼저 드러난다.
 func TestLimitSamples(t *testing.T) {
 	_, samples, err := readSet("../samples")

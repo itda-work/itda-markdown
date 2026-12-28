@@ -76,6 +76,7 @@ dependencies = [
  "page",
  "port-samples",
  "rustix",
+ "testkit",
  "web",
 ]
 
@@ -231,6 +232,7 @@ dependencies = [
  "port-samples",
  "regex",
  "serde_json",
+ "testkit",
  "texmath",
  "text-width",
  "yaml",
@@ -263,6 +265,7 @@ dependencies = [
  "port-samples",
  "regex",
  "rustix",
+ "testkit",
  "themes",
  "web",
 ]
@@ -460,6 +463,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "syntaxgen"
+version = "0.1.0"
+dependencies = [
+ "gostd",
+ "regex",
+ "testkit",
+]
+
+[[package]]
+name = "testkit"
+version = "0.1.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
 name = "texmath"
 version = "0.1.0"
 dependencies = [
@@ -558,6 +577,10 @@ dependencies = [
 [[package]]
 name = "web"
 version = "0.1.0"
+dependencies = [
+ "diagram",
+ "testkit",
+]
 
 [[package]]
 name = "windows-link"

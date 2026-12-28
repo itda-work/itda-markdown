@@ -88,6 +88,7 @@ func recordTests(repo, commit, tmp string, maxPer int) (buckets []*rec.Bucket, t
 			cmd.Dir = root
 			// tracebackancestors: 하위 시험의 스택에서 부모 시험을 찾는다(rec.ancestorTest)
 			cmd.Env = append(os.Environ(), rec.EnvDir+"="+recDir, rec.EnvRoot+"="+root, rec.EnvMax+"="+strconv.Itoa(maxPer),
+				rec.EnvFull+"="+strings.Join(fullTests, ","),
 				"ITDA_MARKDOWN_STRICT=1", "GODEBUG=tracebackancestors=8")
 			if out, err := cmd.CombinedOutput(); err != nil {
 				errs[i] = fmt.Errorf("기록하며 돌린 시험이 실패함: %w\n%s", err, out[max(0, len(out)-4000):])

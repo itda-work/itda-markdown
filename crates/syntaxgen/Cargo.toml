@@ -1,0 +1,18 @@
+[package]
+name = "syntaxgen"
+description = "개발 도구 — 명세(spec/*.md)에서 문법 단일본(mdsyntax/)을 만든다 (Go 판 mdsyntax/extract·mdsyntax/gen 을 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+gostd.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+testkit.workspace = true

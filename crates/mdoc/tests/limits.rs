@@ -108,6 +108,26 @@ fn judge() {
     assert!(grows_too_fast(&[1.0, 4.0, 16.0, 64.0], 0.0));
     assert!(grows_too_fast(&[1.0, 1.0, 4.0, 16.0], 0.0));
     assert!(grows_too_fast(&[1.0, 2.0, 8.0], 0.0));
+    // Go `timingtest` 의 사례(ms, 여유 5ms·10ms). 넷 가운데 마지막 쌍만 튀는 꼴은 계단과 가르지 못해 통과한다
+    for ds in [
+        &[6.0, 12.0, 60.0, 120.0][..],
+        &[10.0, 20.0, 40.0, 80.0],
+        &[4.814, 11.567, 25.675, 42.951], // 실측
+        &[1.439, 3.846, 17.661, 21.499],  // 실측
+        &[10.0, 20.0, 40.0],
+        &[500.0],
+        &[14.0, 26.0, 74.0, 266.0],
+    ] {
+        assert!(!grows_too_fast(ds, 5.0), "{ds:?}");
+    }
+    for (ds, slack) in [
+        (&[4.0, 16.0, 64.0, 256.0][..], 5.0),
+        (&[10.0, 10.0, 40.0, 160.0], 5.0),
+        (&[20.0, 20.0, 80.0], 10.0),
+        (&[18.0, 42.0, 138.0], 10.0),
+    ] {
+        assert!(grows_too_fast(ds, slack), "{ds:?}");
+    }
 }
 
 #[test]
@@ -149,6 +169,49 @@ fn code_src_paths_linear() {
     doubling_of("src 경로", &sizes, Duration::from_millis(1000), make, |src| {
         assert_eq!(code_src_paths(src).len(), src.iter().filter(|&&b| b == b'=').count());
     });
+}
+
+/// 불러오는 파일은 256KB 까지다. 넘으면 오류 칸과 경고 하나다(Go 의 `TestCodeSrcRejects` 가운데 표본에 없는 큰 파일).
+#[test]
+fn include_bytes_limit() {
+    let _one = alone();
+    let include = |n: usize| {
+        let read: ReadInclude = std::rc::Rc::new(move |_| Ok(vec![b'a'; n]));
+        render_with("앞\n\n```sh src=\"big.txt\"\n```\n", &Options { read_include: Some(read), ..Options::default() })
+    };
+    assert!(include(MAX_INCLUDE_BYTES).warnings.is_empty());
+    let r = include(MAX_INCLUDE_BYTES + 1);
+    assert_eq!((r.codes(), r.warnings[0].0), (vec![WARN_CODE_SRC_TOO_LARGE], 3));
+    assert!(r.warnings[0].2.contains("256KB"), "{}", r.warnings[0].2);
+    assert!(r.html.contains(r#"<div class="code-src-error" data-line="3""#) && !r.html.contains("<pre"));
+    assert!(r.html.contains(&format!(r#"data-code="{WARN_CODE_SRC_TOO_LARGE}""#)), "{}", r.html);
+    assert!(code_src_error_code(WARN_CODE_SRC_TOO_LARGE));
+}
+
+/// 색칠은 블록 64KB·1000줄, 문서 256KB 까지다. 넘는 블록은 색 없이 그린다(Go 의 `TestHighlightFallbackAndLimits`).
+#[test]
+fn highlight_limits() {
+    let _one = alone();
+    let colored = |code: &str, times: usize| {
+        let r = html(&format!("```go\n{code}```\n\n").repeat(times));
+        assert_eq!(r.count("<code class=\"language-go\">"), times, "색이 없어도 블록은 모두 그린다");
+        r.count("<code class=\"language-go\"><span")
+    };
+    let long = "x".repeat((64 << 10) - 1);
+    assert_eq!(colored(&format!("{long}\n"), 1), 1);
+    assert_eq!(colored(&format!("{long}x\n"), 1), 0);
+    assert_eq!(colored(&"x\n".repeat(1000), 1), 1);
+    assert_eq!(colored(&"x\n".repeat(1001), 1), 0);
+    assert_eq!(colored(&format!("{long}\n"), 5), 4);
+}
+
+/// 판서는 64KB 까지 받는다(Go 의 `TestWbFormatLimits`).
+#[test]
+fn wb_bytes_limit() {
+    let _one = alone();
+    let run = |n: usize| wb_format("code", b"go", "x".repeat(n).as_bytes());
+    assert!(run(WB_FORMAT_MAX_BYTES).is_ok());
+    assert!(matches!(run(WB_FORMAT_MAX_BYTES + 1), Err(WbFormatError::TooLarge)));
 }
 
 /// 판서의 모르는 언어 펜스는 등록부를 훑지 않는다 — 펜스 수천 개를 넣어도 아는 언어만큼 걸린다.
@@ -366,6 +429,54 @@ fn speaker_linear() {
     let src = ":::speaker\n글[^a]\n:::\n\n:::speaker\n글[^a]\n\n[^a]: 각주 $\\zzz$\n\n    ```go\n    x\n    ```\n:::\n";
     let r = render_with(src, &speaker_on());
     assert_eq!((r.codes(), r.warnings[0].0, r.tokens), (vec![WARN_MATH], 8, 1));
+}
+
+/// 각주가 많아도 그 수에 거의 비례하는 시간에 그린다. 크기는 각주의 수다. 이차면 수가 많을 때만 드러나 크기를 크게 잡는다.
+#[test]
+fn footnotes_linear() {
+    let _one = alone();
+    let sizes = [1, 2, 4, 8].map(|k| k * if DEBUG { 2000 } else { 4000 });
+    // 증가율만 본다. 절대 상한을 두면 느린 기계에서 선형인 구현도 실패한다
+    let run = |name: &str, opts: &Options, make: &dyn Fn(usize) -> String| {
+        doubling(name, &sizes, opts, Duration::MAX, make);
+    };
+    let each = |n: usize, f: &dyn Fn(usize) -> String| (0..n).map(f).collect::<String>();
+    let defs = |n: usize| each(n, &|i| format!("[^{i}]: 글\n"));
+    // 크기가 모두 2 와 5 의 곱이라 7 은 서로소다: 모든 각주를 띄엄띄엄 한 번씩 부른다
+    let mixed = |n: usize| each(n, &|i| format!("x[^{}]\n\n", i * 7 % n)) + &defs(n);
+    let chain = |n: usize| "x[^0]\n\n".to_owned() + &each(n, &|i| format!("[^{i}]: 글[^{}]\n", i + 1));
+    let note = |body: String| format!(":::speaker\n{body}:::\n");
+
+    let off = Options::default();
+    run("참조와 정의", &off, &|n| each(n, &|i| format!("x[^{i}]\n\n")) + &defs(n));
+    run("한 문단의 참조", &off, &|n| "x[^a]\n".repeat(8 * n) + "\n[^a]: 글\n");
+    run("없는 이름", &off, &|n| each(n, &|i| format!("x[^z{i}]\n\n")) + &defs(n));
+    run("섞어 부름", &off, &mixed);
+    run("사슬", &off, &chain);
+    let drop = Options { drop_notes: true, ..Options::default() };
+    run("노트 뺌", &drop, &|n| ":::notes\n글[^0]\n:::\n\n".to_owned() + &mixed(n));
+    run("발표자 노트에서 섞어 부름", &speaker_on(), &|n| note(mixed(n)));
+    let last = |n: usize| each(n, &|i| format!("x[^{i}]\n")) + &format!("x[^{}]\n", n - 1).repeat(8 * n) + "\n" + &defs(n);
+    run("발표자 노트에서 마지막 각주를 되풀이해 부름", &speaker_on(), &|n| note(last(n)));
+    run("발표자 노트의 사슬", &speaker_on(), &|n| note(chain(n)));
+    run("정의를 함께 쓰는 발표자 노트", &speaker_on(), &|n| {
+        (note("x[^a]\n".into()) + "\n").repeat(n) + "[^a]: 글\n\n" + &each(n, &|i| format!("    [r{i}]: /u\n\n"))
+    });
+}
+
+/// 이름이 같은 각주는 먼저 닫힌 정의를 쓰고, 이름은 바이트로 견준다.
+#[test]
+fn footnote_names() {
+    let r = html("x[^a] y[^A] z[^가]\n\n[^a]: 하나\n[^a]: 둘\n[^A]: 셋\n");
+    assert!(
+        r.html.contains("하나") && !r.html.contains("둘") && r.html.contains("셋") && r.html.contains("z[^가]"),
+        "{}",
+        r.html
+    );
+    // 깨진 UTF-8 은 결과에서 같은 글자가 되어도 다른 이름이다
+    let r = render(b"x[^\xff]\n\n[^\xfe]: one\n[^\xff]: two\n", &Options::default()).unwrap();
+    let s = String::from_utf8_lossy(&r.html).into_owned();
+    assert!(s.contains("two") && !s.contains("one"), "{s}");
 }
 
 #[test]

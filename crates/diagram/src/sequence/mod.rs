@@ -170,11 +170,69 @@ impl Chart {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     /// policy_test.go TestGateCoversAllText
     #[test]
     fn gate_covers_text() {
         let src = "sequenceDiagram\nbox 값1\nparticipant 값2\nparticipant A as 값3\nend\nA->>A: 값4\nNote over A: 값5\nalt 값6\nelse 값7\nend";
         let (c, _) = super::parse::parse(src.as_bytes()).unwrap();
         crate::testkit::check_gate(super::render, src, |f| c.each_text(f));
+    }
+
+    /// judgeanswers_test.go 의 summary 와 같은 글.
+    fn read(src: &str) -> Result<(String, crate::reader::Reader), Error> {
+        let (c, r) = parse::parse(src.as_bytes())?;
+        let id = |i: usize| &*c.actors[i].id;
+        let mut b = String::new();
+        for a in &c.actors {
+            b += &format!(" {}\"{}\"{}", a.id, a.name, if a.person { "(actor)" } else { "" });
+            if let Some(g) = a.group {
+                b += &format!("@{g}");
+            }
+        }
+        b += " |";
+        for g in &c.groups {
+            b += &format!(" \"{}\"", g.name);
+        }
+        b += " |";
+        for (e, _) in &c.events {
+            b += &match e {
+                Event::Message { from, to, arrow, text } => {
+                    let tip = match arrow.tip {
+                        Tip::None => 'n',
+                        Tip::Filled => 'f',
+                        Tip::Cross => 'x',
+                        Tip::Open => 'o',
+                    };
+                    let (both, line) = (if arrow.both { "<" } else { "" }, if arrow.dotted { "--" } else { "-" });
+                    format!(" {}{both}{line}{tip}{}\"{text}\"", id(*from), id(*to))
+                }
+                Event::Note { place, actor, other, text } => {
+                    format!(" 메모{} {},{}\"{text}\"", *place as u8 + 1, id(*actor), other.map_or("", id))
+                }
+                Event::Activate(a) => format!(" +{}", id(*a)),
+                Event::Deactivate(a) => format!(" -{}", id(*a)),
+                Event::Number { start, step } => format!(" 번호 {start} {step}"),
+                Event::NumberOff => " 번호 끔".into(),
+                Event::Open { block, text } => format!(" {}\"{text}\"{{", block.name()),
+                Event::Section(text) => format!(" }}\"{text}\"{{"),
+                Event::End => " }".into(),
+            };
+        }
+        b += &format!(" | \"{}\" acc={}/{}", r.head.title.text, r.head.acc_title.text, r.head.acc_descr.text);
+        Ok((b, r))
+    }
+
+    /// sequence_test.go TestJudgeBoundaryProperties 의 원문
+    #[test]
+    fn judge_answers() {
+        crate::judge::check("sequence", read);
+    }
+
+    #[test]
+    #[ignore = "JUDGE_DIR 가 필요"]
+    fn judge_answers_in_dir() {
+        crate::judge::check_all("sequence", read);
     }
 }

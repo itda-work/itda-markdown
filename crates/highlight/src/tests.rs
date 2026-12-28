@@ -1,6 +1,6 @@
 use crate::re::Regex;
 use crate::registry::registry;
-use crate::rules::Flags;
+use crate::rules::{Flags, Kind};
 use crate::*;
 
 /// 규칙의 정규식을 모두 컴파일한다. Go 판은 렉서를 처음 쓸 때 모두 컴파일한다.
@@ -154,6 +154,28 @@ fn endless_and_panic_are_errors() {
         ("sourcepawn", "가 f() {\n}\n"),
     ] {
         assert!(get(lang).unwrap().tokenise(code.as_bytes()).is_err(), "{lang} {code:?}");
+    }
+}
+
+/// 본문까지 나누는 HTTP 렉서는 하나뿐이고 본문이 다시 HTTP 로 가는 MIME 은 없다(Go 판 mdoc 의 `TestHTTPLexerRegistered`).
+#[test]
+fn one_http_lexer() {
+    let defs = &registry().defs;
+    assert_eq!(defs.iter().filter(|d| d.name == "HTTP" || d.kind == Kind::Http).count(), 1);
+    assert_eq!(registry().get("http").unwrap().kind, Kind::Http);
+    assert!(registry().match_mime_type("message/http").is_none(), "안쪽이 다시 http 인 글을 시험에 더한다");
+}
+
+/// HTTP 본문의 렉서가 실패하면 글 전체가 오류다. 앞부분만 색칠한 채 본문을 잃지 않는다. 문서에서 어떻게 보이는지는 mdoc 의
+/// `failing_lexer_keeps_the_document` 가 본다.
+#[test]
+fn http_body_failure_is_an_error() {
+    static KEEPING: std::sync::LazyLock<Registry> = std::sync::LazyLock::new(|| Registry::without(&[])); // 본문까지 나누는 등록부
+    let http = KEEPING.get("http").unwrap();
+    let head = "HTTP/1.1 200 OK\nContent-Type: ";
+    assert!(http.tokenise(format!("{head}application/json\n\n{{\"a\": 1}}\n").as_bytes()).is_ok());
+    for (mime, body) in [("text/x-sourcepawn", "가 f() {\n}\n"), ("application/yang", "/* a /* b */ */\n")] {
+        assert!(http.tokenise(format!("{head}{mime}\n\n{body}").as_bytes()).is_err(), "{mime}");
     }
 }
 

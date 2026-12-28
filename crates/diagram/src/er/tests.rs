@@ -71,6 +71,60 @@ fn gate_covers_text() {
     check_gate(render, src, |f| c.each_text(f));
 }
 
+/// er_test.go 의 summary 와 같은 글.
+fn read(src: &str) -> Result<(String, crate::reader::Reader), Error> {
+    let (c, r) = parse::parse(src.as_bytes())?;
+    let mut b = format!("dir={}", c.dir as u8);
+    for e in &c.entities {
+        b += &format!(" {}", e.id);
+        if !e.alias.text.is_empty() {
+            b += &format!("[{}]", e.alias.text);
+        }
+        let attr = |a: &Attribute| {
+            let mut s = format!("{} {}", a.ty, a.name);
+            if !a.keys.is_empty() {
+                s += &format!(" {}", a.keys);
+            }
+            if !a.comment.is_empty() {
+                s += &format!(" \"{}\"", a.comment);
+            }
+            s
+        };
+        if !e.attrs.is_empty() {
+            b += &format!("{{{}}}", e.attrs.iter().map(attr).collect::<Vec<_>>().join("; "));
+        }
+    }
+    let card = |c| match c {
+        Card::ZeroOrOne => "ZERO_OR_ONE",
+        Card::ExactlyOne => "ONLY_ONE",
+        Card::ZeroOrMore => "ZERO_OR_MORE",
+        Card::OneOrMore => "ONE_OR_MORE",
+    };
+    let quote = crate::unicode::go_quote;
+    for r in &c.relations {
+        let line = if r.identifying { "--" } else { ".." };
+        let (from, to) = (&c.entities[r.a].id, &c.entities[r.b].id);
+        b += &format!(" | {from} {}{line}{} {to} {}", card(r.left), card(r.right), quote(&r.role));
+    }
+    let (title, descr) = (&r.head.acc_title.text, &r.head.acc_descr.text);
+    if !title.is_empty() || !descr.is_empty() {
+        b += &format!(" acc={}/{}", quote(title), quote(descr));
+    }
+    Ok((b, r))
+}
+
+/// judge_test.go TestJudgeBoundaryProperties 의 원문
+#[test]
+fn judge_answers() {
+    crate::judge::check("er", read);
+}
+
+#[test]
+#[ignore = "JUDGE_DIR 가 필요"]
+fn judge_answers_in_dir() {
+    crate::judge::check_all("er", read);
+}
+
 #[test]
 fn layout_properties() {
     let mut rng = Rng(4091);
