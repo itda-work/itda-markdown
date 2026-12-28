@@ -5,6 +5,7 @@
 
 use std::any::Any;
 use std::borrow::Cow;
+use std::cmp::Ordering;
 use std::ops::{Index, IndexMut};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -789,49 +790,25 @@ impl Tree {
     }
 
     /// 자식을 정렬한다. `less(a, b)` 는 `a` 가 `b` 보다 앞이면 참이다. 앞뒤가 없는 둘은 차례가 뒤집힌다(원본과 같다).
+    /// `less` 가 차례를 앞뒤가 맞게 정하지 않으면 죽을 수 있다([`slice::sort_by`]).
     pub fn sort_children(&mut self, parent: NodeId, less: impl Fn(&Tree, NodeId, NodeId) -> bool) {
-        let mut sorted: Option<NodeId> = None;
-        let mut tail: Option<NodeId> = None;
-        let mut current = self[parent].first_child;
-        while let Some(cur) = current {
-            current = self[cur].next;
-            // 이미 차례대로면 앞에서부터 훑지 않고 끝에 붙인다
-            if let Some(t) = tail.filter(|&t| less(self, t, cur)) {
-                self[t].next = Some(cur);
-                self[cur].prev = Some(t);
-                self[cur].next = None;
-                tail = Some(cur);
-                continue;
+        let mut sorted: Vec<NodeId> = self.children(parent).collect();
+        sorted.reverse(); // 안정 정렬이라 앞뒤가 없는 둘은 뒤집힌 채로 남는다
+        sorted.sort_by(|&a, &b| {
+            if less(self, a, b) {
+                Ordering::Less
+            } else if less(self, b, a) {
+                Ordering::Greater
+            } else {
+                Ordering::Equal
             }
-            tail = tail.or(Some(cur));
-            match sorted {
-                Some(head) if less(self, head, cur) => {
-                    let mut c = head;
-                    while let Some(n) = self[c].next.filter(|&n| less(self, n, cur)) {
-                        c = n;
-                    }
-                    let next = self[c].next;
-                    self[cur].next = next;
-                    self[cur].prev = Some(c);
-                    if let Some(n) = next {
-                        self[n].prev = Some(cur);
-                    }
-                    self[c].next = Some(cur);
-                }
-                _ => {
-                    self[cur].next = sorted;
-                    self[cur].prev = None;
-                    if let Some(h) = sorted {
-                        self[h].prev = Some(cur);
-                    }
-                    sorted = Some(cur);
-                }
-            }
+        });
+        for (i, &n) in sorted.iter().enumerate() {
+            self[n].prev = i.checked_sub(1).map(|p| sorted[p]);
+            self[n].next = sorted.get(i + 1).copied();
         }
-        self[parent].first_child = sorted;
-        if let Some(last) = self.children(parent).last() {
-            self[parent].last_child = Some(last);
-        }
+        self[parent].first_child = sorted.first().copied();
+        self[parent].last_child = sorted.last().copied();
     }
 
     /// 앞 글에 이어지면 그 글을 늘리고, 아니면 글을 새로 단다.

@@ -455,6 +455,7 @@ impl<'a> BlockReader<'a> {
 
     /// 다른 줄들을 처음부터 읽는다. 줄들은 이때의 것을 베낀다.
     pub fn reset(&mut self, segments: &[Segment]) {
+        debug_assert!(segments.is_sorted_by_key(|s| s.start), "줄이 원문 차례가 아님"); // value 가 둘로 나눠 찾는다
         self.segments.clear();
         self.segments.extend_from_slice(segments);
         self.reset_position();
@@ -517,7 +518,7 @@ impl<'a> Reader<'a> for BlockReader<'a> {
     /// 구간의 글. 여러 줄에 걸친 구간이면 줄마다의 `padding` 을 넣고, 줄 사이에 빠진 원문(인용 표시 등)은 뺀다.
     fn value(&self, seg: Segment) -> Vec<u8> {
         let mut ret = Vec::with_capacity((seg.stop - seg.start + 1).max(0) as usize);
-        let line = self.segments.iter().rposition(|s| seg.start >= s.start).expect("구간이 블록 앞에 있음");
+        let line = self.segments.partition_point(|s| s.start <= seg.start).checked_sub(1).expect("구간이 블록 앞에 있음");
         let mut i = seg.start;
         for s in &self.segments[line..] {
             if i < 0 {
