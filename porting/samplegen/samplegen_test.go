@@ -144,6 +144,39 @@ func TestRoundTrip(t *testing.T) {
 }
 
 // 다른 칸과 자리를 짚는다.
+// 저장소 밖에 적는 표본에도 콜백 기록이 실린다 — 없으면 Rust 쪽이 콜백의 답을 찾지 못한다.
+func TestWriteInputsCalls(t *testing.T) {
+	b, err := os.ReadFile("../samples/mdoc.Render.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for l := range bytes.Lines(b) {
+		var want, got sample
+		if err := json.Unmarshal(l, &want); err != nil {
+			t.Fatal(err)
+		}
+		if len(want.Calls) == 0 {
+			continue
+		}
+		dir := t.TempDir()
+		if err := writeInputs([]input{{Fn: "mdoc.Render", From: "t", Args: want.Args, Calls: want.Calls}}, dir); err != nil {
+			t.Fatal(err)
+		}
+		out, err := os.ReadFile(filepath.Join(dir, "mdoc.Render.jsonl"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(out, &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.ID != want.ID || !reflect.DeepEqual(got.Calls, want.Calls) {
+			t.Errorf("콜백 기록이 다름\n  넣은 것 %v\n  적은 것 %v", want.Calls, got.Calls)
+		}
+		return
+	}
+	t.Fatal("콜백이 든 표본이 없음")
+}
+
 func TestDiff(t *testing.T) {
 	raw := func(s string) []json.RawMessage { return []json.RawMessage{[]byte(s)} }
 	for _, c := range [][3]string{

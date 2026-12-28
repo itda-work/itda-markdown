@@ -110,7 +110,7 @@ func writeInputs(inputs []input, out string) error {
 			dead[i] = fmt.Errorf("%s (%s): %w", in.Fn, in.From, err)
 			return nil
 		}
-		s := sample{ID: rec.Key(in.Fn, in.Args, in.Calls), From: []string{in.From}, Args: in.Args, Out: res}
+		s := sample{ID: rec.Key(in.Fn, in.Args, in.Calls), From: []string{in.From}, Args: in.Args, Calls: in.Calls, Out: res}
 		lines[i] = s.append(nil)
 		return nil
 	})

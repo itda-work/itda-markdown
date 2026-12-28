@@ -240,6 +240,7 @@ func edgeDocs() []string {
 		n := strings.Count(head, "|") + 1
 		return ":::chart{" + attrs + "}\n| " + head + " |\n|" + strings.Repeat("--|", n) + "\n| " + strings.Join(rows, " |\n| ") + " |\n:::\n"
 	}
+	tiny := "0." + strings.Repeat("0", 323) + "5" // 5e-324, 가장 작은 비정규수
 	var many []string
 	for i := range 70 {
 		many = append(many, fmt.Sprintf("항목 %d | %d | %d.5", i, i*i, 70-i))
@@ -268,6 +269,10 @@ func edgeDocs() []string {
 		table("type=donut", "a | b | c", many[:1]...), table("type=donut", "a | b", "x | 1"),
 		table("type=bubble", "a | b | c | d", "p | 1 | 2 | 0", "q | 1 | 2 | 0.00001", "r | 1 | 2 | 1000"),
 		table("type=bubble", "a | b | c | d", "p | 1 | 2 | 0."+strings.Repeat("0", 323)+"5"), // 크기 5e-324 — 범례의 반지름이 +Inf 로 나간다
+		// 눈금 고침: 막대의 축, 넓힌 뒤 다시 고치는 버블의 축, 눈금이 값을 담는지 볼 때의 여유
+		table("type=hbar", "항목 | a | b", "r0 | "+tiny+" | "+tiny),
+		table("type=bubble", "점 | x | y | 크기", "가 | 999999999999999 | 0.3 | 0.1", "나 | 1000000000000000 | 0.30000000000000004 | 0.1"),
+		table("type=bubble", "점 | x | y | 크기", "p0 | "+tiny+" | "+tiny+" | "+tiny),
 		table("type=bar", "a|1|2|3|4|5|6|7|8|9", "x|1|2|3|4|5|6|7|8|9"),
 		table("type=bar line=9", "a|1|2|3|4|5|6|7|8|9", "x|1|2|3|4|5|6|7|8|9"),
 		table("type=stacked", "a | b | c", many[:24]...), table("type=stacked", "a | b | c", many[:25]...),
@@ -547,6 +552,8 @@ func funcs(c *cases, r *rand.Rand, n int) {
 		one("fmtNum", mdoc.ChartgenFmtNum(v, 3), v, 3)
 		one("fmtVal", mdoc.ChartgenFmtVal(v, 3), v, 3)
 	}
+	// 폭이 넘쳐 아래 끝이 -Inf 로 나온다. 문서에서는 나오지 않는다
+	c.add("niceTicks", []any{-math.MaxFloat64, 2.7065262960564026e62}, mdoc.ChartgenNiceTicks(-math.MaxFloat64, 2.7065262960564026e62))
 	for e := -20; e <= 16; e++ { // floor(log10(10^k)) 의 어긋남
 		v := math.Pow10(e)
 		value(v)

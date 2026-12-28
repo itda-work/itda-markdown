@@ -68,6 +68,16 @@ pub fn float(v: &Value) -> f64 {
     }
 }
 
+/// 옮긴 함수가 낸 소수를 표본의 꼴로 적는다. 무한대·NaN 은 `$float` 이다.
+pub fn from_float(f: f64) -> Value {
+    match f {
+        _ if f.is_nan() => json!({"$float": "NaN"}),
+        f64::INFINITY => json!({"$float": "+Inf"}),
+        f64::NEG_INFINITY => json!({"$float": "-Inf"}),
+        _ => json!(f),
+    }
+}
+
 /// `string`·`[]byte` 값의 바이트. `null` 과 빠진 칸은 빈 글이다. `$base64`·`$repeat` 를 푼다.
 pub fn bytes(v: &Value) -> Vec<u8> {
     match v {
@@ -166,6 +176,9 @@ mod tests {
         assert_eq!(bytes(&from_bytes(b"a\xff")), b"a\xff");
         assert_eq!(text(&from_bytes(b"\xff")), None);
         assert_eq!(bytes(&Value::Null), b"");
+        for f in [0.0, -0.0, 1.5, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert_eq!(float(&from_float(f)).to_bits(), f.to_bits());
+        }
     }
 
     #[test]
