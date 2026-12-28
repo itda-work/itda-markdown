@@ -373,8 +373,9 @@ fn speaker_linear() {
 fn footnotes_linear() {
     let _one = alone();
     let sizes = [1, 2, 4, 8].map(|k| k * if DEBUG { 2000 } else { 4000 });
+    // 증가율만 본다. 절대 상한을 두면 느린 기계에서 선형인 구현도 실패한다
     let run = |name: &str, opts: &Options, make: &dyn Fn(usize) -> String| {
-        doubling(name, &sizes, opts, Duration::from_secs(1), make);
+        doubling(name, &sizes, opts, Duration::MAX, make);
     };
     let each = |n: usize, f: &dyn Fn(usize) -> String| (0..n).map(f).collect::<String>();
     let defs = |n: usize| each(n, &|i| format!("[^{i}]: 글\n"));
