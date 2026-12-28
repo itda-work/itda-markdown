@@ -352,10 +352,23 @@ func tickWalk(tlo, thi, step float64) bool {
 	return true
 }
 
-// tickCover 는 축이 값의 범위 [lo, hi] 를 담는지다. 보통 축의 끝도 반올림으로 값보다 조금 안쪽일 수 있다(3*0.1 > 0.3) — 간격의
-// 10억분의 1 까지는 좌표에 보이지 않으므로 담은 것으로 본다.
+// tickLast 는 마지막 격자선의 값이다. 그리는 자리에 따라 간격을 더해 가거나 곱하고, 칸 수를 세거나 나눗셈으로 구하므로(반올림이
+// 다르다) 그 가운데 가장 큰 것이다.
+// 곱을 float64 로 묶는 까닭: 묶지 않으면 arm64 가 곱셈과 덧셈을 한 번에 반올림해 고른 눈금이 amd64 와 갈린다.
+func tickLast(tlo, thi, step float64) float64 {
+	n, last := -1, tlo
+	for v := tlo; v <= thi+step/2; v += step {
+		n, last = n+1, v
+	}
+	k := math.Max(float64(n), math.Round((thi-tlo)/step))
+	return math.Max(last, tlo+float64(k*step))
+}
+
+// tickCover 는 tickWalk 인 축이 값의 범위 [lo, hi] 와 격자선을 담는지다. 보통 축의 끝도 반올림으로 값보다 조금 안쪽일 수
+// 있다(3*0.1 > 0.3) — 간격의 10억분의 1 까지는 좌표에 보이지 않으므로 담은 것으로 본다.
 func tickCover(lo, hi, tlo, thi, step float64) bool {
-	return tlo <= lo+step*1e-9 && thi >= hi-step*1e-9
+	slack := float64(step * 1e-9)
+	return tlo <= lo+slack && thi >= math.Max(hi, tickLast(tlo, thi, step))-slack
 }
 
 // settleTicks 는 keep 이 거짓인(tickSpan·tickWalk 가 아닌) 눈금을 고친다 — 간격을 그 크기의 값이 나타낼 수 있는 만큼(float64 두 칸
@@ -371,8 +384,8 @@ func settleTicks(keep bool, lo, hi, tlo, thi, step float64, dec int) (float64, f
 	ulp := math.Nextafter(top, math.Inf(1)) - top
 	for i := 0; i < 40; i++ {
 		step = niceUp(math.Max(step*1.0001, 2*ulp))
-		tlo = math.Floor(a/step+1e-9) * step
-		thi = math.Ceil(b/step-1e-9) * step
+		tlo = float64(math.Floor(a/step+1e-9) * step) // float64 로 묶는 까닭은 tickLast 에
+		thi = float64(math.Ceil(b/step-1e-9) * step)
 		if tlo > a { // 나눗셈·곱셈의 반올림으로 안쪽에 놓였다
 			tlo -= step
 		}
@@ -382,11 +395,12 @@ func settleTicks(keep bool, lo, hi, tlo, thi, step float64, dec int) (float64, f
 		if !(tlo <= a && thi >= b && tickWalk(tlo, thi, step)) {
 			continue
 		}
-		last := tlo
-		for v := tlo; v <= thi+step/2; v += step {
-			last = v
+		// 반올림이 쌓여 마지막 격자선이 축 끝을 넘으면 끝을 그 격자선으로 한다. 많이 어긋나면 간격을 더 넓힌다
+		last := tickLast(tlo, thi, step)
+		if math.Abs(thi-last) > step/4 {
+			continue
 		}
-		if math.Abs(thi-last) <= step/4 { // 더할 때마다의 반올림이 쌓여 마지막 격자선이 축 끝에서 멀어지지 않게
+		if thi = math.Max(thi, last); tickCover(a, b, tlo, thi, step) {
 			return tlo, thi, step, stepDec(step)
 		}
 	}
@@ -463,7 +477,7 @@ func alignTicksIn(n, k0 int, lo, hi float64, cover bool) (tlo, step float64, dec
 	for i := 0; i < 40; i++ {
 		tlo = math.Floor(lo/step+1e-9) * step
 		if cover && tlo > lo {
-			tlo -= step
+			tlo = float64(tlo) - step
 		}
 		if thi := tlo + float64(n)*step; thi >= hi-step*1e-9 {
 			if thi > tlo && (!cover || tlo <= lo && thi >= hi) {
@@ -672,7 +686,7 @@ func drawXY(ch *Chart) string {
 		for k := 0; k < 3 && vmin < 0 && (vmin-tlo)/(thi-tlo)*ph < fsVal+4; k++ {
 			tlo -= step
 		}
-		ok := tickWalk(tlo, thi, step)
+		ok := tickWalk(tlo, thi, step) && (keep || tickCover(lo, hi, tlo, thi, step))
 		tlo, thi, step, tdec = settleTicks(ok, lo, hi, tlo, thi, step, tdec)
 		keep = keep && ok
 	}

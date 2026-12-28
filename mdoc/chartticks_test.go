@@ -150,43 +150,68 @@ var (
 	markRe     = regexp.MustCompile(`<(?:circle cx="([^"]*)" cy="([^"]*)" r="([^"]*)"|rect x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)") class="([^"]*)"`)
 )
 
-// outsidePlot 은 그림 영역 밖에 놓인 점의 가운데나 막대를 돌려준다. 없으면 "". 막대는 납작해도 0.5 로 그린다.
+// outsidePlot 은 그림 영역 밖에 놓인 점의 가운데·막대·격자선을 돌려준다. 없으면 "". 막대는 납작해도 0.5 로 그린다.
 func outsidePlot(svg string) string {
 	inf := math.Inf(1)
-	lo, hi := [2]float64{inf, inf}, [2]float64{-inf, -inf}
+	lines := gridLineRe.FindAllStringSubmatch(svg, -1)
+	flat := func(m []string) bool { return m[2] == m[4] }
 	// 가로 격자선은 그림 영역의 너비를, 세로 격자선은 높이를 다 쓴다
-	for _, m := range gridLineRe.FindAllStringSubmatch(svg, -1) {
-		lo[0], hi[0] = min(lo[0], num(m[1])), max(hi[0], num(m[3]))
-		lo[1], hi[1] = min(lo[1], num(m[2])), max(hi[1], num(m[4]))
+	lo, hi := [2]float64{inf, inf}, [2]float64{-inf, -inf}
+	for _, m := range lines {
+		k := 1
+		if flat(m) {
+			k = 0
+		}
+		lo[k], hi[k] = min(lo[k], num(m[1+k])), max(hi[k], num(m[3+k]))
 	}
-	if strings.Contains(svg, " 600 300\"") { // drawXY: 세로 격자선이 없다. 위 끝은 8, 범례나 단위 한 줄이 있으면 38
+	if lo[0] > hi[0] { // 가로 막대: 세로 격자선뿐이다
+		for _, m := range lines {
+			lo[0], hi[0] = min(lo[0], num(m[1])), max(hi[0], num(m[3]))
+		}
+	}
+	if lo[1] > hi[1] { // drawXY: 가로 격자선뿐이다. 위 끝은 8, 범례나 단위 한 줄이 있으면 38, 아래 끝은 첫 격자선
 		lo[1] = 8
 		if strings.Contains(svg, `class="legend"`) {
 			lo[1] = 38
+		}
+		for _, m := range lines {
+			hi[1] = max(hi[1], num(m[2]))
+		}
+	}
+	check := func(what string, k int, a, b, slack float64) string {
+		if lo[k] <= hi[k] && (a < lo[k]-slack || b > hi[k]+slack) {
+			return fmt.Sprintf("%s — 그림 영역 %v~%v", what, lo[k], hi[k])
+		}
+		return ""
+	}
+	for _, m := range lines {
+		k := 0
+		if flat(m) {
+			k = 1
+		}
+		if s := check(m[0], k, num(m[1+k]), num(m[1+k]), 0.11); s != "" {
+			return s
 		}
 	}
 	for _, m := range markRe.FindAllStringSubmatch(svg, -1) {
 		if strings.HasPrefix(m[8], "sw") {
 			continue // 범례
 		}
-		var a, b [2]float64
-		if m[1] != "" {
-			a = [2]float64{num(m[1]), num(m[2])}
-			b = a
-		} else {
+		a, b, slack := [2]float64{num(m[1]), num(m[2])}, [2]float64{num(m[1]), num(m[2])}, 0.11
+		if m[1] == "" {
 			a = [2]float64{num(m[4]), num(m[5])}
-			b = [2]float64{a[0] + num(m[6]), a[1] + num(m[7])}
+			b, slack = [2]float64{a[0] + num(m[6]), a[1] + num(m[7])}, 0.61
 		}
 		for k := range lo {
-			if lo[k] <= hi[k] && (a[k] < lo[k]-0.51 || b[k] > hi[k]+0.51) {
-				return fmt.Sprintf("%s — 그림 영역 %v~%v", m[0], lo[k], hi[k])
+			if s := check(m[0], k, a[k], b[k], slack); s != "" {
+				return s
 			}
 		}
 	}
 	return ""
 }
 
-// 끝나지 않던 차트의 점과 막대가 그림 영역 안에 있다.
+// 끝나지 않던 차트의 점·막대·격자선이 그림 영역 안에 있다.
 func TestChartTicksInside(t *testing.T) {
 	near := func(attrs string, rows ...string) string {
 		n := strings.Count(rows[0], "|") + 1
@@ -214,7 +239,7 @@ func TestChartTicksInside(t *testing.T) {
 	}
 }
 
-// 몇 칸 차이뿐인 float64 로 만든 축: 고친 것은 값을 하나도 빠짐없이 담고, 그 차트의 점도 그림 영역 안이다.
+// 몇 칸 차이뿐인 float64 로 만든 축: 고친 것은 값을 하나도 빠짐없이 담고, 그 차트의 점과 격자선도 그림 영역 안이다.
 func TestChartTicksNear(t *testing.T) {
 	r := rand.New(rand.NewSource(901))
 	pair := func() (float64, float64) {

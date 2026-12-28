@@ -278,7 +278,7 @@ func drawScatter(ch *Chart) string {
 		ok := [2]bool{tickSpan(t[0].lo, t[0].hi, t[0].step), tickWalk(t[1].lo, t[1].hi, t[1].step)}
 		fixed = fixed || !ok[0] || !ok[1]
 		for k := range t {
-			keep := ok[k] && (!fixed || tickCover(lo[k], hi[k], t[k].lo, t[k].hi, t[k].step))
+			keep := ok[k] && (!fixed || tickWalk(t[k].lo, t[k].hi, t[k].step) && tickCover(lo[k], hi[k], t[k].lo, t[k].hi, t[k].step))
 			t[k].lo, t[k].hi, t[k].step, t[k].dec = settleTicks(keep, lo[k], hi[k], t[k].lo, t[k].hi, t[k].step, t[k].dec)
 		}
 	}
