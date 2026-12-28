@@ -35,7 +35,35 @@
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples` — 시험 전용) |
 | `rquickjs` | MIT | Temml 을 돌리는 JS 실행기(`crates/texmath` 네이티브 판). `rquickjs-sys` 가 QuickJS(quickjs-ng, MIT — 크레이트 안 `quickjs/LICENSE`)의 C 소스를 함께 싣고 빌드한다 |
 | `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판) |
-| `fancy-regex` | MIT | 코드 색칠 규칙의 정규식(`crates/highlight`). `regex-automata`·`regex-syntax`·`bit-set`·`bit-vec`(MIT 또는 Apache-2.0)와 `aho-corasick`·`memchr`(Unlicense 또는 MIT — MIT 로 쓴다)를 끌어온다 |
+| `fancy-regex` | MIT | 코드 색칠 규칙의 정규식(`crates/highlight`) |
+
+## Rust 크레이트 — 간접 의존
+
+`cargo tree --locked -p <크레이트> -e normal --target <대상>` 로 본 것이다. 사용권은 크레이트가 적은 것이다.
+
+| 끌어오는 것 | 크레이트 | 사용권 |
+|---|---|---|
+| `fancy-regex` | `regex-automata`·`regex-syntax`·`bit-set`·`bit-vec` | MIT 또는 Apache-2.0 |
+| `fancy-regex` | `aho-corasick`·`memchr` | Unlicense 또는 MIT — MIT 로 쓴다 |
+| `rquickjs` | `rquickjs-core`·`rquickjs-sys` | MIT |
+| `rquickjs` | `hashbrown`·`allocator-api2`·`equivalent` | MIT 또는 Apache-2.0 |
+| `rquickjs`(`hashbrown` 이 쓴다) | `foldhash` | **Zlib** — `AGENTS.md` 의 목록(MIT·Apache-2.0·BSD 계열)에 없다. 받아들일지 아직 정하지 않았다 |
+| `js-sys`(wasm 판) | `cfg-if`·`futures-util`·`futures-core`·`futures-task`·`pin-project-lite` | MIT 또는 Apache-2.0 |
+| `js-sys`(wasm 판) | `slab` | MIT |
+| `wasm-bindgen`(wasm 판) | `wasm-bindgen-shared` | MIT 또는 Apache-2.0 |
+| `serde_json`(시험 전용) | `itoa`·`serde_core` | MIT 또는 Apache-2.0 |
+| `serde_json`(시험 전용) | `memchr` | Unlicense 또는 MIT — MIT 로 쓴다 |
+| `serde_json`(시험 전용) | `zmij` | MIT |
+
+빌드할 때만 쓰고 배포물에 들어가지 않는 것:
+
+| 크레이트 | 사용권 |
+|---|---|
+| `cc`·`find-msvc-tools`·`shlex`(`rquickjs-sys` 의 C 빌드), `rustversion`·`wasm-bindgen-macro`·`wasm-bindgen-macro-support`·`bumpalo`·`proc-macro2`·`quote`·`syn`(`wasm-bindgen` 의 매크로) | MIT 또는 Apache-2.0 |
+| `unicode-ident`(`wasm-bindgen` 의 매크로) | MIT 또는 Apache-2.0, 그리고 Unicode-3.0 |
+
+`Cargo.lock` 에는 네이티브(macOS·Linux·Windows)와 `wasm32-unknown-unknown` 에서 빌드하지 않는 `tokio`·`relative-path`·`serde`·
+`serde_derive` 도 적힌다.
 
 ## 함께 넣은 자원
 
