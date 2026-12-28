@@ -40,7 +40,11 @@ func gen(root string, args []string) error {
 			if err := render([]byte(randomDoc(r)), mdoc.Options{RequireFigureDesc: r.Intn(4) == 0}); err != nil {
 				return err
 			}
+			if err := render([]byte(nearDoc(r)), mdoc.Options{}); err != nil {
+				return err
+			}
 		}
+		nearTicks(c, r, n)
 		if c.err != nil {
 			return c.err
 		}
@@ -58,6 +62,13 @@ func gen(root string, args []string) error {
 	funcs(c, r, 100)
 	for range 60 {
 		if err := render([]byte(randomDoc(r)), mdoc.Options{}); err != nil {
+			return err
+		}
+	}
+	r = rand.New(rand.NewSource(2)) // 위에서 뽑은 정답이 바뀌지 않게 따로 뽑는다
+	nearTicks(c, r, 100)
+	for range 60 {
+		if err := render([]byte(nearDoc(r)), mdoc.Options{}); err != nil {
 			return err
 		}
 	}
@@ -292,6 +303,81 @@ func word(r *rand.Rand) string {
 	for range pick(r, 0, 1, 1, 1, 2, 2, 3, 5, 12) {
 		b.WriteString(pick(r, parts...))
 	}
+	return b.String()
+}
+
+// nearValues 는 서로 float64 몇 칸에서 몇천 칸 떨어진 값 n 개다 — 눈금 간격이 한 칸보다 작아지는 자리를 본다.
+func nearValues(r *rand.Rand, n int) []float64 {
+	base := math.Pow(10, r.Float64()*21-6)
+	switch r.Intn(5) {
+	case 0:
+		base = math.Ldexp(1, r.Intn(50))
+	case 1:
+		base = math.Pow10(r.Intn(16))
+	}
+	base = min(base, 1e15)
+	spread := (math.Nextafter(base, math.Inf(1)) - base) * math.Pow(2, r.Float64()*pick(r, 4.0, 8, 12))
+	if r.Intn(3) == 0 {
+		base = -base
+	}
+	out := make([]float64, n)
+	for i := range out {
+		out[i] = base + (r.Float64()*2-1)*spread
+	}
+	return out
+}
+
+func nearTicks(c *cases, r *rand.Rand, n int) {
+	for range n {
+		v := nearValues(r, 2)
+		lo, hi := min(v[0], v[1]), max(v[0], v[1])
+		c.add("niceTicks", []any{lo, hi}, mdoc.ChartgenNiceTicks(lo, hi))
+		c.add("settleTicks", []any{lo, hi}, mdoc.ChartgenSettleTicks(lo, hi))
+		k, k0 := 1+r.Intn(9), r.Intn(6)-1
+		c.add("alignTicks", []any{k, k0, lo, hi}, mdoc.ChartgenAlignTicks(k, k0, lo, hi))
+		c.add("alignTicksIn", []any{k, k0, lo, hi}, mdoc.ChartgenAlignTicksIn(k, k0, lo, hi))
+	}
+}
+
+// nearDoc 은 열마다 값이 거의 같은 차트다.
+func nearDoc(r *rand.Rand) string {
+	typ := pick(r, "line", "line", "line", "scatter", "scatter", "bubble", "bubble", "bar", "stacked", "hbar", "area", "pie")
+	cols, rows := pick(r, 1, 1, 2, 3), pick(r, 1, 2, 2, 3, 5, 8, 14)
+	switch typ {
+	case "scatter":
+		cols = 2
+	case "bubble":
+		cols = 3
+	}
+	vals := make([][]float64, cols)
+	for k := range vals {
+		vals[k] = nearValues(r, rows+1)
+	}
+	num := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
+	attrs := "type=" + typ
+	switch {
+	case r.Intn(4) == 0:
+		attrs += " ref=" + num(vals[0][rows])
+	case cols > 1 && typ == "bar":
+		attrs += pick(r, "", " line=S2", " axis2=S2")
+	case cols > 1 && typ == "line":
+		attrs += pick(r, "", " axis2=S2")
+	}
+	attrs += pick(r, "", "", "", " labels=off")
+	var b strings.Builder
+	b.WriteString(":::chart{" + attrs + "}\n| a |")
+	for k := range cols {
+		fmt.Fprintf(&b, " S%d |", k+1)
+	}
+	b.WriteString("\n|--|" + strings.Repeat("--|", cols) + "\n")
+	for i := range rows {
+		fmt.Fprintf(&b, "| r%d |", i)
+		for k := range cols {
+			b.WriteString(" " + num(vals[k][i]) + " |")
+		}
+		b.WriteString("\n")
+	}
+	b.WriteString(":::\n")
 	return b.String()
 }
 

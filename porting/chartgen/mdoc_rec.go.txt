@@ -261,6 +261,18 @@ func ChartgenAlignTicks(n, k0 int, lo, hi float64) []any {
 	return []any{tlo, step, dec}
 }
 
+func ChartgenAlignTicksIn(n, k0 int, lo, hi float64) []any {
+	tlo, step, dec := alignTicksIn(n, k0, lo, hi, true)
+	return []any{tlo, step, dec}
+}
+
+// ChartgenSettleTicks 는 niceTicks 로 고른 눈금이 tickWalk 가 아니면 고친 것이다.
+func ChartgenSettleTicks(lo, hi float64) []any {
+	tlo, thi, step, dec := niceTicks(lo, hi)
+	tlo, thi, step, dec = settleTicks(tickWalk(tlo, thi, step), lo, hi, tlo, thi, step, dec)
+	return []any{tlo, thi, step, dec}
+}
+
 func ChartgenFmtNum(v float64, dec int) string           { return fmtNum(v, dec) }
 func ChartgenFmtVal(v float64, dec int) string           { return fmtVal(v, dec) }
 func ChartgenPct(v float64) string                       { return pctText(v) }
