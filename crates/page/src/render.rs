@@ -107,15 +107,26 @@ pub fn render_view_opts(
 }
 
 /// 지금 시각(1970 년부터의 나노초).
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
 fn now() -> i64 {
     foldermeta::nanos(std::time::SystemTime::now())
 }
 
-/// 표준 라이브러리의 시계는 `wasm32-unknown-unknown` 에서 panic 한다 — 페이지의 `Date.now()`(밀리초)로 읽는다.
-#[cfg(target_family = "wasm")]
+/// 표준 라이브러리의 시계는 `wasm32-unknown-unknown` 에서 panic 한다 — 페이지의 `Date.now()`(밀리초)로 읽는다. 같은 밀리초에 다시 렌더해도
+/// 값은 오른다.
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
 fn now() -> i64 {
-    js_sys::Date::now() as i64 * 1_000_000
+    thread_local!(static LAST: std::cell::Cell<i64> = const { std::cell::Cell::new(0) });
+    LAST.with(|last| later(js_sys::Date::now() as i64 * 1_000_000, last))
+}
+
+/// `now` 를 쓰되 앞에 낸 값(`last`)보다 적어도 1마이크로초 크게 한다. 받는 쪽은 이 값을 JS 의 수로 읽는데, 이 크기에서는 256 아래의 차이가
+/// 사라진다 — 1 만 더하면 같은 값으로 보인다.
+#[cfg(any(test, all(target_family = "wasm", target_os = "unknown")))]
+fn later(now: i64, last: &std::cell::Cell<i64>) -> i64 {
+    let t = now.max(last.get() + 1000);
+    last.set(t);
+    t
 }
 
 /// 합친 theme 값이 폴더 파일에서 왔으면 그 파일의 문서 기준 상대 경로다. 적용된 폴더 파일이 없으면(`applied` 가 비면) 문서가 정한 것이라 빈 글이다.
@@ -140,4 +151,24 @@ pub fn pick_theme(ts: &Themes, doc_theme: &str, theme_override: &str) -> Arc<The
 /// 넘긴다. [`render_view`]·[`crate::check`] 가 쓰는 것과 같다. `doc_path` 가 비면 빈 목록이다.
 pub fn find_folder_metas(doc_path: &Path) -> Vec<FolderMeta> {
     foldermeta::find_folder_metas(doc_path)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    /// 시계가 멈추거나 뒤로 가도 JS 의 수(f64)로 읽은 값이 오른다. 시계가 앞서면 그 값을 그대로 쓴다.
+    #[test]
+    fn later_always_rises() {
+        let start = 1_798_000_000_123 * 1_000_000;
+        let last = Cell::new(0);
+        assert_eq!(super::later(start, &last), start);
+        let mut before = start;
+        for step in 0..2000 {
+            let t = super::later(start - step % 2 * 1_000_000, &last);
+            assert!(t as f64 > before as f64, "{step}: {before} {t}");
+            before = t;
+        }
+        assert_eq!(super::later(start + 5_000_000, &last), start + 5_000_000);
+    }
 }

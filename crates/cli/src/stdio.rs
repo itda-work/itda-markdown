@@ -19,12 +19,23 @@ pub fn stderr(b: &[u8]) {
 fn write(to: impl std::os::fd::AsFd, b: &[u8]) -> io::Result<()> {
     use std::io::Write;
     let mut f = std::fs::File::from(to.as_fd().try_clone_to_owned()?);
-    // Go 는 빈 글도 한 번 쓴다 — 읽는 쪽이 닫혔는지가 거기서 드러난다
-    let done = if b.is_empty() { f.write(b).map(|_| ()) } else { f.write_all(b) };
-    match done {
-        // 읽는 쪽이 닫혔다. Go 판은 SIGPIPE 로 끝나고, 여기서는 셸이 그것을 적는 값(128+13)으로 끝난다 — 신호를 되돌리는 일은 `unsafe` 다
-        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => std::process::exit(141),
-        done => done,
+    let mut rest = b;
+    loop {
+        // Go 는 빈 글도 한 번 쓴다 — 읽는 쪽이 닫혔는지가 거기서 드러난다
+        match f.write(rest) {
+            Ok(n) if n == rest.len() => return Ok(()),
+            Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+            Ok(n) => rest = &rest[n..],
+            Err(e) => match e.kind() {
+                io::ErrorKind::Interrupted => {}
+                // 부모가 비차단으로 연 핸들을 물려받았고 지금은 찼다. 읽는 쪽이 비울 때까지 쉬었다가 이어 쓴다
+                io::ErrorKind::WouldBlock => std::thread::sleep(std::time::Duration::from_millis(1)),
+                // 읽는 쪽이 닫혔다. Go 판은 SIGPIPE 로 끝나고, 여기서는 셸이 그것을 적는 값(128+13)으로 끝난다 — 신호를 되돌리는 일은
+                // `unsafe` 다
+                io::ErrorKind::BrokenPipe => std::process::exit(141),
+                _ => return Err(e),
+            },
+        }
     }
 }
 

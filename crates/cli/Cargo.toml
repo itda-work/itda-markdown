@@ -23,3 +23,7 @@ web = { path = "../web" }
 
 [dev-dependencies]
 port-samples.workspace = true
+
+# 비차단 파이프를 만든다(tests/cli.rs)
+[target.'cfg(unix)'.dev-dependencies]
+rustix.workspace = true

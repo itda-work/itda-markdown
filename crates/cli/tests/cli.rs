@@ -153,6 +153,37 @@ fn closed_pipe() {
     }
 }
 
+/// 물려받은 표준 출력·표준 오류가 비차단이어도 끊기지 않는다 — 파이프에 다 담기지 않는 글을 늦게 읽는다.
+#[cfg(unix)]
+#[test]
+fn nonblocking_pipe() {
+    use rustix::fs::{OFlags, fcntl_getfl, fcntl_setfl};
+    use std::io::Read;
+    let dir = Dir::new(&[("a.md", b"")]);
+    let unknown = format!("-{}", "x".repeat(100_000)); // 오류 글에 두 번 실린다
+    for (args, to_stderr) in [(["syntax", "all"], false), (["check", &unknown], true)] {
+        let plain = dir.command(args).output().unwrap();
+        let want = if to_stderr { &plain.stderr } else { &plain.stdout };
+        assert!(want.len() > 128 << 10, "{}", want.len());
+
+        let (mut r, w) = std::io::pipe().unwrap();
+        fcntl_setfl(&w, fcntl_getfl(&w).unwrap() | OFlags::NONBLOCK).unwrap();
+        let mut c = dir.command(args);
+        if to_stderr {
+            c.stderr(w)
+        } else {
+            c.stdout(w)
+        };
+        let mut child = c.spawn().unwrap();
+        drop(c); // 쓰는 쪽을 놓아야 읽기가 끝난다
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let mut got = Vec::new();
+        r.read_to_end(&mut got).unwrap();
+        assert_eq!(child.wait().unwrap().code(), plain.status.code(), "{}", args[0]);
+        assert!(got == *want, "{}: {} != {}", args[0], got.len(), want.len());
+    }
+}
+
 /// 읽을 권한이 없는 파일은 문서로 주든 테마 폴더로 주든 까닭이 권한이다.
 #[cfg(unix)]
 #[test]

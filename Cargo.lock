@@ -75,6 +75,7 @@ dependencies = [
  "mdsyntax",
  "page",
  "port-samples",
+ "rustix",
  "web",
 ]
 

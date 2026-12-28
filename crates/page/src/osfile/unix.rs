@@ -83,7 +83,7 @@ impl Root {
         let full = cat![root, if root.ends_with(b"/") { "" } else { "/" }, shown];
 
         let fail = |op, p: &[u8], e: Errno| path_error(op, p, &e.into());
-        let listed = dir.try_clone().map_err(|e| path_error("fdopendir", &full, &e))?;
+        let listed = dir.try_clone().map_err(|e| path_error("fcntl", &full, &e))?;
         let listed = Dir::new(listed).map_err(|e| fail("fdopendir", &full, e))?;
         let mut out = Vec::new();
         for e in listed {
