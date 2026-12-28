@@ -38,7 +38,8 @@ fn options(s: &Sample, v: &Value) -> Options {
     // 콜백은 받은 값이 같은 칸의 결과를 돌려준다
     let answer = |name: &str| {
         let calls = s.calls[name].as_array().cloned().unwrap_or_default();
-        move |arg: &str| {
+        move |arg: &[u8]| {
+            let arg = from_bytes(arg);
             let call = calls.iter().find(|c| c["in"][0] == arg);
             call.unwrap_or_else(|| panic!("표본에 없는 콜백 인자: {arg}"))["out"].clone()
         }
@@ -49,7 +50,7 @@ fn options(s: &Sample, v: &Value) -> Options {
         let out = read(p);
         if out[1].is_null() { Ok(bytes(&out[0])) } else { Err(include_error(&out[1])) }
     });
-    let href: IncludeHref = Rc::new(move |p| text(&href(p)[0]).expect("주소"));
+    let href: IncludeHref = Rc::new(move |p| bytes(&href(p)[0]));
     let folder = |f: &Value| FolderMeta { rel: text(&f["Rel"]).expect("Rel"), yaml: bytes(&f["YAML"]), ..FolderMeta::default() };
     Options {
         allow_remote_images: flag("AllowRemoteImages"),

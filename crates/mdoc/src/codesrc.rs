@@ -255,7 +255,7 @@ pub(crate) struct CodeSrc {
     /// 원본 마지막 줄에 줄 끝이 없었다
     nonl: bool,
     /// 원본 바이트 주소(`Options::include_href` — 묶음의 첨부 주소)
-    href: String,
+    href: Vec<u8>,
     /// 오류 칸·경고 문구와 경고 코드
     pub err: Option<(Vec<u8>, &'static str)>,
 }
@@ -326,20 +326,15 @@ impl State {
         if nonl {
             text.push(b'\n');
         }
-        // 읽은 파일의 경로는 UTF-8 이다(`read_include`)
-        let href = self.opts.include_href.as_ref().zip(std::str::from_utf8(&rel).ok()).map(|(f, rel)| f(rel)).unwrap_or_default();
+        let href = self.opts.include_href.as_ref().map(|f| f(&rel)).unwrap_or_default();
         let (n, bom) = (count(&text, "\n"), b.len() != data.len());
         Ok(CodeSrc { src: src.to_vec(), rel, text, n, bom, eol, nonl, href, err: None })
     }
 
     /// `Options::read_include` 로 rel 을 읽고 크기·UTF-8·문서 합 상한을 본다.
-    ///
-    /// 콜백이 받는 경로는 `&str` 이라, 깨진 UTF-8 이 든 경로는 부르지 않고 없는 파일로 둔다(글자를 바꿔 넘기면 다른 파일을 읽을 수 있다).
-    /// Go 판은 바이트 그대로 부른다 — 그런 이름의 파일이 실제로 있는 곳에서만 결과가 갈린다.
     fn read_include(&mut self, rel: &[u8]) -> IncludeData {
         let unread = || IncludeError::new(IncludeKind::Missing, "읽지 못함");
         let read = self.opts.read_include.as_ref().ok_or_else(unread)?;
-        let rel = std::str::from_utf8(rel).map_err(|_| IncludeError::from(IncludeKind::Missing))?;
         let b = read(rel).map_err(|e| {
             // 감싼 오류 속의 까닭도 찾는다(`errors.As`)
             let mut next: Option<&(dyn Error + 'static)> = Some(&*e);

@@ -429,6 +429,15 @@ func docs(c *cases) {
 	}
 	c.blocks(rep(all.String(), 1), nil, false, false)
 	c.blocks(rep(all.String(), 1), []file{}, true, false)
+	// 콜백은 깨진 UTF-8 이 든 경로도 바이트 그대로 받는다
+	broken := []file{f("\xff.py", "import os\n"), f("a/\xc3\x28.txt", "a\r\n"), {rel: "b\xff.sh", kind: -1}, {rel: "c\xff.sh", kind: 8, detail: "덧말"}, f("\ufffd.py", "다른 파일\n")}
+	var refs strings.Builder
+	for _, src := range []string{"\xff.py", "./a/../a/\xc3\x28.txt", "b\xff.sh", "c\xff.sh", "d\xff.sh", "\ufffd.py", "\xfe.py"} {
+		refs.WriteString(fence("src=\""+src+"\" {1}", ""))
+	}
+	for _, href := range []bool{false, true} {
+		c.blocks(rep(refs.String(), 1), broken, href, false)
+	}
 
 	// src 의 상한: 파일 하나, 문서 합(같은 파일은 한 번), 구문 강조 합
 	sized := func(n int, sizes ...int) (out []file, doc text) {

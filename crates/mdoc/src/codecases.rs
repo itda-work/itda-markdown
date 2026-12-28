@@ -130,7 +130,7 @@ fn options(files: &Value, href: &Value, no_math: &Value) -> Options {
             }
         };
         let files: HashMap<Vec<u8>, File> = list.iter().map(|f| (bytes(&f[0]), file(f))).collect();
-        opts.read_include = Some(Rc::new(move |rel| match files.get(rel.as_bytes()) {
+        opts.read_include = Some(Rc::new(move |rel| match files.get(rel) {
             None => Err(IncludeError::from(IncludeKind::Missing).into()),
             Some(Ok(b)) => Ok(b.clone()),
             Some(Err(Some(e))) => Err(e.clone().into()),
@@ -138,7 +138,7 @@ fn options(files: &Value, href: &Value, no_math: &Value) -> Options {
         }));
     }
     if href == true {
-        opts.include_href = Some(Rc::new(|rel| format!("../_f/{rel}")));
+        opts.include_href = Some(Rc::new(|rel| [b"../_f/", rel].concat()));
     }
     opts
 }
@@ -361,7 +361,7 @@ fn sample_options(s: &Sample) -> Options {
         let files = answers("ReadInclude");
         opts.read_include = Some(Rc::new(move |rel| {
             // 표본에 없는 파일은 변환이 뺀 블록(노트 등)의 것이다
-            let Some(out) = files.get(rel.as_bytes()) else { return Err(IncludeError::from(IncludeKind::Missing).into()) };
+            let Some(out) = files.get(rel) else { return Err(IncludeError::from(IncludeKind::Missing).into()) };
             match &out[1] {
                 Value::Null => Ok(bytes(&out[0])),
                 e => Err(include_error(e)),
@@ -370,7 +370,7 @@ fn sample_options(s: &Sample) -> Options {
     }
     if !o["IncludeHref"].is_null() {
         let hrefs = answers("IncludeHref");
-        opts.include_href = Some(Rc::new(move |rel| text(&hrefs[rel.as_bytes()][0]).expect("주소")));
+        opts.include_href = Some(Rc::new(move |rel| bytes(&hrefs[rel][0])));
     }
     opts
 }
