@@ -101,6 +101,23 @@ func TestMathGuide(t *testing.T) {
 		t.Errorf("쓰지 않는 명령 %d 개뿐", blockedN)
 	}
 
+	// 2장: 역빗금 뒤의 $$. 닫지 않는 예는 뒤에 온 $$ 까지가 수식 하나다
+	for src, closes := range map[string]bool{`$$x\$$`: false, `$$x\backslash$$`: true, `$$x\\$$`: true} {
+		if !strings.Contains(g, "`"+src+"`") {
+			t.Errorf("안내서에 %s 가 없음", src)
+		}
+		r := render(t, src)
+		if closes && (len(r.Warnings) > 0 || strings.Count(r.HTML, "<math") != 1) {
+			t.Errorf("%s 를 그리지 못함: %+v\n%s", src, r.Warnings, r.HTML)
+		}
+		if !closes {
+			if len(r.Warnings) != 1 || !strings.Contains(r.Warnings[0].Message, "닫는 $$ 가 없어") {
+				t.Errorf("%s 가 닫힘: %+v\n%s", src, r.Warnings, r.HTML)
+			}
+			contains(t, render(t, "글 "+src+" y$$ 끝").HTML, `글 <span class="math-error">`+src+` y$$</span> 끝`)
+		}
+	}
+
 	// 1장 예제
 	ex := regexp.MustCompile("(?s)<!-- math-example -->\n```markdown\n(.*?)```").FindStringSubmatch(g)
 	if ex == nil {
