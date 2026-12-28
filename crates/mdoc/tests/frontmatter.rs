@@ -410,7 +410,7 @@ fn render_reads_frontmatter() {
     let html = |r: &mdoc::RenderResult| String::from_utf8(r.html.clone()).unwrap();
     let r = mdoc::render("\u{feff}---\r\ntitle: 제목\r\n---\r\n\r\n본문\r\n".as_bytes(), &Options::default()).unwrap();
     assert_eq!(r.meta.title, "제목");
-    assert!(html(&r).ends_with(">본문</p>\n") && !html(&r).contains("제목"), "{}", html(&r));
+    assert_eq!(html(&r), "<p data-line=\"5\">본문</p>\n");
 
     let opts = Options {
         folder_meta: vec![fm("_metadata.yml", "toc: 안녕\ntheme: bold\n")],
