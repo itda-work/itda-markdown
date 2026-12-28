@@ -8,7 +8,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/alecthomas/chroma/v2"
-	"github.com/alecthomas/chroma/v2/lexers"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
@@ -83,8 +82,12 @@ func WbFormat(kind, lang, src string) (WbFormatResult, error) {
 
 // wbLexer 는 lang 의 렉서다 — 비었거나 모르면 원문으로 추정한다(lexers.Analyse). 못 고르면 nil.
 func wbLexer(lang, src string) chroma.Lexer {
-	if l := strings.ToLower(strings.TrimSpace(lang)); l != "" && highlightLanguages[l] {
-		if lx := lexers.Get(l); lx != nil {
+	l := strings.ToLower(strings.TrimSpace(lang))
+	if highlightOffNames[l] {
+		return nil // 색칠하지 않기로 한 언어 — 다른 언어로 추정하지 않는다(highlight.go)
+	}
+	if l != "" && highlightLanguages[l] {
+		if lx := highlightLexers.Get(l); lx != nil {
 			return lx
 		}
 	}
@@ -95,11 +98,11 @@ func wbLexer(lang, src string) chroma.Lexer {
 		return nil
 	}
 	if g := wbGuess(src); g != "" {
-		if lx := lexers.Get(g); lx != nil {
+		if lx := highlightLexers.Get(g); lx != nil {
 			return lx
 		}
 	}
-	return lexers.Analyse(src)
+	return highlightLexers.Analyse(src)
 }
 
 // wbGuessRules 는 언어 추정의 앞 단계다 — chroma lexers.Analyse 는 흔한 언어를 자주 놓쳐(Go 를 GDScript 로 보는 등) 줄 첫머리 표지로 먼저 본다.
@@ -155,12 +158,9 @@ func wbLexerName(lx chroma.Lexer) string {
 // wbTokens 는 src[from:to] 를 렉서 lx 로 나눠 kinds 의 그 구간에 hl-* 를 적는다. 토큰 글자가 원문과 어긋나면(렉서가 줄 끝을 더하는 등) 거기서 멈춘다.
 func wbTokens(lx chroma.Lexer, src string, from, to int, kinds []string) {
 	part := src[from:to]
-	it, err := lx.Tokenise(nil, part)
-	if err != nil {
-		return
-	}
+	tokens, _ := highlightTokens(lx, part) // 실패하면 토큰이 없다 — 색 없이 둔다
 	pos := 0
-	for _, tok := range it.Tokens() {
+	for _, tok := range tokens {
 		v := tok.Value
 		if v == "" {
 			continue
@@ -284,7 +284,7 @@ func wbMarkdown(src string, kinds []string) {
 					lang = strings.Fields(string(v.Info.Segment.Value(b)) + " ")[0]
 				}
 				if l := strings.ToLower(lang); l != "" && highlightLanguages[l] {
-					if lx := lexers.Get(l); lx != nil {
+					if lx := highlightLexers.Get(l); lx != nil {
 						contiguous := true
 						for i := 1; i < lines.Len(); i++ {
 							if lines.At(i).Start != lines.At(i-1).Stop {

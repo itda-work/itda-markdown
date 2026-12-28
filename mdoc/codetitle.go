@@ -7,7 +7,6 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/alecthomas/chroma/v2/lexers"
 	"github.com/yuin/goldmark/ast"
 )
 
@@ -250,7 +249,7 @@ func codeInfoFirst(s string) string {
 // guessCodeLang 은 파일명(확장자·이름)으로 강조 언어를 짐작해 cleanLang 을 통과한 이름을 돌려준다.
 // 짐작하지 못하면 ""(일반 코드). 짐작한 언어는 codeBlock 의 기존 허용 목록·상한을 그대로 통과한다.
 func guessCodeLang(title string) string {
-	lexer := lexers.Match(title)
+	lexer := highlightLexers.Match(title)
 	if lexer == nil {
 		return ""
 	}
