@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -140,6 +141,9 @@ func variants(src string) []string {
 
 // rows 는 글마다 한 줄 — 이름, 변형마다의 지문, 표본에 없는 글이면 그 글(base64). all 이 거짓이면 큰 글의 지문은 비운다.
 func rows(in []input, all bool) []string {
+	// 살아 있는 것은 적고 버리는 것은 많아, 그대로 두면 메모리 정리가 하는 일보다 오래 걸린다. 덜 정리하되 1GB 에 가까워지면 다시 자주 한다
+	defer debug.SetGCPercent(debug.SetGCPercent(400))
+	defer debug.SetMemoryLimit(debug.SetMemoryLimit(1 << 30))
 	ret := make([]string, len(in))
 	cpus := runtime.GOMAXPROCS(0)
 	big := make([]string, len(in)) // 큰 글은 하나씩, 그 줄들을 나눠 부른다
@@ -148,20 +152,36 @@ func rows(in []input, all bool) []string {
 			big[i] = hash(in[i].src, cpus)
 		}
 	}
-	each(len(in), cpus, func(i int) {
+	// 변형하면 같아지는 글이 많다(줄바꿈이 없는 글 등) — 서로 다른 글마다 한 번만 부른다
+	var texts []string
+	at := map[string]int{}
+	for i := range in {
+		if isHeavy(in[i].src) {
+			continue
+		}
+		for _, v := range variants(in[i].src) {
+			if _, ok := at[v]; !ok {
+				at[v] = len(texts)
+				texts = append(texts, v)
+			}
+		}
+	}
+	hashes := make([]string, len(texts))
+	each(len(texts), cpus, func(i int) { hashes[i] = hash(texts[i], 1) })
+	for i := range in {
 		f := []string{in[i].name}
 		if isHeavy(in[i].src) {
 			f = append(f, big[i], "-", "-", "-")
 		} else {
 			for _, v := range variants(in[i].src) {
-				f = append(f, hash(v, 1))
+				f = append(f, hashes[at[v]])
 			}
 		}
 		if strings.HasPrefix(in[i].name, "edge:") {
 			f = append(f, base64.StdEncoding.EncodeToString([]byte(in[i].src)))
 		}
 		ret[i] = strings.Join(f, "\t")
-	})
+	}
 	return ret
 }
 
