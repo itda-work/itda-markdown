@@ -9,7 +9,7 @@ use std::sync::Arc;
 use crate::Error;
 use crate::raku;
 use crate::re::has_odd_word;
-use crate::registry::{Registry, registry};
+use crate::registry::Registry;
 use crate::rules::{Def, Emit, Kind, Mutate, Rule, Rules, StateId, Target};
 use crate::token::{Str, Token, TokenType as T};
 
@@ -127,13 +127,15 @@ struct Insertion {
 
 /// 부르는 동안 함께 쓰는 것.
 pub(crate) struct Session {
+    /// 안쪽 언어를 찾는 곳
+    registry: &'static Registry,
     out: Vec<Token>,
     work: Vec<Work>,
     pub raku: raku::Shared,
 }
 
-pub(crate) fn tokenise(def: &'static Def, text: Str) -> Result<Vec<Token>, Error> {
-    let mut s = Session { out: Vec::new(), work: Vec::new(), raku: raku::Shared::default() };
+pub(crate) fn tokenise(registry: &'static Registry, def: &'static Def, text: Str) -> Result<Vec<Token>, Error> {
+    let mut s = Session { registry, out: Vec::new(), work: Vec::new(), raku: raku::Shared::default() };
     s.begin(def, Options::DEFAULT, text)?;
     while let Some(work) = s.work.pop() {
         match work {
@@ -170,7 +172,7 @@ pub(crate) fn tokenise(def: &'static Def, text: Str) -> Result<Vec<Token>, Error
                     }
                 }
             }
-            Work::Http { from } => http_body(&mut s.out, from),
+            Work::Http { from } => s.http_body(from),
         }
     }
     Ok(s.out)
@@ -371,7 +373,7 @@ impl Session {
                 }
             }
             Emit::Using(name) => {
-                let def = registry().get(name).ok_or_else(|| Error::new(format!("no such lexer {name:?}")))?;
+                let def = self.registry.get(name).ok_or_else(|| Error::new(format!("no such lexer {name:?}")))?;
                 out.push(Work::Begin(def, Options::NESTED, groups[0].clone()));
             }
             Emit::UsingSelf(state) => {
@@ -381,7 +383,7 @@ impl Session {
                 if emits.len() != groups.len() - 1 {
                     return Err(Error::new("UsingByGroup expects number of emitters to be the same as len(groups)-1"));
                 }
-                let sub = registry().get(&groups[*name]);
+                let sub = self.registry.get(&groups[*name]);
                 for (i, (e, g)) in emits.iter().zip(&groups[1..]).enumerate() {
                     match (sub, e) {
                         (Some(def), _) if i + 1 == *code => {
@@ -393,7 +395,7 @@ impl Session {
                 }
             }
             Emit::GoRawString => {
-                let def = registry().get("Go Text Template").ok_or_else(|| Error::new("Go Text Template 렉서가 없다"))?;
+                let def = self.registry.get("Go Text Template").ok_or_else(|| Error::new("Go Text Template 렉서가 없다"))?;
                 out.push(Work::BeginGoRawString(def, groups[0].clone()));
             }
             Emit::HttpHeader => {
@@ -413,13 +415,13 @@ impl Session {
                     out.push(Work::Token(*kind, g.clone()));
                 }
                 let code = Str::new(&groups[8..].iter().map(Str::as_str).collect::<String>());
-                out.push(match registry().get(&groups[6]) {
+                out.push(match self.registry.get(&groups[6]) {
                     Some(def) => Work::Begin(def, Options::DEFAULT, code),
                     None => Work::Token(T::LiteralString, code),
                 });
             }
             Emit::Raku(e) => {
-                for part in raku::emit(s, e, groups)? {
+                for part in raku::emit(self.registry, s, e, groups)? {
                     match part {
                         raku::Part::Token(kind, text) => out.push(Work::Token(kind, text)),
                         raku::Part::Lex(state, text) => out.push(Work::BeginSelf(s.def, state, text)),
@@ -466,6 +468,45 @@ impl Session {
         self.work.push(Work::DelegateMerge { from, insertions });
         self.work.push(Work::Begin(html, options, Str::new(&others)));
         Ok(())
+    }
+
+    /// HTTP 본문의 종류를 정한다.
+    ///
+    /// Content-Type 이 아는 형식이면 chroma 는 본문을 그 렉서로 나누지만, 반복기가 본문 앞에서 끝(EOF)을 한 번 돌려준다. 거기서
+    /// 멈추는 쪽은 본문을 받지 못하고, 한 번 더 부르는 쪽(Go 판 mdoc 의 `httpBodyLexer`)은 본문의 토큰까지 받는다.
+    /// 앞의 것이 `keep_http_body` 가 거짓일 때다: 본문부터 버린다.
+    fn http_body(&mut self, from: usize) {
+        let mut content_type = String::new();
+        let mut is_content_type = false;
+        for i in from..self.out.len() {
+            let t = &mut self.out[i];
+            if t.kind == T::Name && crate::registry::go_lower(&t.text) == "content-type" {
+                is_content_type = true;
+            } else if t.kind == T::Literal && is_content_type {
+                is_content_type = false;
+                content_type = t.text.trim().to_owned();
+                if let Some(at) = content_type.find(';').filter(|&at| at > 0) {
+                    content_type = content_type[..at].trim().to_owned();
+                }
+            } else if t.kind == T::Generic && !content_type.is_empty() {
+                let mut lexer = self.registry.match_mime_type(&content_type);
+                if lexer.is_none()
+                    && let Some(plus) = content_type.rfind('+')
+                {
+                    let slash = content_type.find('/').map_or(0, |at| at + 1);
+                    content_type = format!("{}{}", &content_type[..slash], &content_type[plus + 1..]);
+                    lexer = self.registry.match_mime_type(&content_type);
+                }
+                if let Some(def) = lexer {
+                    if self.registry.keep_http_body {
+                        self.work.push(Work::Begin(def, Options::DEFAULT, t.text.clone()));
+                    }
+                    self.out.truncate(i);
+                    return;
+                }
+                t.kind = T::Text;
+            }
+        }
     }
 }
 
@@ -515,41 +556,6 @@ fn merge(root: Vec<Token>, insertions: Vec<Insertion>, out: &mut Vec<Token>) -> 
                 i = insert;
             }
             (None, Some(_)) => return Ok(()),
-        }
-    }
-}
-
-/// HTTP 본문의 종류를 정한다.
-///
-/// Content-Type 이 아는 형식이면 chroma 는 본문을 그 렉서로 나누려 하지만, 반복기가 먼저 끝(EOF)을 돌려줘 mdoc 처럼 끝까지
-/// 한 번만 도는 쪽은 본문을 받지 못한다. 그대로 옮긴다: 본문부터 버린다.
-fn http_body(out: &mut Vec<Token>, from: usize) {
-    let mut content_type = String::new();
-    let mut is_content_type = false;
-    for i in from..out.len() {
-        let t = &mut out[i];
-        if t.kind == T::Name && crate::registry::go_lower(&t.text) == "content-type" {
-            is_content_type = true;
-        } else if t.kind == T::Literal && is_content_type {
-            is_content_type = false;
-            content_type = t.text.trim().to_owned();
-            if let Some(at) = content_type.find(';').filter(|&at| at > 0) {
-                content_type = content_type[..at].trim().to_owned();
-            }
-        } else if t.kind == T::Generic && !content_type.is_empty() {
-            let mut lexer = registry().match_mime_type(&content_type);
-            if lexer.is_none()
-                && let Some(plus) = content_type.rfind('+')
-            {
-                let slash = content_type.find('/').map_or(0, |at| at + 1);
-                content_type = format!("{}{}", &content_type[..slash], &content_type[plus + 1..]);
-                lexer = registry().match_mime_type(&content_type);
-            }
-            if lexer.is_some() {
-                out.truncate(i);
-                return;
-            }
-            t.kind = T::Text;
         }
     }
 }

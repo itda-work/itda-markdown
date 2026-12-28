@@ -25,30 +25,22 @@ const IGNORED_SUFFIXES: [&str; 13] = [
 ];
 
 pub(crate) struct Registry {
-    pub defs: Vec<Def>,
+    pub defs: Vec<&'static Def>,
     by_name: HashMap<String, usize>,
     by_alias: HashMap<String, usize>,
+    /// HTTP 렉서가 본문까지 나눈다. 거짓이면 chroma 처럼 본문을 잃는다(`Session::http_body`)
+    pub keep_http_body: bool,
 }
 
+/// chroma 의 등록부 그대로.
 pub(crate) fn registry() -> &'static Registry {
+    static DEFS: OnceLock<Vec<Def>> = OnceLock::new();
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
-    REGISTRY.get_or_init(|| {
-        let defs = rules::defs();
-        let (mut by_name, mut by_alias) = (HashMap::new(), HashMap::new());
-        for (i, d) in defs.iter().enumerate() {
-            by_name.insert(d.name.to_owned(), i);
-            by_name.insert(go_lower(d.name), i);
-            for a in &d.aliases {
-                by_alias.insert((*a).to_owned(), i);
-                by_alias.insert(go_lower(a), i);
-            }
-        }
-        Registry { defs, by_name, by_alias }
-    })
+    REGISTRY.get_or_init(|| Registry::new(DEFS.get_or_init(rules::defs).iter().collect(), false))
 }
 
 /// Go `strings.ToLower`: 글자마다 하나로 바꾼다.
-pub(crate) fn go_lower(s: &str) -> String {
+pub fn go_lower(s: &str) -> String {
     s.chars().map(go_lower_char).collect()
 }
 
@@ -62,18 +54,33 @@ pub(crate) fn go_lower_char(c: char) -> char {
 
 /// 우선순위가 높은 것, 같으면 앞의 것. Go 의 `sort.Sort` 는 12개까지 차례를 지키는 삽입 정렬이고, 한 이름에 맞는 렉서는
 /// 그보다 적다(`tests::few_candidates`).
-fn best(defs: &[Def], found: &[usize]) -> Option<usize> {
+fn best(defs: &[&'static Def], found: &[usize]) -> Option<&'static Def> {
     let priority = |i: usize| if defs[i].priority == 0.0 { 1.0 } else { defs[i].priority };
-    found.iter().copied().reduce(|a, b| if priority(b) > priority(a) { b } else { a })
+    found.iter().copied().reduce(|a, b| if priority(b) > priority(a) { b } else { a }).map(|i| defs[i])
 }
 
 impl Registry {
-    pub fn html() -> Result<&'static Def, Error> {
+    /// 앞에서부터 등록한다. 이름이 겹치면 뒤의 것이 이긴다.
+    pub fn new(defs: Vec<&'static Def>, keep_http_body: bool) -> Registry {
+        let (mut by_name, mut by_alias) = (HashMap::new(), HashMap::new());
+        for (i, d) in defs.iter().enumerate() {
+            by_name.insert(d.name.to_owned(), i);
+            by_name.insert(go_lower(d.name), i);
+            for a in &d.aliases {
+                by_alias.insert((*a).to_owned(), i);
+                by_alias.insert(go_lower(a), i);
+            }
+        }
+        Registry { defs, by_name, by_alias, keep_http_body }
+    }
+
+    /// 위임하는 렉서의 바탕. chroma 는 등록부에서 찾지 않고 정해 둔 것을 쓴다.
+    pub fn html()-> Result<&'static Def, Error> {
         registry().get("HTML").ok_or_else(|| Error::new("HTML 렉서가 없다"))
     }
 
     /// 이름, 별칭, 파일 확장자, 파일 이름의 차례로 찾는다.
-    pub fn get(&'static self, name: &str) -> Option<&'static Def> {
+    pub fn get(&self, name: &str) -> Option<&'static Def> {
         let lower = go_lower(name);
         let known = self
             .by_name
@@ -81,29 +88,21 @@ impl Registry {
             .or_else(|| self.by_alias.get(name))
             .or_else(|| self.by_name.get(&lower))
             .or_else(|| self.by_alias.get(&lower));
-        let index = match known {
-            Some(&i) => i,
-            None => {
-                let mut found = Vec::new();
-                found.extend(self.match_index(&format!("filename.{name}")));
-                found.extend(self.match_index(name));
-                best(&self.defs, &found)?
-            }
-        };
-        self.defs.get(index)
+        if let Some(&i) = known {
+            return self.defs.get(i).copied();
+        }
+        let found: Vec<&'static Def> =
+            [self.match_filename(&format!("filename.{name}")), self.match_filename(name)].into_iter().flatten().collect();
+        best(&found, &(0..found.len()).collect::<Vec<_>>())
     }
 
-    pub fn match_mime_type(&'static self, mime: &str) -> Option<&'static Def> {
+    pub fn match_mime_type(&self, mime: &str) -> Option<&'static Def> {
         let found: Vec<usize> = (0..self.defs.len()).filter(|&i| self.defs[i].mime_types.contains(&mime)).collect();
-        best(&self.defs, &found).map(|i| &self.defs[i])
+        best(&self.defs, &found)
     }
 
     /// 파일 이름으로 찾는다.
-    pub fn match_filename(&'static self, name: &str) -> Option<&'static Def> {
-        self.match_index(name).map(|i| &self.defs[i])
-    }
-
-    fn match_index(&self, name: &str) -> Option<usize> {
+    pub fn match_filename(&self, name: &str) -> Option<&'static Def> {
         let name = base(name);
         let first = self.candidates(name, |d| &d.filenames);
         let found = if first.is_empty() { self.candidates(name, |d| &d.alias_filenames) } else { first };
@@ -130,11 +129,11 @@ impl Registry {
     }
 
     /// 내용으로 짐작한다. 점수가 가장 높은 것, 같으면 앞의 것. 모두 0 이면 `None`.
-    pub fn analyse(&'static self, text: &str) -> Option<&'static Def> {
+    pub fn analyse(&self, text: &str) -> Option<&'static Def> {
         let mut picked = None;
         let mut highest = 0.0;
-        for d in &self.defs {
-            let weight = self.score(d, text);
+        for &d in &self.defs {
+            let weight = Self::score(d, text);
             if weight > highest {
                 picked = Some(d);
                 highest = weight;
@@ -143,9 +142,9 @@ impl Registry {
         picked
     }
 
-    fn score(&self, d: &Def, text: &str) -> f32 {
+    fn score(d: &'static Def, text: &str) -> f32 {
         // 위임하는 렉서는 자기 것이 아니라 바탕(HTML)의 짐작을 쓴다
-        let d = if d.kind == Kind::Html { &self.defs[self.by_name["HTML"]] } else { d };
+        let d = if d.kind == Kind::Html { Registry::html().unwrap_or(d) } else { d };
         match &d.analyse {
             Analyse::None => 0.0,
             Analyse::Code => analyse_code(d.name, text),
