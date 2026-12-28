@@ -11,14 +11,24 @@
 //! KPI 로 다룬다. 구조 없는 회사 어휘 .kpi 는 표식이 없어 종전 모양·나눔 그대로다.
 //! 원문은 정의 목록·표 그대로라 다른 뷰어에서도 읽힌다.
 //!
-//! 이 모듈은 판정과 묶음만 정한다. 노드를 옮기는 일은 문서 트리를 쥔 쪽이 이 결과대로 한다.
+//! [`kpi`]·[`kpi_from_list`]·[`kpi_from_row`] 는 판정과 묶음만 정하고, `State::kpi` 가 그대로 노드를 옮긴다.
 
-use diagram::unicode::trim_space;
+use goldmark::ast::{ExtKind, NodeData, NodeId, NodeKind, Tree, WalkStatus};
+use goldmark::renderer::RenderContext;
 
-use crate::chart::Warning;
+use crate::chart::cells;
+use crate::gotext::trim_space;
+use crate::headings::plain_text;
+use crate::mdoc::{WARN_KPI_AMBIGUOUS, Warning};
+use crate::nodes::{Container, new_plain};
+use crate::render::HtmlRenderer;
+use crate::state::State;
 
-/// `:::kpi` 안에 정의 목록과 3열 표가 함께 — 정의 목록이 KPI, 표는 그대로.
-pub const WARN_KPI_AMBIGUOUS: &str = "kpi-ambiguous";
+/// KPI 항목 묶음(`<dl>`). 자식은 [`KPI_ITEM`] 이다.
+pub static KPI_LIST: ExtKind = ExtKind::new("KPIList");
+/// KPI 하나(`<div class="kpi-item">`). 자식은 정의 목록의 dt·dd 다.
+pub static KPI_ITEM: ExtKind = ExtKind::new("KPIItem");
+
 /// 게이트를 지난 컨테이너의 class 목록 맨 앞에 더한다.
 pub const KPI_TILES: &str = "kpi-tiles";
 
@@ -36,8 +46,8 @@ pub enum Source {
 pub fn kpi(line: usize, has_list: bool, has_table3: bool) -> (Option<Source>, Option<Warning>) {
     match (has_list, has_table3) {
         (true, true) => {
-            let message = ":::kpi 안에 정의 목록과 3열 표가 함께 있어 정의 목록을 KPI 로 그리고 표는 그대로 둠".into();
-            (Some(Source::List), Some(Warning { line, code: WARN_KPI_AMBIGUOUS, message }))
+            let message = ":::kpi 안에 정의 목록과 3열 표가 함께 있어 정의 목록을 KPI 로 그리고 표는 그대로 둠";
+            (Some(Source::List), Some(Warning::new(line, WARN_KPI_AMBIGUOUS, message)))
         }
         (true, false) => (Some(Source::List), None),
         (false, true) => (Some(Source::Table), None),
@@ -120,4 +130,86 @@ pub fn kpi_list(entering: bool) -> &'static str {
 /// 항목을 열고 닫는 글.
 pub fn kpi_item(entering: bool) -> &'static str {
     if entering { "<div class=\"kpi-item\">\n" } else { "</div>\n" }
+}
+
+// ---- 문서 트리
+
+impl State {
+    /// `:::kpi` 컨테이너 하나를 구조 게이트대로 바꾼다. 표 캡션을 옮긴 뒤에 부른다 — 3열 표 꼴은 캡션을 쓰지 않는다.
+    pub(crate) fn kpi(&mut self, tree: &mut Tree, c: NodeId) {
+        let list = tree.children(c).find(|&n| tree.kind(n) == NodeKind::DEFINITION_LIST);
+        let three = |n: &NodeId| matches!(&tree[*n].data, NodeData::Table { alignments } if alignments.len() == 3);
+        let table = tree.children(c).find(three);
+        let (source, warn) = kpi(self.lines.line(tree.pos(c)), list.is_some(), table.is_some());
+        self.warns.extend(warn);
+        let Some(source) = source else { return };
+        let Some(old) = (if source == Source::List { list } else { table }) else { return };
+        if let Some(ct) = tree.ext_mut::<Container>(c) {
+            ct.attrs.classes.insert(0, KPI_TILES.into());
+        }
+        let node = new_plain(tree, &KPI_LIST);
+        tree.set_pos(node, tree.pos(old));
+        match source {
+            Source::List => self.move_list(tree, old, node),
+            Source::Table => self.move_table(tree, old, node),
+        }
+        tree.replace_child(c, old, node);
+    }
+
+    /// 정의 목록의 dt·dd 를 KPI 묶음의 항목으로 옮긴다(Go `kpiFromList`).
+    fn move_list(&self, tree: &mut Tree, dl: NodeId, list: NodeId) {
+        let kids: Vec<NodeId> = tree.children(dl).collect();
+        let text = |&n: &NodeId| (tree.kind(n) != NodeKind::DEFINITION_TERM).then(|| plain_text(tree, n, &self.src));
+        let texts: Vec<Option<Vec<u8>>> = kids.iter().map(text).collect();
+        let children: Vec<ListChild> =
+            texts.iter().map(|t| t.as_deref().map_or(ListChild::Term, ListChild::Description)).collect();
+        for parts in kpi_from_list(&children) {
+            let item = new_plain(tree, &KPI_ITEM);
+            tree.append_child(list, item);
+            for p in parts {
+                add_part(tree, item, kids[p.from], p.class);
+            }
+        }
+    }
+
+    /// 표의 몸 행마다 항목을 만들고 칸의 인라인을 옮긴다(Go `kpiFromTable`).
+    fn move_table(&self, tree: &mut Tree, t: NodeId, list: NodeId) {
+        let rows: Vec<NodeId> = tree.children(t).filter(|&n| tree.kind(n) == NodeKind::TABLE_ROW).collect();
+        for row in rows {
+            let row: Vec<NodeId> = cells(tree, row).collect();
+            let texts: Vec<Vec<u8>> = row.iter().map(|&n| plain_text(tree, n, &self.src)).collect();
+            let item = new_plain(tree, &KPI_ITEM);
+            tree.append_child(list, item);
+            for p in kpi_from_row(&texts.iter().map(Vec::as_slice).collect::<Vec<_>>()) {
+                let node = if p.term {
+                    tree.new_block(NodeKind::DEFINITION_TERM, NodeData::None)
+                } else {
+                    tree.new_block(NodeKind::DEFINITION_DESCRIPTION, NodeData::DefinitionDescription { tight: true })
+                };
+                if let Some(&cell) = row.get(p.from) {
+                    tree.move_children(cell, node);
+                }
+                add_part(tree, item, node, p.class);
+            }
+        }
+    }
+}
+
+fn add_part(tree: &mut Tree, item: NodeId, part: NodeId, class: Option<&str>) {
+    tree.append_child(item, part);
+    if let Some(class) = class {
+        tree[part].set_attribute(&b"class"[..], class);
+    }
+}
+
+impl HtmlRenderer {
+    pub(crate) fn kpi_list(&self, _: NodeId, entering: bool, cx: &mut RenderContext<'_>) -> WalkStatus {
+        cx.push(kpi_list(entering));
+        WalkStatus::Continue
+    }
+
+    pub(crate) fn kpi_item(&self, _: NodeId, entering: bool, cx: &mut RenderContext<'_>) -> WalkStatus {
+        cx.push(kpi_item(entering));
+        WalkStatus::Continue
+    }
 }

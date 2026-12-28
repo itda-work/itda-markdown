@@ -13,7 +13,11 @@ workspace = true
 [dependencies]
 diagram = { path = "../diagram" }
 goldmark.workspace = true
+highlight = { path = "../highlight" }
+memchr.workspace = true
 regex.workspace = true
+texmath = { path = "../texmath" }
+text-width = { path = "../text-width" }
 
 [dev-dependencies]
 port-samples.workspace = true

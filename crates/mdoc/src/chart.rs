@@ -6,16 +6,24 @@
 //! 그리기(`chartsvg`)는 스크립트·이벤트 속성·style 없이 허용 목록의 SVG 요소·속성만 쓴다. 색·선은 클래스(s1…s8)이고
 //! 값은 테마 토큰(--chart-1…)이 준다. 글자는 문서 글꼴이라 PDF 에서 선택·검색된다.
 //!
-//! 이 모듈은 문서 트리를 모른다. 트리에서 꺼낸 입력([`Block`])을 받아 차트와 경고를 낸다.
+//! [`chart`] 는 문서 트리를 모른다. `State::chart` 가 트리에서 입력([`Block`])을 꺼내 부르고, 컨테이너를 차트 노드로 바꾼다.
 
-use std::borrow::Cow;
 use std::sync::LazyLock;
 
-use diagram::unicode::{equal_fold, go_quote, lower_eq, trim_space};
+use goldmark::ast::{ExtKind, NodeId, NodeKind, NodeType, Tree, Walk, WalkStatus};
 use regex::Regex;
 
 use crate::chartscatter::{CHART_MAX_BUBBLES, CHART_MAX_POINTS, ChartScatter, read_scatter};
 use crate::gomath;
+pub use crate::gotext::quote;
+use crate::gotext::{clip_runes, equal_fold, fields, to_lower, trim_space};
+use crate::headings::plain_text;
+use crate::mdoc::{WARN_CHART, WARN_FIGURE_NO_DESC, Warning};
+use crate::nodes::{TABLE_CAPTION, container};
+use crate::state::State;
+
+/// 그린 차트. 자료는 [`Chart`], 자식은 그림 뒤에 그대로 내는 블록(table=below 의 표, 설명 문단 등)이다.
+pub static CHART: ExtKind = ExtKind::new("Chart");
 
 /// 표의 칸 하나.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -45,15 +53,6 @@ pub struct Block {
     /// key=value, 적힌 순서. 키는 소문자.
     pub data: Vec<(String, Vec<u8>)>,
     pub table: Option<Table>,
-}
-
-/// 경고 하나.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Warning {
-    pub line: usize,
-    pub code: &'static str,
-    /// 산점도의 열 이름은 원문 바이트 그대로 들어가 UTF-8 이 아닐 수 있다.
-    pub message: Vec<u8>,
 }
 
 /// `:::chart` 를 읽은 결과다. 렌더러가 SVG 로 그린다.
@@ -103,11 +102,6 @@ pub struct ChartSeries {
     /// 빈 칸이면 거짓
     pub has: Vec<bool>,
 }
-
-/// 차트를 그리지 못했거나 일부 값을 버림.
-pub const WARN_CHART: &str = "chart";
-/// 그린 그림에 글 설명이 없음.
-pub const WARN_FIGURE_NO_DESC: &str = "figure-no-desc";
 
 // 상한. 넘으면 자르고 경고한다 — 색은 테마 토큰 8개이고, 그보다 많은 계열은 색으로 가릴 수 없다.
 pub const CHART_MAX_SERIES: usize = 8;
@@ -169,7 +163,7 @@ impl Warns {
     }
 
     fn at(&mut self, line: usize, message: impl Into<Vec<u8>>) {
-        self.list.push(Warning { line, code: WARN_CHART, message: message.into() });
+        self.list.push(Warning::new(line, WARN_CHART, message));
     }
 
     /// 칸의 줄에 적는다. 줄을 모르는 칸이면 컨테이너의 줄이다.
@@ -185,8 +179,8 @@ pub fn chart(b: &Block, require_figure_desc: bool) -> (Option<Chart>, Vec<Warnin
     let mut w = Warns { line: b.line, list: Vec::new() };
     let ch = read_chart(b, &mut w);
     if require_figure_desc && ch.as_ref().is_some_and(|ch| ch.caption.is_empty()) {
-        let message = "차트에 캡션이 없음 — 표 다음 문단을 「: 캡션」 으로 적는다".into();
-        w.list.push(Warning { line: b.line, code: WARN_FIGURE_NO_DESC, message });
+        let message = "차트에 캡션이 없음 — 표 다음 문단을 「: 캡션」 으로 적는다";
+        w.list.push(Warning::new(b.line, WARN_FIGURE_NO_DESC, message));
     }
     (ch, w.list)
 }
@@ -249,7 +243,7 @@ fn read_chart(b: &Block, w: &mut Warns) -> Option<Chart> {
             "unit" => ch.unit = v.to_vec(),
             "unit2" => (ch.unit2, has_unit2) = (v.to_vec(), true),
             "labels" => ch.labels = !is_off(v),
-            "table" => ch.table_below = std::str::from_utf8(v).is_ok_and(|v| equal_fold(v, "below") || equal_fold(v, "on")),
+            "table" => ch.table_below = equal_fold(v, "below") || equal_fold(v, "on"),
             _ => w.add(format!("차트 속성 {k} 는 쓰지 않음({CHART_ATTR_LIST} 만 — 색·글꼴은 테마가 정한다)")),
         }
     }
@@ -572,74 +566,25 @@ pub fn parse_chart_number(s: &[u8], unit: &[u8]) -> Parsed {
     Parsed::Number(Number { value, decimals, percent })
 }
 
-// ---- 글자. UTF-8 이 아닐 수 있는 글을 Go 의 string 처럼 다룬다
+// ---- 글자
 
-/// Go 가 `range` 로 보는 글자들 — UTF-8 이 아닌 바이트는 하나마다 U+FFFD 다(`string([]rune(s))`).
-pub(crate) fn runes(s: &[u8]) -> Cow<'_, str> {
-    if let Ok(s) = std::str::from_utf8(s) {
-        return s.into();
-    }
-    let mut out = String::with_capacity(s.len());
-    for c in s.utf8_chunks() {
-        out.push_str(c.valid());
-        out.extend(c.invalid().iter().map(|_| '\u{FFFD}'));
-    }
-    out.into()
-}
-
-/// Go `strings.ToLower(s) == t` — `t` 는 소문자이고 ASCII 이거나 대소문자가 없는 글자다.
+/// Go `strings.ToLower(s) == t`.
 fn lower_is(s: &[u8], t: &str) -> bool {
-    std::str::from_utf8(s).is_ok_and(|s| lower_eq(s, t))
+    to_lower(s) == t.as_bytes()
 }
 
 /// 공백을 하나로 줄인 글 — Go `strings.Join(strings.Fields(s), " ")`.
 pub fn cell_text(s: &[u8]) -> Vec<u8> {
-    let mut out: Vec<u8> = Vec::with_capacity(s.len());
-    let mut gap = false;
-    let mut put = |b: &[u8], space: bool| {
-        if space {
-            gap = !out.is_empty();
-            return;
-        }
-        if std::mem::take(&mut gap) {
-            out.push(b' ');
-        }
-        out.extend_from_slice(b);
-    };
-    for c in s.utf8_chunks() {
-        for (i, r) in c.valid().char_indices() {
-            put(&c.valid().as_bytes()[i..i + r.len_utf8()], r.is_whitespace());
-        }
-        if !c.invalid().is_empty() {
-            put(c.invalid(), false);
-        }
-    }
-    out
+    fields(s).join(&b' ')
 }
 
 /// 경고에 담을 글을 한 줄 40자로 줄인다.
 pub fn clip(s: &[u8]) -> Vec<u8> {
     let s = cell_text(s);
-    let r = runes(&s);
-    match r.char_indices().nth(40) {
-        Some((i, _)) => format!("{}…", &r[..i]).into_bytes(),
-        None => {
-            drop(r);
-            s
-        }
+    match clip_runes(&s, 40) {
+        Some(head) => format!("{head}…").into_bytes(),
+        None => s,
     }
-}
-
-/// Go `%q`. UTF-8 이 아닌 바이트는 `\xNN` 이다.
-pub fn quote(s: &[u8]) -> String {
-    let mut out = String::from("\"");
-    for c in s.utf8_chunks() {
-        let q = go_quote(c.valid());
-        out.push_str(&q[1..q.len() - 1]);
-        out.extend(c.invalid().iter().map(|b| format!("\\x{b:02x}")));
-    }
-    out.push('"');
-    out
 }
 
 pub(crate) fn quote_clip(s: &[u8]) -> String {
@@ -649,4 +594,74 @@ pub(crate) fn quote_clip(s: &[u8]) -> String {
 /// Go `math.Max` 로 접은 가장 큰 값(0 부터).
 pub(crate) fn max_of(it: impl IntoIterator<Item = f64>) -> f64 {
     it.into_iter().fold(0.0, gomath::max)
+}
+
+// ---- 문서 트리
+
+impl State {
+    /// `:::chart` 컨테이너를 차트 노드로 바꾼다. 표가 없거나 계열이 없으면 그대로 두고 경고한다(안의 내용이 그대로 나간다).
+    /// 표 캡션을 옮긴 뒤에 부른다 — 캡션이 차트 캡션이 된다.
+    pub(crate) fn chart(&mut self, tree: &mut Tree, c: NodeId) {
+        let Some(ct) = container(tree, c) else { return };
+        let tbl = tree.children(c).find(|&n| tree.kind(n) == NodeKind::TABLE);
+        let block = Block {
+            line: self.lines.line(tree.pos(c)),
+            id: ct.attrs.id.clone(),
+            classes: ct.attrs.classes.clone(),
+            data: ct.attrs.data.clone(),
+            table: tbl.map(|t| self.chart_table(tree, t)),
+        };
+        let (ch, warns) = chart(&block, self.opts.require_figure_desc);
+        self.warns.extend(warns);
+        if let (Some(ch), Some(tbl)) = (ch, tbl) {
+            place_chart(tree, c, ch, tbl);
+        }
+    }
+
+    fn chart_table(&self, tree: &Tree, t: NodeId) -> Table {
+        let cell = |n| Cell { text: plain_text(tree, n, &self.src), line: self.node_line(tree, n) };
+        let mut out = Table::default();
+        for n in tree.children(t) {
+            match tree.kind(n) {
+                NodeKind::TABLE_HEADER => out.header = cells(tree, n).map(cell).collect(),
+                NodeKind::TABLE_ROW => out.rows.push(cells(tree, n).map(cell).collect()),
+                k if k == TABLE_CAPTION.kind() => out.caption = plain_text(tree, n, &self.src),
+                _ => {}
+            }
+        }
+        out
+    }
+
+    /// 노드 안 첫 글자의 원문 줄이다. 글자가 없으면 0 이다.
+    fn node_line(&self, tree: &Tree, n: NodeId) -> usize {
+        let mut walk = Walk::new(n);
+        while let Some((n, _)) = walk.next(tree, WalkStatus::Continue) {
+            if let Some(t) = tree[n].text() {
+                return self.lines.line(t.segment.start);
+            }
+        }
+        0
+    }
+}
+
+/// 컨테이너 자리를 차트로 바꾼다. 표도 보일 때는 표(캡션 뺀)를 자식으로 남겨 그림 뒤에 낸다.
+fn place_chart(tree: &mut Tree, c: NodeId, ch: Chart, tbl: NodeId) {
+    let Some(parent) = tree.parent(c) else { return };
+    let below = ch.table_below;
+    let node = tree.new_ext(&CHART, NodeType::Block, false, ch);
+    tree.set_pos(node, tree.pos(c));
+    if below && let Some(cp) = tree.first_child(tbl).filter(|&n| tree.kind(n) == TABLE_CAPTION.kind()) {
+        tree.remove_child(tbl, cp);
+    }
+    for n in tree.children(c).collect::<Vec<_>>() {
+        if n != tbl || below {
+            tree.append_child(node, n); // 표 말고 든 것(설명 문단 등)은 그림 뒤에 그대로 낸다
+        }
+    }
+    tree.replace_child(parent, c, node);
+}
+
+/// 표의 행에 든 칸들.
+pub(crate) fn cells(tree: &Tree, row: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+    tree.children(row).filter(|&n| tree.kind(n) == NodeKind::TABLE_CELL)
 }

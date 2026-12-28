@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use mdoc::chart::*;
 use mdoc::chartsvg::*;
 use mdoc::kpi::*;
+use mdoc::{WARN_CHART, WARN_KPI_AMBIGUOUS, Warning};
 use port_samples::{Map, Value, bytes, diff, float, from_bytes, json, load};
 
 /// 0 값인 칸을 뺀 객체(표본의 구조체 꼴).
@@ -139,7 +140,8 @@ fn call(name: &str, a: &[Value]) -> Value {
 
 fn read(path: &Path) -> Vec<Value> {
     let s = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    s.lines().map(|l| l.parse().expect("JSON")).collect()
+    // 온 HTML(`html`)은 트리가 있어야 해서 크레이트 안의 시험(src/charthtml_test.rs)이 견준다
+    s.lines().map(|l| l.parse().expect("JSON")).filter(|c: &Value| c["fn"] != "html").collect()
 }
 
 fn repo_cases() -> Vec<Value> {

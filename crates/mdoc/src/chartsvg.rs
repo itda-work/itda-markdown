@@ -17,11 +17,15 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
+use goldmark::ast::{NodeId, WalkStatus};
+use goldmark::renderer::RenderContext;
 use goldmark::util::escape_html;
 
-use crate::chart::{Chart, ChartRef, ChartSeries, max_of, runes};
+use crate::chart::{Chart, ChartRef, ChartSeries, max_of};
 use crate::chartscatter::draw_scatter;
 use crate::gomath::{cos, log10, max, min, pow10, sin};
+use crate::gotext::to_string;
+use crate::render::{HtmlRenderer, data_attrs};
 
 pub(crate) const CV_W: f64 = 600.0;
 /// 눈금·항목 글자
@@ -55,6 +59,20 @@ pub fn chart_html(ch: &Chart, data_attrs: &[u8]) -> Vec<u8> {
     }
     w.raw(b"\n</figure>\n");
     w.0
+}
+
+impl HtmlRenderer {
+    pub(crate) fn chart(&self, n: NodeId, entering: bool, cx: &mut RenderContext<'_>) -> WalkStatus {
+        if entering {
+            let at = cx.out.len();
+            data_attrs(cx, n);
+            let attrs = cx.out.split_off(at);
+            if let Some(ch) = cx.tree.ext::<Chart>(n) {
+                cx.out.extend(chart_html(ch, &attrs));
+            }
+        }
+        WalkStatus::Continue
+    }
 }
 
 // ---- SVG 쓰개
@@ -140,7 +158,7 @@ pub(crate) use diagram::f1;
 
 /// 글자 너비 어림이다(px, 글자 크기 size).
 pub(crate) fn text_w(s: &[u8], size: f64) -> f64 {
-    diagram::text_w(&runes(s), size)
+    diagram::text_w(&to_string(s), size)
 }
 
 /// 값 글자(`FS_VAL`)의 오른쪽 끝 어림이다(text-anchor 에 따라).
@@ -158,7 +176,7 @@ pub fn fit_text(s: &[u8], size: f64, width: f64) -> Vec<u8> {
     if text_w(s, size) <= width {
         return s.to_vec();
     }
-    let r = runes(s);
+    let r = to_string(s);
     for (i, _) in r.char_indices().skip(1).collect::<Vec<_>>().into_iter().rev() {
         let t = format!("{}…", r[..i].trim());
         if diagram::text_w(&t, size) <= width {
@@ -174,7 +192,7 @@ pub fn wrap2(s: &[u8], size: f64, width: f64) -> Vec<Vec<u8>> {
     if whole <= width {
         return vec![s.to_vec()];
     }
-    let r = runes(s);
+    let r = to_string(s);
     let w = |t: &str| diagram::text_w(t, size);
     let (mut cut, mut best) = (0, f64::MAX);
     for (i, _) in r.match_indices(' ') {

@@ -176,8 +176,12 @@ version = "0.1.0"
 dependencies = [
  "diagram",
  "goldmark",
+ "highlight",
+ "memchr",
  "port-samples",
  "regex",
+ "texmath",
+ "text-width",
 ]
 
 [[package]]

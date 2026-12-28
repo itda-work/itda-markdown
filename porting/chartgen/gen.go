@@ -113,6 +113,7 @@ func render(src []byte, opts mdoc.Options) (err error) {
 		}
 	}()
 	_, _ = mdoc.Render(src, opts) // 못 그리는 문서(깨진 머리말 등)도 표본이다 — 차트에 닿은 것만 적힌다
+	mdoc.ChartgenHTML(src, opts.RequireFigureDesc)
 	return nil
 }
 

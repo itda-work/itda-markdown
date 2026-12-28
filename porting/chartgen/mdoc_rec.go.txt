@@ -6,6 +6,8 @@ package mdoc
 import (
 	"bufio"
 	"bytes"
+	"regexp"
+	"strconv"
 
 	"github.com/yuin/goldmark/ast"
 	extast "github.com/yuin/goldmark/extension/ast"
@@ -39,6 +41,77 @@ type ChartgenChart struct {
 	TableBelow bool
 	Scatter    bool
 	Series     []ChartSeries
+}
+
+var chartgenSVG = regexp.MustCompile(`(?s)<svg class="chart-svg.*?</svg>`)
+
+// ChartgenHTML 은 변환 가운데 차트·KPI 만 하고(그 앞의 표 캡션 옮기기는 아래의 간단한 것으로, 뒤의 data-line 달기는 그대로) 온 문서를
+// 그린 HTML 과 경고를 넘긴다. 노드를 옮기는 일을 다른 변환 없이 견주려는 것이다. 차트의 SVG 는 chart 가 따로 견주므로 `<svg/>` 로 줄인다.
+// 머리말이나 펜스 코드가 있는 문서와 차트·KPI 컨테이너가 없는 문서는 넘기지 않는다.
+func ChartgenHTML(src []byte, requireDesc bool) {
+	src = normalize(src)
+	if _, _, ok := splitFrontmatter(src); ok {
+		return
+	}
+	meta, body, _, _ := parseFrontmatter(src, nil)
+	st := newState(body, meta, Options{RequireFigureDesc: requireDesc})
+	doc, over := st.parseGuarded(body)
+	if over > 0 {
+		return
+	}
+	var charts, kpis []*Container
+	var tables []*extast.Table
+	fenced := false
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch n := n.(type) {
+		case *ast.FencedCodeBlock:
+			fenced = true
+		case *extast.Table:
+			tables = append(tables, n)
+		case *Container:
+			switch n.Name {
+			case "chart":
+				charts = append(charts, n)
+			case "kpi":
+				kpis = append(kpis, n)
+			}
+		}
+		return ast.WalkContinue, nil
+	})
+	if fenced || len(charts)+len(kpis) == 0 {
+		return
+	}
+	for _, t := range tables { // 「: 」 로 시작하는 다음 문단을 통째로 캡션으로 — 머리의 「: 」 도 남긴다
+		if p, ok := t.NextSibling().(*ast.Paragraph); ok && p.Lines().Len() > 0 {
+			first := p.Lines().At(0)
+			if bytes.HasPrefix(first.Value(body), []byte(": ")) {
+				c := &TableCaption{}
+				moveChildren(c, p)
+				p.Parent().RemoveChild(p.Parent(), p)
+				t.InsertBefore(t, t.FirstChild(), c)
+			}
+		}
+	}
+	for _, c := range charts {
+		st.chartgenChart(c)
+	}
+	for _, c := range kpis {
+		st.chartgenKPI(c)
+	}
+	for c := doc.FirstChild(); c != nil; c = c.NextSibling() {
+		if line := st.blockLine(c); line > 0 {
+			c.SetAttributeString("data-line", []byte(strconv.Itoa(line)))
+		}
+	}
+	var b bytes.Buffer
+	if err := st.md.Renderer().Render(&b, body, doc); err != nil {
+		panic(err)
+	}
+	html := chartgenSVG.ReplaceAllString(b.String(), "<svg/>")
+	ChartgenHook("html", []any{string(src), requireDesc}, []any{html, append([]Warning{}, st.warns...)})
 }
 
 func (st *state) chart(c *Container) {
