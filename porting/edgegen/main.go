@@ -3,7 +3,7 @@
 //
 //	go run ./porting/edgegen make     표본을 다시 만든다
 //	go run ./porting/edgegen check    지금 Go 판으로 다시 만들어 저장소의 것과 바이트까지 견준다(go test ./... 에도 든다)
-//	go run ./porting/edgegen fuzz <씨> <수> <폴더>    머리말·YAML 을 지어내 같은 꼴의 표본을 저장소 밖 폴더에 적는다
+//	go run ./porting/edgegen fuzz <씨> <수> <폴더>    머리말·YAML·소수를 지어내 같은 꼴의 표본을 저장소 밖 폴더에 적는다
 package main
 
 import (
@@ -123,6 +123,7 @@ func build(root string) (map[string][]byte, error) {
 	addYAML(s)
 	addMeta(s)
 	addNumbers(s)
+	addFloats(s)
 	if err := addWraps(s); err != nil {
 		return nil, err
 	}

@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use diagram::float::format_g;
 use yaml::{Doc, Kind, Node};
 
 use crate::inherit::{FolderMeta, tidy_meta_node};
@@ -64,21 +65,6 @@ pub fn meta_values(m: &Meta) -> BTreeMap<String, String> {
         out.insert("papersize".to_owned(), m.paper_size.clone());
     }
     out
-}
-
-/// Go `strconv.FormatFloat(f, 'g', -1, 64)` — 0 보다 큰 수.
-fn format_g(f: f64) -> String {
-    if f.is_infinite() {
-        return "+Inf".to_owned();
-    }
-    let s = format!("{f:e}");
-    let Some((digits, exp)) = s.split_once('e') else { return s };
-    let exp: i32 = exp.parse().unwrap_or(0);
-    // 지수가 -4 보다 작거나 6 이상이면 지수로 적는다
-    if (-4..6).contains(&exp) {
-        return f.to_string();
-    }
-    format!("{digits}e{}{:02}", if exp < 0 { '-' } else { '+' }, exp.abs())
 }
 
 /// 파일별 정리(같은 키는 마지막 승)를 마치고 별칭 키를 정규 이름으로 바꾼 매핑 노드 사본을 `y` 에 더하고 그 차례를 돌려준다. 편집 화면의

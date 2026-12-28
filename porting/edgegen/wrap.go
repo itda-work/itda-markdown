@@ -26,7 +26,7 @@ func addNumbers(s *set) {
 			s.add("diagram.WrapLabel", "wrap-number", []any{src, w}, []any{diagram.WrapLabel(src, w)})
 		}
 	}
-	for _, v := range []float64{math.NaN(), inf, -inf, 1.7e308, -1.7e308, 0, -zero, 0.04, -0.04, 0.05, -0.05, 0.25, 0.35, 2.5, -2.5, 1e15, 123456789.05, 1e21, 5e-324} {
+	for _, v := range append([]float64{math.NaN(), inf, -inf, 1.7e308, -1.7e308, 0, -zero, 0.04, -0.04, 0.05, -0.05, 0.25, 0.35, 2.5, -2.5, 1e15, 123456789.05, 1e21, 5e-324}, tieFloats...) {
 		s.add("diagram.F1", "number", []any{v}, []any{diagram.F1(v)})
 	}
 }

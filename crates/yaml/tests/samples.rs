@@ -103,8 +103,16 @@ fn append_keeps_nodes() {
 }
 
 /// 흐름 목록 안 `[키: ]` 의 빈 값의 줄을 `got` 것으로 바꾸고, 바꾼 수를 돌려준다. yaml.v3 이 낡은 토큰을 읽어 줄이 어긋날 수 있는 하나뿐인
-/// 자리다(`PORTING.md`).
-fn forgive_stale_lines(want: &mut Value, got: &Value) -> usize {
+/// 자리다(`PORTING.md`). 중괄호로 적은 `[{키: }]` 는 다른 길로 읽으니 그대로 견준다 — 노드에는 둘을 가르는 칸이 없어, 매핑에 앵커나 태그가
+/// 있거나 그 줄에 `{` 가 있으면 중괄호로 적은 것으로 본다.
+fn forgive_stale_lines(src: &[u8], want: &mut Value, got: &Value) -> usize {
+    // UTF-16 등 줄을 가르지 못하는 글은 글 전체를 한 줄로 본다
+    let text = std::str::from_utf8(src).ok().map(|t| t.replace("\r\n", "\n"));
+    let lines: Option<Vec<&str>> = text.as_ref().map(|t| t.split(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}']).collect());
+    let braced = |pair: &Value| match &lines {
+        Some(l) => l.get(pair["Line"].as_u64().unwrap() as usize - 1).is_none_or(|l| l.contains('{')),
+        None => src.contains(&b'{'),
+    };
     let mut n = 0;
     for seq in got[0].as_array().into_iter().flatten().filter(|s| s["Kind"] == json!(2)) {
         for pair in seq["Children"].as_array().into_iter().flatten().map(|c| &got[0][c.as_u64().unwrap() as usize]) {
@@ -113,11 +121,13 @@ fn forgive_stale_lines(want: &mut Value, got: &Value) -> usize {
             };
             let v = v.as_u64().unwrap() as usize;
             let (empty, line) = (&got[0][v], &got[0][v]["Line"]);
-            let flow = |n: &Value| n["Style"].as_u64().unwrap_or(0) & u64::from(yaml::style::FLOW) != 0;
-            if flow(seq)
-                && flow(pair)
+            let flow = u64::from(yaml::style::FLOW);
+            if seq["Style"].as_u64().unwrap_or(0) & flow != 0
+                && pair["Style"] == json!(flow)
+                && pair["Anchor"].is_null()
+                && !braced(pair)
                 && empty["Tag"] == json!("!!null")
-                && empty["Value"].is_null()
+                && [&empty["Value"], &empty["Style"], &empty["Anchor"]].iter().all(|v| v.is_null())
                 && let Some(w) = want[0].get_mut(v).and_then(|w| w.get_mut("Line")).filter(|w| *w != line)
             {
                 *w = line.clone();
@@ -126,6 +136,38 @@ fn forgive_stale_lines(want: &mut Value, got: &Value) -> usize {
         }
     }
     n
+}
+
+/// 줄 예외는 중괄호 없는 `[키: ]` 의 빈 값에만 든다.
+#[test]
+fn forgives_only_implicit_pairs() {
+    let cases = [
+        ("[a: ]", 1),
+        ("x: {}\ny:\n- [b, a: ]\n", 1),
+        ("{}: 1\r\nk: [a: , b]\r\n", 1),
+        ("[{a: }]", 0),
+        ("[\n{a: }]", 0),
+        ("[&x\n{a: }]", 0),
+        ("[!!map\n{a: }]", 0),
+        ("[a: ~]", 0),
+        ("[a: &x ]", 0),
+        ("[a: !!null ]", 0),
+        ("[[a, ]]", 0),
+        ("- a: \n", 0),
+        ("{a: }", 0),
+    ];
+    for (src, forgiven) in cases {
+        let s = Sample { id: String::new(), from: Vec::new(), args: vec![json!(src)], calls: Value::Null, out: Value::Null };
+        let got = unmarshal(&s);
+        assert!(got[2].is_null(), "{src:?}: {got}");
+        // 모든 노드의 줄이 어긋난 답에서 예외가 몇 개를 덮는지 센다
+        let mut want = got.clone();
+        for n in want[0].as_array_mut().unwrap() {
+            n["Line"] = json!(n["Line"].as_u64().unwrap() + 1);
+        }
+        assert_eq!(forgive_stale_lines(src.as_bytes(), &mut want, &got), forgiven, "{src:?}");
+        assert!(diff(&want, &got).is_some(), "{src:?}");
+    }
 }
 
 /// 지어낸 글 견주기. `just meta-fuzz` 가 Go 쪽 정답을 만들고 부른다.
@@ -140,7 +182,7 @@ fn matches_go_on_fuzz() {
         let mut s = Sample { id: String::new(), from: Vec::new(), args, calls: Value::Null, out: v["out"].take() };
         total += 1;
         let got = unmarshal(&s);
-        stale += forgive_stale_lines(&mut s.out, &got);
+        stale += forgive_stale_lines(&bytes(&s.args[0]), &mut s.out, &got);
         if let Some(d) = diff(&s.out, &got) {
             bad.push(format!("{:?}\n  {d}", String::from_utf8_lossy(&bytes(&s.args[0]))));
         }

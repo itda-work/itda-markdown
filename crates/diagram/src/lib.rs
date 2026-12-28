@@ -6,6 +6,7 @@
 pub mod classdiag;
 mod entity;
 pub mod er;
+pub mod float;
 pub mod flowchart;
 mod frontmatter;
 pub mod gantt;

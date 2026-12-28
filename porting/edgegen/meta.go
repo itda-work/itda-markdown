@@ -233,7 +233,7 @@ var (
 // addMetaCases 는 값의 꼴마다 하나씩, 그리고 문서·폴더가 겹치는 갈래마다 하나씩이다.
 func addMetaCases(s *set) {
 	// 풀이가 내지 않는 수도 받는 함수라, 소수를 적는 꼴이 바뀌는 자리를 따로 본다
-	for _, f := range []float64{0.00001234, 0.0001, 0.1 + 0.2, 1, 17.5, 100000, 123456.5, 999999.5, 1000000, 1234567, 1e21, 1e100, 5e-324, math.MaxFloat64, math.Inf(1), math.Inf(-1), math.NaN(), -1} {
+	for _, f := range append([]float64{0.00001234, 0.0001, 0.1 + 0.2, 1, 17.5, 100000, 123456.5, 999999.5, 1000000, 1234567, 1e21, 1e100, 5e-324, math.MaxFloat64, math.Inf(1), math.Inf(-1), math.NaN(), -1}, tieFloats...) {
 		m := mdoc.Meta{Slides: &mdoc.SlidesMeta{FontScale: f, TextSize: f}, Author: []string{""}}
 		s.add("mdoc.MetaValues", "number", []any{m}, []any{mdoc.MetaValues(m)})
 	}
@@ -495,7 +495,7 @@ func (s *set) randomMeta(rng *rand.Rand) {
 	s.resolve("meta-random", []byte(src), folder)
 }
 
-// fuzz 는 씨 seed 로 지어낸 글 n 묶음의 표본을 저장소 밖 폴더 dir 에 적는다(crates/mdoc·crates/yaml 의 matches_go_on_fuzz 가 읽는다).
+// fuzz 는 씨 seed 로 지어낸 글 n 묶음의 표본을 저장소 밖 폴더 dir 에 적는다(crates/mdoc·crates/yaml·crates/diagram 의 matches_go_on_fuzz 가 읽는다).
 func fuzz(seedArg, nArg, dir string) error {
 	seed, err := strconv.ParseInt(seedArg, 10, 64)
 	if err != nil {
@@ -524,6 +524,9 @@ func fuzz(seedArg, nArg, dir string) error {
 		}
 		s.node("fuzz", src)
 		s.randomMeta(rng)
+		for range 20 {
+			s.float("fuzz", randomFloat(rng))
+		}
 	}
 	for _, p := range s.panics {
 		fmt.Fprintln(os.Stderr, "Go 가 죽음:", p)

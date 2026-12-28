@@ -4,8 +4,8 @@
     {
       "fn": "diagram.F1",
       "file": "diagram.F1.jsonl",
-      "samples": 19,
-      "bytes": 1482
+      "samples": 36,
+      "bytes": 3207
     },
     {
       "fn": "diagram.ParseFrontmatter",
@@ -64,8 +64,8 @@
     {
       "fn": "mdoc.MetaValues",
       "file": "mdoc.MetaValues.jsonl",
-      "samples": 493,
-      "bytes": 85070
+      "samples": 510,
+      "bytes": 89966
     },
     {
       "fn": "mdoc.NormalizeAliasKey",
@@ -96,6 +96,12 @@
       "file": "runewidth.StringWidth.jsonl",
       "samples": 3959,
       "bytes": 333415
+    },
+    {
+      "fn": "strconv.FormatFloat",
+      "file": "strconv.FormatFloat.jsonl",
+      "samples": 665,
+      "bytes": 343817
     },
     {
       "fn": "uax29.Graphemes",
