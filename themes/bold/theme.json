@@ -48,12 +48,12 @@
     "--link": "var(--accent)",
     "--chart-1": "var(--accent)",
     "--chart-2": "#3a3f4a",
-    "--chart-3": "#f3a77f",
+    "--chart-3": "#a46f52",
     "--chart-4": "#2a78d6",
-    "--chart-5": "#1baf7a",
-    "--chart-6": "#eda100",
+    "--chart-5": "#0ba975",
+    "--chart-6": "#c88802",
     "--chart-7": "#4a3aa7",
-    "--chart-8": "#e87ba4"
+    "--chart-8": "#de729c"
   },
   "derived": {
     "--accent-soft": "oklch(from var(--accent) 0.965 calc(c * 0.16) h)"
