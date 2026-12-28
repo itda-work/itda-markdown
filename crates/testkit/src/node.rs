@@ -1,14 +1,17 @@
 use std::ffi::OsStr;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::{re, repo};
 
 /// node 로 돌릴 한 번. `None` 이면 node 가 없어 건너뛰어야 한다. Go 판의 시험처럼 `ITDA_MARKDOWN_STRICT=1` 이면 건너뛰지 않고 실패한다.
 pub fn node() -> Option<Node> {
-    let found =
-        Command::new("node").arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+    static FOUND: OnceLock<bool> = OnceLock::new();
+    let found = FOUND.get_or_init(|| {
+        Command::new("node").arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+    });
     if !found {
         assert!(std::env::var("ITDA_MARKDOWN_STRICT").as_deref() != Ok("1"), "node 가 없어 실행 검사를 할 수 없다");
         eprintln!("node 가 없어 실행 검사를 건너뜀");

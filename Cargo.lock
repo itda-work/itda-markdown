@@ -575,6 +575,9 @@ dependencies = [
 [[package]]
 name = "web"
 version = "0.1.0"
+dependencies = [
+ "testkit",
+]
 
 [[package]]
 name = "windows-link"

@@ -86,6 +86,33 @@ pub fn at(text: &str, want: &str) -> usize {
     text.find(want).unwrap_or_else(|| panic!("없음: {want}"))
 }
 
+/// `text` 에서 `from` 부터 그 뒤 첫 `to` 앞까지. 소스에서 함수·선언을 그대로 떼어 돌릴 때 쓴다.
+#[track_caller]
+pub fn cut<'a>(text: &'a str, from: &str, to: &str) -> &'a str {
+    let rest = &text[at(text, from)..];
+    &rest[..at(rest, to)]
+}
+
+/// [`cut`] 이고 `to` 까지 넣는다.
+#[track_caller]
+pub fn cut_with<'a>(text: &'a str, from: &str, to: &str) -> &'a str {
+    let rest = &text[at(text, from)..];
+    &rest[..at(rest, to) + to.len()]
+}
+
+/// 글들이 `text` 에 모두 있고 처음 나온 자리가 이 차례다.
+#[track_caller]
+pub fn assert_order(name: &str, text: &str, want: &[&str]) {
+    let at: Vec<_> = want.iter().map(|w| at(text, w)).collect();
+    assert!(at.is_sorted_by(|a, b| a < b), "{name}: 차례가 다름 {want:#?} {at:?}");
+}
+
+/// 줄 처음에서 시작하는 규칙 `선택자 {` 부터 닫는 괄호 앞까지.
+#[track_caller]
+pub fn css_rule<'a>(css: &'a str, sel: &str) -> &'a str {
+    cut(css, &format!("\n{sel} {{"), "}")
+}
+
 /// `<!-- 이름:begin -->` 과 `<!-- 이름:end -->` 사이.
 #[track_caller]
 pub fn marked<'a>(text: &'a str, name: &str) -> &'a str {
