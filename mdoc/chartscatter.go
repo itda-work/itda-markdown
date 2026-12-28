@@ -271,10 +271,15 @@ func drawScatter(ch *Chart) string {
 	for k := 0; k < 2; k++ {
 		t[k].lo, t[k].hi, t[k].step, t[k].dec = niceTicks(lo[k], hi[k])
 	}
-	// x 눈금은 칸 수를 세어 돌므로 폭만 있으면 끝난다. y 눈금은 간격을 더해 가며 돈다
+	// x 눈금은 칸 수를 세어 돌므로 폭만 있으면 끝난다. y 눈금은 간격을 더해 가며 돈다.
+	// 한 축이라도 고치는 차트는 전에 그려지지 않던 것이다 — 그때는 다른 축도 점을 담게 한다
+	fixed := false
 	settle := func() {
-		for k, ok := range []func(tlo, thi, step float64) bool{tickSpan, tickWalk} {
-			t[k].lo, t[k].hi, t[k].step, t[k].dec = settleTicks(ok, t[k].lo, t[k].hi, t[k].step, t[k].dec)
+		ok := [2]bool{tickSpan(t[0].lo, t[0].hi, t[0].step), tickWalk(t[1].lo, t[1].hi, t[1].step)}
+		fixed = fixed || !ok[0] || !ok[1]
+		for k := range t {
+			keep := ok[k] && (!fixed || tickCover(lo[k], hi[k], t[k].lo, t[k].hi, t[k].step))
+			t[k].lo, t[k].hi, t[k].step, t[k].dec = settleTicks(keep, lo[k], hi[k], t[k].lo, t[k].hi, t[k].step, t[k].dec)
 		}
 	}
 	settle()

@@ -3,6 +3,7 @@ package mdoc
 import (
 	"fmt"
 	"math"
+	"math/rand"
 	"regexp"
 	"runtime/debug"
 	"strings"
@@ -144,6 +145,138 @@ func TestChartTicksTiny(t *testing.T) {
 	}
 }
 
+var (
+	gridLineRe = regexp.MustCompile(`<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)" class="gl`)
+	markRe     = regexp.MustCompile(`<(?:circle cx="([^"]*)" cy="([^"]*)" r="([^"]*)"|rect x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)") class="([^"]*)"`)
+)
+
+// outsidePlot 은 그림 영역 밖에 놓인 점의 가운데나 막대를 돌려준다. 없으면 "". 막대는 납작해도 0.5 로 그린다.
+func outsidePlot(svg string) string {
+	inf := math.Inf(1)
+	lo, hi := [2]float64{inf, inf}, [2]float64{-inf, -inf}
+	// 가로 격자선은 그림 영역의 너비를, 세로 격자선은 높이를 다 쓴다
+	for _, m := range gridLineRe.FindAllStringSubmatch(svg, -1) {
+		lo[0], hi[0] = min(lo[0], num(m[1])), max(hi[0], num(m[3]))
+		lo[1], hi[1] = min(lo[1], num(m[2])), max(hi[1], num(m[4]))
+	}
+	if strings.Contains(svg, " 600 300\"") { // drawXY: 세로 격자선이 없다. 위 끝은 8, 범례나 단위 한 줄이 있으면 38
+		lo[1] = 8
+		if strings.Contains(svg, `class="legend"`) {
+			lo[1] = 38
+		}
+	}
+	for _, m := range markRe.FindAllStringSubmatch(svg, -1) {
+		if strings.HasPrefix(m[8], "sw") {
+			continue // 범례
+		}
+		var a, b [2]float64
+		if m[1] != "" {
+			a = [2]float64{num(m[1]), num(m[2])}
+			b = a
+		} else {
+			a = [2]float64{num(m[4]), num(m[5])}
+			b = [2]float64{a[0] + num(m[6]), a[1] + num(m[7])}
+		}
+		for k := range lo {
+			if lo[k] <= hi[k] && (a[k] < lo[k]-0.51 || b[k] > hi[k]+0.51) {
+				return fmt.Sprintf("%s — 그림 영역 %v~%v", m[0], lo[k], hi[k])
+			}
+		}
+	}
+	return ""
+}
+
+// 끝나지 않던 차트의 점과 막대가 그림 영역 안에 있다.
+func TestChartTicksInside(t *testing.T) {
+	near := func(attrs string, rows ...string) string {
+		n := strings.Count(rows[0], "|") + 1
+		head := "| " + strings.Join([]string{"a", "b", "c", "d"}[:n], " | ") + " |\n|" + strings.Repeat("--|", n)
+		return chartSrc(attrs, head+"\n| "+strings.Join(rows, " |\n| ")+" |")
+	}
+	for _, src := range []string{
+		near("type=line", "x | 0.57340901005193223", "y | 0.57340901005193246"),
+		near("type=line", "x | -520081810916711.06", "y | -520081810916710.94"),
+		near("type=line ref=0.57340901005193223", "x | 0.57340901005193246", "y | 0.57340901005193246"),
+		near("type=line axis2=c", "x | 0.57340901005193223 | -5", "y | 0.57340901005193246 | 10"),
+		near("type=line axis2=c", "x | 0.57340901005193223 | -520081810916711.06", "y | 0.57340901005193246 | -520081810916710.94"),
+		near("type=scatter", "p | -520081810916711.06 | 0.57340901005193223", "q | -520081810916710.94 | 0.57340901005193246"),
+		near("type=scatter", "p | 1 | -520081810916711.06", "q | 2 | -520081810916710.94"),
+		near("type=bubble", "p | 0.57340901005193223 | -520081810916711.06 | 1", "q | 0.57340901005193246 | -520081810916710.94 | 9"),
+	} {
+		var h string
+		within(t, src, func() { h = render(t, src).HTML })
+		if !strings.Contains(h, `<svg class="chart-svg`) {
+			t.Errorf("그림이 없음\n%s", src)
+		}
+		if m := outsidePlot(h); m != "" {
+			t.Errorf("%s\n%s", m, src)
+		}
+	}
+}
+
+// 몇 칸 차이뿐인 float64 로 만든 축: 고친 것은 값을 하나도 빠짐없이 담고, 그 차트의 점도 그림 영역 안이다.
+func TestChartTicksNear(t *testing.T) {
+	r := rand.New(rand.NewSource(901))
+	pair := func() (float64, float64) {
+		v := min(math.Pow(10, float64(r.Intn(32)-16))*(1+r.Float64()*9), 1e15)
+		if r.Intn(2) == 0 {
+			v = -v
+		}
+		w := v
+		for range 1 + r.Intn(40) {
+			w = math.Nextafter(w, math.Inf(1))
+		}
+		return v, w
+	}
+	fixed, drawn, bad := 0, 0, 0
+	fail := func(format string, args ...any) {
+		if bad++; bad <= 10 {
+			t.Errorf(format, args...)
+		}
+	}
+	within(t, "가까운 값", func() {
+		for i := range 300000 {
+			v, w := pair()
+			tlo, thi, step, dec := niceTicks(v, w)
+			ok := tickWalk(tlo, thi, step)
+			if !ok {
+				fixed++
+				if a, b, c, _ := settleTicks(false, v, w, tlo, thi, step, dec); a > v || b < w || !tickWalk(a, b, c) {
+					fail("%.17g %.17g: 눈금 %.17g~%.17g(간격 %g)", v, w, a, b, c)
+				}
+			}
+			n := 2 + r.Intn(8)
+			if a, c, _ := alignTicksIn(n, -1, v, w, true); a > v || a+float64(n)*c < w {
+				fail("보조 축 %d칸 %.17g %.17g: %.17g(간격 %g)", n, v, w, a, c)
+			}
+			if a, c, _ := alignTicks(n, -1, v, w); !tickSpan(a, a+float64(n)*c, c) {
+				fail("보조 축 %d칸 %.17g %.17g: 폭이 없음 %.17g(간격 %g)", n, v, w, a, c)
+			}
+			if ok || i%20 != 0 {
+				continue
+			}
+			v2, w2 := pair()
+			ch := &Chart{ChartType: []string{"line", "axis2", "scatter", "bubble"}[i/20%4], Labels: true, Cats: []string{"x", "y"}, Line: -1, Axis2: -1,
+				Series: []chartSeries{{Name: "b", Values: []float64{v, w}, Has: []bool{true, true}}}}
+			switch ch.ChartType {
+			case "axis2":
+				ch.ChartType, ch.Axis2 = "line", 1
+				ch.Series = append(ch.Series, chartSeries{Name: "c", Values: []float64{w2, v2}, Has: []bool{true, true}})
+			case "scatter", "bubble":
+				ch.Scatter = &chartScatter{Points: []chartPoint{{Label: "p", V: [3]float64{v2, v, 1}}, {Label: "q", V: [3]float64{w2, w, 9}, Row: 1}}}
+			}
+			drawn++
+			if m := outsidePlot(drawChart(ch)); m != "" {
+				fail("%s(보조 축 %d) %.17g %.17g · %.17g %.17g: %s", ch.ChartType, ch.Axis2, v, w, v2, w2, m)
+			}
+		}
+	})
+	t.Logf("고친 축 %d · 그린 차트 %d · 어긋남 %d", fixed, drawn, bad)
+	if fixed < 10000 || drawn < 500 {
+		t.Error("본 것이 모자람")
+	}
+}
+
 // 고른 눈금은 어떤 값에서도 끝나고 폭이 있다. 그대로 쓸 수 있는 눈금은 바꾸지 않는다.
 func TestChartSettleTicks(t *testing.T) {
 	up := func(v float64, n int) float64 {
@@ -164,15 +297,16 @@ func TestChartSettleTicks(t *testing.T) {
 		within(t, fmt.Sprint(p), func() {
 			tlo, thi, step, dec := niceTicks(p[0], p[1])
 			for name, ok := range map[string]func(a, b, c float64) bool{"span": tickSpan, "walk": tickWalk} {
-				a, b, c, d := settleTicks(ok, tlo, thi, step, dec)
+				keep := ok(tlo, thi, step)
+				a, b, c, d := settleTicks(keep, p[0], p[1], tlo, thi, step, dec)
 				if !ok(a, b, c) || d < 0 || d > 6 {
 					t.Errorf("%s %v: %v %v %v %d", name, p, a, b, c, d)
 				}
-				if ok(tlo, thi, step) && (a != tlo || b != thi || c != step || d != dec) {
+				if keep && (a != tlo || b != thi || c != step || d != dec) {
 					t.Errorf("%s %v: 쓸 수 있는 눈금이 바뀜", name, p)
 				}
-				if finite := math.Abs(p[0]) < 1e301 && math.Abs(p[1]) < 1e301; finite && (a > p[0]+c || b < p[1]-c) {
-					t.Errorf("%s %v: 눈금 %v~%v(간격 %v)이 값을 덮지 않음", name, p, a, b, c)
+				if finite := math.Abs(p[0]) < 1e301 && math.Abs(p[1]) < 1e301; finite && !keep && (a > p[0] || b < p[1]) {
+					t.Errorf("%s %v: 고친 눈금 %v~%v(간격 %v)이 값을 담지 않음", name, p, a, b, c)
 				}
 			}
 			for _, n := range []int{1, 4, 6, 9} {

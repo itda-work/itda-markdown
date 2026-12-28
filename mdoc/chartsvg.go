@@ -352,24 +352,52 @@ func tickWalk(tlo, thi, step float64) bool {
 	return true
 }
 
-// settleTicks 는 ok(tickSpan·tickWalk)가 아닌 눈금만 고친다 — 간격을 그 크기의 값이 나타낼 수 있는 만큼(float64 두 칸 이상)으로
-// 넓힌다. ok 인 눈금은 그대로다: 보통 차트의 좌표는 바뀌지 않는다. 눈금을 옮긴 뒤에도 다시 부른다(값이 커지면 한 칸도 커진다).
-func settleTicks(ok func(tlo, thi, step float64) bool, tlo, thi, step float64, dec int) (float64, float64, float64, int) {
-	if ok(tlo, thi, step) {
+// tickCover 는 축이 값의 범위 [lo, hi] 를 담는지다. 보통 축의 끝도 반올림으로 값보다 조금 안쪽일 수 있다(3*0.1 > 0.3) — 간격의
+// 10억분의 1 까지는 좌표에 보이지 않으므로 담은 것으로 본다.
+func tickCover(lo, hi, tlo, thi, step float64) bool {
+	return tlo <= lo+step*1e-9 && thi >= hi-step*1e-9
+}
+
+// settleTicks 는 keep 이 거짓인(tickSpan·tickWalk 가 아닌) 눈금을 고친다 — 간격을 그 크기의 값이 나타낼 수 있는 만큼(float64 두 칸
+// 이상)으로 넓힌다. 고친 축은 받은 눈금과 값의 범위 [lo, hi] 를 모두 담고(받은 눈금의 끝이 이미 값보다 안쪽일 수 있다) 두 칸
+// 이상이다(alignTicks 가 한 칸으로는 0 을 사이에 둔 값을 담지 못한다). keep 인 눈금은 그대로다: 보통 차트의 좌표는 바뀌지 않는다.
+// 눈금을 옮긴 뒤에도 다시 부른다(값이 커지면 한 칸도 커진다).
+func settleTicks(keep bool, lo, hi, tlo, thi, step float64, dec int) (float64, float64, float64, int) {
+	if keep {
 		return tlo, thi, step, dec
 	}
-	top := math.Max(math.Abs(tlo), math.Abs(thi))
-	step = niceUp(math.Max(step*1.0001, 2*(math.Nextafter(top, math.Inf(1))-top)))
-	lo, hi := tlo, thi
-	tlo = math.Floor(lo/step+1e-9) * step
-	thi = math.Ceil(hi/step-1e-9) * step
-	if thi == tlo {
-		thi = tlo + step
+	a, b := math.Min(lo, tlo), math.Max(hi, thi)
+	top := math.Max(math.Abs(a), math.Abs(b))
+	ulp := math.Nextafter(top, math.Inf(1)) - top
+	for i := 0; i < 40; i++ {
+		step = niceUp(math.Max(step*1.0001, 2*ulp))
+		tlo = math.Floor(a/step+1e-9) * step
+		thi = math.Ceil(b/step-1e-9) * step
+		if tlo > a { // 나눗셈·곱셈의 반올림으로 안쪽에 놓였다
+			tlo -= step
+		}
+		for k := 0; k < 3 && (thi < b || math.Round((thi-tlo)/step) < 2); k++ {
+			thi += step
+		}
+		if !(tlo <= a && thi >= b && tickWalk(tlo, thi, step)) {
+			continue
+		}
+		last := tlo
+		for v := tlo; v <= thi+step/2; v += step {
+			last = v
+		}
+		if math.Abs(thi-last) <= step/4 { // 더할 때마다의 반올림이 쌓여 마지막 격자선이 축 끝에서 멀어지지 않게
+			return tlo, thi, step, stepDec(step)
+		}
 	}
-	if !tickWalk(tlo, thi, step) {
-		return niceTicks(0, 1) // 간격이 0 이 될 만큼 작은 값(1e-323) — 값이 모두 0 인 축과 같게
+	// 간격이 0 이 될 만큼 작은 값(1e-323) — 값이 모두 0 인 축과 같게, 음수가 있으면 그쪽으로도
+	switch {
+	case lo < 0 && hi <= 0:
+		return niceTicks(-1, 0)
+	case lo < 0:
+		return niceTicks(-1, 1)
 	}
-	return tlo, thi, step, stepDec(step)
+	return niceTicks(0, 1)
 }
 
 // stepDec 는 눈금 간격의 소수 자리다(2.5 → 1, 0.25 → 2).
@@ -401,6 +429,12 @@ func niceUp(x float64) float64 {
 // 높이에 놓인다. 두 축이 모두 0 을 지나면 0 을 같은 격자선(왼쪽 0 의 칸 k0)에 맞춘다 — 막대와 선의 0 이 같은 높이다. 다만 그러려고
 // 간격이 따로 고를 때의 두 배를 넘으면(선이 그림의 절반도 못 쓰면) 맞추지 않는다. [lo, hi] 는 0 포함 규칙을 적용한 범위다.
 func alignTicks(n, k0 int, lo, hi float64) (tlo, step float64, dec int) {
+	return alignTicksIn(n, k0, lo, hi, false)
+}
+
+// alignTicksIn 의 cover 는 축이 [lo, hi] 를 담을 때까지 간격을 넓히는 것이다. 왼쪽 축을 고친 차트(전에는 그려지지 않았다)가 쓴다.
+// 거짓이면 전부터 그려지던 축은 값이 반올림만큼 밖에 있어도 그대로 두고, 폭이나 간격이 0 이던 축만 담게 한다.
+func alignTicksIn(n, k0 int, lo, hi float64, cover bool) (tlo, step float64, dec int) {
 	if hi == lo {
 		switch {
 		case hi == 0:
@@ -423,12 +457,19 @@ func alignTicks(n, k0 int, lo, hi float64) (tlo, step float64, dec int) {
 		if step = niceUp(need); step > 0 && step <= 2*free {
 			return -float64(k0) * step, step, stepDec(step)
 		}
+		cover = cover || !(step > 0)
 	}
 	step = free
 	for i := 0; i < 40; i++ {
 		tlo = math.Floor(lo/step+1e-9) * step
-		if thi := tlo + float64(n)*step; thi >= hi-step*1e-9 && thi > tlo { // 폭이 0 이면(값에 견주어 간격이 너무 작다) 넓힌다
-			break
+		if cover && tlo > lo {
+			tlo -= step
+		}
+		if thi := tlo + float64(n)*step; thi >= hi-step*1e-9 {
+			if thi > tlo && (!cover || tlo <= lo && thi >= hi) {
+				break
+			}
+			cover = true // 폭이 0 이다(값에 견주어 간격이 너무 작다) — 값을 담을 때까지 넓힌다
 		}
 		step = niceUp(step * 1.0001) // 다음 간격
 	}
@@ -602,7 +643,8 @@ func drawXY(ch *Chart) string {
 		lo, hi = math.Min(lo, 0), math.Max(hi, 0) // 막대·면은 0 에서 자란다. 선도 0 에 가까우면 0 부터
 	}
 	tlo, thi, step, tdec := niceTicks(lo, hi)
-	tlo, thi, step, tdec = settleTicks(tickWalk, tlo, thi, step, tdec)
+	keep := tickWalk(tlo, thi, step)
+	tlo, thi, step, tdec = settleTicks(keep, lo, hi, tlo, thi, step, tdec)
 	var head svgw
 	hh := header(&head, ch, 0)
 	if ch.ChartType == "bar" && ch.Labels {
@@ -630,7 +672,9 @@ func drawXY(ch *Chart) string {
 		for k := 0; k < 3 && vmin < 0 && (vmin-tlo)/(thi-tlo)*ph < fsVal+4; k++ {
 			tlo -= step
 		}
-		tlo, thi, step, tdec = settleTicks(tickWalk, tlo, thi, step, tdec)
+		ok := tickWalk(tlo, thi, step)
+		tlo, thi, step, tdec = settleTicks(ok, lo, hi, tlo, thi, step, tdec)
+		keep = keep && ok
 	}
 	var ticks []string
 	tickW := 0.0
@@ -655,7 +699,7 @@ func drawXY(ch *Chart) string {
 			k0 = int(math.Round(-tlo / step))
 		}
 		step2, tdec2 := 0.0, 0
-		tlo2, step2, tdec2 = alignTicks(nt, k0, lo2, hi2)
+		tlo2, step2, tdec2 = alignTicksIn(nt, k0, lo2, hi2, !keep)
 		thi2 = tlo2 + float64(nt)*step2
 		for k := 0; k <= nt; k++ {
 			t := fmtNum(tlo2+float64(k)*step2, tdec2)
@@ -929,7 +973,7 @@ func drawHBar(ch *Chart) string {
 		lo, hi = math.Min(lo, ch.Ref.Value), math.Max(hi, ch.Ref.Value)
 	}
 	tlo, thi, step, tdec := niceTicks(lo, hi)
-	tlo, thi, step, tdec = settleTicks(tickWalk, tlo, thi, step, tdec)
+	tlo, thi, step, tdec = settleTicks(tickWalk(tlo, thi, step), lo, hi, tlo, thi, step, tdec)
 	var head svgw
 	hh := header(&head, ch, 0)
 	top := 0.0
