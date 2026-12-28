@@ -37,7 +37,7 @@
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples`, `crates/goldmark` 의 시험 — 시험 전용) |
 | `roxmltree` | MIT 또는 Apache-2.0 | 그린 SVG 를 XML 로 읽어 보기(`crates/diagram` 의 시험 전용) |
 | `rquickjs` | MIT | Temml 을 돌리는 JS 실행기(`crates/texmath` 네이티브 판). `rquickjs-sys` 가 QuickJS(quickjs-ng, MIT — 크레이트 안 `quickjs/LICENSE`)의 C 소스를 함께 싣고 빌드한다 |
-| `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판), 렌더 시각(`crates/page` wasm 판 — `js-sys` 만) |
+| `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판), 렌더 시각(`crates/page` wasm 판 — `js-sys` 만), 브라우저용 렌더 입구(`crates/wasm`). 그 배포물의 `itda-markdown-bindgen.js` 는 `wasm-bindgen` 명령(같은 사용권)이 만든 것이다 |
 | `fancy-regex` | MIT | 코드 색칠 규칙의 정규식(`crates/highlight`) |
 | `rustix` | MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception 가운데 하나(MIT 로 쓴다) | 사용자 테마 폴더에 가둔 파일 연산(`crates/page` 유닉스 판) |
 

@@ -13,6 +13,14 @@ publish = false
 [workspace.lints.rust]
 unsafe_code = "deny"
 
+# 브라우저용 렌더 입구(scripts/build-wasm-rs.sh). 3 보다 brotli 로 11% 작고 그리는 시간은 비슷하다
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
 # QuickJS 의 C 는 최적화하지 않으면 호출마다 스택을 9배쯤 써서, 깊은 수식이 시험에서만 스택 한도에 걸린다
 [profile.dev.package.rquickjs-sys]
 opt-level = 2

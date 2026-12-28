@@ -1,0 +1,32 @@
+[package]
+name = "wasm"
+description = "브라우저용 렌더 입구 (Go 판 cmd/itda-markdown-wasm 을 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# rlib 은 네이티브 시험이 같은 함수를 부르는 데 쓴다
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# 시험 전용: 페이지가 시킨 때에 일부러 죽는다(src/js.rs). 배포물은 이 기능 없이 만든다 — scripts/build-wasm-rs.sh 가 확인한다
+fail-on-purpose = []
+
+[dependencies]
+diagram.workspace = true
+gostd.workspace = true
+mdoc = { path = "../mdoc" }
+page = { path = "../page" }
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies]
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true

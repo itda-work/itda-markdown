@@ -60,6 +60,19 @@ rs-check:
 rs-test:
     cargo test
 
+# 브라우저용 렌더 입구의 Rust 판: build/web-rs/ (scripts/build-wasm-rs.sh). wasm32-unknown-unknown 대상과 Cargo.lock 과 같은 판의 wasm-bindgen 명령이 필요하다
+rs-wasm:
+    scripts/build-wasm-rs.sh
+
+# 그 wasm 을 만들어 node 에서 네이티브 Rust 판과 견준다. 일부러 죽는 시험용 판(build/web-rs-fail/)도 만든다
+rs-wasm-test: node-check rs-wasm
+    scripts/build-wasm-rs.sh --fail-on-purpose
+    cargo test --locked --release -p wasm -- --include-ignored
+
+# 두 판의 wasm 을 한 node 에 올려 표본의 원문과 지어낸 옵션 n 개로 견준다
+rs-wasm-go seed n: node-check wasm rs-wasm
+    node porting/wasmcmp/compare.cjs "{{seed}}" "{{n}}" build/web/wasm_exec.js build/web build/web-rs porting/samples/mdoc.Render.jsonl porting/samples/page.RenderViewOpts.jsonl
+
 # 경계를 겨눈 표본(porting/edges)을 지금 Go 판으로 다시 만든다(porting/edges/README.md)
 edges:
     go run ./porting/edgegen make
