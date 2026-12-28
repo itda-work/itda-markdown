@@ -98,6 +98,39 @@ impl Chart {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    fn tasks(body: &str) -> Vec<Task> {
+        parse::parse(format!("gantt\n{body}").as_bytes()).unwrap().0.tasks
+    }
+
+    fn day(year: i64, month: i64, day: i64) -> Time {
+        Time::new(year, month, day, 0, 0)
+    }
+
+    /// gantt_test.go TestInclusiveEnd — dateFormat 의 최소 단위만큼 끝을 포함한다.
+    #[test]
+    fn inclusive_end() {
+        assert_eq!(tasks("inclusiveEndDates\na :2026-01-05, 2026-01-09")[0].end, day(2026, 1, 10));
+        assert_eq!(tasks("dateFormat YYYY-MM\ninclusiveEndDates\na :2026-01, 2026-02")[0].end, day(2026, 3, 1));
+    }
+
+    /// gantt_test.go TestAfterUntil — 여럿이면 가장 늦은 끝, 가장 이른 시작이다.
+    #[test]
+    fn after_until() {
+        let t = tasks("a :a1, 2026-01-01, 2d\nb :b1, 2026-01-05, 2d\nc :c1, after a1 b1, 1d\nd :2026-01-01, until c1 b1");
+        assert_eq!(t[2].start, day(2026, 1, 7));
+        assert_eq!(t[3].end, day(2026, 1, 5));
+    }
+
+    /// gantt_test.go TestMilestone — 마름모는 시작과 끝의 가운데다.
+    #[test]
+    fn milestone_middle() {
+        let t = &tasks("m :milestone, 2026-01-05, 4d")[0];
+        assert!(t.milestone);
+        assert_eq!(t.start.add(t.end.since(t.start) / 2), day(2026, 1, 7));
+    }
+
     /// policy_test.go TestGateCoversAllText
     #[test]
     fn gate_covers_text() {

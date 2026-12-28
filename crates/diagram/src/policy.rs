@@ -304,6 +304,55 @@ mod tests {
         }
     }
 
+    /// state/judge_test.go TestEntityNumericRange — 숫자 정책을 Unicode 17.0.0 자료에서 옮겨 적은 구간과 전 범위에서 견준다.
+    #[test]
+    fn entity_numeric_range() {
+        let format = [
+            (0xad, 0xad),
+            (0x600, 0x605),
+            (0x61c, 0x61c),
+            (0x6dd, 0x6dd),
+            (0x70f, 0x70f),
+            (0x890, 0x891),
+            (0x8e2, 0x8e2),
+            (0x180e, 0x180e),
+            (0x200b, 0x200f),
+            (0x202a, 0x202e),
+            (0x2060, 0x2064),
+            (0x2066, 0x206f),
+            (0xfeff, 0xfeff),
+            (0xfff9, 0xfffb),
+            (0x110bd, 0x110bd),
+            (0x110cd, 0x110cd),
+            (0x13430, 0x1343f),
+            (0x1bca0, 0x1bca3),
+            (0x1d173, 0x1d17a),
+            (0xe0001, 0xe0001),
+            (0xe0020, 0xe007f),
+        ];
+        let space = [
+            (0x9, 0xd),
+            (0x20, 0x20),
+            (0x85, 0x85),
+            (0xa0, 0xa0),
+            (0x1680, 0x1680),
+            (0x2000, 0x200a),
+            (0x2028, 0x2029),
+            (0x202f, 0x202f),
+            (0x205f, 0x205f),
+            (0x3000, 0x3000),
+        ];
+        let within = |n: u32, ranges: &[(u32, u32)]| ranges.iter().any(|&(a, b)| (a..=b).contains(&n));
+        for n in 0..=0x11_0000 {
+            let refused = !(0x21..=0x10_FFFF).contains(&n)
+                || within(n, &[(0xd800, 0xdfff), (0x7f, 0x9f), (0xfdd0, 0xfdef)])
+                || n & 0xfffe == 0xfffe
+                || within(n, &format)
+                || within(n, &space);
+            assert_eq!(entity_num_ok(n), !refused, "U+{n:04X}");
+        }
+    }
+
     #[test]
     fn aria() {
         assert_eq!(

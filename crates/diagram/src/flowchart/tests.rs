@@ -1,10 +1,11 @@
-//! 흐름도 배치의 성질 시험 — Go 판 `flowchart_test.go` 의 `TestLayoutProperties`·`TestSelfLoops` 를 옮긴 것.
+//! 흐름도의 읽은 구조와 배치의 성질 시험 — Go 판 `flowchart_test.go` 에서 옮긴 것.
 
 use std::f64::consts::PI;
 
 use super::layout::{Laid, ROUND_RX, cyl_ry, layout, shape_poly};
 use super::*;
 use crate::layered::{Pt, Rect};
+use crate::reader::Reader;
 use crate::testkit::{Area, Rng, Svg, check_backed, check_gate, check_graph, check_inside, check_order, draws};
 
 fn random_label(rng: &mut Rng) -> String {
@@ -159,6 +160,163 @@ fn layout_properties() {
         let (nodes, edges) = (2 + rng.below(18), rng.below(30));
         check(&random_chart(&mut rng, nodes, edges, i % 2 == 0));
     }
+}
+
+fn read(src: &str) -> (Graph, Reader) {
+    parse::parse(src.as_bytes()).unwrap_or_else(|e| panic!("{e}\n{src}"))
+}
+
+/// 간선을 견주기 쉬운 글로 적는다 — 끝 노드와 선·화살촉, `/길이`, `|글`.
+fn edges(g: &Graph) -> String {
+    let one = |e: &Edge| {
+        let l = &e.link;
+        let mut s = g.nodes[e.from].id.clone();
+        s += if l.both { "<" } else { "" };
+        s += match l.stroke {
+            Stroke::Normal => "-",
+            Stroke::Dotted => ".",
+            Stroke::Thick => "=",
+            Stroke::Invisible => "~",
+        };
+        s += if l.arrow { ">" } else { "" };
+        s += &g.nodes[e.to].id;
+        if l.length != 1 {
+            s += &format!("/{}", l.length);
+        }
+        if !l.label.is_empty() {
+            s += &format!("|{}", l.label);
+        }
+        s
+    };
+    g.edges.iter().map(one).collect::<Vec<_>>().join(" ")
+}
+
+/// flowchart_test.go TestSyntaxEdges
+#[test]
+fn syntax_edges() {
+    for (src, want) in [
+        ("A-->B", "A->B"),
+        ("A --- B", "A-B"),
+        ("A-.->B", "A.>B"),
+        ("A -.- B", "A.B"),
+        ("A==>B", "A=>B"),
+        ("A === B", "A=B"),
+        ("A ~~~ B", "A~B"),
+        ("A--->B", "A->B/2"),
+        ("A---->B", "A->B/3"),
+        ("A----->B", "A->B/4"),
+        ("A------>B", "A->B/4"),
+        ("A----B", "A-B/2"),
+        ("A-..->B", "A.>B/2"),
+        ("A===>B", "A=>B/2"),
+        ("A<-->B", "A<->B"),
+        ("A<-.->B", "A<.>B"),
+        ("A<==>B", "A<=>B"),
+        ("A-->|예|B", "A->B|예"),
+        ("A -->|\"따옴표 글\"| B", "A->B|따옴표 글"),
+        ("A -- 글자 화살표 --> B", "A->B|글자 화살표"),
+        ("A -- 열린 글 --- B", "A-B|열린 글"),
+        ("A -. 점선 글 .-> B", "A.>B|점선 글"),
+        ("A == 굵은 글 ==> B", "A=>B|굵은 글"),
+        ("A-->B-->C", "A->B B->C"),
+        ("A & B --> C & D", "A->C A->D B->C B->D"),
+        ("A --> B & C --> D", "A->B A->C B->D C->D"),
+        ("가[시작] --> 나", "가->나"),
+        ("my-node --> a.b", "my-node->a.b"),
+        ("A-->A", "A->A"),
+        ("A-->B;B-->C", "A->B B->C"),
+        ("A[\"a; b\"] --> B", "A->B"),
+    ] {
+        assert_eq!(edges(&read(&format!("flowchart TD\n{src}")).0), want, "{src}");
+    }
+}
+
+/// flowchart_test.go TestSyntaxShapes
+#[test]
+fn syntax_shapes() {
+    for (src, shape, label) in [
+        ("A", Shape::Rect, "A"),
+        ("A[사각]", Shape::Rect, "사각"),
+        ("A(둥근)", Shape::Round, "둥근"),
+        ("A([경기장])", Shape::Stadium, "경기장"),
+        ("A[[서브루틴]]", Shape::Subroutine, "서브루틴"),
+        ("A[(DB)]", Shape::Cylinder, "DB"),
+        ("A((원))", Shape::Circle, "원"),
+        ("A{판단}", Shape::Diamond, "판단"),
+        ("A{{육각}}", Shape::Hexagon, "육각"),
+        ("A[/입력/]", Shape::Lean, "입력"),
+        ("A[\\역\\]", Shape::LeanAlt, "역"),
+        ("A[/위가 좁은\\]", Shape::Trap, "위가 좁은"),
+        ("A[\\아래가 좁은/]", Shape::TrapAlt, "아래가 좁은"),
+        ("A[\"괄호 [a] (b) {c} 글\"]", Shape::Rect, "괄호 [a] (b) {c} 글"),
+        ("A[가<br>나<br/>다<BR />라]", Shape::Rect, "가\n나\n다\n라"),
+        ("A[\"#quot;인용#quot; #35; #lt;b#gt; #9829;\"]", Shape::Rect, "\"인용\" # <b> ♥"),
+        ("A[<b>굵게</b>]", Shape::Rect, "<b>굵게</b>"),
+        ("A[  여러 칸  ]", Shape::Rect, "여러 칸"),
+        ("A[]", Shape::Rect, ""),
+        ("A:::cls", Shape::Rect, "A"),
+        ("A[x]:::cls", Shape::Rect, "x"),
+    ] {
+        let (g, _) = read(&format!("flowchart TD\n{src}"));
+        assert_eq!((g.nodes[0].shape, &*g.nodes[0].label), (shape, label), "{src}");
+    }
+}
+
+/// flowchart_test.go TestSyntaxStructure
+#[test]
+fn syntax_structure() {
+    for (src, dir) in [
+        ("graph", Dir::Tb),
+        ("graph TD", Dir::Tb),
+        ("flowchart TB", Dir::Tb),
+        ("flowchart BT", Dir::Bt),
+        ("graph LR", Dir::Lr),
+        ("flowchart RL", Dir::Rl),
+    ] {
+        assert_eq!(read(&format!("{src}\nA")).0.dir, dir, "{src}");
+    }
+    let (g, _) = read("graph LR;A-->B\n\n%% 주석 A-->C\n  B-->C\n");
+    assert_eq!((&*edges(&g), g.dir), ("A->B B->C", Dir::Lr));
+
+    // 나중 정의가 이기고, 노드의 줄은 처음 나온 줄이다
+    let (g, _) = read("graph TD\nA[하나] --> B\nA[둘]\nB(셋)");
+    assert_eq!((&*g.nodes[0].label, g.nodes[0].line, g.nodes[1].shape), ("둘", 2, Shape::Round));
+
+    let (g, _) = read(
+        "graph TD\nX --> A\nsubgraph s1 [첫 묶음]\n  A --> B\nend\nsubgraph 둘째 묶음\n  C\n  B\nend\n\
+         subgraph \"따옴표 제목\"\n  D\nend\nsubgraph s4[\"따옴표 괄호\"]\n  E\nend\nsubgraph\n  F\nend",
+    );
+    let clusters: Vec<_> = g.clusters.iter().map(|c| (&*c.id, &*c.title)).collect();
+    assert_eq!(
+        clusters,
+        [
+            ("s1", "첫 묶음"),
+            ("둘째 묶음", "둘째 묶음"),
+            ("따옴표 제목", "따옴표 제목"),
+            ("s4", "따옴표 괄호"),
+            ("subgraph-5", "")
+        ]
+    );
+    // B 는 처음 들어간 s1 에 남는다
+    let members: Vec<_> = g.nodes.iter().map(|n| (&*n.id, n.cluster)).collect();
+    assert_eq!(
+        members,
+        [("X", None), ("A", Some(0)), ("B", Some(0)), ("C", Some(1)), ("D", Some(2)), ("E", Some(3)), ("F", Some(4))]
+    );
+
+    let (_, r) =
+        read("---\ntitle: \"분기 흐름<br>요약\"\n---\nflowchart LR\naccTitle: 접근성 이름\naccDescr {\n  여러 줄\n  설명\n}\nA");
+    let h = &r.head;
+    assert_eq!((&*h.caption.text, &*h.acc_title.text), ("분기 흐름 요약", "접근성 이름"));
+    assert_eq!(h.acc_descr.text, "여러 줄\n설명");
+    assert!(r.issues.is_empty());
+
+    // 접근성 글은 줄 끝까지다 — `;` 로 나누지 않는다
+    let (g, r) = read("graph TD\naccTitle: 매출; 비용 #35;1\naccDescr: 가; 나\nA");
+    assert_eq!((&*r.head.acc_title.text, &*r.head.acc_descr.text), ("매출; 비용 #1", "가; 나"));
+    assert_eq!(g.nodes.len(), 1);
+    let (_, r) = read("graph TD\naccDescr: 한 줄 설명\naccDescr { 한 줄 } \nA");
+    assert_eq!(r.head.acc_descr.text, "한 줄");
 }
 
 /// policy_test.go TestGateCoversAllText
