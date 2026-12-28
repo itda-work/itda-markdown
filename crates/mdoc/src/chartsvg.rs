@@ -376,6 +376,99 @@ fn widen(lo: &mut f64, hi: &mut f64) {
     }
 }
 
+/// 한 축의 눈금 수의 상한이다. 보통 축은 스무 칸을 넘지 않는다 — 셈이 어긋나도 그리기가 끝나게 하는 울타리다.
+const TICK_MAX: usize = 1000;
+
+/// 축에 폭이 있는지다. 없으면(0·NaN·무한) 좌표를 나눌 수 없다.
+pub(crate) fn tick_span(tlo: f64, thi: f64, step: f64) -> bool {
+    step > 0.0 && thi > tlo && !(thi - tlo).is_infinite()
+}
+
+/// 축에 폭이 있고 tlo 부터 step 씩 더해 가는 되풀이가 끝나는지다. 값이 크고 간격이 f64 의 한 칸보다 작으면 더해도 값이 그대로라
+/// 끝나지 않는다.
+pub fn tick_walk(tlo: f64, thi: f64, step: f64) -> bool {
+    if !tick_span(tlo, thi, step) {
+        return false;
+    }
+    let (mut n, mut v) = (0, tlo);
+    while v <= thi + step / 2.0 {
+        n += 1;
+        if v + step == v || n > TICK_MAX {
+            return false;
+        }
+        v += step;
+    }
+    true
+}
+
+/// 마지막 격자선의 값이다. 그리는 자리에 따라 간격을 더해 가거나 곱하고, 칸 수를 세거나 나눗셈으로 구하므로(반올림이 다르다)
+/// 그 가운데 가장 큰 것이다.
+fn tick_last(tlo: f64, thi: f64, step: f64) -> f64 {
+    let (mut n, mut last, mut v) = (-1.0, tlo, tlo);
+    while v <= thi + step / 2.0 {
+        n += 1.0;
+        last = v;
+        v += step;
+    }
+    let k = max(n, ((thi - tlo) / step).round());
+    max(last, tlo + k * step)
+}
+
+/// `tick_walk` 인 축이 값의 범위 `[lo, hi]` 와 격자선을 담는지다. 보통 축의 끝도 반올림으로 값보다 조금 안쪽일 수 있다
+/// (3*0.1 > 0.3) — 간격의 10억분의 1 까지는 좌표에 보이지 않으므로 담은 것으로 본다.
+pub(crate) fn tick_cover(lo: f64, hi: f64, tlo: f64, thi: f64, step: f64) -> bool {
+    let slack = step * 1e-9;
+    tlo <= lo + slack && thi >= max(hi, tick_last(tlo, thi, step)) - slack
+}
+
+/// keep 이 거짓인(`tick_span`·`tick_walk` 가 아닌) 눈금을 고친다 — 간격을 그 크기의 값이 나타낼 수 있는 만큼(f64 두 칸 이상)으로
+/// 넓힌다. 고친 축은 받은 눈금과 값의 범위 `[lo, hi]` 를 모두 담고(받은 눈금의 끝이 이미 값보다 안쪽일 수 있다) 두 칸 이상이다
+/// (`align_ticks` 가 한 칸으로는 0 을 사이에 둔 값을 담지 못한다). keep 인 눈금은 그대로다. 눈금을 옮긴 뒤에도 다시 부른다
+/// (값이 커지면 한 칸도 커진다).
+pub fn settle_ticks(keep: bool, lo: f64, hi: f64, ticks: (f64, f64, f64, usize)) -> (f64, f64, f64, usize) {
+    if keep {
+        return ticks;
+    }
+    let (tlo, thi, mut step, _) = ticks;
+    let (a, b) = (min(lo, tlo), max(hi, thi));
+    let top = max(a.abs(), b.abs());
+    let ulp = top.next_up() - top;
+    for _ in 0..40 {
+        step = nice_up(max(step * 1.0001, 2.0 * ulp));
+        let mut tlo = (a / step + 1e-9).floor() * step;
+        let mut thi = (b / step - 1e-9).ceil() * step;
+        if tlo > a {
+            tlo -= step; // 나눗셈·곱셈의 반올림으로 안쪽에 놓였다
+        }
+        for _ in 0..3 {
+            if !(thi < b || ((thi - tlo) / step).round() < 2.0) {
+                break;
+            }
+            thi += step;
+        }
+        if !(tlo <= a && thi >= b && tick_walk(tlo, thi, step)) {
+            continue;
+        }
+        // 반올림이 쌓여 마지막 격자선이 축 끝을 넘으면 끝을 그 격자선으로 한다. 많이 어긋나면 간격을 더 넓힌다
+        let last = tick_last(tlo, thi, step);
+        if (thi - last).abs() > step / 4.0 {
+            continue;
+        }
+        thi = max(thi, last);
+        if tick_cover(a, b, tlo, thi, step) {
+            return (tlo, thi, step, step_dec(step));
+        }
+    }
+    // 간격이 0 이 될 만큼 작은 값(1e-323) — 값이 모두 0 인 축과 같게, 음수가 있으면 그쪽으로도
+    if lo < 0.0 && hi <= 0.0 {
+        nice_ticks(-1.0, 0.0)
+    } else if lo < 0.0 {
+        nice_ticks(-1.0, 1.0)
+    } else {
+        nice_ticks(0.0, 1.0)
+    }
+}
+
 /// 눈금 간격의 소수 자리다(2.5 → 1, 0.25 → 2).
 pub fn step_dec(step: f64) -> usize {
     (0..6)
@@ -403,7 +496,10 @@ pub fn nice_up(x: f64) -> f64 {
 /// 오른쪽 축(보조 축)의 눈금(처음·간격·소수 자리)이다. 격자선은 왼쪽 축과 함께 쓰므로 칸 수 n 이 같다 — 오른쪽 눈금 글자는 왼쪽
 /// 격자선 높이에 놓인다. 두 축이 모두 0 을 지나면 0 을 같은 격자선(왼쪽 0 의 칸 k0, 없으면 -1)에 맞춘다 — 막대와 선의 0 이 같은 높이다.
 /// 다만 그러려고 간격이 따로 고를 때의 두 배를 넘으면(선이 그림의 절반도 못 쓰면) 맞추지 않는다. `[lo, hi]` 는 0 포함 규칙을 적용한 범위다.
-pub fn align_ticks(n: i64, k0: i64, mut lo: f64, mut hi: f64) -> (f64, f64, usize) {
+///
+/// cover 는 축이 `[lo, hi]` 를 담을 때까지 간격을 넓히는 것이다. 왼쪽 축을 고친 차트가 쓴다. 거짓이면 값이 반올림만큼 밖에 있어도
+/// 그대로 두고, 폭이나 간격이 0 이던 축만 담게 한다.
+pub fn align_ticks(n: i64, k0: i64, mut lo: f64, mut hi: f64, mut cover: bool) -> (f64, f64, usize) {
     if hi == lo {
         widen(&mut lo, &mut hi);
     }
@@ -417,16 +513,24 @@ pub fn align_ticks(n: i64, k0: i64, mut lo: f64, mut hi: f64) -> (f64, f64, usiz
             need = max(need, hi / (n - k0) as f64);
         }
         let step = nice_up(need);
-        if step <= 2.0 * free {
+        if step > 0.0 && step <= 2.0 * free {
             return (-(k0 as f64) * step, step, step_dec(step));
         }
+        cover |= step.is_nan() || step <= 0.0;
     }
     let mut step = free;
     let mut tlo = 0.0;
     for _ in 0..40 {
         tlo = (lo / step + 1e-9).floor() * step;
-        if tlo + n as f64 * step >= hi - step * 1e-9 {
-            break;
+        if cover && tlo > lo {
+            tlo -= step;
+        }
+        let thi = tlo + n as f64 * step;
+        if thi >= hi - step * 1e-9 {
+            if thi > tlo && (!cover || tlo <= lo && thi >= hi) {
+                break;
+            }
+            cover = true; // 폭이 0 이다(값에 견주어 간격이 너무 작다) — 값을 담을 때까지 넓힌다
         }
         step = nice_up(step * 1.0001); // 다음 간격
     }
@@ -636,7 +740,9 @@ fn draw_xy(ch: &Chart) -> Svgw {
     if ch.chart_type != "line" || near0(lo, hi) {
         (lo, hi) = (min(lo, 0.0), max(hi, 0.0)); // 막대·면은 0 에서 자란다. 선도 0 에 가까우면 0 부터
     }
-    let (mut tlo, thi, step, tdec) = nice_ticks(lo, hi);
+    let ticks = nice_ticks(lo, hi);
+    let mut keep = tick_walk(ticks.0, ticks.1, ticks.2);
+    let (mut tlo, mut thi, mut step, mut tdec) = settle_ticks(keep, lo, hi, ticks);
     let mut head = Svgw::default();
     let hh = header(&mut head, ch);
     // 막대 계열(혼합 차트면 선 계열 말고). 색은 열 차례(s1…) 그대로다
@@ -658,6 +764,9 @@ fn draw_xy(ch: &Chart) -> Svgw {
             }
             tlo -= step;
         }
+        let ok = tick_walk(tlo, thi, step) && (keep || tick_cover(lo, hi, tlo, thi, step));
+        (tlo, thi, step, tdec) = settle_ticks(ok, lo, hi, (tlo, thi, step, tdec));
+        keep &= ok;
     }
     let mut ticks = Vec::new();
     let mut v = tlo;
@@ -675,7 +784,7 @@ fn draw_xy(ch: &Chart) -> Svgw {
         }
         let nt = ((thi - tlo) / step).round() as i64;
         let k0 = if tlo <= 0.0 && thi >= 0.0 { (-tlo / step).round() as i64 } else { -1 };
-        let (tlo2, step2, tdec2) = align_ticks(nt, k0, lo2, hi2);
+        let (tlo2, step2, tdec2) = align_ticks(nt, k0, lo2, hi2, !keep);
         axis2 = (tlo2, tlo2 + nt as f64 * step2);
         ticks2 = (0..=nt).map(|k| fmt_num(tlo2 + k as f64 * step2, tdec2) + percent(&ch.unit2)).collect();
     }
@@ -937,7 +1046,8 @@ fn draw_hbar(ch: &Chart) -> Svgw {
     if let Some(r) = &ch.reference {
         (lo, hi) = (min(lo, r.value), max(hi, r.value));
     }
-    let (tlo, thi, step, tdec) = nice_ticks(lo, hi);
+    let ticks = nice_ticks(lo, hi);
+    let (tlo, thi, step, tdec) = settle_ticks(tick_walk(ticks.0, ticks.1, ticks.2), lo, hi, ticks);
     let mut head = Svgw::default();
     let hh = header(&mut head, ch);
     let mut top = if hh > 0.0 { hh + 8.0 } else { 0.0 };

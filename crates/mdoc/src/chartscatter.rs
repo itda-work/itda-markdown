@@ -5,7 +5,7 @@
 use crate::chart::{Cell, Chart, Parsed, Units, Warns, cell_text, clip, max_of, parse_chart_number, quote_clip};
 use crate::chartsvg::{
     CV_W, FS_AXIS, FS_LEGEND, FS_VAL, Svgw, ValLab, delay, f1, fit_text, fmt_num, fmt_val, nice_ticks, nice_up, overlaps,
-    step_dec, svg_open, text_w,
+    settle_ticks, step_dec, svg_open, text_w, tick_cover, tick_span, tick_walk,
 };
 use crate::gomath::{max, min};
 
@@ -218,15 +218,30 @@ pub(crate) fn draw_scatter(ch: &Chart, sc: &ChartScatter) -> Svgw {
 
     let y0 = head_h + 10.0;
     let y1 = y0 + 230.0;
-    let mut t = [0, 1].map(|k| {
+    let range = [0, 1].map(|k| {
         let mut lo = pts.iter().fold(f64::INFINITY, |a, p| min(a, p.v[k]));
         let mut hi = pts.iter().fold(f64::NEG_INFINITY, |a, p| max(a, p.v[k]));
         if lo > 0.0 && lo <= hi * 0.5 || hi < 0.0 && hi >= lo * 0.5 {
             (lo, hi) = (min(lo, 0.0), max(hi, 0.0));
         }
+        (lo, hi)
+    });
+    let mut t = range.map(|(lo, hi)| {
         let (lo, hi, step, dec) = nice_ticks(lo, hi);
         Axis { lo, hi, step, dec }
     });
+    // x 눈금은 칸 수를 세어 돌므로 폭만 있으면 끝난다. y 눈금은 간격을 더해 가며 돈다.
+    // 한 축이라도 고치는 차트는 다른 축도 점을 담게 한다
+    let mut fixed = false;
+    let mut settle = |t: &mut [Axis; 2]| {
+        let ok = [tick_span(t[0].lo, t[0].hi, t[0].step), tick_walk(t[1].lo, t[1].hi, t[1].step)];
+        fixed |= !ok[0] || !ok[1];
+        for ((a, (lo, hi)), ok) in t.iter_mut().zip(range).zip(ok) {
+            let keep = ok && (!fixed || tick_walk(a.lo, a.hi, a.step) && tick_cover(lo, hi, a.lo, a.hi, a.step));
+            (a.lo, a.hi, a.step, a.dec) = settle_ticks(keep, lo, hi, (a.lo, a.hi, a.step, a.dec));
+        }
+    };
+    settle(&mut t);
     let tick_text = |t: &[Axis; 2], k: usize, v: f64| fmt_num(v, t[k].dec) + sc.percent(k);
     let layout = |t: &[Axis; 2]| {
         let mut tick_w = 0.0;
@@ -265,6 +280,7 @@ pub(crate) fn draw_scatter(ch: &Chart, sc: &ChartScatter) -> Svgw {
                     t[a].hi += t[a].step;
                 }
             }
+            settle(&mut t);
             span = layout(&t);
         }
     }
@@ -336,7 +352,10 @@ pub(crate) fn draw_scatter(ch: &Chart, sc: &ChartScatter) -> Svgw {
 fn size_legend(sc: &ChartScatter, vmax: f64, head_h: f64) -> (Svgw, f64) {
     let base = head_h - 2.0;
     // 작은 원은 최대의 4분의 1 이상 2분의 1 이하인 보기 좋은 값(1·2·2.5·5 × 10ⁿ) — 그 값의 자리로 적는다(2.5 를 "3" 으로 반올림하지 않게)
-    let q = nice_up(vmax / 4.0);
+    let mut q = nice_up(vmax / 4.0);
+    if (q / vmax).is_infinite() {
+        q = vmax; // vmax/4 가 0 이 될 만큼 작다(1e-323) — 반지름이 무한이 되지 않게
+    }
     let qt = fmt_val(q, sc.cols[2].decimals.max(step_dec(q))) + sc.percent(2);
     let items = [(BUBBLE_R_MAX, sc.col_text(2, vmax)), (bubble_r(q, vmax), qt)];
     let mut leg_w = 0.0;
