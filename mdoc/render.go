@@ -11,7 +11,6 @@ import (
 	"unicode/utf16"
 
 	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
-	"github.com/alecthomas/chroma/v2/lexers"
 	"github.com/alecthomas/chroma/v2/styles"
 	"github.com/yuin/goldmark/ast"
 	extast "github.com/yuin/goldmark/extension/ast"
@@ -109,7 +108,7 @@ const (
 
 var highlightLanguages = func() map[string]bool {
 	names := make(map[string]bool)
-	for _, name := range lexers.Names(true) {
+	for _, name := range highlightLexers.Names(true) {
 		names[strings.ToLower(name)] = true
 	}
 	names["yml"] = true // YAML 파일 확장자
@@ -271,12 +270,10 @@ func (r *htmlRenderer) codeBlock(w util.BufWriter, src []byte, node ast.Node, en
 				_, _ = code.Write(segValue(lines.At(i), src))
 			}
 			if code.Len() <= maxHighlightBlockBytes && code.Len() <= maxHighlightDocBytes-r.st.highlightBytes {
-				if lexer := lexers.Get(lang); lexer != nil {
-					iter, err := lexer.Tokenise(nil, code.String())
-					if err == nil {
+				if lexer := highlightLexers.Get(lang); lexer != nil {
+					if tokens, ok := highlightTokens(lexer, code.String()); ok {
 						var out bytes.Buffer
 						formatter := chromahtml.New(chromahtml.WithClasses(true), chromahtml.ClassPrefix("hl-"), chromahtml.PreventSurroundingPre(true))
-						tokens := iter.Tokens()
 						if formatter.Format(&out, styles.Fallback, chroma.Literator(tokens...)) == nil {
 							// 편집기 색 토큰은 원문 펜스 안 글자에 대응한다 — 불러온 글자(src)는 원문에 없으므로 주지 않는다
 							if cs == nil {
