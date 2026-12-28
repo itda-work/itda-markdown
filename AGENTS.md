@@ -22,6 +22,13 @@
 - 뮤테이션 시험은 원본 파일을 고치지 않고 `go test -overlay <json>` 으로 바꿔 끼운 소스를 얹어 돌린다. 이때 `ITDA_MARKDOWN_TEST_OVERLAY=<json>` 도 함께 주면 소스를 읽는 시험(`mdoc/guidemd_test.go`)이 디스크 대신 바꿔 끼운 파일을 읽는다.
 - 외부 네트워크가 필요한 시험은 넣지 않는다.
 
+## Rust 로 옮기는 동안
+- 렌더러를 Rust 로 옮기는 동안 Go 판의 출력을 정답으로 쓴다. 정답은 `porting/samples/` 의 표본이다(형식은 그 `README.md`).
+- 새 문법·기능을 넣지 않는다. Go 판은 버그만 고친다.
+- Go 판과 같게 옮긴 다음 고친다. 옮기면서 고치지 않는다.
+- Go 판을 고치면 커밋한 뒤 `just samples <커밋>` 으로 표본을 다시 만들고 바뀐 표본을 본다. 잊으면 `TestSamples`(`porting/samplegen`)가 실패한다. 견주기만 하려면 `just samples-check`.
+- 저장소 밖 문서는 `just samples-dir <문서 폴더> <저장소 밖 폴더>` 로 기록한다. 그 결과를 저장소에 넣지 않는다.
+
 ## 강의 MCP 묻기
 - `web/ask.js`의 `armSections(flow)`는 쪽·장 나누기 전 원문 흐름에서 섹션을 정한다. `read_section`의 `doc`·`section`·`nth`·`subtree`와 제목만으로 읽기를 요청하고 본문·코드·노트는 지침에 싣지 않는다.
 

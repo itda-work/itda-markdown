@@ -1,0 +1,483 @@
+{
+  "format": 1,
+  "commit": "f91247f2b654fe7108e897d7cdf31af4f4d46a24",
+  "go": "go1.27.4",
+  "unicode": "17.0.0",
+  "deps": {
+    "github.com/alecthomas/chroma/v2": "v2.23.1",
+    "github.com/clipperhouse/uax29/v2": "v2.6.0",
+    "github.com/dlclark/regexp2": "v1.11.5",
+    "github.com/dlclark/regexp2/v2": "v2.5.2",
+    "github.com/dop251/goja": "v0.0.0-20260826204918-8f1c0696a37b",
+    "github.com/go-sourcemap/sourcemap": "v2.1.3+incompatible",
+    "github.com/google/pprof": "v0.0.0-20230207041349-798e818bf904",
+    "github.com/mattn/go-runewidth": "v0.0.19",
+    "github.com/yuin/goldmark": "v1.8.6",
+    "golang.org/x/text": "v0.43.0",
+    "gopkg.in/yaml.v3": "v3.0.1"
+  },
+  "functions": [
+    {
+      "fn": "cmd/itda-markdown.run",
+      "file": "cmd-itda-markdown.run.jsonl",
+      "signature": "itda-markdown Args… (Files 를 푼 빈 폴더에서) → {Stdout, Stderr, Exit}, 실행 오류",
+      "samples": 31,
+      "bytes": 430949
+    },
+    {
+      "fn": "diagram.AccLine",
+      "file": "diagram.AccLine.jsonl",
+      "signature": "func AccLine(s, kw string) (byte, string, bool)",
+      "samples": 476,
+      "bytes": 73587
+    },
+    {
+      "fn": "diagram.Caption",
+      "file": "diagram.Caption.jsonl",
+      "signature": "func Caption(raw string) (string, string)",
+      "samples": 32,
+      "bytes": 8205
+    },
+    {
+      "fn": "diagram.DirectiveProblem",
+      "file": "diagram.DirectiveProblem.jsonl",
+      "signature": "func DirectiveProblem(t string, inside bool) string",
+      "samples": 1113,
+      "bytes": 167072
+    },
+    {
+      "fn": "diagram.EncodeEntities",
+      "file": "diagram.EncodeEntities.jsonl",
+      "signature": "func EncodeEntities(line string) string",
+      "samples": 937,
+      "bytes": 163437
+    },
+    {
+      "fn": "diagram.Label",
+      "file": "diagram.Label.jsonl",
+      "signature": "func Label(s, what string, br bool) (v, msg string)",
+      "samples": 609,
+      "bytes": 135531
+    },
+    {
+      "fn": "diagram.ParseFrontmatter",
+      "file": "diagram.ParseFrontmatter.jsonl",
+      "signature": "func ParseFrontmatter(src string) (Frontmatter, error)",
+      "samples": 38,
+      "bytes": 10068
+    },
+    {
+      "fn": "diagram.TextW",
+      "file": "diagram.TextW.jsonl",
+      "signature": "func TextW(s string, size float64) float64",
+      "samples": 528,
+      "bytes": 73923
+    },
+    {
+      "fn": "diagram.WrapLabel",
+      "file": "diagram.WrapLabel.jsonl",
+      "signature": "func WrapLabel(s string, width float64) []string",
+      "samples": 341,
+      "bytes": 68031
+    },
+    {
+      "fn": "diagram.XMLProblem",
+      "file": "diagram.XMLProblem.jsonl",
+      "signature": "func XMLProblem(v, what string) string",
+      "samples": 950,
+      "bytes": 164192
+    },
+    {
+      "fn": "diagram/classdiag.Render",
+      "file": "diagram-classdiag.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 435,
+      "bytes": 343245
+    },
+    {
+      "fn": "diagram/er.Render",
+      "file": "diagram-er.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 402,
+      "bytes": 314878
+    },
+    {
+      "fn": "diagram/flowchart.Render",
+      "file": "diagram-flowchart.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 576,
+      "bytes": 607103
+    },
+    {
+      "fn": "diagram/gantt.Render",
+      "file": "diagram-gantt.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 440,
+      "bytes": 491609
+    },
+    {
+      "fn": "diagram/layered.Basis",
+      "file": "diagram-layered.Basis.jsonl",
+      "signature": "func Basis(p []Pt) string",
+      "samples": 4,
+      "bytes": 649
+    },
+    {
+      "fn": "diagram/layered.ClipRect",
+      "file": "diagram-layered.ClipRect.jsonl",
+      "signature": "func ClipRect(b Box, to Pt) Pt",
+      "samples": 10,
+      "bytes": 1696
+    },
+    {
+      "fn": "diagram/layered.LabelSize",
+      "file": "diagram-layered.LabelSize.jsonl",
+      "signature": "func LabelSize(lines []string) (float64, float64)",
+      "samples": 172,
+      "bytes": 25317
+    },
+    {
+      "fn": "diagram/layered.Layout",
+      "file": "diagram-layered.Layout.jsonl",
+      "signature": "func Layout(g *Graph) (*Result, error)",
+      "samples": 93,
+      "bytes": 480947
+    },
+    {
+      "fn": "diagram/sequence.Render",
+      "file": "diagram-sequence.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 444,
+      "bytes": 475643
+    },
+    {
+      "fn": "diagram/state.Render",
+      "file": "diagram-state.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 416,
+      "bytes": 333036
+    },
+    {
+      "fn": "diagram/timeline.Render",
+      "file": "diagram-timeline.Render.jsonl",
+      "signature": "func Render(src string) (Result, error)",
+      "samples": 425,
+      "bytes": 418022
+    },
+    {
+      "fn": "mdoc.ChartMaxSeries",
+      "file": "mdoc.ChartMaxSeries.jsonl",
+      "signature": "func ChartMaxSeries() int",
+      "samples": 1,
+      "bytes": 63
+    },
+    {
+      "fn": "mdoc.ChartMaxSlices",
+      "file": "mdoc.ChartMaxSlices.jsonl",
+      "signature": "func ChartMaxSlices() int",
+      "samples": 1,
+      "bytes": 63
+    },
+    {
+      "fn": "mdoc.ChartRowLimit",
+      "file": "mdoc.ChartRowLimit.jsonl",
+      "signature": "func ChartRowLimit(typ string) int",
+      "samples": 9,
+      "bytes": 638
+    },
+    {
+      "fn": "mdoc.ChartTypeNames",
+      "file": "mdoc.ChartTypeNames.jsonl",
+      "signature": "func ChartTypeNames() []string",
+      "samples": 1,
+      "bytes": 133
+    },
+    {
+      "fn": "mdoc.ChartValues",
+      "file": "mdoc.ChartValues.jsonl",
+      "signature": "func ChartValues(src []byte) (series []ChartSeries, ok bool)",
+      "samples": 5,
+      "bytes": 1342
+    },
+    {
+      "fn": "mdoc.CheckIncludePath",
+      "file": "mdoc.CheckIncludePath.jsonl",
+      "signature": "func CheckIncludePath(src string) (string, *IncludeError)",
+      "samples": 21,
+      "bytes": 4353
+    },
+    {
+      "fn": "mdoc.CodeSrcErrorCode",
+      "file": "mdoc.CodeSrcErrorCode.jsonl",
+      "signature": "func CodeSrcErrorCode(code string) bool",
+      "samples": 9,
+      "bytes": 1065
+    },
+    {
+      "fn": "mdoc.CodeSrcExts",
+      "file": "mdoc.CodeSrcExts.jsonl",
+      "signature": "var CodeSrcExts []string",
+      "samples": 1,
+      "bytes": 275
+    },
+    {
+      "fn": "mdoc.CodeSrcPaths",
+      "file": "mdoc.CodeSrcPaths.jsonl",
+      "signature": "func CodeSrcPaths(src []byte) []string",
+      "samples": 2,
+      "bytes": 631
+    },
+    {
+      "fn": "mdoc.ContainerNames",
+      "file": "mdoc.ContainerNames.jsonl",
+      "signature": "func ContainerNames() []string",
+      "samples": 1,
+      "bytes": 1071
+    },
+    {
+      "fn": "mdoc.EscapeCell",
+      "file": "mdoc.EscapeCell.jsonl",
+      "signature": "func EscapeCell(s string) (out string, brs, dropped int)",
+      "samples": 14,
+      "bytes": 1611
+    },
+    {
+      "fn": "mdoc.FormatCell",
+      "file": "mdoc.FormatCell.jsonl",
+      "signature": "func FormatCell(s string) string",
+      "samples": 6,
+      "bytes": 949
+    },
+    {
+      "fn": "mdoc.FormatTable",
+      "file": "mdoc.FormatTable.jsonl",
+      "signature": "func FormatTable(t Table) string",
+      "samples": 58,
+      "bytes": 35437
+    },
+    {
+      "fn": "mdoc.FrontmatterSchema",
+      "file": "mdoc.FrontmatterSchema.jsonl",
+      "signature": "var FrontmatterSchema []MetaKey",
+      "samples": 1,
+      "bytes": 4304
+    },
+    {
+      "fn": "mdoc.InsertFitsAt",
+      "file": "mdoc.InsertFitsAt.jsonl",
+      "signature": "func InsertFitsAt(src []byte, line int, block string) (spot InsertSpot, ok bool)",
+      "samples": 17,
+      "bytes": 3514
+    },
+    {
+      "fn": "mdoc.InsertSpotAt",
+      "file": "mdoc.InsertSpotAt.jsonl",
+      "signature": "func InsertSpotAt(src []byte, line int) (spot InsertSpot, ok bool)",
+      "samples": 491,
+      "bytes": 107380
+    },
+    {
+      "fn": "mdoc.InsertText",
+      "file": "mdoc.InsertText.jsonl",
+      "signature": "func InsertText(src string, line int, block string) (pos int, text string, tail int)",
+      "samples": 135,
+      "bytes": 65634
+    },
+    {
+      "fn": "mdoc.MetaValues",
+      "file": "mdoc.MetaValues.jsonl",
+      "signature": "func MetaValues(m Meta) map[string]string",
+      "samples": 15,
+      "bytes": 2953
+    },
+    {
+      "fn": "mdoc.NoteSlotAt",
+      "file": "mdoc.NoteSlotAt.jsonl",
+      "signature": "func NoteSlotAt(src []byte, line int) (slot NoteSlot, ok bool)",
+      "samples": 19,
+      "bytes": 3719
+    },
+    {
+      "fn": "mdoc.NotesAt",
+      "file": "mdoc.NotesAt.jsonl",
+      "signature": "func NotesAt(src []byte, line int) (Notes, bool)",
+      "samples": 47,
+      "bytes": 10437
+    },
+    {
+      "fn": "mdoc.Parse",
+      "file": "mdoc.Parse.jsonl",
+      "signature": "func Parse(src []byte, opts Options) (*Doc, error)",
+      "samples": 140,
+      "bytes": 3643242
+    },
+    {
+      "fn": "mdoc.Render",
+      "file": "mdoc.Render.jsonl",
+      "signature": "func Render(src []byte, opts Options) (Result, error)",
+      "samples": 4227,
+      "bytes": 5394662
+    },
+    {
+      "fn": "mdoc.RenderTOC",
+      "file": "mdoc.RenderTOC.jsonl",
+      "signature": "func RenderTOC(items []TOCItem) string",
+      "samples": 2,
+      "bytes": 603
+    },
+    {
+      "fn": "mdoc.ReplaceFitsAt",
+      "file": "mdoc.ReplaceFitsAt.jsonl",
+      "signature": "func ReplaceFitsAt(src []byte, from, to int, block string) (ok bool)",
+      "samples": 29,
+      "bytes": 8845
+    },
+    {
+      "fn": "mdoc.ResolveFrontmatter",
+      "file": "mdoc.ResolveFrontmatter.jsonl",
+      "signature": "func ResolveFrontmatter(src []byte, folder []FolderMeta) (Meta, map[string]FrontmatterKey, []Warning)",
+      "samples": 1,
+      "bytes": 439
+    },
+    {
+      "fn": "mdoc.SeverityOf",
+      "file": "mdoc.SeverityOf.jsonl",
+      "signature": "func SeverityOf(code string) string",
+      "samples": 45,
+      "bytes": 7553
+    },
+    {
+      "fn": "mdoc.TabBlockAt",
+      "file": "mdoc.TabBlockAt.jsonl",
+      "signature": "func TabBlockAt(src []byte, line int) (Table, bool)",
+      "samples": 23,
+      "bytes": 4208
+    },
+    {
+      "fn": "mdoc.TabPasteSpot",
+      "file": "mdoc.TabPasteSpot.jsonl",
+      "signature": "func TabPasteSpot(src []byte, text string, first, last int) bool",
+      "samples": 37,
+      "bytes": 5303
+    },
+    {
+      "fn": "mdoc.TabTable",
+      "file": "mdoc.TabTable.jsonl",
+      "signature": "func TabTable(text string) (Table, error)",
+      "samples": 37,
+      "bytes": 7955
+    },
+    {
+      "fn": "mdoc.TableAt",
+      "file": "mdoc.TableAt.jsonl",
+      "signature": "func TableAt(src []byte, line int) (Table, bool)",
+      "samples": 78,
+      "bytes": 69454
+    },
+    {
+      "fn": "mdoc.TopBlockAt",
+      "file": "mdoc.TopBlockAt.jsonl",
+      "signature": "func TopBlockAt(src []byte, line int) (TopBlock, bool)",
+      "samples": 152,
+      "bytes": 85362
+    },
+    {
+      "fn": "mdoc.TransposeTable",
+      "file": "mdoc.TransposeTable.jsonl",
+      "signature": "func TransposeTable(t Table) Table",
+      "samples": 12,
+      "bytes": 4249
+    },
+    {
+      "fn": "mdoc.WbFormat",
+      "file": "mdoc.WbFormat.jsonl",
+      "signature": "func WbFormat(kind, lang, src string) (WbFormatResult, error)",
+      "samples": 7,
+      "bytes": 2692
+    },
+    {
+      "fn": "mdoc.WriteTable",
+      "file": "mdoc.WriteTable.jsonl",
+      "signature": "func WriteTable(t Table) (TableText, error)",
+      "samples": 2,
+      "bytes": 6024
+    },
+    {
+      "fn": "mdsyntax.Completions",
+      "file": "mdsyntax.Completions.jsonl",
+      "signature": "func Completions() []Completion",
+      "samples": 1,
+      "bytes": 11351
+    },
+    {
+      "fn": "mdsyntax.Hash",
+      "file": "mdsyntax.Hash.jsonl",
+      "signature": "func Hash() string",
+      "samples": 1,
+      "bytes": 114
+    },
+    {
+      "fn": "mdsyntax.Topic",
+      "file": "mdsyntax.Topic.jsonl",
+      "signature": "func Topic(name string) (string, error)",
+      "samples": 10,
+      "bytes": 568078
+    },
+    {
+      "fn": "page.CheckOpts",
+      "file": "page.CheckOpts.jsonl",
+      "signature": "func CheckOpts(src []byte, path string, ts *Themes, opts mdoc.Options) (CheckResult, error)",
+      "samples": 102,
+      "bytes": 520047
+    },
+    {
+      "fn": "page.FolderMetaStop",
+      "file": "page.FolderMetaStop.jsonl",
+      "signature": "func FolderMetaStop(dir string) bool",
+      "samples": 7,
+      "bytes": 816
+    },
+    {
+      "fn": "page.LoadThemeSet",
+      "file": "page.LoadThemeSet.jsonl",
+      "signature": "func LoadThemeSet(builtin fs.FS, userDir string) (*Themes, error)",
+      "samples": 12,
+      "bytes": 366874
+    },
+    {
+      "fn": "page.LoadThemes",
+      "file": "page.LoadThemes.jsonl",
+      "signature": "func LoadThemes(fsys fs.FS) (*Themes, error)",
+      "samples": 59,
+      "bytes": 457941
+    },
+    {
+      "fn": "page.RenderViewOpts",
+      "file": "page.RenderViewOpts.jsonl",
+      "signature": "func RenderViewOpts(src []byte, path string, ts *Themes, themeOverride string, opts mdoc.Options) View",
+      "samples": 128,
+      "bytes": 1629470
+    },
+    {
+      "fn": "page.ThemeGroups",
+      "file": "page.ThemeGroups.jsonl",
+      "signature": "func ThemeGroups() []ThemeGroup",
+      "samples": 1,
+      "bytes": 376
+    },
+    {
+      "fn": "page.ValidThemeName",
+      "file": "page.ValidThemeName.jsonl",
+      "signature": "func ValidThemeName(n string) bool",
+      "samples": 20,
+      "bytes": 2271
+    },
+    {
+      "fn": "texmath.Render",
+      "file": "texmath.Render.jsonl",
+      "signature": "func Render(tex string, display bool) (string, error)",
+      "samples": 410,
+      "bytes": 247264
+    }
+  ]
+}

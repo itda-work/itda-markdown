@@ -1,0 +1,19 @@
+{"id":"0512f1f8b8f40395","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["첫 문단\n\n\n둘째 문단\n",1],"out":[{"Line":3},true]}
+{"id":"09b4c340f80e586d","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["- 하나\n- 둘\n  - 셋\n\n뒤\n",3],"out":[{"Line":5,"PadAfter":true},true]}
+{"id":"0ace3b2f85448981","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["첫 문단\n둘째 줄\n\n둘째 문단\n",99],"out":[{},false]}
+{"id":"121497f19d1a6627","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["# 장\n\n```go\nx := 1\ny := 2\n```\n\n# 다음\n",4],"out":[{"Line":8,"PadAfter":true},true]}
+{"id":"166dd74f3ff18f89","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["| a | b |\n|---|---|\n| 1 | 2 |\n\nTable: 캡션\n\n뒤 문단\n",2],"out":[{"Line":7,"PadAfter":true},true]}
+{"id":"24bbdbbfc87bdd67","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["# 제목만\n## 다음 제목\n",1],"out":[{"Line":2,"PadBefore":true,"PadAfter":true},true]}
+{"id":"3c00c91842e84d8e","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":[":::columns\n\n:::column\n왼쪽\n:::\n\n:::column\n오른쪽\n:::\n\n:::\n다음 줄\n",8],"out":[{"Line":12,"PadBefore":true,"PadAfter":true},true]}
+{"id":"78e892e89cf099ce","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["---\ntitle: 시험\nslides: true\n---\n\n# 장\n",2],"out":[{},false]}
+{"id":"7e887d8a4a6049c2","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["문단\n",1],"out":[{"Line":2,"PadBefore":true},true]}
+{"id":"83454ac97b216d34","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["첫 문단\n둘째 줄\n\n둘째 문단\n",2],"out":[{"Line":4,"PadAfter":true},true]}
+{"id":"86a53735143ab8b1","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["첫 문단\n둘째 줄\n\n둘째 문단\n",3],"out":[{},false]}
+{"id":"a71857a7cba011c7","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["# 장\n",0],"out":[{"Line":1,"PadAfter":true},true]}
+{"id":"b76be5e06103bb68","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["---\ntitle: 시험\n---\n# 장\n",0],"out":[{"Line":4,"PadBefore":true,"PadAfter":true},true]}
+{"id":"ce2f17b6d4360237","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["첫 문단\n둘째 줄\n\n둘째 문단\n",-1],"out":[{},false]}
+{"id":"dc6e38f68f925996","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["---\ntitle: 시험\nslides: true\n---\n\n# 장\n",0],"out":[{"Line":6,"PadAfter":true},true]}
+{"id":"e45d5f4eba011fca","from":["mdoc/notes_slot_test.go:TestNoteSlotAt","mdoc/notes_slot_test.go:TestNoteSlotAtUnclosedFenceSwallows"],"args":["# 장\n\n```\n코드\n",4],"out":[{"Line":5,"PadBefore":true},true]}
+{"id":"fcaa08dd0637e7ed","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["문단",1],"out":[{"Line":2,"PadBefore":true},true]}
+{"id":"fdeda8b84a95d708","from":["mdoc/notes_slot_test.go:TestNoteSlotAt"],"args":["| a | b |\n|---|---|\n| 1 | 2 |\n\nTable: 캡션\n\n뒤 문단\n",5],"out":[{"Line":7,"PadAfter":true},true]}
+{"id":"82f4af4ae2abced4","from":["mdoc/notes_slot_test.go:TestNoteSlotAtDepthGuard"],"args":[":::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n:::box\n글\n",70],"out":[{},false]}

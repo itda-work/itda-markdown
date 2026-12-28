@@ -1,0 +1,1137 @@
+시험	함수	서로 다른 입력	표본	뺀 까닭
+cmd/itda-markdown-wasm/viewer_test.go:TestViewerLoaderAndSource	-	0	0	
+cmd/itda-markdown-wasm/wasm_test.go:TestWasmMatchesNative	page.LoadThemes	1	1	
+cmd/itda-markdown-wasm/wasm_test.go:TestWasmMatchesNative	page.RenderViewOpts	22	17	상한을 넘어 고르지 않음 5개
+cmd/itda-markdown/main_test.go:TestCheck	page.CheckOpts	5	5	
+cmd/itda-markdown/main_test.go:TestCheck	page.LoadThemes	1	1	
+cmd/itda-markdown/main_test.go:TestRender	mdoc.ContainerNames	1	1	
+cmd/itda-markdown/main_test.go:TestRender	mdoc.Render	2	2	
+cmd/itda-markdown/main_test.go:TestRender	page.LoadThemes	1	1	
+cmd/itda-markdown/main_test.go:TestRenderFolderMeta	mdoc.ContainerNames	1	1	
+cmd/itda-markdown/main_test.go:TestRenderFolderMeta	mdoc.Render	3	3	
+cmd/itda-markdown/main_test.go:TestRenderFolderMeta	page.LoadThemes	1	1	
+cmd/itda-markdown/main_test.go:TestRenderPage	page.LoadThemes	1	1	
+cmd/itda-markdown/main_test.go:TestRenderPage	page.RenderViewOpts	1	1	
+cmd/itda-markdown/main_test.go:TestRenderPageUnknownTheme	page.LoadThemes	1	1	
+cmd/itda-markdown/main_test.go:TestRenderThemeWord	mdoc.ContainerNames	1	1	
+cmd/itda-markdown/main_test.go:TestRenderThemeWord	mdoc.Render	2	2	
+cmd/itda-markdown/main_test.go:TestRenderThemeWord	page.CheckOpts	1	1	
+cmd/itda-markdown/main_test.go:TestRenderThemeWord	page.LoadThemeSet	1	1	
+cmd/itda-markdown/main_test.go:TestRenderThemeWord	page.LoadThemes	1	1	
+cmd/itda-markdown/main_test.go:TestRenderThemeWord	page.RenderViewOpts	2	2	
+cmd/itda-markdown/main_test.go:TestSyntax	mdsyntax.Topic	2	2	
+cmd/itda-markdown/main_test.go:TestThemes	page.LoadThemeSet	1	1	
+cmd/itda-markdown/main_test.go:TestThemesGroupWarning	page.LoadThemeSet	1	1	
+diagram/c1observe_test.go:TestC1ObserveTable	-	0	0	
+diagram/classdiag/classdiag_test.go:TestBoxShape	diagram/classdiag.Render	1	1	
+diagram/classdiag/classdiag_test.go:TestClassCollisions	diagram/classdiag.Render	1	1	
+diagram/classdiag/classdiag_test.go:TestDeterminism	diagram/classdiag.Render	30	2	상한을 넘어 고르지 않음 28개
+diagram/classdiag/classdiag_test.go:TestDirectiveLines	diagram.DirectiveProblem	5	5	
+diagram/classdiag/classdiag_test.go:TestDirectiveLines	diagram.EncodeEntities	5	5	
+diagram/classdiag/classdiag_test.go:TestDirectiveLines	diagram.Label	1	1	
+diagram/classdiag/classdiag_test.go:TestDirectiveLines	diagram.XMLProblem	7	7	
+diagram/classdiag/classdiag_test.go:TestDirectiveLines	diagram/classdiag.Render	5	5	
+diagram/classdiag/classdiag_test.go:TestEmptySTR	diagram/classdiag.Render	25	25	
+diagram/classdiag/classdiag_test.go:TestIgnoredLines	diagram/classdiag.Render	12	12	
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram.DirectiveProblem	1970	60	상한을 넘어 고르지 않음 1910개
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram.EncodeEntities	1971	60	상한을 넘어 고르지 않음 1911개
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram.Label	87	60	상한을 넘어 고르지 않음 27개
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram.TextW	330	60	상한을 넘어 고르지 않음 270개
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram.WrapLabel	299	60	상한을 넘어 고르지 않음 239개
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram.XMLProblem	324	60	상한을 넘어 고르지 않음 264개
+diagram/classdiag/classdiag_test.go:TestLayoutProperties	diagram/layered.Layout	186	16	상한을 넘어 고르지 않음 170개
+diagram/classdiag/classdiag_test.go:TestLimits	diagram/classdiag.Render	11	11	
+diagram/classdiag/classdiag_test.go:TestParseStatements	diagram.DirectiveProblem	82	60	상한을 넘어 고르지 않음 22개
+diagram/classdiag/classdiag_test.go:TestParseStatements	diagram.EncodeEntities	86	60	상한을 넘어 고르지 않음 26개
+diagram/classdiag/classdiag_test.go:TestParseStatements	diagram.Label	38	38	
+diagram/classdiag/classdiag_test.go:TestParseStatements	diagram.XMLProblem	76	60	상한을 넘어 고르지 않음 16개
+diagram/classdiag/classdiag_test.go:TestParseStatements	diagram/classdiag.Render	79	79	
+diagram/classdiag/classdiag_test.go:TestSVGEscapeAndElements	diagram/classdiag.Render	1	1	
+diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties	diagram.Caption	12	12	
+diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties	diagram.DirectiveProblem	52830	60	상한을 넘어 고르지 않음 52770개
+diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties	diagram.EncodeEntities	53655	60	상한을 넘어 고르지 않음 53595개
+diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties	diagram.Label	145	60	상한을 넘어 고르지 않음 85개
+diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties	diagram.ParseFrontmatter	24	24	
+diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties	diagram.XMLProblem	246	60	상한을 넘어 고르지 않음 186개
+diagram/classdiag/policy_test.go:TestAriaLabelTab	diagram/classdiag.Render	4	4	
+diagram/classdiag/policy_test.go:TestC1Policy	diagram/classdiag.Render	288	89	상한을 넘어 고르지 않음 199개
+diagram/classdiag/policy_test.go:TestEntityPolicyTable	diagram/classdiag.Render	662	71	상한을 넘어 고르지 않음 591개
+diagram/classdiag/policy_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/classdiag/policy_test.go:TestGateCoversAllText	diagram.DirectiveProblem	9	9	
+diagram/classdiag/policy_test.go:TestGateCoversAllText	diagram.EncodeEntities	9	9	
+diagram/classdiag/policy_test.go:TestGateCoversAllText	diagram.Label	5	5	
+diagram/classdiag/policy_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/classdiag/policy_test.go:TestGateCoversAllText	diagram.XMLProblem	14	14	
+diagram/classdiag/policy_test.go:TestGateLines	diagram.Caption	1	1	
+diagram/classdiag/policy_test.go:TestGateLines	diagram.DirectiveProblem	9	9	
+diagram/classdiag/policy_test.go:TestGateLines	diagram.EncodeEntities	9	9	
+diagram/classdiag/policy_test.go:TestGateLines	diagram.Label	5	5	
+diagram/classdiag/policy_test.go:TestGateLines	diagram.ParseFrontmatter	1	1	
+diagram/classdiag/policy_test.go:TestGateLines	diagram.XMLProblem	24	24	
+diagram/classdiag/policy_test.go:TestGenericTitleOutput	diagram/classdiag.Render	3	3	
+diagram/classdiag/policy_test.go:TestOddSpacePolicy	diagram/classdiag.Render	120	97	상한을 넘어 고르지 않음 23개
+diagram/classdiag/policy_test.go:TestWrapOutput	diagram/classdiag.Render	34	34	
+diagram/er/er_test.go:TestClassCollisions	diagram/er.Render	1	1	
+diagram/er/er_test.go:TestDeterminism	diagram/er.Render	60	5	상한을 넘어 고르지 않음 55개
+diagram/er/er_test.go:TestIgnoredLines	diagram/er.Render	1	1	
+diagram/er/er_test.go:TestLayoutProperties	diagram.DirectiveProblem	3293	60	상한을 넘어 고르지 않음 3233개
+diagram/er/er_test.go:TestLayoutProperties	diagram.EncodeEntities	3293	60	상한을 넘어 고르지 않음 3233개
+diagram/er/er_test.go:TestLayoutProperties	diagram.Label	223	60	상한을 넘어 고르지 않음 163개
+diagram/er/er_test.go:TestLayoutProperties	diagram.TextW	208	60	상한을 넘어 고르지 않음 148개
+diagram/er/er_test.go:TestLayoutProperties	diagram.WrapLabel	223	60	상한을 넘어 고르지 않음 163개
+diagram/er/er_test.go:TestLayoutProperties	diagram.XMLProblem	231	60	상한을 넘어 고르지 않음 171개
+diagram/er/er_test.go:TestLayoutProperties	diagram/layered.Layout	260	15	상한을 넘어 고르지 않음 245개
+diagram/er/er_test.go:TestLimits	diagram/er.Render	7	7	
+diagram/er/er_test.go:TestParseStatements	diagram.DirectiveProblem	50	50	
+diagram/er/er_test.go:TestParseStatements	diagram.EncodeEntities	50	50	
+diagram/er/er_test.go:TestParseStatements	diagram.Label	40	40	
+diagram/er/er_test.go:TestParseStatements	diagram.XMLProblem	54	54	
+diagram/er/er_test.go:TestParseStatements	diagram/er.Render	63	63	
+diagram/er/er_test.go:TestSVGEscapeAndElements	diagram/er.Render	1	1	
+diagram/er/judge_test.go:TestJudgeBoundaryProperties	diagram.DirectiveProblem	12297	60	상한을 넘어 고르지 않음 12237개
+diagram/er/judge_test.go:TestJudgeBoundaryProperties	diagram.EncodeEntities	26547	60	상한을 넘어 고르지 않음 26487개
+diagram/er/judge_test.go:TestJudgeBoundaryProperties	diagram.Label	140	60	상한을 넘어 고르지 않음 80개
+diagram/er/judge_test.go:TestJudgeBoundaryProperties	diagram.XMLProblem	246	60	상한을 넘어 고르지 않음 186개
+diagram/er/policy_test.go:TestAriaLabelTab	diagram/er.Render	4	4	
+diagram/er/policy_test.go:TestC1Policy	diagram/er.Render	256	99	상한을 넘어 고르지 않음 157개
+diagram/er/policy_test.go:TestEntityPolicyTable	diagram/er.Render	464	70	상한을 넘어 고르지 않음 394개
+diagram/er/policy_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/er/policy_test.go:TestGateCoversAllText	diagram.DirectiveProblem	7	7	
+diagram/er/policy_test.go:TestGateCoversAllText	diagram.EncodeEntities	7	7	
+diagram/er/policy_test.go:TestGateCoversAllText	diagram.Label	7	7	
+diagram/er/policy_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/er/policy_test.go:TestGateCoversAllText	diagram.XMLProblem	12	12	
+diagram/er/policy_test.go:TestOddSpacePolicy	diagram/er.Render	99	99	
+diagram/er/policy_test.go:TestWrapOutput	diagram/er.Render	30	30	
+diagram/er/review_test.go:TestReviewR1	diagram/er.Render	18	18	
+diagram/er/review_test.go:TestReviewR2	diagram.DirectiveProblem	9	9	
+diagram/er/review_test.go:TestReviewR2	diagram.EncodeEntities	9	9	
+diagram/er/review_test.go:TestReviewR2	diagram.Label	1	1	
+diagram/er/review_test.go:TestReviewR2	diagram.XMLProblem	9	9	
+diagram/er/review_test.go:TestReviewR2	diagram/er.Render	5	5	
+diagram/flowchart/flowchart_test.go:FuzzRender	diagram/flowchart.Render	34	18	상한을 넘어 고르지 않음 16개
+diagram/flowchart/flowchart_test.go:TestBounded	diagram/flowchart.Render	12	3	상한을 넘어 고르지 않음 9개
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.AccLine	62	60	상한을 넘어 고르지 않음 2개
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.DirectiveProblem	31	31	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.EncodeEntities	14	14	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.Label	14	14	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.TextW	11	11	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.WrapLabel	14	14	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram.XMLProblem	40	40	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram/flowchart.Render	9	9	
+diagram/flowchart/flowchart_test.go:TestClusterEdges	diagram/layered.Layout	8	8	
+diagram/flowchart/flowchart_test.go:TestCommentLines	diagram/flowchart.Render	7	7	
+diagram/flowchart/flowchart_test.go:TestCorpusHash	diagram/flowchart.Render	300	6	상한을 넘어 고르지 않음 294개
+diagram/flowchart/flowchart_test.go:TestDeterministic	diagram/flowchart.Render	30	3	상한을 넘어 고르지 않음 27개
+diagram/flowchart/flowchart_test.go:TestDirectiveLines	diagram/flowchart.Render	22	22	
+diagram/flowchart/flowchart_test.go:TestFrontmatterYAML	diagram/flowchart.Render	23	23	
+diagram/flowchart/flowchart_test.go:TestIgnoredLines	diagram/flowchart.Render	2	2	
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.AccLine	16140	60	상한을 넘어 고르지 않음 16080개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.DirectiveProblem	8071	60	상한을 넘어 고르지 않음 8011개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.EncodeEntities	2701	60	상한을 넘어 고르지 않음 2641개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.Label	2701	60	상한을 넘어 고르지 않음 2641개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.TextW	1293	60	상한을 넘어 고르지 않음 1233개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.WrapLabel	2908	60	상한을 넘어 고르지 않음 2848개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram.XMLProblem	2727	60	상한을 넘어 고르지 않음 2667개
+diagram/flowchart/flowchart_test.go:TestLayoutProperties	diagram/layered.Layout	400	5	상한을 넘어 고르지 않음 395개
+diagram/flowchart/flowchart_test.go:TestLimits	diagram/flowchart.Render	13	10	상한을 넘어 고르지 않음 3개
+diagram/flowchart/flowchart_test.go:TestRandomXMLValid	diagram/flowchart.Render	3000	74	상한을 넘어 고르지 않음 2926개
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.AccLine	6	6	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.DirectiveProblem	3	3	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.EncodeEntities	3	3	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.Label	3	3	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.TextW	1	1	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.WrapLabel	2	2	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram.XMLProblem	7	7	
+diagram/flowchart/flowchart_test.go:TestRoundClip	diagram/layered.Layout	2	2	
+diagram/flowchart/flowchart_test.go:TestSVGAllowlist	diagram/flowchart.Render	101	6	상한을 넘어 고르지 않음 95개
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.AccLine	34	34	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.DirectiveProblem	17	17	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.EncodeEntities	10	10	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.Label	10	10	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.TextW	2	2	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.WrapLabel	10	10	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram.XMLProblem	18	18	
+diagram/flowchart/flowchart_test.go:TestSelfLoops	diagram/layered.Layout	16	16	
+diagram/flowchart/flowchart_test.go:TestSyntaxEdges	diagram.AccLine	66	60	상한을 넘어 고르지 않음 6개
+diagram/flowchart/flowchart_test.go:TestSyntaxEdges	diagram.DirectiveProblem	32	32	
+diagram/flowchart/flowchart_test.go:TestSyntaxEdges	diagram.EncodeEntities	9	9	
+diagram/flowchart/flowchart_test.go:TestSyntaxEdges	diagram.Label	9	9	
+diagram/flowchart/flowchart_test.go:TestSyntaxEdges	diagram.XMLProblem	27	27	
+diagram/flowchart/flowchart_test.go:TestSyntaxShapes	diagram.AccLine	44	44	
+diagram/flowchart/flowchart_test.go:TestSyntaxShapes	diagram.DirectiveProblem	22	22	
+diagram/flowchart/flowchart_test.go:TestSyntaxShapes	diagram.EncodeEntities	19	19	
+diagram/flowchart/flowchart_test.go:TestSyntaxShapes	diagram.Label	19	19	
+diagram/flowchart/flowchart_test.go:TestSyntaxShapes	diagram.XMLProblem	24	24	
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.AccLine	64	60	상한을 넘어 고르지 않음 4개
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.Caption	1	1	
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.DirectiveProblem	37	37	
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.EncodeEntities	16	16	
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.Label	8	8	
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.ParseFrontmatter	1	1	
+diagram/flowchart/flowchart_test.go:TestSyntaxStructure	diagram.XMLProblem	36	36	
+diagram/flowchart/flowchart_test.go:TestUnsupported	diagram.AccLine	98	60	상한을 넘어 고르지 않음 38개
+diagram/flowchart/flowchart_test.go:TestUnsupported	diagram.DirectiveProblem	52	52	
+diagram/flowchart/flowchart_test.go:TestUnsupported	diagram.EncodeEntities	8	8	
+diagram/flowchart/flowchart_test.go:TestUnsupported	diagram.Label	7	7	
+diagram/flowchart/flowchart_test.go:TestUnsupported	diagram/flowchart.Render	47	47	
+diagram/flowchart/flowchart_test.go:TestXMLChars	diagram/flowchart.Render	9	9	
+diagram/flowchart/policy_test.go:TestAriaLabelTab	diagram/flowchart.Render	4	4	
+diagram/flowchart/policy_test.go:TestC1Policy	diagram/flowchart.Render	352	90	상한을 넘어 고르지 않음 262개
+diagram/flowchart/policy_test.go:TestC1Reproduction	diagram/flowchart.Render	1	1	
+diagram/flowchart/policy_test.go:TestEntityPolicyTable	diagram/flowchart.Render	668	75	상한을 넘어 고르지 않음 593개
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.AccLine	11	11	
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.DirectiveProblem	6	6	
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.EncodeEntities	5	5	
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.Label	3	3	
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/flowchart/policy_test.go:TestGateCoversAllText	diagram.XMLProblem	10	10	
+diagram/flowchart/policy_test.go:TestOddSpacePolicy	diagram/flowchart.Render	147	97	상한을 넘어 고르지 않음 50개
+diagram/flowchart/policy_test.go:TestPreprocessBoundary	diagram/flowchart.Render	11	11	
+diagram/flowchart/policy_test.go:TestWrapOutput	diagram/flowchart.Render	60	60	
+diagram/gantt/gantt_test.go:TestAfterUntil	diagram.AccLine	8	8	
+diagram/gantt/gantt_test.go:TestAfterUntil	diagram.DirectiveProblem	5	5	
+diagram/gantt/gantt_test.go:TestAfterUntil	diagram.EncodeEntities	4	4	
+diagram/gantt/gantt_test.go:TestAfterUntil	diagram.Label	4	4	
+diagram/gantt/gantt_test.go:TestClassCollisions	diagram/flowchart.Render	1	1	
+diagram/gantt/gantt_test.go:TestClassCollisions	diagram/gantt.Render	1	1	
+diagram/gantt/gantt_test.go:TestCommentLines	diagram/gantt.Render	8	8	
+diagram/gantt/gantt_test.go:TestDeterminism	diagram/gantt.Render	1	1	
+diagram/gantt/gantt_test.go:TestDirectiveLines	diagram/gantt.Render	16	16	
+diagram/gantt/gantt_test.go:TestExcludes	diagram.AccLine	2	2	
+diagram/gantt/gantt_test.go:TestExcludes	diagram.DirectiveProblem	3	3	
+diagram/gantt/gantt_test.go:TestExcludes	diagram.EncodeEntities	1	1	
+diagram/gantt/gantt_test.go:TestExcludes	diagram.Label	1	1	
+diagram/gantt/gantt_test.go:TestExcludes	diagram/gantt.Render	3	3	
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.AccLine	1780	60	상한을 넘어 고르지 않음 1720개
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.DirectiveProblem	1075	60	상한을 넘어 고르지 않음 1015개
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.EncodeEntities	18	18	
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.Label	18	18	
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.TextW	668	60	상한을 넘어 고르지 않음 608개
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.WrapLabel	13	13	
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram.XMLProblem	60	60	
+diagram/gantt/gantt_test.go:TestExtremeDates	diagram/gantt.Render	587	14	상한을 넘어 고르지 않음 573개
+diagram/gantt/gantt_test.go:TestInclusiveEnd	diagram.AccLine	4	4	
+diagram/gantt/gantt_test.go:TestInclusiveEnd	diagram.DirectiveProblem	5	5	
+diagram/gantt/gantt_test.go:TestInclusiveEnd	diagram.EncodeEntities	1	1	
+diagram/gantt/gantt_test.go:TestInclusiveEnd	diagram.Label	1	1	
+diagram/gantt/gantt_test.go:TestLayoutProperties	diagram.TextW	793	60	상한을 넘어 고르지 않음 733개
+diagram/gantt/gantt_test.go:TestLayoutProperties	diagram/gantt.Render	60	2	상한을 넘어 고르지 않음 58개
+diagram/gantt/gantt_test.go:TestLimits	diagram/gantt.Render	6	4	상한을 넘어 고르지 않음 2개
+diagram/gantt/gantt_test.go:TestMilestone	diagram.AccLine	2	2	
+diagram/gantt/gantt_test.go:TestMilestone	diagram.DirectiveProblem	2	2	
+diagram/gantt/gantt_test.go:TestMilestone	diagram.EncodeEntities	1	1	
+diagram/gantt/gantt_test.go:TestMilestone	diagram.Label	1	1	
+diagram/gantt/gantt_test.go:TestParseIgnored	diagram/gantt.Render	7	7	
+diagram/gantt/gantt_test.go:TestParseStatements	diagram/gantt.Render	38	29	상한을 넘어 고르지 않음 9개
+diagram/gantt/gantt_test.go:TestParseUnsupported	diagram/gantt.Render	30	30	
+diagram/gantt/gantt_test.go:TestReviewR1	diagram.AccLine	4	4	
+diagram/gantt/gantt_test.go:TestReviewR1	diagram.DirectiveProblem	5	5	
+diagram/gantt/gantt_test.go:TestReviewR1	diagram.EncodeEntities	2	2	
+diagram/gantt/gantt_test.go:TestReviewR1	diagram.Label	2	2	
+diagram/gantt/gantt_test.go:TestReviewR1	diagram.TextW	4	4	
+diagram/gantt/gantt_test.go:TestReviewR1	diagram/gantt.Render	31	31	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram.AccLine	32	32	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram.DirectiveProblem	23	23	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram.EncodeEntities	8	8	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram.Label	8	8	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram.TextW	45	45	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram.XMLProblem	8	8	
+diagram/gantt/gantt_test.go:TestReviewR2	diagram/gantt.Render	10	10	
+diagram/gantt/gantt_test.go:TestReviewR3	diagram.AccLine	14	14	
+diagram/gantt/gantt_test.go:TestReviewR3	diagram.DirectiveProblem	14	14	
+diagram/gantt/gantt_test.go:TestReviewR3	diagram.EncodeEntities	3	3	
+diagram/gantt/gantt_test.go:TestReviewR3	diagram.Label	3	3	
+diagram/gantt/gantt_test.go:TestReviewR3	diagram/gantt.Render	6	6	
+diagram/gantt/gantt_test.go:TestSVGShape	diagram/gantt.Render	1	1	
+diagram/gantt/gantt_test.go:TestTickLadder	diagram/gantt.Render	12	12	
+diagram/gantt/policy_test.go:TestAriaLabelTab	diagram/gantt.Render	4	4	
+diagram/gantt/policy_test.go:TestAxisFormatHashSemicolon	diagram/gantt.Render	9	9	
+diagram/gantt/policy_test.go:TestC1Policy	diagram/gantt.Render	256	74	상한을 넘어 고르지 않음 182개
+diagram/gantt/policy_test.go:TestEntityPolicyTable	diagram/gantt.Render	470	58	상한을 넘어 고르지 않음 412개
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.AccLine	5	5	
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.DirectiveProblem	8	8	
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.EncodeEntities	4	4	
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.Label	3	3	
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/gantt/policy_test.go:TestGateCoversAllText	diagram.XMLProblem	9	9	
+diagram/gantt/policy_test.go:TestOddSpacePolicy	diagram/gantt.Render	102	92	상한을 넘어 고르지 않음 10개
+diagram/gantt/policy_test.go:TestPreprocessBoundary	diagram/gantt.Render	7	7	
+diagram/gantt/policy_test.go:TestWrapOutput	diagram/gantt.Render	20	20	
+diagram/layered/layered_test.go:TestBasis	diagram/layered.Basis	4	4	
+diagram/layered/layered_test.go:TestClipRect	diagram/layered.ClipRect	10	10	
+diagram/layered/layered_test.go:TestCustomClip	diagram/layered.Layout	40	4	상한을 넘어 고르지 않음 36개
+diagram/layered/layered_test.go:TestExtremes	diagram/layered.LabelSize	58	58	
+diagram/layered/layered_test.go:TestExtremes	diagram/layered.Layout	40	8	상한을 넘어 고르지 않음 32개
+diagram/layered/layered_test.go:TestLabelSize	diagram/layered.LabelSize	8	8	
+diagram/layered/layered_test.go:TestMaxPoints	diagram/layered.Layout	3	2	상한을 넘어 고르지 않음 1개
+diagram/layered/layered_test.go:TestRandomProperties	diagram/layered.LabelSize	7626	60	상한을 넘어 고르지 않음 7566개
+diagram/layered/layered_test.go:TestRandomProperties	diagram/layered.Layout	474	9	상한을 넘어 고르지 않음 465개
+diagram/layered/layered_test.go:TestTime	diagram/layered.LabelSize	46	46	
+diagram/layered/layered_test.go:TestTime	diagram/layered.Layout	8	1	입력이 큼 1개(가장 큰 것 122572바이트); 상한을 넘어 고르지 않음 6개
+diagram/policy_test.go:TestPolicyC1Range	diagram.Caption	4	4	
+diagram/policy_test.go:TestPolicyC1Range	diagram.Label	4	4	
+diagram/policy_test.go:TestPolicyOddSpaceDefense	diagram.Caption	12	12	
+diagram/policy_test.go:TestPolicyOddSpaceDefense	diagram.Label	13	13	
+diagram/policy_test.go:TestPolicyOddSpaceDefense	diagram.XMLProblem	1	1	
+diagram/sequence/policy_test.go:TestAriaLabelTab	diagram/sequence.Render	4	4	
+diagram/sequence/policy_test.go:TestC1Policy	diagram/sequence.Render	352	50	상한을 넘어 고르지 않음 302개
+diagram/sequence/policy_test.go:TestEntityPolicyTable	diagram/sequence.Render	668	52	상한을 넘어 고르지 않음 616개
+diagram/sequence/policy_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/sequence/policy_test.go:TestGateCoversAllText	diagram.DirectiveProblem	9	9	
+diagram/sequence/policy_test.go:TestGateCoversAllText	diagram.EncodeEntities	9	9	
+diagram/sequence/policy_test.go:TestGateCoversAllText	diagram.Label	7	7	
+diagram/sequence/policy_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/sequence/policy_test.go:TestGateCoversAllText	diagram.XMLProblem	13	13	
+diagram/sequence/policy_test.go:TestOddSpacePolicy	diagram/sequence.Render	144	96	상한을 넘어 고르지 않음 48개
+diagram/sequence/policy_test.go:TestWrapOutput	diagram/sequence.Render	40	40	
+diagram/sequence/sequence_test.go:TestClassCollisions	diagram/sequence.Render	1	1	
+diagram/sequence/sequence_test.go:TestCommentLines	diagram/sequence.Render	8	8	
+diagram/sequence/sequence_test.go:TestDeterminism	diagram/sequence.Render	5	5	
+diagram/sequence/sequence_test.go:TestDirectiveLines	diagram/sequence.Render	11	11	
+diagram/sequence/sequence_test.go:TestHashBoundary	diagram/sequence.Render	381	49	상한을 넘어 고르지 않음 332개
+diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties	diagram.DirectiveProblem	9276	60	상한을 넘어 고르지 않음 9216개
+diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties	diagram.EncodeEntities	10255	60	상한을 넘어 고르지 않음 10195개
+diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties	diagram.Label	282	60	상한을 넘어 고르지 않음 222개
+diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties	diagram.XMLProblem	301	60	상한을 넘어 고르지 않음 241개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.DirectiveProblem	935	60	상한을 넘어 고르지 않음 875개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.EncodeEntities	1024	60	상한을 넘어 고르지 않음 964개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.Label	376	60	상한을 넘어 고르지 않음 316개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.TextW	389	60	상한을 넘어 고르지 않음 329개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.WrapLabel	396	60	상한을 넘어 고르지 않음 336개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.XMLProblem	431	60	상한을 넘어 고르지 않음 371개
+diagram/sequence/sequence_test.go:TestLayoutProperties	diagram/sequence.Render	87	5	상한을 넘어 고르지 않음 82개
+diagram/sequence/sequence_test.go:TestLimits	diagram/sequence.Render	14	10	상한을 넘어 고르지 않음 4개
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.DirectiveProblem	9	9	
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.EncodeEntities	9	9	
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.Label	12	12	
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.XMLProblem	23	23	
+diagram/sequence/sequence_test.go:TestParseStatements	diagram/sequence.Render	109	37	상한을 넘어 고르지 않음 72개
+diagram/sequence/sequence_test.go:TestReviewR1	diagram.DirectiveProblem	13	13	
+diagram/sequence/sequence_test.go:TestReviewR1	diagram.EncodeEntities	13	13	
+diagram/sequence/sequence_test.go:TestReviewR1	diagram.Label	9	9	
+diagram/sequence/sequence_test.go:TestReviewR1	diagram.TextW	9	9	
+diagram/sequence/sequence_test.go:TestReviewR1	diagram.WrapLabel	5	5	
+diagram/sequence/sequence_test.go:TestReviewR1	diagram.XMLProblem	16	16	
+diagram/sequence/sequence_test.go:TestReviewR1	diagram/sequence.Render	25	25	
+diagram/sequence/sequence_test.go:TestReviewR2	diagram.DirectiveProblem	5	5	
+diagram/sequence/sequence_test.go:TestReviewR2	diagram.EncodeEntities	5	5	
+diagram/sequence/sequence_test.go:TestReviewR2	diagram.Label	1	1	
+diagram/sequence/sequence_test.go:TestReviewR2	diagram.XMLProblem	7	7	
+diagram/sequence/sequence_test.go:TestReviewR2	diagram/sequence.Render	13	13	
+diagram/sequence/sequence_test.go:TestReviewR3	diagram.DirectiveProblem	6	6	
+diagram/sequence/sequence_test.go:TestReviewR3	diagram.EncodeEntities	7	7	
+diagram/sequence/sequence_test.go:TestReviewR3	diagram.Label	3	3	
+diagram/sequence/sequence_test.go:TestReviewR3	diagram.XMLProblem	10	10	
+diagram/sequence/sequence_test.go:TestReviewR3	diagram/sequence.Render	10	10	
+diagram/sequence/sequence_test.go:TestReviewR4	diagram.DirectiveProblem	15	15	
+diagram/sequence/sequence_test.go:TestReviewR4	diagram.EncodeEntities	15	15	
+diagram/sequence/sequence_test.go:TestReviewR4	diagram.Label	6	6	
+diagram/sequence/sequence_test.go:TestReviewR4	diagram.XMLProblem	12	12	
+diagram/sequence/sequence_test.go:TestReviewR4	diagram/sequence.Render	7	7	
+diagram/sequence/sequence_test.go:TestReviewR5	diagram.DirectiveProblem	6	6	
+diagram/sequence/sequence_test.go:TestReviewR5	diagram.EncodeEntities	6	6	
+diagram/sequence/sequence_test.go:TestReviewR5	diagram.Label	2	2	
+diagram/sequence/sequence_test.go:TestReviewR5	diagram.XMLProblem	8	8	
+diagram/sequence/sequence_test.go:TestReviewR5	diagram/sequence.Render	8	8	
+diagram/sequence/sequence_test.go:TestReviewR6	diagram/sequence.Render	16	16	
+diagram/state/judge_test.go:TestAccAndWrapSVG	diagram/state.Render	1	1	
+diagram/state/judge_test.go:TestAriaLabelTab	diagram.DirectiveProblem	7	7	
+diagram/state/judge_test.go:TestAriaLabelTab	diagram.EncodeEntities	7	7	
+diagram/state/judge_test.go:TestAriaLabelTab	diagram.XMLProblem	8	8	
+diagram/state/judge_test.go:TestAriaLabelTab	diagram/state.Render	5	5	
+diagram/state/judge_test.go:TestCaptionOutput	diagram/state.Render	32	32	
+diagram/state/judge_test.go:TestEntityNumericRange	-	0	0	
+diagram/state/judge_test.go:TestEntityPolicyTable	diagram.DirectiveProblem	922	60	상한을 넘어 고르지 않음 862개
+diagram/state/judge_test.go:TestEntityPolicyTable	diagram.EncodeEntities	921	60	상한을 넘어 고르지 않음 861개
+diagram/state/judge_test.go:TestEntityPolicyTable	diagram.XMLProblem	302	60	상한을 넘어 고르지 않음 242개
+diagram/state/judge_test.go:TestEntityPolicyTable	diagram/state.Render	444	80	상한을 넘어 고르지 않음 364개
+diagram/state/judge_test.go:TestJudgeBoundaryProperties	diagram.Caption	12	12	
+diagram/state/judge_test.go:TestJudgeBoundaryProperties	diagram.DirectiveProblem	28060	60	상한을 넘어 고르지 않음 28000개
+diagram/state/judge_test.go:TestJudgeBoundaryProperties	diagram.EncodeEntities	31864	60	상한을 넘어 고르지 않음 31804개
+diagram/state/judge_test.go:TestJudgeBoundaryProperties	diagram.ParseFrontmatter	24	24	
+diagram/state/judge_test.go:TestJudgeBoundaryProperties	diagram.XMLProblem	343	60	상한을 넘어 고르지 않음 283개
+diagram/state/judge_test.go:TestWrapOutput	diagram/state.Render	17	17	
+diagram/state/policy_test.go:TestC1Policy	diagram/state.Render	224	88	상한을 넘어 고르지 않음 136개
+diagram/state/policy_test.go:TestCaptionPolicy	diagram/state.Render	68	68	
+diagram/state/state_test.go:TestClassCollisions	diagram/state.Render	1	1	
+diagram/state/state_test.go:TestDeterminism	diagram/state.Render	60	10	상한을 넘어 고르지 않음 50개
+diagram/state/state_test.go:TestDirectiveLines	diagram/state.Render	7	7	
+diagram/state/state_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/state/state_test.go:TestGateCoversAllText	diagram.DirectiveProblem	8	8	
+diagram/state/state_test.go:TestGateCoversAllText	diagram.EncodeEntities	8	8	
+diagram/state/state_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/state/state_test.go:TestGateCoversAllText	diagram.XMLProblem	10	10	
+diagram/state/state_test.go:TestGateMatchesFieldChecks	diagram.DirectiveProblem	19	19	
+diagram/state/state_test.go:TestGateMatchesFieldChecks	diagram.EncodeEntities	19	19	
+diagram/state/state_test.go:TestGateMatchesFieldChecks	diagram.XMLProblem	16	16	
+diagram/state/state_test.go:TestIgnoredLines	diagram/state.Render	10	10	
+diagram/state/state_test.go:TestLayoutProperties	diagram.DirectiveProblem	1513	60	상한을 넘어 고르지 않음 1453개
+diagram/state/state_test.go:TestLayoutProperties	diagram.EncodeEntities	1861	60	상한을 넘어 고르지 않음 1801개
+diagram/state/state_test.go:TestLayoutProperties	diagram.TextW	262	60	상한을 넘어 고르지 않음 202개
+diagram/state/state_test.go:TestLayoutProperties	diagram.WrapLabel	271	60	상한을 넘어 고르지 않음 211개
+diagram/state/state_test.go:TestLayoutProperties	diagram.XMLProblem	301	60	상한을 넘어 고르지 않음 241개
+diagram/state/state_test.go:TestLayoutProperties	diagram/layered.Layout	264	7	상한을 넘어 고르지 않음 257개
+diagram/state/state_test.go:TestLimits	diagram/state.Render	17	10	상한을 넘어 고르지 않음 7개
+diagram/state/state_test.go:TestParseStatements	diagram.Caption	1	1	
+diagram/state/state_test.go:TestParseStatements	diagram.DirectiveProblem	50	50	
+diagram/state/state_test.go:TestParseStatements	diagram.EncodeEntities	50	50	
+diagram/state/state_test.go:TestParseStatements	diagram.ParseFrontmatter	1	1	
+diagram/state/state_test.go:TestParseStatements	diagram.XMLProblem	43	43	
+diagram/state/state_test.go:TestParseStatements	diagram/state.Render	90	90	
+diagram/state/state_test.go:TestSVGEscapeAndElements	diagram/state.Render	1	1	
+diagram/timeline/policy_test.go:TestAriaLabelTab	diagram/timeline.Render	4	4	
+diagram/timeline/policy_test.go:TestC1Policy	diagram/timeline.Render	288	66	상한을 넘어 고르지 않음 222개
+diagram/timeline/policy_test.go:TestEntityPolicyTable	diagram/timeline.Render	534	55	상한을 넘어 고르지 않음 479개
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.AccLine	2	2	
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.Caption	1	1	
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.DirectiveProblem	6	6	
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.EncodeEntities	6	6	
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.Label	4	4	
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.ParseFrontmatter	1	1	
+diagram/timeline/policy_test.go:TestGateCoversAllText	diagram.XMLProblem	7	7	
+diagram/timeline/policy_test.go:TestOddSpacePolicy	diagram/timeline.Render	117	97	상한을 넘어 고르지 않음 20개
+diagram/timeline/policy_test.go:TestWrapOutput	diagram/timeline.Render	30	30	
+diagram/timeline/timeline_test.go:TestClassCollisions	diagram/timeline.Render	1	1	
+diagram/timeline/timeline_test.go:TestCommentLines	diagram/timeline.Render	8	8	
+diagram/timeline/timeline_test.go:TestDeterminism	diagram/timeline.Render	4	4	
+diagram/timeline/timeline_test.go:TestDirectiveLines	diagram/timeline.Render	16	16	
+diagram/timeline/timeline_test.go:TestHashBoundaryProperties	diagram/timeline.Render	394	74	상한을 넘어 고르지 않음 320개
+diagram/timeline/timeline_test.go:TestLayoutProperties	diagram.TextW	301	60	상한을 넘어 고르지 않음 241개
+diagram/timeline/timeline_test.go:TestLayoutProperties	diagram/timeline.Render	85	3	상한을 넘어 고르지 않음 82개
+diagram/timeline/timeline_test.go:TestLimits	diagram/timeline.Render	12	8	상한을 넘어 고르지 않음 4개
+diagram/timeline/timeline_test.go:TestParseStatements	diagram/timeline.Render	60	46	상한을 넘어 고르지 않음 14개
+diagram/timeline/timeline_test.go:TestReviewR1	diagram.AccLine	2	2	
+diagram/timeline/timeline_test.go:TestReviewR1	diagram.DirectiveProblem	7	7	
+diagram/timeline/timeline_test.go:TestReviewR1	diagram.EncodeEntities	7	7	
+diagram/timeline/timeline_test.go:TestReviewR1	diagram.Label	4	4	
+diagram/timeline/timeline_test.go:TestReviewR1	diagram.TextW	5	5	
+diagram/timeline/timeline_test.go:TestReviewR1	diagram.XMLProblem	10	10	
+diagram/timeline/timeline_test.go:TestReviewR1	diagram/timeline.Render	4	4	
+diagram/timeline/timeline_test.go:TestReviewR2	diagram.DirectiveProblem	4	4	
+diagram/timeline/timeline_test.go:TestReviewR2	diagram.EncodeEntities	4	4	
+diagram/timeline/timeline_test.go:TestReviewR2	diagram.Label	4	4	
+diagram/timeline/timeline_test.go:TestReviewR2	diagram.XMLProblem	8	8	
+diagram/timeline/timeline_test.go:TestReviewR2	diagram/timeline.Render	7	7	
+diagram/timeline/timeline_test.go:TestReviewR3	diagram.AccLine	3	3	
+diagram/timeline/timeline_test.go:TestReviewR3	diagram.DirectiveProblem	10	10	
+diagram/timeline/timeline_test.go:TestReviewR3	diagram.EncodeEntities	10	10	
+diagram/timeline/timeline_test.go:TestReviewR3	diagram.Label	5	5	
+diagram/timeline/timeline_test.go:TestReviewR3	diagram.XMLProblem	11	11	
+diagram/timeline/timeline_test.go:TestReviewR3	diagram/timeline.Render	6	6	
+internal/timingtest/timingtest_test.go:TestJudge	-	0	0	
+mdoc/attrs_tokens_test.go:TestAttrTokenTable	-	0	0	
+mdoc/block_test.go:TestEscapeCell	mdoc.EscapeCell	14	14	
+mdoc/block_test.go:TestInsertSpotAt	mdoc.InsertSpotAt	29	29	
+mdoc/block_test.go:TestTopBlockAt	mdoc.TopBlockAt	24	24	
+mdoc/chart_test.go:FuzzChart	mdoc.Render	92	20	상한을 넘어 고르지 않음 72개
+mdoc/chart_test.go:TestChartHBarNegativeLabels	mdoc.Render	17	17	
+mdoc/chart_test.go:TestChartNumbers	-	0	0	
+mdoc/chart_test.go:TestChartOptions	mdoc.Render	5	5	
+mdoc/chart_test.go:TestChartSecurity	mdoc.Render	68	24	상한을 넘어 고르지 않음 44개
+mdoc/chart_test.go:TestChartTypes	mdoc.Render	10	10	
+mdoc/chart_test.go:TestChartWarnings	mdoc.Render	11	11	
+mdoc/chartaxis2_test.go:TestChartAlignTicks	-	0	0	
+mdoc/chartaxis2_test.go:TestChartAxis2	mdoc.Render	10	10	
+mdoc/chartaxis2_test.go:TestChartAxis2Geometry	mdoc.Render	240	2	상한을 넘어 고르지 않음 238개
+mdoc/chartaxis2_test.go:TestChartAxis2Header	mdoc.Render	32	12	상한을 넘어 고르지 않음 20개
+mdoc/chartaxis2_test.go:TestChartAxis2Line	mdoc.Render	1	1	
+mdoc/chartaxis2_test.go:TestChartAxis2Rejects	mdoc.Render	16	16	
+mdoc/chartaxis2_test.go:TestChartAxis2Warnings	mdoc.Render	5	5	
+mdoc/chartaxis2_test.go:TestChartAxis2Zero	mdoc.Render	5	5	
+mdoc/chartaxis2_test.go:TestChartPrecision	mdoc.Render	3	3	
+mdoc/chartaxis2_test.go:TestChartPrecisionDonutTotal	mdoc.Render	2	2	
+mdoc/chartaxis2_test.go:TestChartUnitMix	mdoc.Render	9	9	
+mdoc/chartcombo_test.go:TestChartBarNegativeLabelRoom	mdoc.Render	20	19	상한을 넘어 고르지 않음 1개
+mdoc/chartcombo_test.go:TestChartCombo	mdoc.Render	13	12	상한을 넘어 고르지 않음 1개
+mdoc/chartcombo_test.go:TestChartComboGeometry	mdoc.Render	120	4	상한을 넘어 고르지 않음 116개
+mdoc/chartcombo_test.go:TestChartComboLabels	mdoc.Render	5	5	
+mdoc/chartcombo_test.go:TestChartComboLineLabelBounds	mdoc.Render	21	9	상한을 넘어 고르지 않음 12개
+mdoc/chartcombo_test.go:TestChartComboNames	mdoc.Render	4	4	
+mdoc/chartcombo_test.go:TestChartComboRejects	mdoc.Render	17	17	
+mdoc/chartcombo_test.go:TestChartComboValues	mdoc.Render	5	5	
+mdoc/chartguide_test.go:TestChartGuideAttrs	mdoc.Render	13	13	
+mdoc/chartguide_test.go:TestChartGuideExamples	mdoc.Render	18	13	상한을 넘어 고르지 않음 5개
+mdoc/chartguide_test.go:TestChartGuideLimits	-	0	0	
+mdoc/chartguide_test.go:TestChartGuideLinks	-	0	0	
+mdoc/chartguide_test.go:TestChartGuideTypes	-	0	0	
+mdoc/chartref_test.go:TestChartGeometryBounds	mdoc.Render	240	8	상한을 넘어 고르지 않음 232개
+mdoc/chartref_test.go:TestChartRef	mdoc.Render	25	14	상한을 넘어 고르지 않음 11개
+mdoc/chartref_test.go:TestChartRefLabelClearOfValues	mdoc.Render	96	7	상한을 넘어 고르지 않음 89개
+mdoc/chartref_test.go:TestChartRefWarnings	mdoc.Render	7	7	
+mdoc/chartref_test.go:TestChartUnknownTypeKeepsTable	mdoc.Render	4	4	
+mdoc/chartscatter_test.go:TestChartBubble	mdoc.Render	3	3	
+mdoc/chartscatter_test.go:TestChartScatter	mdoc.Render	4	4	
+mdoc/chartscatter_test.go:TestChartScatterGeometry	mdoc.Render	64	3	상한을 넘어 고르지 않음 61개
+mdoc/chartscatter_test.go:TestChartScatterLabels	mdoc.Render	2	2	
+mdoc/chartscatter_test.go:TestChartScatterTextBounds	mdoc.Render	432	12	상한을 넘어 고르지 않음 420개
+mdoc/chartscatter_test.go:TestChartScatterValues	mdoc.Render	10	10	
+mdoc/chartscatter_test.go:TestChartScatterWarnings	mdoc.Render	18	16	상한을 넘어 고르지 않음 2개
+mdoc/cjk_test.go:TestCJKFlankingTable	-	0	0	
+mdoc/cjk_test.go:TestCommonMarkSpecUnchanged	-	0	0	
+mdoc/cjk_test.go:TestGoldmarkStrikethroughCases	-	0	0	
+mdoc/cjk_test.go:TestIsCJK	-	0	0	
+mdoc/code_hl_test.go:TestCodeHLDirectivesLinear	mdoc.Render	2	1	입력이 큼 1개(가장 큰 것 192019바이트)
+mdoc/code_hl_test.go:TestCodeHLInfo	-	0	0	
+mdoc/code_hl_test.go:TestCodeHLInfoUnchanged	-	0	0	
+mdoc/code_hl_test.go:TestCodeHLNotInCode	mdoc.Render	2	2	
+mdoc/code_hl_test.go:TestCodeHLRender	mdoc.Render	25	25	
+mdoc/code_hl_test.go:TestCodeHLTitleProperty	-	0	0	
+mdoc/code_hl_test.go:TestNormalizeHL	-	0	0	
+mdoc/code_test.go:TestCodeLineNumbersWarning	mdoc.Render	1	1	
+mdoc/code_test.go:TestCodeMeta	mdoc.Render	15	15	
+mdoc/code_title_test.go:TestCodeTitleInfo	-	0	0	
+mdoc/code_title_test.go:TestCodeTitleNotInCode	mdoc.Render	1	1	
+mdoc/code_title_test.go:TestCodeTitleRender	mdoc.Render	14	14	
+mdoc/code_title_test.go:TestGuessCodeLang	-	0	0	
+mdoc/codecols_test.go:TestCodeColsFence	mdoc.Render	21	21	
+mdoc/codecols_test.go:TestCodeColsParse	-	0	0	
+mdoc/codedim_test.go:TestCodeDimNotInCode	mdoc.Render	2	2	
+mdoc/codedim_test.go:TestCodeDimRender	mdoc.Render	18	18	
+mdoc/codemark_test.go:TestCodeMarkNotInCode	mdoc.Render	4	4	
+mdoc/codemark_test.go:TestCodeMarkParseUnchanged	-	0	0	
+mdoc/codemark_test.go:TestCodeMarkQuoteBoundary	-	0	0	
+mdoc/codemark_test.go:TestCodeMarkRender	mdoc.Render	28	28	
+mdoc/codemark_test.go:TestCodeMarkSrc	mdoc.Render	1	1	
+mdoc/codenonumber_test.go:TestCodeNoNumberFence	mdoc.Parse	1	1	
+mdoc/codenonumber_test.go:TestCodeNoNumberFence	mdoc.Render	15	15	
+mdoc/codenonumber_test.go:TestCodeNoNumberParse	-	0	0	
+mdoc/codesrc_test.go:TestCodeSrcBytesMarks	mdoc.Render	1	1	
+mdoc/codesrc_test.go:TestCodeSrcDocModel	mdoc.Parse	1	1	
+mdoc/codesrc_test.go:TestCodeSrcHref	mdoc.Render	1	1	
+mdoc/codesrc_test.go:TestCodeSrcIgnored	mdoc.Render	1	1	
+mdoc/codesrc_test.go:TestCodeSrcLoad	mdoc.Render	1	1	
+mdoc/codesrc_test.go:TestCodeSrcNoReader	mdoc.Render	1	1	
+mdoc/codesrc_test.go:TestCodeSrcParse	-	0	0	
+mdoc/codesrc_test.go:TestCodeSrcPaths	mdoc.CodeSrcPaths	2	2	
+mdoc/codesrc_test.go:TestCodeSrcPaths	mdoc.Render	1	1	
+mdoc/codesrc_test.go:TestCodeSrcRejects	mdoc.CheckIncludePath	21	21	
+mdoc/codesrc_test.go:TestCodeSrcRejects	mdoc.CodeSrcErrorCode	9	9	
+mdoc/codesrc_test.go:TestCodeSrcRejects	mdoc.Render	21	20	입력이 큼 1개(가장 큰 것 262237바이트)
+mdoc/containernames_test.go:TestContainerNamesMatchGrammar	mdoc.ContainerNames	1	1	
+mdoc/containernames_test.go:TestContainerNamesMatchGrammar	mdsyntax.Completions	1	1	
+mdoc/containernames_test.go:TestGrammarNamesNotNearSpeaker	mdoc.ContainerNames	1	1	
+mdoc/containernames_test.go:TestRendererContainersInGrammar	-	0	0	
+mdoc/containernames_test.go:TestUnknownContainer	mdoc.ContainerNames	1	1	
+mdoc/containernames_test.go:TestUnknownContainer	mdoc.Render	35	35	
+mdoc/containernames_test.go:TestUnknownContainerHintLimit	mdoc.ContainerNames	1	1	
+mdoc/containernames_test.go:TestUnknownContainerHintLimit	mdoc.Render	1	1	
+mdoc/containernames_test.go:TestUnknownContainerInSpeaker	mdoc.ContainerNames	1	1	
+mdoc/containernames_test.go:TestUnknownContainerInSpeaker	mdoc.Render	8	8	
+mdoc/diagram_test.go:TestDiagramBlock	mdoc.Render	25	25	
+mdoc/diagram_test.go:TestDiagramLinear	mdoc.Render	9	1	상한을 넘어 고르지 않음 8개
+mdoc/diagram_test.go:TestDiagramPerDoc	mdoc.Render	3	1	입력이 큼 1개(가장 큰 것 319546바이트); 상한을 넘어 고르지 않음 1개
+mdoc/diagram_test.go:TestDiagramRenderTime	-	0	0	
+mdoc/diagram_test.go:TestDiagramSafe	mdoc.Render	1	1	
+mdoc/diagram_test.go:TestDiagramTextAndCache	mdoc.Render	4	4	
+mdoc/diagram_test.go:TestDiagramWarnLines	mdoc.Render	29	17	상한을 넘어 고르지 않음 12개
+mdoc/diagramguide_test.go:TestClassGuide	mdoc.Render	169	56	상한을 넘어 고르지 않음 113개
+mdoc/diagramguide_test.go:TestDiagramGuide	mdoc.Render	91	46	상한을 넘어 고르지 않음 45개
+mdoc/diagramguide_test.go:TestERGuide	mdoc.Render	93	51	상한을 넘어 고르지 않음 42개
+mdoc/diagramguide_test.go:TestGanttGuide	diagram/gantt.Render	3	3	
+mdoc/diagramguide_test.go:TestGanttGuide	mdoc.Render	95	25	상한을 넘어 고르지 않음 70개
+mdoc/diagramguide_test.go:TestSequenceGuide	mdoc.Render	133	34	상한을 넘어 고르지 않음 99개
+mdoc/diagramguide_test.go:TestStateGuide	mdoc.Render	126	69	상한을 넘어 고르지 않음 57개
+mdoc/diagramguide_test.go:TestTimelineGuide	mdoc.Render	45	44	상한을 넘어 고르지 않음 1개
+mdoc/diagramsize_test.go:TestDiagramSizeFence	mdoc.Render	19	19	
+mdoc/diagramsize_test.go:TestDiagramSizeGuide	mdoc.Render	8	8	
+mdoc/diagramsize_test.go:TestDiagramSizeParse	-	0	0	
+mdoc/doc_test.go:TestDocAlertTitle	mdoc.Parse	2	2	
+mdoc/doc_test.go:TestDocCode	mdoc.Parse	1	1	
+mdoc/doc_test.go:TestDocDiagram	mdoc.Parse	1	1	
+mdoc/doc_test.go:TestDocHeading	mdoc.Parse	1	1	
+mdoc/doc_test.go:TestDocImage	mdoc.Parse	2	2	
+mdoc/doc_test.go:TestDocLink	mdoc.Parse	1	1	
+mdoc/doc_test.go:TestDocMath	mdoc.Parse	1	1	
+mdoc/doc_test.go:TestDocRawLines	mdoc.Parse	1	1	
+mdoc/doc_test.go:TestParseResultMatchesRender	mdoc.Parse	7	4	상한을 넘어 고르지 않음 3개
+mdoc/doc_test.go:TestParseResultMatchesRender	mdoc.Render	7	5	상한을 넘어 고르지 않음 2개
+mdoc/figuredesc_test.go:TestFigureNoDescCacheIndependent	mdoc.Render	2	2	
+mdoc/figuredesc_test.go:TestFigureNoDescChart	mdoc.Render	3	3	
+mdoc/figuredesc_test.go:TestFigureNoDescImage	mdoc.Render	22	22	
+mdoc/figuredesc_test.go:TestFigureNoDescImageHTMLSame	mdoc.Render	2	2	
+mdoc/figuredesc_test.go:TestFigureNoDescImageNotes	mdoc.Render	2	2	
+mdoc/figuredesc_test.go:TestFigureNoDescMermaid	mdoc.Render	35	31	상한을 넘어 고르지 않음 4개
+mdoc/figuredesc_test.go:TestFigureNoDescMermaidTitleOnly	mdoc.Render	1	1	
+mdoc/figuredesc_test.go:TestFigureNoDescNestedImage	mdoc.Render	4	4	
+mdoc/figuredesc_test.go:TestFigureNoDescNotDrawn	mdoc.Render	1	1	
+mdoc/figuredesc_test.go:TestFigureNoDescNotes	mdoc.Render	2	2	
+mdoc/footnote_spans_test.go:FuzzInsertSpotFootnotes	mdoc.InsertSpotAt	45	45	
+mdoc/footnote_spans_test.go:FuzzInsertSpotFootnotes	mdoc.InsertText	17	17	
+mdoc/footnote_spans_test.go:FuzzInsertSpotFootnotes	mdoc.TopBlockAt	17	17	
+mdoc/footnote_spans_test.go:TestFootnoteSpans	-	0	0	
+mdoc/footnote_spans_test.go:TestInsertFitsAt	mdoc.InsertFitsAt	17	17	
+mdoc/footnote_spans_test.go:TestInsertSpotEOFPairs	mdoc.InsertSpotAt	28	28	
+mdoc/footnote_spans_test.go:TestInsertSpotEOFPairs	mdoc.Render	1	1	
+mdoc/footnote_spans_test.go:TestInsertSpotFootnoteCombos	mdoc.InsertSpotAt	9360	236	상한을 넘어 고르지 않음 9124개
+mdoc/footnote_spans_test.go:TestInsertSpotFootnoteCombos	mdoc.InsertText	4560	102	상한을 넘어 고르지 않음 4458개
+mdoc/footnote_spans_test.go:TestInsertSpotFootnoteCombos	mdoc.TopBlockAt	3360	78	상한을 넘어 고르지 않음 3282개
+mdoc/footnote_spans_test.go:TestInsertSpotFootnotes	mdoc.InsertSpotAt	149	149	
+mdoc/footnote_spans_test.go:TestInsertSpotIncompleteWatch	mdoc.InsertFitsAt	1	0	입력만으로 부르면 시험 안의 결과와 다름 1개
+mdoc/footnote_spans_test.go:TestInsertSpotIncompleteWatch	mdoc.InsertSpotAt	2	2	
+mdoc/footnote_spans_test.go:TestInsertSpotKeepsOnly	mdoc.InsertSpotAt	9	9	
+mdoc/footnote_spans_test.go:TestInsertSpotKeepsOnly	mdoc.InsertText	1	1	
+mdoc/footnote_spans_test.go:TestInsertSpotKeepsOnly	mdoc.TopBlockAt	1	1	
+mdoc/footnote_spans_test.go:TestInsertSpotPreserves	mdoc.InsertSpotAt	72	72	
+mdoc/footnote_spans_test.go:TestInsertSpotPreserves	mdoc.InsertText	24	24	
+mdoc/footnote_spans_test.go:TestInsertSpotPreserves	mdoc.TopBlockAt	24	24	
+mdoc/footnote_spans_test.go:TestInsertedLines	mdoc.InsertText	1	1	
+mdoc/golden_test.go:TestGolden	mdoc.Render	7	5	상한을 넘어 고르지 않음 2개
+mdoc/guidemd_test.go:TestEntryGuideAlerts	-	0	0	
+mdoc/guidemd_test.go:TestEntryGuideExamples	mdoc.Render	33	33	
+mdoc/guidemd_test.go:TestEntryGuideFrontmatterKeys	-	0	0	
+mdoc/guidemd_test.go:TestEntryGuideLinks	-	0	0	
+mdoc/guidemd_test.go:TestEntryGuideWarnCodes	-	0	0	
+mdoc/guidemd_test.go:TestSlidesGuideKeys	-	0	0	
+mdoc/guidemd_test.go:TestSpeakerTypoGuide	mdoc.ContainerNames	1	1	
+mdoc/guidemd_test.go:TestSpeakerTypoGuide	mdoc.Render	7	7	
+mdoc/guidemd_test.go:TestWarnCodesAreConstants	-	0	0	
+mdoc/highlight_test.go:TestEditorAllFenceRangesAndRawTokens	mdoc.Render	8	8	
+mdoc/highlight_test.go:TestEditorFenceRangesFollowGoldmarkAST	mdoc.Render	28	28	
+mdoc/highlight_test.go:TestEditorFrontmatterRange	mdoc.Render	4	4	
+mdoc/highlight_test.go:TestEditorImplicitFenceEndAllowsNextFence	mdoc.Render	3	3	
+mdoc/highlight_test.go:TestEditorTokenSourceLocations	mdoc.Render	6	6	
+mdoc/highlight_test.go:TestEditorTokensMatchCode	mdoc.Render	1	1	
+mdoc/highlight_test.go:TestHighlightFallbackAndLimits	mdoc.Render	7	5	입력이 큼 2개(가장 큰 것 327754바이트)
+mdoc/highlight_test.go:TestHighlightLanguagesAndText	mdoc.Render	14	14	
+mdoc/imagebox_test.go:TestImageBox	mdoc.Render	29	29	
+mdoc/imagebox_test.go:TestImageBoxAbsent	mdoc.Render	1	1	
+mdoc/imagebox_test.go:TestImageBoxFrontmatter	mdoc.MetaValues	1	1	
+mdoc/imagebox_test.go:TestImageBoxFrontmatter	mdoc.Render	11	11	
+mdoc/imagebox_test.go:TestImageBoxSlideSlot	mdoc.Render	2	2	
+mdoc/imagebox_test.go:TestImageBoxSpelling	mdoc.Render	4	4	
+mdoc/imagebox_test.go:TestImageBoxYouTubePadding	mdoc.Render	6	6	
+mdoc/imageplace_test.go:TestImagePlace	mdoc.Render	37	37	
+mdoc/imageplace_test.go:TestImagePlacePerSlide	mdoc.Render	28	28	
+mdoc/imageplace_test.go:TestImgLinkClass	mdoc.Render	10	10	
+mdoc/imageplace_test.go:TestSlideBackgroundAndRow	mdoc.Render	28	28	
+mdoc/imageprefix_test.go:TestLocalImagePrefix	mdoc.Render	2	2	
+mdoc/indentclose_test.go:TestIndentedClose	mdoc.Render	2	2	
+mdoc/indentclose_test.go:TestIndentedClose	mdoc.SeverityOf	1	1	
+mdoc/indentclose_test.go:TestIndentedCloseCases	mdoc.Render	10	10	
+mdoc/indentclose_test.go:TestIndentedCloseCases	mdoc.SeverityOf	2	2	
+mdoc/indentclose_test.go:TestIndentedCloseFixAll	mdoc.Render	3	3	
+mdoc/indentclose_test.go:TestIndentedCloseInParent	mdoc.Render	8	8	
+mdoc/indentclose_test.go:TestIndentedCloseNoFix	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestFolderSlidesUnusedHint	mdoc.Render	12	12	
+mdoc/inherit_test.go:TestFolderWarningKeepsWrittenAlias	mdoc.Render	4	4	
+mdoc/inherit_test.go:TestFolderWarningsMatchNoFolder	mdoc.Render	26	26	
+mdoc/inherit_test.go:TestInheritAliasKeys	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritAliasNormalized	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestInheritAliasOnlyDirectChildren	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritAliasOverrideWarningGone	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritBrokenDocYAML	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritBrokenFolderYAML	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritCodeMergeRules	mdoc.Render	3	3	
+mdoc/inherit_test.go:TestInheritDocDuplicateSemanticsStable	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestInheritDocOverrideDropsFolderWarning	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritDuplicateFolderLastKeyWins	mdoc.Render	4	4	
+mdoc/inherit_test.go:TestInheritExplicitFalseWins	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestInheritExtraKeys	mdoc.Render	3	3	
+mdoc/inherit_test.go:TestInheritFolderList	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritFolderValueWarningLabel	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritNoneUnchanged	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritSequenceMappingDuplicateNotDisturbed	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritSlidesFalseOverridesFolder	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritSlidesLastKeyWins	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestInheritSlidesMerged	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritSlidesNeedsOwnKey	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestInheritSlidesTrueFillsFromFolder	mdoc.Render	3	3	
+mdoc/inherit_test.go:TestInheritThemePriority	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestInheritUnknownKeyWarningLines	mdoc.Render	3	3	
+mdoc/inherit_test.go:TestInheritUnknownMapReplaced	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestInheritUnreadableAndNonMapping	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestNoFolderMatchesMain	mdoc.Render	7	7	
+mdoc/inherit_test.go:TestTidyExtraDuplicateToOne	mdoc.Render	1	1	
+mdoc/inherit_test.go:TestTidyKeepsEarlierDuplicateWarnings	mdoc.Render	2	2	
+mdoc/inherit_test.go:TestTidyMatchesParser	-	0	0	
+mdoc/limits_test.go:TestDelimiterLimit	mdoc.Render	31	3	입력이 큼 21개(가장 큰 것 512008바이트); 상한을 넘어 고르지 않음 7개
+mdoc/limits_test.go:TestHeadingIDsLinear	mdoc.Render	5	1	입력이 큼 4개(가장 큰 것 568894바이트)
+mdoc/limits_test.go:TestLinkCloserLimit	mdoc.Render	22	2	입력이 큼 15개(가장 큰 것 512009바이트); 상한을 넘어 고르지 않음 5개
+mdoc/limits_test.go:TestNestingLimit	mdoc.Render	7	7	
+mdoc/limits_test.go:TestQuoteDepthLimit	mdoc.Render	50	2	입력이 큼 39개(가장 큰 것 640009바이트); 상한을 넘어 고르지 않음 9개
+mdoc/limits_test.go:TestTildeRuns	mdoc.Render	36	16	입력이 큼 15개(가장 큰 것 512010바이트); 상한을 넘어 고르지 않음 5개
+mdoc/linesource_test.go:TestLineSource	mdoc.Render	22	22	
+mdoc/linkify_test.go:TestLinkifyGuardSame	mdoc.Render	6	6	
+mdoc/linkify_test.go:TestLinkifyLinear	mdoc.Render	39	0	입력이 큼 39개(가장 큰 것 448004바이트)
+mdoc/liststyle_test.go:TestListMarkerRepoDocs	mdoc.Render	32	6	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 21개
+mdoc/liststyle_test.go:TestListMarkerWarning	mdoc.Render	34	34	
+mdoc/liststyle_test.go:TestListStyleFrontmatter	mdoc.Render	11	11	
+mdoc/mark_test.go:TestMarkDelimiterLimit	mdoc.Render	2	2	
+mdoc/mark_test.go:TestMarkHeading	mdoc.Render	2	2	
+mdoc/mark_test.go:TestMarkInline	mdoc.Render	40	40	
+mdoc/mark_test.go:TestMarkRunsLinear	mdoc.Render	28	1	입력이 큼 21개(가장 큰 것 512010바이트); 상한을 넘어 고르지 않음 6개
+mdoc/math_test.go:TestMathBlockRaw	mdoc.Render	6	6	
+mdoc/math_test.go:TestMathComment	mdoc.Render	8	8	
+mdoc/math_test.go:TestMathDelimiterRules	mdoc.Render	18	18	
+mdoc/math_test.go:TestMathDeterministic	mdoc.Render	1	1	
+mdoc/math_test.go:TestMathFallback	mdoc.Render	13	13	
+mdoc/math_test.go:TestMathLongInline	mdoc.Render	11	1	입력이 큼 2개(가장 큰 것 100029바이트); 상한을 넘어 고르지 않음 8개
+mdoc/math_test.go:TestMathMacroIsolation	mdoc.Render	2	2	
+mdoc/math_test.go:TestMathPerDocLimit	mdoc.Render	1	1	
+mdoc/math_test.go:TestMathPercentWarning	mdoc.Render	13	13	
+mdoc/math_test.go:TestMathRenderTime	-	0	0	
+mdoc/math_test.go:TestMathScanTime	mdoc.Render	16	1	입력이 큼 15개(가장 큰 것 512004바이트)
+mdoc/math_test.go:TestMathSyntax	mdoc.Render	43	43	
+mdoc/math_test.go:TestMathTextPercentUnclosed	mdoc.Render	21	21	
+mdoc/mathguide_test.go:TestMathGuide	mdoc.Render	114	114	
+mdoc/mathprop_test.go:TestMathPropLinear	mdoc.Render	184	1	입력이 큼 175개(가장 큰 것 853339바이트); 상한을 넘어 고르지 않음 8개
+mdoc/mathprop_test.go:TestMathPropPandoc	-	0	0	
+mdoc/mathprop_test.go:TestMathPropRawAndWarnings	mdoc.Render	2948	128	상한을 넘어 고르지 않음 2820개
+mdoc/mathprop_test.go:TestMathReviewRepros	mdoc.Render	15	15	
+mdoc/mdoc_test.go:TestShow	-	0	0	
+mdoc/nesting_test.go:TestIsCloseLine	-	0	0	
+mdoc/nesting_test.go:TestNestingAbortIsolation	mdoc.Render	2	2	
+mdoc/nesting_test.go:TestNestingBoundary	mdoc.Render	36	13	상한을 넘어 고르지 않음 23개
+mdoc/nesting_test.go:TestNestingBoundary	mdoc.SeverityOf	1	1	
+mdoc/nesting_test.go:TestNestingCommonMarkUnchanged	mdoc.Render	652	300	상한을 넘어 고르지 않음 352개
+mdoc/nesting_test.go:TestNestingCommonMarkUnchanged	mdoc.SeverityOf	3	3	
+mdoc/nesting_test.go:TestNestingGoldmarkContract	-	0	0	
+mdoc/nesting_test.go:TestNestingLinear	mdoc.Render	152	1	입력이 큼 145개(가장 큰 것 682676바이트); 상한을 넘어 고르지 않음 6개
+mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	mdoc.Render	32	6	입력이 큼 3개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 23개
+mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	mdoc.SeverityOf	7	7	
+mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	texmath.Render	66	66	
+mdoc/nesting_test.go:TestNestingOtherPanic	-	0	0	
+mdoc/nesting_test.go:TestNestingRandomDocs	mdoc.Render	9810	52	상한을 넘어 고르지 않음 9758개
+mdoc/nesting_test.go:TestNestingRandomDocs	mdoc.SeverityOf	7	7	
+mdoc/nesting_test.go:TestNestingRandomDocs	texmath.Render	350	127	상한을 넘어 고르지 않음 223개
+mdoc/nesting_test.go:TestNestingRealisticDocs	mdoc.Render	304	1	입력이 큼 254개(가장 큰 것 2081864바이트); 상한을 넘어 고르지 않음 49개
+mdoc/nesting_test.go:TestNestingRealisticDocs	mdoc.SeverityOf	2	2	
+mdoc/nesting_test.go:TestNestingRealisticDocs	texmath.Render	2	2	
+mdoc/nesting_test.go:TestNestingRequireParagraphDiscard	mdoc.Render	2	2	
+mdoc/nesting_test.go:TestNestingRequireParagraphDiscard	mdoc.SeverityOf	1	1	
+mdoc/nesting_test.go:TestNestingSafeMode	mdoc.Render	4	4	
+mdoc/nesting_test.go:TestNestingSafeMode	mdoc.SeverityOf	2	2	
+mdoc/nesting_test.go:TestNestingSyntaxVariants	mdoc.Render	1970	6	상한을 넘어 고르지 않음 1964개
+mdoc/nesting_test.go:TestNestingSyntaxVariants	mdoc.SeverityOf	5	5	
+mdoc/nesting_test.go:TestNestingSyntaxVariants	texmath.Render	22	22	
+mdoc/nestingcmp_test.go:TestNestingPhantomFamily	mdoc.Render	2000	8	상한을 넘어 고르지 않음 1992개
+mdoc/nestingcmp_test.go:TestNestingPhantomFamily	mdoc.SeverityOf	3	3	
+mdoc/nestingcmp_test.go:TestNestingPhantomFamily	texmath.Render	12	12	
+mdoc/nestingcmp_test.go:TestNestingPhantomReopen	mdoc.Render	40	7	상한을 넘어 고르지 않음 33개
+mdoc/nestingcmp_test.go:TestNestingRefusedLineFamily	mdoc.Render	2495	27	상한을 넘어 고르지 않음 2468개
+mdoc/nestingcmp_test.go:TestNestingRefusedLineFamily	mdoc.SeverityOf	3	3	
+mdoc/nestingcmp_test.go:TestNestingRestUnchanged	mdoc.Render	400	11	상한을 넘어 고르지 않음 389개
+mdoc/nestingcmp_test.go:TestNestingRestUnchanged	mdoc.SeverityOf	1	1	
+mdoc/nestingcmp_test.go:TestNestingRestUnchanged	texmath.Render	1	1	
+mdoc/nestingcmp_test.go:TestNestingReviewCases	mdoc.Render	16	10	상한을 넘어 고르지 않음 6개
+mdoc/nomath_test.go:TestNoMathEscapes	mdoc.Render	5	5	
+mdoc/nomath_test.go:TestNoMathGoldenAndDoc	mdoc.Parse	7	4	상한을 넘어 고르지 않음 3개
+mdoc/nomath_test.go:TestNoMathNeverRenders	mdoc.Render	28	28	
+mdoc/nomath_test.go:TestNoMathUnclosedBlock	mdoc.Render	1	1	
+mdoc/nomath_test.go:TestNoMathWorstCase	mdoc.Render	1	0	입력이 큼 1개(가장 큰 것 77347바이트)
+mdoc/notes_at_test.go:TestNotesAt	mdoc.NotesAt	28	28	
+mdoc/notes_at_test.go:TestNotesAtDepthGuard	mdoc.NotesAt	1	1	
+mdoc/notes_at_test.go:TestNotesAtMatchesRenderedLine	mdoc.NotesAt	1	1	
+mdoc/notes_at_test.go:TestNotesAtMatchesRenderedLine	mdoc.Render	1	1	
+mdoc/notes_invariant_test.go:FuzzDropNotesInvariant	mdoc.Render	26	26	
+mdoc/notes_invariant_test.go:TestDropNotesInvariant	mdoc.Render	32	32	
+mdoc/notes_invariant_test.go:TestDropNotesStructure	mdoc.Render	24	24	
+mdoc/notes_invariant_test.go:TestDropNotesWithheldRaw	mdoc.Render	2	2	
+mdoc/notes_invariant_test.go:TestNotesHeadingsOutOfTOC	mdoc.Render	24	24	
+mdoc/notes_slot_test.go:TestNoteSlotAt	mdoc.NoteSlotAt	18	18	
+mdoc/notes_slot_test.go:TestNoteSlotAt	mdoc.NotesAt	11	11	
+mdoc/notes_slot_test.go:TestNoteSlotAt	mdoc.Render	23	23	
+mdoc/notes_slot_test.go:TestNoteSlotAtDepthGuard	mdoc.NoteSlotAt	1	1	
+mdoc/notes_slot_test.go:TestNoteSlotAtUnclosedFenceSwallows	mdoc.NoteSlotAt	1	1	
+mdoc/notes_slot_test.go:TestNoteSlotAtUnclosedFenceSwallows	mdoc.NotesAt	1	1	
+mdoc/ollist_test.go:TestFootnoteListDigitsClass	mdoc.Render	3	3	
+mdoc/ollist_test.go:TestOrderedListDigitsClass	mdoc.Render	12	12	
+mdoc/pitfall_test.go:TestPitfallBoundaries	mdoc.Render	30	30	
+mdoc/pitfall_test.go:TestPitfallEscapedLiteral	mdoc.Render	2	2	
+mdoc/pitfall_test.go:TestPitfallIssueTables	mdoc.Render	21	21	
+mdoc/pitfall_test.go:TestPitfallMessages	mdoc.Render	2	2	
+mdoc/pitfall_test.go:TestPitfallRepoDocs	mdoc.Render	32	6	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 21개
+mdoc/refscope_test.go:TestNoteRefScopeBody	mdoc.Render	6	6	
+mdoc/refscope_test.go:TestNoteRefScopeDocDefs	mdoc.Render	3	3	
+mdoc/refscope_test.go:TestNoteRefScopeInside	mdoc.Render	3	3	
+mdoc/replace_spot_test.go:FuzzReplaceFitsAt	mdoc.ReplaceFitsAt	13	13	
+mdoc/replace_spot_test.go:FuzzReplaceFitsAt	mdoc.TopBlockAt	18	18	
+mdoc/replace_spot_test.go:TestChartValues	mdoc.ChartValues	5	5	
+mdoc/replace_spot_test.go:TestReplaceFitsAt	mdoc.ReplaceFitsAt	17	17	
+mdoc/schema_test.go:TestSchemaAliasesParse	mdoc.Render	1	1	
+mdoc/schema_test.go:TestSchemaInputHasKind	-	0	0	
+mdoc/schema_test.go:TestSchemaKeysUnique	-	0	0	
+mdoc/schema_test.go:TestSchemaMatchesParser	-	0	0	
+mdoc/schema_test.go:TestSchemaMinMaxMatchParser	mdoc.Render	12	12	
+mdoc/schema_test.go:TestSchemaPerDocKeys	-	0	0	
+mdoc/schema_test.go:TestSchemaThemeInputHasNoValues	-	0	0	
+mdoc/schema_test.go:TestSchemaTopLevelHasNoAliases	-	0	0	
+mdoc/schema_test.go:TestSchemaValuesParse	mdoc.MetaValues	14	14	
+mdoc/schema_test.go:TestSchemaValuesParse	mdoc.Render	14	14	
+mdoc/schema_test.go:TestWarningKeyNotSerialized	mdoc.Render	1	1	
+mdoc/security_test.go:FuzzRender	mdoc.Render	193	74	상한을 넘어 고르지 않음 119개
+mdoc/security_test.go:TestDroppedHTMLIsWarned	mdoc.Render	1	1	
+mdoc/security_test.go:TestSecurity	mdoc.Render	218	68	상한을 넘어 고르지 않음 150개
+mdoc/severity_test.go:TestEntryGuideSeverities	-	0	0	
+mdoc/severity_test.go:TestSeverityOf	mdoc.SeverityOf	45	45	
+mdoc/severity_test.go:TestWarningsCarrySeverity	mdoc.ContainerNames	1	1	
+mdoc/severity_test.go:TestWarningsCarrySeverity	mdoc.Render	5	5	
+mdoc/severity_test.go:TestWarningsCarrySeverity	mdoc.ResolveFrontmatter	1	1	
+mdoc/severity_test.go:TestWarningsCarrySeverity	mdoc.SeverityOf	6	6	
+mdoc/slides_test.go:TestDropNotes	mdoc.Render	4	4	
+mdoc/slides_test.go:TestDropNotesFootnoteChain	mdoc.Render	4	4	
+mdoc/slides_test.go:TestHeadingNotesClass	mdoc.Render	2	2	
+mdoc/slides_test.go:TestPause	mdoc.Render	7	7	
+mdoc/slides_test.go:TestSlideLevel	mdoc.Render	69	69	
+mdoc/slides_test.go:TestSlidesFontScaleWarning	mdoc.Render	1	1	
+mdoc/slides_test.go:TestSlidesMeta	mdoc.Render	29	29	
+mdoc/slides_test.go:TestSlidesTextSize	mdoc.Render	14	14	
+mdoc/slides_test.go:TestSlidesTransitionWarning	mdoc.Render	7	7	
+mdoc/slidescale_test.go:TestCodeScaleFit	mdoc.Render	14	14	
+mdoc/slidescale_test.go:TestSlideHeadingScale	mdoc.Render	15	15	
+mdoc/speaker_test.go:FuzzSpeaker	mdoc.Parse	161	32	상한을 넘어 고르지 않음 129개
+mdoc/speaker_test.go:FuzzSpeaker	mdoc.Render	520	80	상한을 넘어 고르지 않음 440개
+mdoc/speaker_test.go:TestSpeakerBlankInvariant	mdoc.Render	254	84	상한을 넘어 고르지 않음 170개
+mdoc/speaker_test.go:TestSpeakerBytesPerDoc	mdoc.Render	3	0	입력이 큼 2개(가장 큰 것 106266바이트); 상한을 넘어 고르지 않음 1개
+mdoc/speaker_test.go:TestSpeakerDoc	mdoc.Parse	36	36	
+mdoc/speaker_test.go:TestSpeakerEditorTokens	mdoc.Render	3	3	
+mdoc/speaker_test.go:TestSpeakerInclude	mdoc.Render	2	2	
+mdoc/speaker_test.go:TestSpeakerNotesAt	mdoc.NotesAt	5	5	
+mdoc/speaker_test.go:TestSpeakerRich	mdoc.Render	1	1	
+mdoc/speaker_test.go:TestSpeakerSlot	mdoc.Render	2	2	
+mdoc/speaker_test.go:TestSpeakerText	mdoc.Render	30	30	
+mdoc/speaker_test.go:TestSpeakerWarnTexts	-	0	0	
+mdoc/speaker_test.go:TestSpeakerWarnings	mdoc.Render	3	3	
+mdoc/speaker_test.go:TestSpeakerWithheldRaw	mdoc.Parse	36	36	
+mdoc/speaker_test.go:TestSpeakerWithheldRaw	mdoc.Render	1	1	
+mdoc/speakerexposed_test.go:TestSpeakerAttrDropped	mdoc.Render	2	2	
+mdoc/speakerexposed_test.go:TestSpeakerExposed	mdoc.Render	336	59	상한을 넘어 고르지 않음 277개
+mdoc/speakerexposed_test.go:TestSpeakerExposedWithheld	mdoc.Parse	3	3	
+mdoc/speakerexposed_test.go:TestSpeakerLinear	mdoc.Render	17	1	입력이 큼 16개(가장 큰 것 618704바이트)
+mdoc/speakerexposed_test.go:TestSpeakerNeverLeaksSilently	mdoc.Render	499192	65	상한을 넘어 고르지 않음 499127개
+mdoc/speakerexposed_test.go:TestSpeakerOpenLineText	mdoc.ContainerNames	1	1	
+mdoc/speakerexposed_test.go:TestSpeakerOpenLineText	mdoc.Render	27	27	
+mdoc/speakerexposed_test.go:TestSpeakerTypo	mdoc.ContainerNames	1	1	
+mdoc/speakerexposed_test.go:TestSpeakerTypo	mdoc.Render	162	70	상한을 넘어 고르지 않음 92개
+mdoc/syntax_test.go:TestAlertHeading	mdoc.Parse	1	1	
+mdoc/syntax_test.go:TestAlertHeading	mdoc.Render	19	19	
+mdoc/syntax_test.go:TestAlerts	mdoc.Render	12	12	
+mdoc/syntax_test.go:TestContainerCloseInnermost	mdoc.Render	10	10	
+mdoc/syntax_test.go:TestContainerCloseInnermost	mdoc.SeverityOf	1	1	
+mdoc/syntax_test.go:TestContainers	mdoc.Render	21	21	
+mdoc/syntax_test.go:TestFiguresAndCaptions	mdoc.Render	25	25	
+mdoc/syntax_test.go:TestFrontmatter	mdoc.Render	8	8	
+mdoc/syntax_test.go:TestHeadings	mdoc.Render	12	12	
+mdoc/syntax_test.go:TestKoreanEmphasisBoundary	mdoc.Render	17	17	
+mdoc/syntax_test.go:TestNumberSections	mdoc.Render	3	3	
+mdoc/syntax_test.go:TestPageBreak	mdoc.Render	11	11	
+mdoc/syntax_test.go:TestRawHTMLAndLinks	mdoc.Render	24	24	
+mdoc/syntax_test.go:TestRest	mdoc.Render	11	11	
+mdoc/syntax_test.go:TestTOC	mdoc.Render	5	5	
+mdoc/syntax_test.go:TestTOC	mdoc.RenderTOC	2	2	
+mdoc/table_test.go:TestFormatTable	mdoc.FormatCell	1	1	
+mdoc/table_test.go:TestFormatTable	mdoc.FormatTable	7	7	
+mdoc/table_test.go:TestTableAtRead	mdoc.TableAt	12	12	
+mdoc/table_test.go:TestTableAtVariants	mdoc.TableAt	17	17	
+mdoc/table_test.go:TestTableCaptionHardBreak	mdoc.FormatTable	3	3	
+mdoc/table_test.go:TestTableCaptionHardBreak	mdoc.Render	6	6	
+mdoc/table_test.go:TestTableCaptionHardBreak	mdoc.TableAt	3	3	
+mdoc/table_test.go:TestTableLineAttr	mdoc.Render	7	7	
+mdoc/table_test.go:TestTableLineAttr	mdoc.TableAt	10	10	
+mdoc/table_test.go:TestTableRoundTrip	mdoc.FormatTable	39	39	
+mdoc/table_test.go:TestTableRoundTrip	mdoc.Render	48	7	상한을 넘어 고르지 않음 41개
+mdoc/table_test.go:TestTableRoundTrip	mdoc.TableAt	1211	19	상한을 넘어 고르지 않음 1192개
+mdoc/table_test.go:TestWriteTableBudget	mdoc.FormatCell	5	5	
+mdoc/table_test.go:TestWriteTableBudget	mdoc.FormatTable	1	1	
+mdoc/table_test.go:TestWriteTableBudget	mdoc.Render	2	2	
+mdoc/table_test.go:TestWriteTableBudget	mdoc.WriteTable	1	1	
+mdoc/table_transpose_test.go:TestTransposeRoundTrip	mdoc.FormatTable	5	5	
+mdoc/table_transpose_test.go:TestTransposeRoundTrip	mdoc.TableAt	10	10	
+mdoc/table_transpose_test.go:TestTransposeRoundTrip	mdoc.TransposeTable	5	5	
+mdoc/table_transpose_test.go:TestTransposeTable	mdoc.TableAt	2	2	
+mdoc/table_transpose_test.go:TestTransposeTable	mdoc.TransposeTable	2	2	
+mdoc/table_transpose_test.go:TestTransposeTableAlign	mdoc.TableAt	5	5	
+mdoc/table_transpose_test.go:TestTransposeTableAlign	mdoc.TransposeTable	5	5	
+mdoc/table_transpose_test.go:TestTransposeTableMarkdown	mdoc.FormatTable	1	1	
+mdoc/table_transpose_test.go:TestTransposeTableMarkdown	mdoc.TableAt	1	1	
+mdoc/table_transpose_test.go:TestTransposeTableMarkdown	mdoc.TransposeTable	1	1	
+mdoc/tablewords_test.go:TestTableWords	mdoc.Render	23	23	
+mdoc/tablewords_test.go:TestTableWordsCodeWidth	-	0	0	
+mdoc/tablewords_test.go:TestTableWordsKeepsTextRoom	mdoc.Render	3	3	
+mdoc/tablewords_test.go:TestTableWordsMinMatchesCSS	-	0	0	
+mdoc/tablewords_test.go:TestTableWordsNowrap	mdoc.Render	13	13	
+mdoc/tabtable_test.go:TestTabBlockAt	mdoc.TabBlockAt	23	23	
+mdoc/tabtable_test.go:TestTabPasteSpot	mdoc.TabPasteSpot	37	37	
+mdoc/tabtable_test.go:TestTabTableCells	mdoc.FormatTable	1	1	
+mdoc/tabtable_test.go:TestTabTableCells	mdoc.TabTable	1	1	
+mdoc/tabtable_test.go:TestTabTableCells	mdoc.TableAt	1	1	
+mdoc/tabtable_test.go:TestTabTableQuoted	mdoc.TabTable	11	11	
+mdoc/tabtable_test.go:TestTabTableRules	mdoc.TabTable	22	22	
+mdoc/tabtable_test.go:TestTabTableSample	mdoc.FormatTable	1	1	
+mdoc/tabtable_test.go:TestTabTableSample	mdoc.TabTable	1	1	
+mdoc/tabtable_test.go:TestTabTableSample	mdoc.TableAt	1	1	
+mdoc/tabtable_test.go:TestTabTableTooBig	mdoc.TabTable	3	2	입력만으로 부르면 시험 안의 결과와 다름 1개
+mdoc/tabtable_test.go:TestTabTableWrite	mdoc.TabTable	1	1	
+mdoc/tabtable_test.go:TestTabTableWrite	mdoc.WriteTable	1	1	
+mdoc/textprop_test.go:TestTextPreserved	mdoc.Render	2900	83	상한을 넘어 고르지 않음 2817개
+mdoc/textprop_test.go:TestTextPreservedOracle	mdoc.Render	1	1	
+mdoc/todos_test.go:TestTodoAlert	mdoc.Render	7	7	
+mdoc/todos_test.go:TestTodosBodyIDsYield	mdoc.Render	4	4	
+mdoc/todos_test.go:TestTodosCollect	mdoc.Render	2	2	
+mdoc/todos_test.go:TestTodosContainerMisuse	mdoc.Render	4	4	
+mdoc/todos_test.go:TestTodosEmptyAndPlacement	mdoc.Render	6	6	
+mdoc/todos_test.go:TestTodosHeadingYieldAvoidsContainers	mdoc.Render	4	4	
+mdoc/todos_test.go:TestTodosNoteIDs	mdoc.Render	2	2	
+mdoc/todos_test.go:TestTodosNotesClass	mdoc.Render	5	5	
+mdoc/todos_test.go:TestTodosReview2	mdoc.Render	5	5	
+mdoc/todos_test.go:TestTodosSlideLevel	mdoc.Render	1	1	
+mdoc/todos_test.go:TestTodosSlides	mdoc.Render	3	3	
+mdoc/typo_test.go:TestOSADistance	-	0	0	
+mdoc/typo_test.go:TestTypoFromFolder	mdoc.Render	3	3	
+mdoc/typo_test.go:TestTypoGroupHint	mdoc.Render	6	6	
+mdoc/typo_test.go:TestTypoOddKeys	mdoc.Render	3	3	
+mdoc/typo_test.go:TestTypoTopLevelSlide	mdoc.Render	2	2	
+mdoc/typo_test.go:TestTypoTopLevelTable	mdoc.Render	28	28	
+mdoc/typo_test.go:TestTypoWithKnownKeyPresent	mdoc.Render	1	1	
+mdoc/wbformat_test.go:TestWbFormatCode	mdoc.WbFormat	3	3	
+mdoc/wbformat_test.go:TestWbFormatLimits	mdoc.WbFormat	5	3	입력이 큼 2개(가장 큰 것 65549바이트)
+mdoc/wbformat_test.go:TestWbFormatMarkdown	mdoc.WbFormat	1	1	
+mdoc/youtube_test.go:TestParseYouTube	-	0	0	
+mdoc/youtube_test.go:TestYouTubeBlock	mdoc.Render	25	25	
+mdoc/youtube_test.go:TestYouTubePanel	mdoc.Render	1	1	
+mdoc/youtube_test.go:TestYouTubeSlideBG	mdoc.Render	8	8	
+mdsyntax/mdsyntax_test.go:TestBuildRejectsStrayMarkers	-	0	0	
+mdsyntax/mdsyntax_test.go:TestBuildRules	mdsyntax.Topic	1	1	
+mdsyntax/mdsyntax_test.go:TestBundleFresh	-	0	0	
+mdsyntax/mdsyntax_test.go:TestCompletionsFollowGuideTable	-	0	0	
+mdsyntax/mdsyntax_test.go:TestTopic	mdsyntax.Hash	1	1	
+mdsyntax/mdsyntax_test.go:TestTopic	mdsyntax.Topic	9	8	상한을 넘어 고르지 않음 1개
+page/actionshead_test.go:TestActionsHeadContrastEveryBuiltinTheme	page.LoadThemes	1	1	
+page/actionshead_test.go:TestActionsHeadInlineBaseCSS	-	0	0	
+page/actionshead_test.go:TestActionsHeadThemeCSS	page.LoadThemes	1	1	
+page/builtin_test.go:TestBuiltinVar	page.CheckOpts	1	0	입력만으로 부르면 시험 안의 결과와 다름 1개
+page/builtin_test.go:TestBuiltinVar	page.LoadThemeSet	1	1	
+page/builtin_test.go:TestBuiltinVar	page.LoadThemes	1	1	
+page/builtincheck_test.go:TestBuiltinThemeProblemsCatches	page.LoadThemes	6	2	상한을 넘어 고르지 않음 4개
+page/builtincheck_test.go:TestBuiltinThemeProblemsClean	page.LoadThemes	1	1	
+page/builtincheck_test.go:TestBuiltinThemesNoPageRoot	page.LoadThemes	1	1	
+page/compat_test.go:TestBuiltinDerivedKeptFromBase	page.LoadThemes	1	1	
+page/compat_test.go:TestCreatedThemeHasStaticDerived	page.LoadThemeSet	4	1	상한을 넘어 고르지 않음 3개
+page/compat_test.go:TestCreatedThemeHasStaticDerived	page.ValidThemeName	3	3	
+page/compat_test.go:TestDerivedRules	page.LoadThemes	3	3	
+page/compat_test.go:TestDerivedTokensMatchStatic	page.LoadThemes	1	1	
+page/compat_test.go:TestOldWebKitEnvOnlyOnMac	-	0	0	
+page/compat_test.go:TestStyleSheetModes	page.LoadThemeSet	1	1	
+page/compat_test.go:TestWithoutUserThemes	page.LoadThemeSet	1	1	
+page/compat_test.go:TestWithoutUserThemes	page.RenderViewOpts	1	0	테마 묶음을 어떻게 불렀는지 모름 1개(가장 큰 것 66바이트)
+page/containernames_test.go:TestBaseCSSWordsKnown	page.CheckOpts	1	1	
+page/containernames_test.go:TestBaseCSSWordsKnown	page.LoadThemes	1	1	
+page/containernames_test.go:TestBrokenThemeSeverity	page.CheckOpts	1	1	
+page/containernames_test.go:TestBrokenThemeSeverity	page.LoadThemeSet	1	1	
+page/containernames_test.go:TestCSSClassNames	-	0	0	
+page/containernames_test.go:TestCheckInsideSpeaker	page.CheckOpts	1	1	
+page/containernames_test.go:TestCheckInsideSpeaker	page.LoadThemes	1	1	
+page/containernames_test.go:TestCheckInsideSpeaker	page.RenderViewOpts	1	1	
+page/containernames_test.go:TestCheckSeverity	page.CheckOpts	1	1	
+page/containernames_test.go:TestCheckSeverity	page.LoadThemes	1	1	
+page/containernames_test.go:TestContainerNamesOncePerThemes	mdoc.ContainerNames	1	1	
+page/containernames_test.go:TestContainerNamesOncePerThemes	page.LoadThemes	1	1	
+page/containernames_test.go:TestKnownNamesNotNearNotes	mdoc.ContainerNames	1	1	
+page/containernames_test.go:TestKnownNamesNotNearNotes	mdoc.Render	442	106	상한을 넘어 고르지 않음 336개
+page/containernames_test.go:TestKnownNamesNotNearNotes	page.LoadThemes	1	1	
+page/containernames_test.go:TestSpecHasNoUnknownContainer	page.CheckOpts	72	65	입력이 큼 3개(가장 큰 것 115265바이트); 상한을 넘어 고르지 않음 4개
+page/containernames_test.go:TestSpecHasNoUnknownContainer	page.LoadThemes	1	1	
+page/containernames_test.go:TestThemeWordsKnownInEveryTheme	mdoc.ContainerNames	1	1	
+page/containernames_test.go:TestThemeWordsKnownInEveryTheme	page.LoadThemes	1	1	
+page/containernames_test.go:TestThemeWordsKnownInEveryTheme	page.RenderViewOpts	13	13	
+page/containernames_test.go:TestUserThemeWordKnown	page.CheckOpts	2	2	
+page/containernames_test.go:TestUserThemeWordKnown	page.LoadThemeSet	1	1	
+page/containernames_test.go:TestUserThemeWordKnown	page.LoadThemes	1	1	
+page/containernames_test.go:TestUserThemeWordKnown	page.RenderViewOpts	1	1	
+page/figuredesc_test.go:TestRenderViewOptsFigureNoDesc	page.LoadThemes	1	1	
+page/figuredesc_test.go:TestRenderViewOptsFigureNoDesc	page.RenderViewOpts	2	2	
+page/foldermeta_test.go:TestCheckFolderMeta	page.CheckOpts	2	2	
+page/foldermeta_test.go:TestCheckFolderMetaJSON	page.CheckOpts	2	2	
+page/foldermeta_test.go:TestFindFolderMetasHomeItself	-	0	0	
+page/foldermeta_test.go:TestFindFolderMetasOrder	-	0	0	
+page/foldermeta_test.go:TestFindFolderMetasRereadsContent	-	0	0	
+page/foldermeta_test.go:TestFindFolderMetasStopsAtHome	-	0	0	
+page/foldermeta_test.go:TestFolderMetaReadBound	-	0	0	
+page/foldermeta_test.go:TestFolderMetaStamp	-	0	0	
+page/foldermeta_test.go:TestFolderMetaStop	page.FolderMetaStop	7	7	
+page/foldermeta_test.go:TestRenderViewDocThemeFrom	page.LoadThemes	1	1	
+page/foldermeta_test.go:TestRenderViewDocThemeFrom	page.RenderViewOpts	6	6	
+page/foldermeta_test.go:TestRenderViewFolderMeta	page.LoadThemes	1	1	
+page/foldermeta_test.go:TestRenderViewFolderMeta	page.RenderViewOpts	5	5	
+page/foldermeta_unix_test.go:TestFolderMetaFIFOOpen	-	0	0	
+page/guidethemes_test.go:TestGuideThemes	page.LoadThemes	1	1	
+page/headinglink_test.go:TestDisplayTitleCodeColor	-	0	0	
+page/headinglink_test.go:TestHeadingLinkInheritsColor	-	0	0	
+page/headinglink_test.go:TestLinkCodeColor	-	0	0	
+page/headinglink_test.go:TestTableHeadCodeColor	-	0	0	
+page/liststyle_test.go:TestLegacyNameAliases	-	0	0	
+page/liststyle_test.go:TestListLadderCSS	-	0	0	
+page/liststyle_test.go:TestListRulesZeroSpecificity	-	0	0	
+page/liststyle_test.go:TestListStyleThemeAndDoc	page.LoadThemes	1	1	
+page/liststyle_test.go:TestListStyleThemeAndDoc	page.RenderViewOpts	8	8	
+page/liststyle_test.go:TestListStyleThemeFile	page.LoadThemes	5	5	
+page/slides_test.go:TestDashboardUnknownKey	page.CheckOpts	1	1	
+page/slides_test.go:TestDashboardUnknownKey	page.LoadThemes	1	1	
+page/slides_test.go:TestSlideView	page.LoadThemes	1	1	
+page/slides_test.go:TestSlideView	page.RenderViewOpts	9	9	
+page/speaker_test.go:TestRenderViewOptsSpeaker	page.LoadThemes	1	1	
+page/speaker_test.go:TestRenderViewOptsSpeaker	page.RenderViewOpts	2	2	
+page/speaker_test.go:TestSpeakerExposedIsError	page.CheckOpts	1	1	
+page/speaker_test.go:TestSpeakerExposedIsError	page.LoadThemes	1	1	
+page/speaker_test.go:TestSpeakerExposedIsError	page.RenderViewOpts	3	3	
+page/speaker_test.go:TestSpeakerNearThemeWord	page.CheckOpts	2	2	
+page/speaker_test.go:TestSpeakerNearThemeWord	page.LoadThemeSet	1	1	
+page/speaker_test.go:TestSpeakerNearThemeWord	page.LoadThemes	1	1	
+page/speaker_test.go:TestSpeakerNearThemeWord	page.RenderViewOpts	6	6	
+page/styletheme_test.go:TestBoldFootContrast	page.LoadThemes	1	1	
+page/styletheme_test.go:TestClassicSectionFootContrast	page.LoadThemes	1	1	
+page/styletheme_test.go:TestClassicSectionPanelWidth	page.LoadThemes	1	1	
+page/styletheme_test.go:TestHyruleSlideCodeContrast	page.LoadThemes	1	1	
+page/styletheme_test.go:TestMarkBgToken	page.LoadThemes	1	1	
+page/styletheme_test.go:TestNightDarkContrast	page.LoadThemes	1	1	
+page/styletheme_test.go:TestNightStructureScoped	-	0	0	
+page/styletheme_test.go:TestStyleThemeContrast	page.LoadThemes	1	1	
+page/theme_test.go:TestBuiltinThemes	page.LoadThemes	1	1	
+page/theme_test.go:TestBuiltinThemesNoLegacyNames	page.LoadThemes	1	1	
+page/theme_test.go:TestBuiltinThemesNoPurposeText	page.LoadThemes	1	1	
+page/theme_test.go:TestNoNumericFontFeatures	page.LoadThemes	1	1	
+page/theme_test.go:TestSlideFontSizeScaleGuard	page.LoadThemes	1	1	
+page/theme_test.go:TestSlideFontSizeValueForms	-	0	0	
+page/theme_test.go:TestSlideGuardRuleForms	-	0	0	
+page/theme_test.go:TestSlideGuardSelectorForms	-	0	0	
+page/theme_test.go:TestThemeContentStrForms	-	0	0	
+page/theme_test.go:TestThemeExtends	page.LoadThemes	1	1	
+page/theme_test.go:TestThemeHashAcrossProcess	page.LoadThemeSet	6	1	상한을 넘어 고르지 않음 5개
+page/theme_test.go:TestThemeRejects	page.LoadThemes	19	19	
+page/theme_test.go:TestTokenTableMatchesBaseCSS	-	0	0	
+page/theme_test.go:TestViewThemeHash	page.LoadThemes	1	1	
+page/theme_test.go:TestViewThemeHash	page.RenderViewOpts	2	2	
+page/themegroup_test.go:TestBuiltinThemeGroups	page.LoadThemes	1	1	
+page/themegroup_test.go:TestThemeGroupLoad	page.LoadThemeSet	1	1	
+page/themegroup_test.go:TestThemeGroupLoad	page.LoadThemes	1	1	
+page/themegroup_test.go:TestThemeGroupTableMatchesSpec	page.ThemeGroups	1	1	
+page/themegroup_test.go:TestThemeGroupsCopy	page.ThemeGroups	1	1	
+page/themegroup_test.go:TestThemeInfoGroup	page.LoadThemeSet	1	1	
+page/usertheme_test.go:TestBuiltinThemesAreScoped	page.LoadThemes	1	1	
+page/usertheme_test.go:TestCreateUserTheme	mdoc.Render	1	1	
+page/usertheme_test.go:TestCreateUserTheme	page.LoadThemeSet	2	1	상한을 넘어 고르지 않음 1개
+page/usertheme_test.go:TestCreateUserTheme	page.ValidThemeName	17	17	
+page/usertheme_test.go:TestDocFontFamiliesReserved	page.LoadThemeSet	1	1	
+page/usertheme_test.go:TestSampleCompanyTheme	page.LoadThemeSet	1	1	
+page/usertheme_test.go:TestSampleCompanyTheme	page.RenderViewOpts	1	1	
+page/usertheme_test.go:TestThemeCSSConfinement	page.LoadThemes	26	26	
+page/usertheme_test.go:TestUserThemeFolder	page.LoadThemeSet	2	0	사용자 테마 폴더: 파일이 큼 1개(가장 큰 것 0바이트); 상한을 넘어 고르지 않음 1개
+page/usertheme_test.go:TestUserThemesStamp	-	0	0	
+page/view_test.go:TestAssembleCoverAndTOC	page.LoadThemes	1	1	
+page/view_test.go:TestAssembleCoverAndTOC	page.RenderViewOpts	1	1	
+page/view_test.go:TestAssembleEscapesMeta	page.LoadThemes	1	1	
+page/view_test.go:TestAssembleEscapesMeta	page.RenderViewOpts	2	2	
+page/view_test.go:TestAssembleTitleBlockAndPlacedTOC	page.LoadThemes	1	1	
+page/view_test.go:TestAssembleTitleBlockAndPlacedTOC	page.RenderViewOpts	3	3	
+page/view_test.go:TestEditorTokensOnlyInAppRender	page.LoadThemes	1	1	
+page/view_test.go:TestEditorTokensOnlyInAppRender	page.RenderViewOpts	1	1	
+page/view_test.go:TestParseSlot	-	0	0	
+page/view_test.go:TestRenderViewThemePick	page.LoadThemes	1	1	
+page/view_test.go:TestRenderViewThemePick	page.RenderViewOpts	6	6	
+page/vocab_test.go:TestBuiltinThemesHaveNoTemplate	page.LoadThemes	1	1	
+page/vocab_test.go:TestStandardVocabBaseCSS	-	0	0	
+page/vocab_test.go:TestStandardVocabRendersInEveryBuiltinTheme	mdsyntax.Completions	1	1	
+page/vocab_test.go:TestStandardVocabRendersInEveryBuiltinTheme	page.LoadThemes	1	1	
+page/vocab_test.go:TestStandardVocabRendersInEveryBuiltinTheme	page.RenderViewOpts	6	6	
+page/vocab_test.go:TestTemplateInheritsFromCompanyTheme	page.LoadThemeSet	1	1	
+texmath/texmath_test.go:FuzzRender	texmath.Render	54	54	
+texmath/texmath_test.go:TestBlocked	texmath.Render	41	41	
+texmath/texmath_test.go:TestDeterministic	-	0	0	
+texmath/texmath_test.go:TestDisplayOnly	texmath.Render	12	12	
+texmath/texmath_test.go:TestEngineRecovers	texmath.Render	2	2	
+texmath/texmath_test.go:TestInternalError	texmath.Render	4	4	
+texmath/texmath_test.go:TestLimits	texmath.Render	20	19	상한을 넘어 고르지 않음 1개
+texmath/texmath_test.go:TestMacroIsolation	texmath.Render	3	3	
+texmath/texmath_test.go:TestNoStyleInOutput	texmath.Render	9	9	
+texmath/texmath_test.go:TestSanitizeRejects	-	0	0	
+texmath/texmath_test.go:TestSupported	texmath.Render	62	62	
+texmath/texmath_test.go:TestUnsupported	texmath.Render	10	10	
+themes/themes_test.go:TestBuiltinNoImageBorderRule	-	0	0	
+themes/themes_test.go:TestBuiltinWoff2TrueType	-	0	0	
+themes/themes_test.go:TestFSPublicMethods	-	0	0	
+themes/themes_test.go:TestJSBundleHasNoFonts	-	0	0	
+web/ask_test.go:TestAsk	-	0	0	
+web/ask_test.go:TestAskFS	-	0	0	
+web/codecopy_test.go:TestCodeCopy	-	0	0	
+web/codecopy_test.go:TestCodeCopyPresent	-	0	0	
+web/codecopy_test.go:TestCodeCopyWiring	-	0	0	
+web/codelines_test.go:TestCodeLines	-	0	0	
+web/codelines_test.go:TestCodeLinesWiring	-	0	0	
+web/cover_id_test.go:TestCoverID	-	0	0	
+web/figtip_test.go:TestShareFigTips	-	0	0	
+web/figtip_test.go:TestShareFigTipsWiring	-	0	0	
+web/glossary_test.go:TestGlossary	-	0	0	
+web/glossary_test.go:TestGlossaryFS	-	0	0	
+web/leadin_test.go:TestEyebrowLeadIn	-	0	0	
+web/leadin_test.go:TestEyebrowPaginate	-	0	0	
+web/lightbox_test.go:TestLightbox	-	0	0	
+web/lightbox_test.go:TestLightboxPresent	-	0	0	
+web/lightbox_test.go:TestLightboxWiring	-	0	0	
+web/link_off_test.go:TestShareLinkOff	-	0	0	
+web/note_lines_test.go:TestSlideNoteLines	-	0	0	
+web/note_lines_test.go:TestSpeakerNotesStayInHost	-	0	0	
+web/notes_layout_test.go:TestNotesLayout	-	0	0	
+web/notes_pop_test.go:TestShareNotesPop	-	0	0	
+web/notes_pop_test.go:TestShareNotesPopPlace	-	0	0	
+web/notes_style_test.go:TestViewerNotesStyle	-	0	0	
+web/pager_codefit_test.go:TestPagerCodeFit	-	0	0	
+web/pager_test.go:TestImageBorders	-	0	0	
+web/pager_test.go:TestImageBoxCSS	-	0	0	
+web/pager_test.go:TestIncrParts	-	0	0	
+web/pager_test.go:TestPagerFitMath	-	0	0	
+web/pager_test.go:TestPagerNavKeys	-	0	0	
+web/pager_test.go:TestPagerPageBands	-	0	0	
+web/pager_test.go:TestPagerSizeDiagrams	-	0	0	
+web/pager_test.go:TestPagerSplitListStart	-	0	0	
+web/pager_test.go:TestPagerSplitPreLines	-	0	0	
+web/pager_test.go:TestPagerSplitTallRow	-	0	0	
+web/pager_test.go:TestPaginateSliced	-	0	0	
+web/pager_words_test.go:TestPagerWords	-	0	0	
+web/pager_words_test.go:TestTableWordsCSS	-	0	0	
+web/present_test.go:TestFlowCountersCSS	-	0	0	
+web/present_test.go:TestPresentCountersCSS	-	0	0	
+web/present_test.go:TestPresentEdgeCSS	-	0	0	
+web/present_test.go:TestPresentInk	-	0	0	
+web/present_test.go:TestPresentInkBarPlacementCSS	-	0	0	
+web/present_test.go:TestPresentInkBarTouchTargetCSS	-	0	0	
+web/present_test.go:TestPresentInkFS	-	0	0	
+web/present_test.go:TestPresentNoteHintCSS	-	0	0	
+web/present_test.go:TestPresentOverlayCSS	-	0	0	
+web/present_test.go:TestPresentPanelCloseCSS	-	0	0	
+web/present_test.go:TestPresentTransitionsCSS	-	0	0	
+web/present_test.go:TestPresentZoom	-	0	0	
+web/present_test.go:TestPresentZoomCSS	-	0	0	
+web/share_test.go:TestGlobalNamesAndTitle	-	0	0	
+web/share_test.go:TestShareFolderParts	-	0	0	
+web/share_test.go:TestShareFolderRecovery	-	0	0	
+web/share_test.go:TestShareFollowerWiring	-	0	0	
+web/share_test.go:TestShareFontsBeforeSplit	-	0	0	
+web/share_test.go:TestShareForcedLook	-	0	0	
+web/share_test.go:TestShareHookContained	-	0	0	
+web/share_test.go:TestShareNoAppName	-	0	0	
+web/share_test.go:TestShareNoteWidth	-	0	0	
+web/share_test.go:TestShareNotesRightFit	-	0	0	
+web/share_test.go:TestSharePauseBandParts	-	0	0	
+web/share_test.go:TestSharePauseRetryDelay	-	0	0	
+web/share_test.go:TestSharePauseRetryRace	-	0	0	
+web/share_test.go:TestSharePausedResume	-	0	0	
+web/share_test.go:TestShareSlideFitShortView	-	0	0	
+web/share_test.go:TestShareSlideGlide	-	0	0	
+web/share_test.go:TestShareYouTubeFollowGate	-	0	0	
+web/slide_bg_cap_test.go:TestSlideBgCaption	-	0	0	
+web/slide_scale_test.go:TestBaseCSSBodyScaleTokens	-	0	0	
+web/slide_scale_test.go:TestSlideBodyScale	-	0	0	
+web/toc_fold_test.go:TestShareTocFold	-	0	0	
+web/toc_number_test.go:TestShareTocNumber	-	0	0	
+web/toc_reveal_test.go:TestShareTocReveal	-	0	0	
+web/viewer_test.go:TestShareScreenHasNoHostIO	-	0	0	
+web/viewer_test.go:TestShareSourcePickAndHost	-	0	0	
+web/viewer_test.go:TestViewerLandingStatesLimits	-	0	0	
+web/viewer_test.go:TestViewerNoSend	-	0	0	
+web/viewer_test.go:TestViewerPageMatchesScreen	-	0	0	
+web/whiteboard_test.go:TestWhiteboard	-	0	0	
+web/whiteboard_test.go:TestWhiteboardCSSScoped	-	0	0	
+web/whiteboard_test.go:TestWhiteboardFS	-	0	0	

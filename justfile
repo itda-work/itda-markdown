@@ -24,6 +24,18 @@ node-check:
 syntax:
     go generate ./mdsyntax
 
+# 렌더러 표본 다시 만들기(porting/samples/README.md). commit 은 정답을 낸 커밋 — 비면 지금 표본의 것
+samples commit="":
+    go run ./porting/samplegen make -commit "{{commit}}"
+
+# 표본의 입력으로 지금 Go 판을 다시 불러 견준다
+samples-check:
+    go run ./porting/samplegen check
+
+# 저장소 밖 문서 폴더(in)의 .md 를 같은 형식으로 out(저장소 밖)에 적는다
+samples-dir in out:
+    go run ./porting/samplegen dir "{{in}}" "{{out}}"
+
 # 브라우저용 렌더 입구: build/web/ 에 itda-markdown.wasm·.wasm.gz·wasm_exec.js·temml.min.js (scripts/build-wasm.sh)
 wasm:
     scripts/build-wasm.sh

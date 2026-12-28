@@ -1,0 +1,2 @@
+{"id":"13914012f9c56d25","from":["mdoc/syntax_test.go:TestTOC"],"args":[[{"Level":1,"ID":"가","Number":"1","Text":"가","Children":[{"Level":2,"ID":"가-1","Number":"1.1","Text":"가-1"}]},{"Level":1,"ID":"나","Text":"나"}]],"out":["<nav class=\"toc\" role=\"doc-toc\">\n<ul>\n<li><a href=\"#가\"><span class=\"toc-section-number\">1</span> 가</a>\n<ul>\n<li><a href=\"#가-1\"><span class=\"toc-section-number\">1.1</span> 가-1</a></li>\n</ul>\n</li>\n<li><a href=\"#나\">나</a></li>\n</ul>\n</nav>\n"]}
+{"id":"57065b3f529212aa","from":["mdoc/syntax_test.go:TestTOC"],"args":[null],"out":[""]}

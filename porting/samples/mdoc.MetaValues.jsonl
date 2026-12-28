@@ -1,0 +1,15 @@
+{"id":"e3a06f78327cbe9c","from":["mdoc/imagebox_test.go:TestImageBoxFrontmatter"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"12pt 6px","ImagePadding":"0px"}],"out":[{"image-margin":"12pt 6px","image-padding":"0px"}]}
+{"id":"372ed42b5986e099","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4-landscape"}],"out":[{"papersize":"a4-landscape"}]}
+{"id":"50469bb037e3c284","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"none"}}],"out":[{"slides.transition":"none"}]}
+{"id":"5b1343ee54209530","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"gongmun"}],"out":[{"list-style":"gongmun"}]}
+{"id":"61ad348db8680b5d","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"fade"}}],"out":[{"slides.transition":"fade"}]}
+{"id":"646f34db5a06167f","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"zoom"}}],"out":[{"slides.transition":"zoom"}]}
+{"id":"86b306cde2111e0f","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"slide"}}],"out":[{"slides.transition":"slide"}]}
+{"id":"8a344610a67d3c3d","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"plain"}],"out":[{"list-style":"plain"}]}
+{"id":"91c446a0d04e9eec","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"cover"}}],"out":[{"slides.transition":"cover"}]}
+{"id":"a6ee97acd7b88fad","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"gaejosik gongmun"}],"out":[{"list-style":"gaejosik gongmun"}]}
+{"id":"ac36e52319f0c45c","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"push"}}],"out":[{"slides.transition":"push"}]}
+{"id":"b17f8732c9af5347","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Ratio":"16:9"}}],"out":[{"slides.ratio":"16:9"}]}
+{"id":"b348907fc83ff088","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"gaejosik"}],"out":[{"list-style":"gaejosik"}]}
+{"id":"b9dedbb201fff8b3","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4"}],"out":[{}]}
+{"id":"f5f7c59129a96422","from":["mdoc/schema_test.go:TestSchemaValuesParse"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Ratio":"4:3"}}],"out":[{"slides.ratio":"4:3"}]}

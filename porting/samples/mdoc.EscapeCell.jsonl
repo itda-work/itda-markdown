@@ -1,0 +1,14 @@
+{"id":"0acf8595bd93c7a6","from":["mdoc/block_test.go:TestEscapeCell"],"args":["a\tb"],"out":["a b",0,0]}
+{"id":"1b495fe5cd7912e5","from":["mdoc/block_test.go:TestEscapeCell"],"args":["가·①"],"out":["가·①",0,0]}
+{"id":"3661c8b556f61c3c","from":["mdoc/block_test.go:TestEscapeCell"],"args":["`c` $x$ ~s~"],"out":["\\`c\\` \\$x\\$ \\~s\\~",0,0]}
+{"id":"83924c951ff52a5b","from":["mdoc/block_test.go:TestEscapeCell"],"args":["<br>"],"out":["\\<br\\>",0,0]}
+{"id":"8ae5034d8a0f8a4e","from":["mdoc/block_test.go:TestEscapeCell"],"args":["  a  "],"out":["a",0,0]}
+{"id":"965b4cf9cf2a3b1a","from":["mdoc/block_test.go:TestEscapeCell"],"args":["a | b"],"out":["a \\| b",0,0]}
+{"id":"a77165fa69ae657e","from":["mdoc/block_test.go:TestEscapeCell"],"args":["x\r\ny"],"out":["x<br>y",1,0]}
+{"id":"b77b7fe5a9608664","from":["mdoc/block_test.go:TestEscapeCell"],"args":["[l](u) ![i]"],"out":["\\[l\\](u) \\!\\[i\\]",0,0]}
+{"id":"be9efbd499459d97","from":["mdoc/block_test.go:TestEscapeCell"],"args":["x\ny"],"out":["x<br>y",1,0]}
+{"id":"c3e8ac18e6eb11ef","from":["mdoc/block_test.go:TestEscapeCell"],"args":["&amp; \\"],"out":["\\&amp; \\\\",0,0]}
+{"id":"c7a19c658c5c5f36","from":["mdoc/block_test.go:TestEscapeCell"],"args":["a\u0001b\u007f"],"out":["ab",0,2]}
+{"id":"ec0ebfd5410aa976","from":["mdoc/block_test.go:TestEscapeCell"],"args":["**b** _i_"],"out":["\\*\\*b\\*\\* \\_i\\_",0,0]}
+{"id":"fa161ff0e3c5519a","from":["mdoc/block_test.go:TestEscapeCell"],"args":["-->"],"out":["--\\>",0,0]}
+{"id":"fb7da314a63f7715","from":["mdoc/block_test.go:TestEscapeCell"],"args":["a\nb\nc\u0002"],"out":["a<br>b<br>c",2,1]}

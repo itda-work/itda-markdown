@@ -1,0 +1,528 @@
+{"id":"026050935b1cde83","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C80",14],"out":[25.479999999999997]}
+{"id":"02970e438f452d6b","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C0",14],"out":[17.36]}
+{"id":"03ce4db511ea3b9c","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties","diagram/flowchart/flowchart_test.go:TestClusterEdges","diagram/sequence/sequence_test.go:TestReviewR1"],"args":["z",14],"out":[7.5600000000000005]}
+{"id":"0400946f15861540","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C73",14],"out":[25.479999999999997]}
+{"id":"043534b9a5ded3be","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C160",14],"out":[33.6]}
+{"id":"045852f43a0ca78b","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties","diagram/er/er_test.go:TestLayoutProperties"],"args":["주문13",14],"out":[43.68]}
+{"id":"04806ce8176867fc","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C21",14],"out":[25.479999999999997]}
+{"id":"04d7dc9cc2ab3878","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버33 아주 긴 형식 이름이 붙은 속성 나나나",14],"out":[285.32000000000005]}
+{"id":"0636fda511e6d98f","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["항목 항목 항목 끝>",14],"out":[116.20000000000002]}
+{"id":"0686c04d235165f1","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C196",14],"out":[33.6]}
+{"id":"080050caf19d8cc9","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C113",14],"out":[33.6]}
+{"id":"082032e560ac6ed9","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C31",14],"out":[25.479999999999997]}
+{"id":"08a7343ec2d266e8","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C54",14],"out":[25.479999999999997]}
+{"id":"091cd937c596cd9c","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C17",14],"out":[25.479999999999997]}
+{"id":"09a1f5058fffe45b","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["#보호 int",14],"out":[62.44]}
+{"id":"0a379a96416b97d0","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버31 아주 긴 형식 이름이 붙은 속성 나",14],"out":[257.88]}
+{"id":"0b18a0561329e648","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C64",14],"out":[25.479999999999997]}
+{"id":"0d1c8ebc0775f4c4","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버14 아주 긴 형식 이름이 붙은 속성",14],"out":[240.24]}
+{"id":"0d7e923581080bcf","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C88",14],"out":[25.479999999999997]}
+{"id":"0f698c0c3c0d205a","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버28 아주 긴 형식 이름이 붙은 속성",14],"out":[240.24]}
+{"id":"0fca59a013c498ee","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C56",14],"out":[25.479999999999997]}
+{"id":"0fe22b1b430bbddd","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C147",14],"out":[33.6]}
+{"id":"101076071305f1fd","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C185",14],"out":[33.6]}
+{"id":"105693787a970f59","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["값값값값값>",14],"out":[77]}
+{"id":"110485221d9b005d","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C91",14],"out":[25.479999999999997]}
+{"id":"111a0c95a44f5d1d","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C52",14],"out":[25.479999999999997]}
+{"id":"133c92d0927a88da","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C107",14],"out":[33.6]}
+{"id":"13cc2f3a4647105d","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties","diagram/er/er_test.go:TestLayoutProperties","diagram/flowchart/flowchart_test.go:TestClusterEdges","diagram/flowchart/flowchart_test.go:TestSelfLoops","diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["B",14],"out":[9.24]}
+{"id":"146dc6b2fce536dd","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C159",14],"out":[33.6]}
+{"id":"1646b161ad2a8f56","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["0..1",14],"out":[24.639999999999997]}
+{"id":"1826faaabc977fa3","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버5 아주 긴 형식 이름이 붙은 속성 나나나나나",14],"out":[304.6400000000001]}
+{"id":"18a50b43cbfb9503","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C135",14],"out":[33.6]}
+{"id":"18e2f97620f39876","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["D",14],"out":[9.24]}
+{"id":"191ade1cd14e50b6","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C39",14],"out":[25.479999999999997]}
+{"id":"1a49ff629ea8d11a","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C174",14],"out":[33.6]}
+{"id":"1a80e08f4cf1dd20","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C25",14],"out":[25.479999999999997]}
+{"id":"1a93dad92306e06e","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C131",14],"out":[33.6]}
+{"id":"1ad4bcf567fc2d5e","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C191",14],"out":[33.6]}
+{"id":"1b4202e5a47395bd","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C158",14],"out":[33.6]}
+{"id":"1c021dc55bcc87cb","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C122",14],"out":[33.6]}
+{"id":"1c38b6a0ece72519","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버18 아주 긴 형식 이름이 붙은 속성",14],"out":[240.24]}
+{"id":"1d904d87176fd8ee","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C50",14],"out":[25.479999999999997]}
+{"id":"1e3de55853932066","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C58",14],"out":[25.479999999999997]}
+{"id":"1fe4981517912242","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버6 아주 긴 형식 이름이 붙은 속성 나나나나나나",14],"out":[318.36000000000007]}
+{"id":"2064e7f0d05c9c1f","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["Đơn10",14],"out":[40.6]}
+{"id":"22b2fa4496d7bfee","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["나나나나나나나나나나나나나나나나",14],"out":[219.52000000000007]}
+{"id":"24095b83ce451c70","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C43",14],"out":[25.479999999999997]}
+{"id":"254c7934655c3ce7","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C63",14],"out":[25.479999999999997]}
+{"id":"2577a4545c319d16","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버40 아주 긴 형식 이름이 붙은 속성",14],"out":[240.24]}
+{"id":"2626c7db5660ec25","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["나나나나나나나나나나나나",14],"out":[164.64000000000004]}
+{"id":"267efd0486227be9","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["항목 항목 항목 항목 항목 항목 항목 항목 항목 항목",14],"out":[309.68000000000006]}
+{"id":"26f02d748f77063a","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C154",14],"out":[33.6]}
+{"id":"2845617cf46c131d","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["상품5",14],"out":[35.56]}
+{"id":"28464084389fb8a2","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버24 아주 긴 형식 이름이 붙은 속성",14],"out":[240.24]}
+{"id":"28f7c60c5cc91259","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C66",14],"out":[25.479999999999997]}
+{"id":"2a97d570d71fbfcd","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["«interface»",14],"out":[84.84]}
+{"id":"2ab17d6ba989b89a","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C101",14],"out":[33.6]}
+{"id":"2babc044022be004","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C111",14],"out":[33.6]}
+{"id":"2d1fc3de53035598","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버8 아주 긴 형식 이름이 붙은 속성",14],"out":[232.12000000000003]}
+{"id":"2d2c4530db43f351","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["C172",14],"out":[33.6]}
+{"id":"000ea0046e275715","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E36",14],"out":[25.479999999999997]}
+{"id":"0077634602eb4991","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E70",14],"out":[25.479999999999997]}
+{"id":"009eedbc7e62d5e9","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E22",14],"out":[25.479999999999997]}
+{"id":"02240e27dc03e61d","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_11",14],"out":[108.64000000000001]}
+{"id":"02f3990b0297dc54","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E32",14],"out":[25.479999999999997]}
+{"id":"031ae07843c7a70a","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_23",14],"out":[108.64000000000001]}
+{"id":"036f5da42c5dec10","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["B_14",14],"out":[33.879999999999995]}
+{"id":"03a6fb95245eac23","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E7",14],"out":[17.36]}
+{"id":"043fba06b6afd9b3","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E46",14],"out":[25.479999999999997]}
+{"id":"0466478928fcfd6b","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E42",14],"out":[25.479999999999997]}
+{"id":"05c2a465d52ba013","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E62",14],"out":[25.479999999999997]}
+{"id":"060549a3751ab199","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["col0",14],"out":[30.800000000000004]}
+{"id":"077215ad1dac97d0","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["글",14],"out":[13.719999999999999]}
+{"id":"09b39f91d3015a57","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E73",14],"out":[25.479999999999997]}
+{"id":"0a6cf360756425ea","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E83",14],"out":[25.479999999999997]}
+{"id":"0ab30e69b5fbf907","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["col4",14],"out":[30.800000000000004]}
+{"id":"0bea88675195d9c5","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["보이는 이름 가나가나",14],"out":[131.32000000000002]}
+{"id":"0c30d4d310c2d450","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E44",14],"out":[25.479999999999997]}
+{"id":"0effdd62539ec83a","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E99",14],"out":[25.479999999999997]}
+{"id":"0f37ec58010fe8f4","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_43",14],"out":[108.64000000000001]}
+{"id":"0fd6c19c5413e127","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E65",14],"out":[25.479999999999997]}
+{"id":"10a1c11ae53d1c00","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["설명",14],"out":[27.439999999999998]}
+{"id":"1129b2db9ebdb9e9","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E60",14],"out":[25.479999999999997]}
+{"id":"11728ec6d26877cf","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["글 긴 글 긴 글",14],"out":[84.28]}
+{"id":"156edeed19d00d22","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_30",14],"out":[108.64000000000001]}
+{"id":"16ffa4b51c6ae490","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E64",14],"out":[25.479999999999997]}
+{"id":"179b25148c141170","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["배송지6",14],"out":[49.28]}
+{"id":"18f715fc6f203df5","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_21",14],"out":[108.64000000000001]}
+{"id":"1b5894174065429d","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_22",14],"out":[108.64000000000001]}
+{"id":"1b9ee765e3d4b7ea","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E5",14],"out":[17.36]}
+{"id":"1bc61b40938b2f66","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["설명 긴 글",14],"out":[62.720000000000006]}
+{"id":"1d1b2c0260d66f77","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["LINE-ITEM5",14],"out":[90.44000000000001]}
+{"id":"1daf6064f28053fc","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_14",14],"out":[108.64000000000001]}
+{"id":"1dd94ac78dd92539","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E18",14],"out":[25.479999999999997]}
+{"id":"1f3e493694dff289","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E34",14],"out":[25.479999999999997]}
+{"id":"200968e379a522c9","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["보이는 이름",14],"out":[72.52]}
+{"id":"20906a0d4ec6825d","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E50",14],"out":[25.479999999999997]}
+{"id":"228f8aea1d66dc7a","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E77",14],"out":[25.479999999999997]}
+{"id":"2327d88013f37c05","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["이름 아주 긴 엔티티 이름 아주 긴",14],"out":[201.88000000000002]}
+{"id":"25926c0962dc2fd4","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E15",14],"out":[25.479999999999997]}
+{"id":"25fe802e257b69cc","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties"],"args":["설명 긴 글 긴 글 긴 글 긴 글",14],"out":[168.56]}
+{"id":"2984e7ce930399a1","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E58",14],"out":[25.479999999999997]}
+{"id":"2c90fe95a00bb643","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_4",14],"out":[100.52000000000001]}
+{"id":"2dc9a5de4a325e71","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E28",14],"out":[25.479999999999997]}
+{"id":"2dd71a33cec089a9","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["보이는 이름 가나가나가나",14],"out":[158.76000000000002]}
+{"id":"2f804f64fa3b9d6d","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E38",14],"out":[25.479999999999997]}
+{"id":"310b0a030705cf90","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E69",14],"out":[25.479999999999997]}
+{"id":"33f53b1637770295","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E78",14],"out":[25.479999999999997]}
+{"id":"34d6ac82374cb568","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["재고8",14],"out":[35.56]}
+{"id":"3717e81abed67c8a","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E30",14],"out":[25.479999999999997]}
+{"id":"39f2d11b53b74822","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_10",14],"out":[108.64000000000001]}
+{"id":"3ab1061215aafa8e","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["쿠폰10",14],"out":[43.68]}
+{"id":"3ab96e9e7caa476a","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_37",14],"out":[108.64000000000001]}
+{"id":"3bbab0e6c65f09be","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_35",14],"out":[108.64000000000001]}
+{"id":"3e29dd104fb7ee33","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_7",14],"out":[100.52000000000001]}
+{"id":"4001b9f685c15222","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["column_name_44",14],"out":[108.64000000000001]}
+{"id":"40b200a40e58b354","from":["diagram/er/er_test.go:TestLayoutProperties","diagram/flowchart/flowchart_test.go:TestClusterEdges","diagram/flowchart/flowchart_test.go:TestSelfLoops","diagram/sequence/sequence_test.go:TestReviewR1"],"args":["A",14],"out":[9.24]}
+{"id":"423ccebd7bd4ec2c","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["글 긴 글",14],"out":[49.00000000000001]}
+{"id":"0a924caf24840e95","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["w",14],"out":[7.5600000000000005]}
+{"id":"0ae9156d3ec3d89a","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["boat",14],"out":[30.240000000000002]}
+{"id":"44002e81e575a710","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges","diagram/sequence/sequence_test.go:TestReviewR1"],"args":["y",14],"out":[7.5600000000000005]}
+{"id":"8d4623be7218e9a3","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["pclass, sex, age",14],"out":[106.96000000000001]}
+{"id":"a81a0522b307ab5a","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["survived",14],"out":[60.480000000000004]}
+{"id":"cd9fa8a6bd1aa50c","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges","diagram/sequence/sequence_test.go:TestReviewR1"],"args":["x",14],"out":[7.5600000000000005]}
+{"id":"d1e396106dd9d28c","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["X",14],"out":[9.24]}
+{"id":"fc2f089ec695b7cc","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["침몰",14],"out":[27.439999999999998]}
+{"id":"000d18a185ac5c67","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 보고 ERP 승인 요청",14],"out":[153.16000000000003]}
+{"id":"0014fc40fcabeaec","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["조치 A/B data",14],"out":[92.4]}
+{"id":"007ccc8f9d3eaad2","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x data 고객 응대 및 후속",14],"out":[153.44]}
+{"id":"00c762ab91916235","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 ERP 검토 123",14],"out":[118.72]}
+{"id":"00f9eef15fe80ec3","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 검토 ERP 승인 요청",14],"out":[150.08]}
+{"id":"0161171125653b5d","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP A/B 매출 A/B",14],"out":[120.67999999999999]}
+{"id":"017d455feed5d201","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data data data",14],"out":[98.56000000000002]}
+{"id":"01b7906783dfbe84","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x 승인 요청 보고 ERP",14],"out":[133.28000000000003]}
+{"id":"01c088ba40f60ebe","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["A/B A/B ERP A/B",14],"out":[120.12]}
+{"id":"01ef8d2d4ad59153","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data 매출 data data",14],"out":[129.92000000000002]}
+{"id":"02369e2099b45318","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP 검토 A/B",14],"out":[89.88]}
+{"id":"025b57b1d60c7cf6","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["승인 요청 A/B",14],"out":[89.60000000000001]}
+{"id":"028e38615fc74286","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP ERP data",14],"out":[93.52000000000001]}
+{"id":"0291daeaf5a3c68f","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["및 후속 조치 매출",14],"out":[107.80000000000001]}
+{"id":"02a573ce9e9d6dee","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 보고 123 A/B",14],"out":[114.79999999999998]}
+{"id":"031e40498770a44e","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["고객 응대 및 후속 조치 x x",14],"out":[162.12000000000003]}
+{"id":"0370d2e530881312","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["요청 검토",14],"out":[58.800000000000004]}
+{"id":"03babfe604cf443a","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x 매출",14],"out":[38.92]}
+{"id":"03f983f44ad48fdf","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x ERP 123 검토",14],"out":[98.84]}
+{"id":"042158cc7b0a3516","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x x ERP 매출",14],"out":[82.04000000000002]}
+{"id":"04493ef214c3727a","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 매출 검토 A/B",14],"out":[120.96000000000001]}
+{"id":"0490aa40c8a6c420","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data 검토",14],"out":[61.60000000000001]}
+{"id":"04b2a1361f0e292f","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 검토 승인 요청",14],"out":[121.52000000000002]}
+{"id":"04f2bdd90888f2bc","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["보고 승인 요청 검토 A/B",14],"out":[152.32000000000002]}
+{"id":"05bab9c1aa65380f","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP 보고 123",14],"out":[87.36]}
+{"id":"0616d8f2419faff2","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 승인 요청 x 123",14],"out":[126.84]}
+{"id":"0627bef565e1b24b","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data 매출 보고",14],"out":[92.96000000000001]}
+{"id":"06ee86e75fb69631","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x 123 A/B",14],"out":[66.64]}
+{"id":"070ca0584702f0bb","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 123 x 검토",14],"out":[95.48]}
+{"id":"071fecd985a09824","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["보고 보고 123",14],"out":[87.08000000000001]}
+{"id":"07238aca7c98f590","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["승인 요청 123 매출 매출",14],"out":[149.8]}
+{"id":"0730a1150fd02e89","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP 123 ERP",14],"out":[87.64000000000001]}
+{"id":"07c100a6b74f5cbd","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data 승인 요청 보고 보고",14],"out":[155.68]}
+{"id":"07fb2079b95c9e03","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data A/B 승인 요청",14],"out":[123.76000000000002]}
+{"id":"08ad53fe2eec8be4","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["승인 요청 123 검토 보고",14],"out":[149.8]}
+{"id":"091d3a72995dd27f","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 data ERP",14],"out":[90.16000000000001]}
+{"id":"095915c6e2890c02","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 123 A/B",14],"out":[83.44]}
+{"id":"09643e2c019f2379","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP 승인 요청 보고",14],"out":[121.80000000000001]}
+{"id":"09874ad930fc1192","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["x 검토 보고",14],"out":[70.28000000000002]}
+{"id":"099e4fc56b31b427","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["하는경우의라벨 A/B 승인",14],"out":[158.20000000000005]}
+{"id":"09a059064136e486","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["요청",14],"out":[27.439999999999998]}
+{"id":"09f64fe9e198ab76","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["보고 보고 검토 A/B",14],"out":[120.96000000000001]}
+{"id":"0a3e651d5a7071ba","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["보고 검토 보고 승인 요청",14],"out":[152.88000000000002]}
+{"id":"0ad321ee6ccce25a","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 ERP 123 x",14],"out":[95.76]}
+{"id":"0b1ca8ec308429c8","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["A/B 123 승인 요청",14],"out":[117.88000000000002]}
+{"id":"0b433373b08bd0fa","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 ERP 검토 ERP",14],"out":[122.08000000000001]}
+{"id":"0b4d282e46bd0cc5","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP 고객 응대 및 후속 조치",14],"out":[170.8]}
+{"id":"0bad612bb08687e3","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP x A/B A/B",14],"out":[100.8]}
+{"id":"0c914b40a2546ee6","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["하는경우의라벨 보고 고객",14],"out":[158.76000000000002]}
+{"id":"0cb7a2ab5216d654","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["매출 data A/B",14],"out":[92.4]}
+{"id":"0ccde1c7e05ddaca","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["하는경우의라벨 ERP x",14],"out":[139.16000000000003]}
+{"id":"0d3649af2e418f86","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["매출 ERP x",14],"out":[70.56000000000002]}
+{"id":"0d7142421eee7114","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["매출 승인 요청 x data",14],"out":[135.79999999999998]}
+{"id":"0d8fefb501595572","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["123 x ERP 보고",14],"out":[98.84]}
+{"id":"0db065668532439c","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["A/B data A/B",14],"out":[91.84]}
+{"id":"0dbb1cfabc4566cd","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["하는경우의라벨 123 ERP",14],"out":[155.96]}
+{"id":"0dcec855245c3c79","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["ERP 매출 A/B A/B",14],"out":[120.67999999999999]}
+{"id":"0e09eb83d38813d7","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 A/B 매출",14],"out":[89.60000000000001]}
+{"id":"0e17e495cdd4e501","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["data 검토 x 승인 요청",14],"out":[135.8]}
+{"id":"0e8a0f37da18ae5a","from":["diagram/flowchart/flowchart_test.go:TestLayoutProperties"],"args":["검토 A/B 검토",14],"out":[89.60000000000001]}
+{"id":"bb013251bf26261e","from":["diagram/flowchart/flowchart_test.go:TestRoundClip","diagram/sequence/sequence_test.go:TestReviewR1"],"args":["가",14],"out":[13.719999999999999]}
+{"id":"006a59b89dd3328c","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["42.01",12],"out":[31.44]}
+{"id":"006b2d329d4fd490","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["6633-09-01",12],"out":[70.08]}
+{"id":"00d330e518550e82","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["18.06",12],"out":[31.44]}
+{"id":"012a8a568683ecb3","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["4450-01-01",12],"out":[70.08]}
+{"id":"0132f4ccf1624d58","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["00:04",12],"out":[31.44]}
+{"id":"0142dd19e6dba661","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["07월 31일",12],"out":[54.720000000000006]}
+{"id":"019a8fb5c7319923","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["2999-07-01",12],"out":[70.08]}
+{"id":"019cf6df2df16a0f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["3076-01-01",12],"out":[70.08]}
+{"id":"027067407e6b15d7","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["7457",12],"out":[27.839999999999996]}
+{"id":"02eff6a4f9ec4769","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["12월 18일",12],"out":[54.720000000000006]}
+{"id":"03a8c316d6ca2f81","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["이음3",12],"out":[30.48]}
+{"id":"03b8e486990dd49f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["5999-07-01",12],"out":[70.08]}
+{"id":"0422b56f5a41f01e","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["08.08",12],"out":[31.44]}
+{"id":"04ade9a5e2d5d0df","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["05일 00시",12],"out":[54.720000000000006]}
+{"id":"050a3a1d577d62e9","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["09:45",12],"out":[31.44]}
+{"id":"0520e3d1c3152157","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["00:25",12],"out":[31.44]}
+{"id":"0591339212c115b2","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["04.01",12],"out":[31.44]}
+{"id":"05bcd5b27bdb4672","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["09월 09일",12],"out":[54.720000000000006]}
+{"id":"05be44d6f6723f5b","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["85.12",12],"out":[31.44]}
+{"id":"0609fa5111fa32a4","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["8141-07-01",12],"out":[70.08]}
+{"id":"064b80601c6e53fa","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["3580-01-01",12],"out":[70.08]}
+{"id":"068814633bdbbb4d","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["8836-09-01",12],"out":[70.08]}
+{"id":"06964d58b34f8f67","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["01일 00시",12],"out":[54.720000000000006]}
+{"id":"0706a70a1afc817c","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["15일 00시",12],"out":[54.720000000000006]}
+{"id":"075b467ba8313e4f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["4516-06-22",12],"out":[70.08]}
+{"id":"0778c122e3f61384","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["534-11-04",12],"out":[63.12]}
+{"id":"08132fd6e836763e","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["423-09-24",12],"out":[63.12]}
+{"id":"082bf32d5b3b7779","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["2365",12],"out":[27.839999999999996]}
+{"id":"08ce06674f98806f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["5120",12],"out":[27.839999999999996]}
+{"id":"095e2ea911df14de","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["4440-01-01",12],"out":[70.08]}
+{"id":"09749ff6c20e9fce","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["20.01",12],"out":[31.44]}
+{"id":"098bfd474cb90915","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["5830-11-02",12],"out":[70.08]}
+{"id":"09eca0d756cb1fc8","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["372-04-23",12],"out":[63.12]}
+{"id":"0a831eae6398383f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["37.03",12],"out":[31.44]}
+{"id":"0afa122d301501e5","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["7-08-26",12],"out":[49.199999999999996]}
+{"id":"0b25fd05ef258dc3","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["6220",12],"out":[27.839999999999996]}
+{"id":"0b4b8a3d6e561846","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["10001-06-10",12],"out":[77.03999999999999]}
+{"id":"0bfe6d20673b4a0b","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["30.11",12],"out":[31.44]}
+{"id":"0c313dc1a9637741","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["1170",12],"out":[27.839999999999996]}
+{"id":"0c3f2ae6626bcefa","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["7126-01-01",12],"out":[70.08]}
+{"id":"0c4280d0319b2439","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["9238",12],"out":[27.839999999999996]}
+{"id":"0d4431169c47b584","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["7439",12],"out":[27.839999999999996]}
+{"id":"0d4c13a110e4bb9c","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["1520",12],"out":[27.839999999999996]}
+{"id":"0e5b230a7c6586fd","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["20일 00시",12],"out":[54.720000000000006]}
+{"id":"0e6206b63087aee1","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["00:01",12],"out":[31.44]}
+{"id":"0f3b34f74ad58b97","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["2605-06-01",12],"out":[70.08]}
+{"id":"0f8b7100f60dd166","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["5830-11-01",12],"out":[70.08]}
+{"id":"0f8db488457c4e5e","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["12일 16시",12],"out":[54.720000000000006]}
+{"id":"0f9262e34a519394","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["3095",12],"out":[27.839999999999996]}
+{"id":"0fe4fe529e8542c1","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["18.05",12],"out":[31.44]}
+{"id":"0ff0352fa99246b2","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["3878-04-08",12],"out":[70.08]}
+{"id":"1033298a226453d4","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["901-01-01",12],"out":[63.12]}
+{"id":"1036af717224cde6","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["7776",12],"out":[27.839999999999996]}
+{"id":"10477fad4a5722ac","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["38.01",12],"out":[31.44]}
+{"id":"109b42bf3aaca724","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["04일 03시",12],"out":[54.720000000000006]}
+{"id":"11627c50ff318f90","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["2780-01-01",12],"out":[70.08]}
+{"id":"11bc3548097e1a4e","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["45.10",12],"out":[31.44]}
+{"id":"127f66df2d542999","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["5715-01-01",12],"out":[70.08]}
+{"id":"12e1b50c5fcd3a6f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["18:05",12],"out":[31.44]}
+{"id":"12ebb7023c7e123f","from":["diagram/gantt/gantt_test.go:TestExtremeDates"],"args":["1518",12],"out":[27.839999999999996]}
+{"id":"0015d6d7abbd4913","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업140",12],"out":[44.400000000000006]}
+{"id":"0087dfb4d7dc5709","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["제목 6",15],"out":[42.300000000000004]}
+{"id":"00911695b61ed98d","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 40",12],"out":[148.32000000000002]}
+{"id":"00a39ad0cc4e776a","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 15",12],"out":[82.80000000000001]}
+{"id":"00c73687393d0375","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업42",12],"out":[37.44]}
+{"id":"00df212add900670","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 낱말 12",12],"out":[175.20000000000002]}
+{"id":"00f2c5f9bc457088","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 55",12],"out":[40.800000000000004]}
+{"id":"01539bfe69057ae3","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["55",12],"out":[13.919999999999998]}
+{"id":"015ee6cc77c8a861","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 47",12],"out":[40.800000000000004]}
+{"id":"016398df4d26dfe8","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업67",12],"out":[37.44]}
+{"id":"0167f463d0632795","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 87",12],"out":[121.44000000000001]}
+{"id":"01beee488d616e4d","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 93",12],"out":[40.800000000000004]}
+{"id":"01dc39a6a2472a67","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["3",12],"out":[6.959999999999999]}
+{"id":"01ef350d3ae9da4d","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["58",12],"out":[13.919999999999998]}
+{"id":"024ad5a74bab463e","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["제목 50",15],"out":[51.00000000000001]}
+{"id":"025a7596eea99fdf","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 낱말 낱말 낱말 낱말",12],"out":[173.04000000000002]}
+{"id":"02a3c9322158f66d","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업135",12],"out":[44.400000000000006]}
+{"id":"037a028b054af028","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["제목 19",15],"out":[51.00000000000001]}
+{"id":"0386aabbe3c92ae0","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 75",12],"out":[94.56000000000002]}
+{"id":"0396981c8a9a9bd1","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 85",12],"out":[40.800000000000004]}
+{"id":"03bac49872526aa7","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 낱말 46",12],"out":[175.20000000000002]}
+{"id":"05894358cb8f06f0","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 17",12],"out":[148.32000000000002]}
+{"id":"05de364c6cf91ce1","from":["diagram/gantt/gantt_test.go:TestLayoutProperties","diagram/gantt/gantt_test.go:TestReviewR1"],"args":["나나나나나나나나나나나나나나나나",12],"out":[188.16000000000005]}
+{"id":"06377412b73186f0","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 낱말 낱말 0",12],"out":[129.60000000000002]}
+{"id":"06c6a32831d80608","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 14",12],"out":[40.800000000000004]}
+{"id":"07f0b149c2c0730a","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 38",12],"out":[82.80000000000001]}
+{"id":"0825007f8b65f1d0","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 28",12],"out":[67.68]}
+{"id":"08329fc6eb555100","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업63",12],"out":[37.44]}
+{"id":"08782ac263fefc33","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 101",12],"out":[128.4]}
+{"id":"088ce9cae3c89b72","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업111",12],"out":[44.400000000000006]}
+{"id":"08ebc5e78853a72b","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 136",12],"out":[101.52000000000001]}
+{"id":"091ffcf897c7a879","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 낱말 낱말 41",12],"out":[136.56]}
+{"id":"093e3a6e5969dcaa","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업9",12],"out":[30.48]}
+{"id":"0965baa0f364626c","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업50",12],"out":[37.44]}
+{"id":"09f1acaa34ec2489","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 낱말 43",12],"out":[175.20000000000002]}
+{"id":"0a023cf64caeba3f","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업110",12],"out":[44.400000000000006]}
+{"id":"0a474ddb271d2633","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 12",12],"out":[148.32000000000002]}
+{"id":"0a6ae6358e02f9a2","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 26",12],"out":[40.800000000000004]}
+{"id":"0a6eb5501b458ddb","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 19",12],"out":[40.800000000000004]}
+{"id":"0ac672f241743b19","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 낱말 31",12],"out":[109.68]}
+{"id":"0b141d378cd6daa8","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업133",12],"out":[44.400000000000006]}
+{"id":"0b80402675702b55","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 30",12],"out":[82.80000000000001]}
+{"id":"0c23884fab6d2db9","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["73",12],"out":[13.919999999999998]}
+{"id":"0c46d7c77b6a27ed","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업18",12],"out":[37.44]}
+{"id":"0c66cbdbaaf70000","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 48",12],"out":[40.800000000000004]}
+{"id":"0c7634a7c72e6a17","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 70",12],"out":[67.68]}
+{"id":"0cb01201449cdabb","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 낱말 43",12],"out":[109.68]}
+{"id":"0d4b4da22b2bfd12","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업118",12],"out":[44.400000000000006]}
+{"id":"0d6dd262f55b914c","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 25",12],"out":[40.800000000000004]}
+{"id":"0dc25cacf34a5d6f","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 43",12],"out":[82.80000000000001]}
+{"id":"0e22230851cc5062","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 7",12],"out":[48.96]}
+{"id":"0e24140a3b4f714a","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 4",12],"out":[33.84]}
+{"id":"0e565b74741b327a","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 60",12],"out":[40.800000000000004]}
+{"id":"0e8da9246b95bfd3","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 12",12],"out":[94.56000000000002]}
+{"id":"0e932a3b7920c105","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 78",12],"out":[40.800000000000004]}
+{"id":"0e99e181be51ca3e","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["작업84",12],"out":[37.44]}
+{"id":"0eee966a0b2a53c5","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["구역 99",12],"out":[40.800000000000004]}
+{"id":"0f8d757c6c2f9ee5","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 64",12],"out":[67.68]}
+{"id":"0fd2a133fb524c09","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["긴 이름 낱말 낱말 90",12],"out":[109.68]}
+{"id":"10599ad4b557a03e","from":["diagram/gantt/gantt_test.go:TestLayoutProperties"],"args":["낱말 낱말 낱말 낱말 낱말 45",12],"out":[148.32000000000002]}
+{"id":"06635f4d153931c7","from":["diagram/gantt/gantt_test.go:TestReviewR1"],"args":["2026-01-01",12],"out":[70.08]}
+{"id":"9871724a5f50b9aa","from":["diagram/gantt/gantt_test.go:TestReviewR1"],"args":["가가가가가가가가가가",12],"out":[117.60000000000002]}
+{"id":"b546dfb72954ce3c","from":["diagram/gantt/gantt_test.go:TestReviewR1"],"args":["나나나나나나나나",12],"out":[94.08000000000001]}
+{"id":"05f36c3ac6af3ea5","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-01-12",12],"out":[70.08]}
+{"id":"09236a4025a96e81","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-01-24",12],"out":[70.08]}
+{"id":"0a9dd78430494abc","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-01-05",12],"out":[70.08]}
+{"id":"0cdc8142835bb9da","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-01-21",12],"out":[70.08]}
+{"id":"1b67c25c5512784f","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-03-04",12],"out":[49.199999999999996]}
+{"id":"1bc7752c94885367","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-01-05",12],"out":[49.199999999999996]}
+{"id":"2d535e2f11bd01ee","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-02-21",12],"out":[70.08]}
+{"id":"32cdc12fa0893534","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-01-07",12],"out":[70.08]}
+{"id":"333d5f2357b80a11","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-01-05",12],"out":[70.08]}
+{"id":"359dfccac3fdd997","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-02-23",12],"out":[70.08]}
+{"id":"39aebd01a79cc866","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-02-04",12],"out":[49.199999999999996]}
+{"id":"3f9d2e76e5ca4f7b","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-03-18",12],"out":[49.199999999999996]}
+{"id":"422d3509d4ed834d","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-02-04",12],"out":[70.08]}
+{"id":"423c56da46b387e9","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-01-10",12],"out":[70.08]}
+{"id":"450a833ac7bc344c","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-01-05",12],"out":[70.08]}
+{"id":"46099fc89b2d310c","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-01-07",12],"out":[49.199999999999996]}
+{"id":"5bb7383b2b88c086","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-01-31",12],"out":[70.08]}
+{"id":"6068fadc8aec647c","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["a",12],"out":[6.48]}
+{"id":"6b2b1aecf358b003","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-01-14",12],"out":[49.199999999999996]}
+{"id":"6d31e42c7a3623b5","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-01-05",12],"out":[70.08]}
+{"id":"82afe192d9586a61","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-03-28",12],"out":[70.08]}
+{"id":"86d08df7a7e5d478","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-03-08",12],"out":[70.08]}
+{"id":"8762354f43833795","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-01-26",12],"out":[70.08]}
+{"id":"9ebfc03231a83b6d","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-02-18",12],"out":[70.08]}
+{"id":"a1d3fa966b4e5477","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-02-18",12],"out":[49.199999999999996]}
+{"id":"ae1bd483370b9063","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-03-09",12],"out":[70.08]}
+{"id":"b4a69f0a09ffa986","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-01-11",12],"out":[70.08]}
+{"id":"b8691a085e7d3147","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-01-17",12],"out":[70.08]}
+{"id":"ba1570dfd0118cd5","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1-01-21",12],"out":[49.199999999999996]}
+{"id":"bab3c8531b2adecb","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-01-25",12],"out":[70.08]}
+{"id":"bb9a4f5916027e12","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-03-21",12],"out":[70.08]}
+{"id":"bce22f5fe135f3b6","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-03-04",12],"out":[70.08]}
+{"id":"bf54d8383bb637ac","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-03-23",12],"out":[70.08]}
+{"id":"bf5c7a72800f512f","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-02-28",12],"out":[70.08]}
+{"id":"c36d9c0e2f3c9aa4","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-01-05",12],"out":[70.08]}
+{"id":"c8b118c36af8b9a8","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1969-02-09",12],"out":[70.08]}
+{"id":"c9b6bfb2f4cefa6e","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-03-14",12],"out":[70.08]}
+{"id":"d3b09d1e66d5a138","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-02-22",12],"out":[70.08]}
+{"id":"da012f057614e7fd","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-02-08",12],"out":[70.08]}
+{"id":"da189e53d1601293","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2026-03-22",12],"out":[70.08]}
+{"id":"ddee1ce7a99bec73","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1900-01-01",12],"out":[70.08]}
+{"id":"dfff21e206824d8b","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["1500-03-18",12],"out":[70.08]}
+{"id":"e0164c1015e49b08","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["9999-02-14",12],"out":[70.08]}
+{"id":"e7cb1037c961090d","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-03-07",12],"out":[70.08]}
+{"id":"fa86153186e49fd7","from":["diagram/gantt/gantt_test.go:TestReviewR2"],"args":["2500-02-07",12],"out":[70.08]}
+{"id":"0034aa91a332a07c","from":["diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/state/state_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["다",14],"out":[13.719999999999999]}
+{"id":"00ecf789ee360b58","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P22",14],"out":[25.479999999999997]}
+{"id":"018bdbdf8b54ad58","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["긴 조건 긴 조건 긴 조건 긴 조건 긴",14],"out":[209.72]}
+{"id":"01c26d752149a779","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["Q2",14],"out":[17.36]}
+{"id":"028f2d6e437df22c","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["무리 무리 무리",14],"out":[90.16000000000003]}
+{"id":"02b07ce350aaede3","from":["diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["나0",14],"out":[21.84]}
+{"id":"039feb5306638e5f","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["메시지7",14],"out":[49.28]}
+{"id":"04781083d52d281d","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["무리 무리 무리 무리",14],"out":[121.52000000000002]}
+{"id":"04dbf0fd065bf47e","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["[매번 확인]",14],"out":[75.6]}
+{"id":"059e93f169071e77","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가]",14],"out":[200.48000000000005]}
+{"id":"05c82b013659abd1","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["메시지10",14],"out":[57.39999999999999]}
+{"id":"06879658fd1c324e","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["text 8",14],"out":[42.28000000000001]}
+{"id":"06ca983f9ebc44ff","from":["diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["나4",14],"out":[21.84]}
+{"id":"0704031a56d4321e","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["]",14],"out":[8.4]}
+{"id":"0781eacec600b810","from":["diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째 줄 13",14],"out":[65.24000000000001]}
+{"id":"07a3f12656552e3f","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P18",14],"out":[25.479999999999997]}
+{"id":"0853b783e1e9d7d8","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P31",14],"out":[25.479999999999997]}
+{"id":"09c6a013fe196e9a","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["조건 긴 조건]",14],"out":[84.84]}
+{"id":"0b6997540b6ad02c","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["순서도 50",15],"out":[65.7]}
+{"id":"0c23baa05698aa3e","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["Q7",14],"out":[17.36]}
+{"id":"0c89cb7537b7f4d9","from":["diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째 줄 11",14],"out":[65.24000000000001]}
+{"id":"0d201ee0fd52f1cc","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["왼쪽 끝 메모",14],"out":[76.44000000000001]}
+{"id":"0ee6bf3cccca0ec9","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["가가가가가가가",14],"out":[96.04000000000002]}
+{"id":"0efd8521a1f78ca4","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P48",14],"out":[25.479999999999997]}
+{"id":"0fe0113e6cb690d6","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P6",14],"out":[17.36]}
+{"id":"117961023454f535","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["1020",9],"out":[20.88]}
+{"id":"133a50e0f40bcaf9","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["참여자3",14],"out":[49.28]}
+{"id":"13dd670ce7d8c9d8","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["메시지5",14],"out":[49.28]}
+{"id":"13f97e78ccfdb60c","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["안",14],"out":[13.719999999999999]}
+{"id":"14c9d8c8a20c392b","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["무리",14],"out":[27.439999999999998]}
+{"id":"14f1100c068f1ef8","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["1011",9],"out":[20.88]}
+{"id":"150136dee3545e96","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["90900",9],"out":[26.099999999999998]}
+{"id":"1521414cd788b3b5","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["1029",9],"out":[20.88]}
+{"id":"1593c74b01255254","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P40",14],"out":[25.479999999999997]}
+{"id":"16a5156f0bd33191","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P29",14],"out":[25.479999999999997]}
+{"id":"16efd7643560b22d","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["참여자0",14],"out":[49.28]}
+{"id":"1774a76dbef7a48e","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["R16",14],"out":[25.479999999999997]}
+{"id":"178f7e58377b8c84","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P36",14],"out":[25.479999999999997]}
+{"id":"17b51532123aa58f","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["message text 6",14],"out":[99.12000000000002]}
+{"id":"17c405950dbff928","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["참여자2",14],"out":[49.28]}
+{"id":"18a68acdb86d72ef","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["long message text 9",14],"out":[133.28]}
+{"id":"1950744cf09699a0","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["Q9",14],"out":[17.36]}
+{"id":"19f086111d4c42cf","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["닫기",14],"out":[27.439999999999998]}
+{"id":"1a017707a024a2f6","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["오른쪽 끝 메모",14],"out":[90.16]}
+{"id":"1a67726a63ef0baa","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["조건 긴 조건 긴 조건 긴 조건 긴 조건",14],"out":[223.44]}
+{"id":"1a8379eb80647245","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["90090",9],"out":[26.099999999999998]}
+{"id":"1ba2ae73f4e6a3e5","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P11",14],"out":[25.479999999999997]}
+{"id":"1bb83826ca20bebe","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["긴 이름 word name 5",14],"out":[125.44000000000001]}
+{"id":"1c3879b066edc074","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["[조건 95]",14],"out":[64.39999999999999]}
+{"id":"1d83cf77a3d35e0a","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["둘",14],"out":[13.719999999999999]}
+{"id":"1e57fe63fae8c866","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["50",11],"out":[12.76]}
+{"id":"1f530a59aa43aa21","from":["diagram/sequence/sequence_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째 줄 3",14],"out":[57.120000000000005]}
+{"id":"204f31de5222a8d1","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["text 2",14],"out":[42.28000000000001]}
+{"id":"208a0f277baef35b","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["P17",14],"out":[25.479999999999997]}
+{"id":"215633ae6af33157","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["[긴 조건]",14],"out":[61.879999999999995]}
+{"id":"21ffed7e44689822","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["순서도 62",15],"out":[65.7]}
+{"id":"227885fb33939c5f","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["서버",14],"out":[27.439999999999998]}
+{"id":"22b9bfab9347938d","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["par",14],"out":[22.68]}
+{"id":"2513cf73b92557c3","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["90180",9],"out":[26.099999999999998]}
+{"id":"7e5b6c0c0924a176","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":["가가가가가가가가가",14],"out":[123.48000000000003]}
+{"id":"7fb93438a444311c","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":["10032",9],"out":[26.099999999999998]}
+{"id":"d24ce07f40462de7","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":["10065",9],"out":[26.099999999999998]}
+{"id":"f2cd62fb563993a3","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":["9999",9],"out":[20.88]}
+{"id":"0082758ff570d513","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S137",14],"out":[33.6]}
+{"id":"01ea83fd789e5a33","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S43",14],"out":[25.479999999999997]}
+{"id":"03e842dc06ad5084","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S163",14],"out":[33.6]}
+{"id":"053825f3130cd12d","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S129",14],"out":[33.6]}
+{"id":"0687385d577531b7","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S156",14],"out":[33.6]}
+{"id":"08c116ec77da25bf","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["보이는 보류10",14],"out":[88.75999999999999]}
+{"id":"09d09a97b93018d9","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S172",14],"out":[33.6]}
+{"id":"09e652ce46487bfc","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S166",14],"out":[33.6]}
+{"id":"0ae4fcc5dcfeb5de","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["둘째 설명",14],"out":[58.800000000000004]}
+{"id":"0cd8f5d04ef57fb3","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S154",14],"out":[33.6]}
+{"id":"0ea643a09a082de9","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["보이는 재고6",14],"out":[80.64]}
+{"id":"0f70e06b6a7dbe3c","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S95",14],"out":[25.479999999999997]}
+{"id":"102bb52da2d186a9","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S37",14],"out":[25.479999999999997]}
+{"id":"104446d02e155284","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S40",14],"out":[25.479999999999997]}
+{"id":"1162242ff407a4a4","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["보이는 Payment5",14],"out":[107.8]}
+{"id":"11ca2334baad60dc","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S186",14],"out":[33.6]}
+{"id":"15a44510b1c1e131","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["보이는 접수0",14],"out":[80.64]}
+{"id":"15b02fef564cac4e","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S4",14],"out":[17.36]}
+{"id":"1661dc0ec5c2c5bf","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S29",14],"out":[25.479999999999997]}
+{"id":"170fad2a270e548f","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S97",14],"out":[25.479999999999997]}
+{"id":"17a9760cfe6208a1","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S22",14],"out":[25.479999999999997]}
+{"id":"17cf8d5a95afd222","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S182",14],"out":[33.6]}
+{"id":"1867a2c571801153","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S64",14],"out":[25.479999999999997]}
+{"id":"18779c96ccca26e8","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S106",14],"out":[33.6]}
+{"id":"1886b2c10b341847","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S126",14],"out":[33.6]}
+{"id":"19bb7ce2bf2a8a58","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["아주 긴 상태 이름 아주 긴 상태",14],"out":[188.16000000000003]}
+{"id":"1abd0c0481be156c","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S84",14],"out":[25.479999999999997]}
+{"id":"1adc6b3fbeb1d7ca","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S94",14],"out":[25.479999999999997]}
+{"id":"1ed227b705c1524b","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S61",14],"out":[25.479999999999997]}
+{"id":"1f33322fd858ee3f","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S167",14],"out":[33.6]}
+{"id":"1fac75a56e8a8d0a","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S111",14],"out":[33.6]}
+{"id":"2114da7cec2ebdb2","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S47",14],"out":[25.479999999999997]}
+{"id":"21db5d21138b1a35","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["취소8",14],"out":[35.56]}
+{"id":"22cf5fcd7367d521","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S27",14],"out":[25.479999999999997]}
+{"id":"234e841ec8e6e19a","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S195",14],"out":[33.6]}
+{"id":"252e15e39ee640f7","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S87",14],"out":[25.479999999999997]}
+{"id":"255b88f1d7a08513","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S128",14],"out":[33.6]}
+{"id":"25fe232bec0203b6","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S179",14],"out":[33.6]}
+{"id":"26613932bacc8965","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S63",14],"out":[25.479999999999997]}
+{"id":"271e68ced61b8632","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S177",14],"out":[33.6]}
+{"id":"2784ed197d66729d","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S140",14],"out":[33.6]}
+{"id":"27b56a5da196f800","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S101",14],"out":[33.6]}
+{"id":"2ad24296a1ff84ac","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["결제13",14],"out":[43.68]}
+{"id":"2b0ec9f48203b005","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S145",14],"out":[33.6]}
+{"id":"2b5aa26df84ec0a4","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S82",14],"out":[25.479999999999997]}
+{"id":"2c96190f1fca64a8","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["상태 이름 아주 긴 상태 이름",14],"out":[170.52]}
+{"id":"2f9a7c1732a3a589","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S1",14],"out":[17.36]}
+{"id":"302cd2b6e914ac97","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S148",14],"out":[33.6]}
+{"id":"31c5c1d525c6bc45","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S122",14],"out":[33.6]}
+{"id":"321ba3855b7c0208","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S66",14],"out":[25.479999999999997]}
+{"id":"32fc4b85622dfbc8","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["A15",14],"out":[25.479999999999997]}
+{"id":"3401597d8dc87ecf","from":["diagram/state/state_test.go:TestLayoutProperties"],"args":["S36",14],"out":[25.479999999999997]}
+{"id":"0395923701e77729","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2025",14],"out":[32.48]}
+{"id":"0429ee36b3111317","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["첫째 줄 둘째 줄 60",15],"out":[122.4]}
+{"id":"045fa2cd9b7358d2","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2023",14],"out":[32.48]}
+{"id":"04879ceaececcdc2","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["시기5",14],"out":[35.56]}
+{"id":"064a3dfc172b3f4f","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2049",14],"out":[32.48]}
+{"id":"06bc74e2ce0ea4a6","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2114",14],"out":[32.48]}
+{"id":"0a3e2b0ea5d239fa","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2009",14],"out":[32.48]}
+{"id":"0b5f389e537ed379","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["시기1",14],"out":[35.56]}
+{"id":"0be2c1dd4d60c1e9","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2006",14],"out":[32.48]}
+{"id":"0c44b1cc8870059a","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가가가가가가가가",14],"out":[288.12000000000006]}
+{"id":"0e0895e4edc1f3f4","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2024",14],"out":[32.48]}
+{"id":"1010f403996c9108","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["나7",14],"out":[21.84]}
+{"id":"109379832b3866c0","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2104",14],"out":[32.48]}
+{"id":"11695f040bf13799","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",14],"out":[507.64]}
+{"id":"13f4c597a96d92a4","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2038",14],"out":[32.48]}
+{"id":"14b09066756654de","from":["diagram/timeline/timeline_test.go:TestLayoutProperties","diagram/timeline/timeline_test.go:TestReviewR1"],"args":["2026",14],"out":[32.48]}
+{"id":"14bd09a90b1adacd","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2039",14],"out":[32.48]}
+{"id":"157abf273480e5eb","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2054",14],"out":[32.48]}
+{"id":"16400bfeb40e9eb5","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["제목 20",15],"out":[51.00000000000001]}
+{"id":"1644ad98905ea477","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째1",14],"out":[35.56]}
+{"id":"17ef0fb875011711","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2101",14],"out":[32.48]}
+{"id":"18278033c32e34f4","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["제목 15",15],"out":[51.00000000000001]}
+{"id":"1ba065ee48c75702","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["10:30 회의",14],"out":[68.04]}
+{"id":"1c1439a7979bd4bc","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["구역12",14],"out":[43.68]}
+{"id":"1c420cdf8c5f0f5c","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["긴 이름 word 0",14],"out":[91.28]}
+{"id":"1c93312bb9983145","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["제목 42",15],"out":[51.00000000000001]}
+{"id":"1cfe6270cdb41590","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["10:40 회의",14],"out":[68.04]}
+{"id":"1dae3a1be6485a39","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["첫째 줄 둘째 줄 35",15],"out":[122.4]}
+{"id":"2176f37a5df1e84d","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["제목 22",15],"out":[51.00000000000001]}
+{"id":"222b120745ccd006","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",15],"out":[1764.0000000000018]}
+{"id":"25ae2991731048fc","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["시기6",14],"out":[35.56]}
+{"id":"264fd695762bc816","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["사건18",14],"out":[43.68]}
+{"id":"2701a4e3c8fa7b76","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2112",14],"out":[32.48]}
+{"id":"29e39e01661cb606","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["나5",14],"out":[21.84]}
+{"id":"2af4e19083041273","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째 줄 8",14],"out":[57.120000000000005]}
+{"id":"2b718e5f3576426b","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2017",14],"out":[32.48]}
+{"id":"2bbe53cc98b97441","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째 줄 14",14],"out":[65.24000000000001]}
+{"id":"2d3f1f0b1a957d39","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["word word 5",14],"out":[76.44000000000001]}
+{"id":"2e6c73dea4c266a4","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["둘째 줄 15",14],"out":[65.24000000000001]}
+{"id":"2e9e957bb716648f","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["가가가가가가",14],"out":[82.32000000000001]}
+{"id":"2f397b553220d6c4","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["구역6",14],"out":[35.56]}
+{"id":"2fcc19e423edd316","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2113",14],"out":[32.48]}
+{"id":"3029f05ad0c7e351","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["word 3",14],"out":[42.28000000000001]}
+{"id":"31315ea1b33169bc","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",15],"out":[764.3999999999993]}
+{"id":"317227a171f78748","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["다다다다다다",14],"out":[82.32000000000001]}
+{"id":"32f6032ab0a8f98c","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["첫째 줄 둘째 줄 21",15],"out":[122.4]}
+{"id":"3322c23c160d68e1","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가가가",14],"out":[219.52000000000007]}
+{"id":"33cf49e10252e1e8","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2116",14],"out":[32.48]}
+{"id":"35d3b45c2c7c15c6","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["사건14",14],"out":[43.68]}
+{"id":"368ede9d7dda042c","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["시기3",14],"out":[35.56]}
+{"id":"379982ace6e905d0","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["구역18",14],"out":[43.68]}
+{"id":"37b29e1ada7d9fd4","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["2007",14],"out":[32.48]}
+{"id":"3854ed309da00da3","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["첫째 줄 둘째 줄 9",15],"out":[113.70000000000002]}
+{"id":"3863221a72510811","from":["diagram/timeline/timeline_test.go:TestLayoutProperties"],"args":["첫째 줄 둘째 줄 31",15],"out":[122.4]}
+{"id":"2452a395516ef234","from":["diagram/timeline/timeline_test.go:TestReviewR1"],"args":["첫째 둘째",15],"out":[63]}
+{"id":"89f425c7f351d457","from":["diagram/timeline/timeline_test.go:TestReviewR1"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",15],"out":[2939.999999999992]}
+{"id":"c9991aef1d57ec10","from":["diagram/timeline/timeline_test.go:TestReviewR1"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",15],"out":[441.0000000000001]}
+{"id":"f741fae90e122810","from":["diagram/timeline/timeline_test.go:TestReviewR1"],"args":["사건",14],"out":[27.439999999999998]}

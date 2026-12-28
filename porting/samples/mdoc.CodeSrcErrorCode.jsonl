@@ -1,0 +1,9 @@
+{"id":"018aafeaf4b50f51","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-not-utf8"],"out":[true]}
+{"id":"151a9439a9a0cd29","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-outside"],"out":[true]}
+{"id":"3766764a80ac648c","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-ext"],"out":[true]}
+{"id":"570a54111150bc99","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-uncommitted"],"out":[true]}
+{"id":"9cb176ffafac39f4","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-missing"],"out":[true]}
+{"id":"a101502d9950585e","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-link"],"out":[true]}
+{"id":"a3b44b494abff5d3","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-not-allowed"],"out":[true]}
+{"id":"d298805239229e27","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-too-large"],"out":[true]}
+{"id":"da44fa12659cf105","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["code-src-hidden"],"out":[true]}
