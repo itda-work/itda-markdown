@@ -596,6 +596,15 @@ mdoc/highlight_test.go:TestEditorTokenSourceLocations	mdoc.Render	6	6
 mdoc/highlight_test.go:TestEditorTokensMatchCode	mdoc.Render	1	1	
 mdoc/highlight_test.go:TestHighlightFallbackAndLimits	mdoc.Render	7	5	입력이 큼 2개(가장 큰 것 327754바이트)
 mdoc/highlight_test.go:TestHighlightLanguagesAndText	mdoc.Render	14	14	
+mdoc/highlightguard_test.go:TestHighlightGuardKeepsDocument	mdoc.Render	6	6	
+mdoc/highlightguard_test.go:TestHighlightGuardKeepsDocument	mdoc.WbFormat	4	0	입력만으로 부르면 시험 안의 결과와 다름 4개
+mdoc/highlightguard_test.go:TestHighlightLexersShortText	-	0	0	
+mdoc/highlightguard_test.go:TestHighlightOffList	-	0	0	
+mdoc/highlightguard_test.go:TestHighlightOffNested	mdoc.Render	79	55	상한을 넘어 고르지 않음 24개
+mdoc/highlightguard_test.go:TestHighlightOffRakuTwice	mdoc.Render	2	2	
+mdoc/highlightguard_test.go:TestHighlightOffRendersLikeUnknown	mdoc.Render	49	49	
+mdoc/highlightguard_test.go:TestHighlightOffRendersLikeUnknown	mdoc.WbFormat	38	38	
+mdoc/highlightguard_test.go:TestHighlightTokensGuard	-	0	0	
 mdoc/imagebox_test.go:TestImageBox	mdoc.Render	29	29	
 mdoc/imagebox_test.go:TestImageBoxAbsent	mdoc.Render	1	1	
 mdoc/imagebox_test.go:TestImageBoxFrontmatter	mdoc.MetaValues	1	1	
@@ -656,7 +665,7 @@ mdoc/limits_test.go:TestTildeRuns	mdoc.Render	36	16	입력이 큼 15개(가장 �
 mdoc/linesource_test.go:TestLineSource	mdoc.Render	22	22	
 mdoc/linkify_test.go:TestLinkifyGuardSame	mdoc.Render	6	6	
 mdoc/linkify_test.go:TestLinkifyLinear	mdoc.Render	39	0	입력이 큼 39개(가장 큰 것 448004바이트)
-mdoc/liststyle_test.go:TestListMarkerRepoDocs	mdoc.Render	34	8	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 21개
+mdoc/liststyle_test.go:TestListMarkerRepoDocs	mdoc.Render	36	10	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 21개
 mdoc/liststyle_test.go:TestListMarkerWarning	mdoc.Render	34	34	
 mdoc/liststyle_test.go:TestListStyleFrontmatter	mdoc.Render	11	11	
 mdoc/mark_test.go:TestMarkDelimiterLimit	mdoc.Render	2	2	
@@ -690,7 +699,7 @@ mdoc/nesting_test.go:TestNestingCommonMarkUnchanged	mdoc.Render	652	300	상한�
 mdoc/nesting_test.go:TestNestingCommonMarkUnchanged	mdoc.SeverityOf	3	3	
 mdoc/nesting_test.go:TestNestingGoldmarkContract	-	0	0	
 mdoc/nesting_test.go:TestNestingLinear	mdoc.Render	152	1	입력이 큼 145개(가장 큰 것 682676바이트); 상한을 넘어 고르지 않음 6개
-mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	mdoc.Render	33	6	입력이 큼 3개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 24개
+mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	mdoc.Render	33	7	입력이 큼 3개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 23개
 mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	mdoc.SeverityOf	7	7	
 mdoc/nesting_test.go:TestNestingNormalDocsNotFlagged	texmath.Render	66	66	
 mdoc/nesting_test.go:TestNestingOtherPanic	-	0	0	
@@ -743,7 +752,7 @@ mdoc/pitfall_test.go:TestPitfallBoundaries	mdoc.Render	30	30
 mdoc/pitfall_test.go:TestPitfallEscapedLiteral	mdoc.Render	2	2	
 mdoc/pitfall_test.go:TestPitfallIssueTables	mdoc.Render	21	21	
 mdoc/pitfall_test.go:TestPitfallMessages	mdoc.Render	2	2	
-mdoc/pitfall_test.go:TestPitfallRepoDocs	mdoc.Render	34	8	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 21개
+mdoc/pitfall_test.go:TestPitfallRepoDocs	mdoc.Render	36	10	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 21개
 mdoc/profile_test.go:TestProfileCommonMark	mdoc.Render	652	300	상한을 넘어 고르지 않음 352개
 mdoc/profile_test.go:TestProfileLimits	-	0	0	
 mdoc/refscope_test.go:TestNoteRefScopeBody	mdoc.Render	6	6	
