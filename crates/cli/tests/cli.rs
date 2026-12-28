@@ -140,17 +140,16 @@ fn flag_forms() {
     }
 }
 
-/// 읽는 쪽이 닫히면 Go 프로그램처럼 SIGPIPE 로 끝난다.
+/// 읽는 쪽이 닫히면 셸이 SIGPIPE 를 적는 값인 종료 코드 141 로 끝난다(Go 판은 신호로 끝난다).
 #[cfg(unix)]
 #[test]
 fn closed_pipe() {
-    use std::os::unix::process::ExitStatusExt;
     let dir = Dir::new(&[("a.md", b"")]);
     for args in [&["render", "-page", "a.md"][..], &["help"], &["syntax"], &["themes"]] {
         let (r, w) = std::io::pipe().unwrap();
         drop(r);
         let out = dir.command(args).stdout(w).output().unwrap();
-        assert_eq!((out.status.signal(), out.stderr.len()), (Some(13), 0), "{args:?}");
+        assert_eq!((out.status.code(), out.stderr.len()), (Some(141), 0), "{args:?}");
     }
 }
 

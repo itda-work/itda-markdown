@@ -124,8 +124,10 @@ func table(m map[string]int) string {
 	return strings.Join(out, ", ")
 }
 
-func same(a, b result) bool {
-	return a.end == b.end && bytes.Equal(a.stdout, b.stdout) && bytes.Equal(a.stderr, b.stderr)
+func same(goRes, rsRes result) bool {
+	// 읽는 쪽이 닫히면 Go 판은 SIGPIPE 로, Rust 판은 141 로 끝난다 — 신호를 되돌리는 일은 unsafe 라 셸에서 보는 값만 맞췄다
+	end := goRes.end == rsRes.end || goRes.end == "signal: broken pipe" && rsRes.end == "exit status 141"
+	return end && bytes.Equal(goRes.stdout, rsRes.stdout) && bytes.Equal(goRes.stderr, rsRes.stderr)
 }
 
 // show 는 a 가 b 와 갈리는 첫 자리 둘레를 보인다.
