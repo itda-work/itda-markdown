@@ -342,7 +342,7 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 
 ### 차트·슬라이드·이어보기
 
-- **차트**(`:::chart`): `<figure class="chart chart-<종류>">` 안의 `<svg class="chart-svg t-<종류>">`. 색은 클래스 `s1`…`s8` 이 토큰 `--chart-1…8` 로 칠한다 — 테마는 토큰만 주면 된다(1번은 강조색이 좋다. 이웃한 색끼리 색약에도 구분되게). 글자는 `--chart-text`·`--chart-muted`, 선은 `--chart-grid`·`--chart-axis`. SVG 안 요소의 클래스: 막대 `col`(음수 `neg`)·쌓은 조각 `seg`·선 `line`·점 `dot`·면 `area`·원 조각 `slice`·값 `val`(색 면 위는 `val in`)·눈금 `tick`·항목 `cat`·범례 `legend`/`sw`/`lg`. 움직임은 앱이 하므로 테마가 `@keyframes` 를 둘 필요가 없다(둘 수도 없다).
+- **차트**(`:::chart`): `<figure class="chart chart-<종류>">` 안의 `<svg class="chart-svg t-<종류>">`. 색은 클래스 `s1`…`s8` 이 토큰 `--chart-1…8` 로 칠한다 — 테마는 토큰만 주면 된다(1번의 기본은 강조색이고, 공식 차트 팔레트를 그대로 쓰는 테마는 예외다 — 「스타일 테마」 절. 이웃한 색끼리 색약에도 구분되게). 글자는 `--chart-text`·`--chart-muted`, 선은 `--chart-grid`·`--chart-axis`. SVG 안 요소의 클래스: 막대 `col`(음수 `neg`)·쌓은 조각 `seg`·선 `line`·점 `dot`·면 `area`·원 조각 `slice`·값 `val`(색 면 위는 `val in`)·눈금 `tick`·항목 `cat`·범례 `legend`/`sw`/`lg`. 움직임은 앱이 하므로 테마가 `@keyframes` 를 둘 필요가 없다(둘 수도 없다).
 - **슬라이드**: 같은 쪽 상자(`.page`)가 슬라이드가 된다(1280×720 — 인쇄 960×540pt, 4:3 은 960×720). 테마 CSS 는 쪽 상자 자신을 고르지 못하므로 슬라이드 종류는 안쪽 요소의 클래스로 고른다: `k-title`(제목)·`k-section`(구역 — 뒤에 내용이 없고 배경 그림 장이 아니면 `bare` 도)·`k-content`(내용)·`k-single`(그림·차트·표·요약문 하나). 구조:
 
   ```
@@ -484,10 +484,12 @@ itda-markdown render -page -themes ~/테마 -theme acme 견본.md > acme.html  #
 |---|---|
 | `--accent` | 대표 브랜드색(예: 카카오 옐로 `#FEE500` — 값은 테마 이슈에서 공식 문서로 실측) |
 | `--accent-ink` | 강조색 면 위 글자색 — 밝은 브랜드색(옐로 등)이면 어두운 글자색으로 대비를 맞춘다 |
-| `--chart-1..8` | 1번은 강조색. 디자인 시스템에 차트 팔레트가 있으면 그것을, 없으면 이웃한 색끼리 색약에도 구분되게 고른다(4장 "차트·슬라이드·이어보기") |
+| `--chart-1..8` | 1번의 기본은 강조색(`var(--accent)`)이고 나머지는 이웃한 색끼리 색약에도 구분되게 고른다(4장 "차트·슬라이드·이어보기"). 예외 — 공식 차트 팔레트를 그대로 쓰는 테마는 1번부터 그 팔레트의 색과 차례를 따른다(아래 「차트 1번의 예외」) |
 | `--slide-*` | 슬라이드 장식이 바탕과 다를 때만(같은 절) |
 
 문서용 토큰(`--ink`·`--paper`·`--rule` 등)은 바탕을 물려받는 게 보통이다.
+
+**차트 1번의 예외** — 공식 차트 팔레트를 그대로 쓰는 테마는 `--chart-1` 에 강조색 대신 그 팔레트의 첫 색을 고정해 적는다. 내장 `contrast` 도 1번을 고정했다(Okabe-Ito 색을 차례만 바꿔 쓰고 1번은 그 파랑이다). 고정한 색은 `--accent` 를 바꿔도 따라 바뀌지 않는다. 그래서 이런 테마를 `extends` 한 테마는 `--chart-1` 을 직접 정한다 — 강조색으로 하려면 `var(--accent)`, 팔레트를 그대로 쓰려면 그 첫 색을 `tokens` 에 적는다. 창의 "회사 테마 만들기" 는 `--chart-1` 을 적지 않으므로 만든 뒤 손으로 더한다.
 
 **`derived` 정적값 계산** — 강조색을 바꾼 테마는 바탕 테마의 파생 식을 새 색으로 미리 계산해 `tokens` 에 정적 값으로 함께 적는다 — 옛 WebKit 에서 바탕 색이 섞이지 않고, 지원하는 엔진에서도 같은 값이다(12장). 파생 식은 바탕마다 다르니 물려받은 `derived` 그대로를 계산한다(`classic` 의 넷 `--accent-2`·`--accent-3`·`--accent-soft`·`--lead-bg` 는 모두 `var(--accent)` 기반이고, `spine` 의 `--highlight-soft` 는 `--highlight` 기반이다). 창의 "회사 테마 만들기" 는 `var(--accent)` 식만 골라 계산한다(`page/usertheme.go` `createUserTheme`).
 정적 값을 준 토큰은 물려받은 식이 지워진다(`page/theme.go` — 물려받은 식이 그 정적 값을 덮지 않게). 그래서 내장 테마는 바탕의 `derived` 식을 자기 `derived` 에 그대로 다시 적는다 — 그래야 정적 값 = 식의 값을 시험이 보고(`TestDerivedTokensMatchStatic`), 그 테마를 `extends` 한 테마가 색을 바꾸면 지원 엔진에서 파생 색이 따라간다. 빠지면 `TestBuiltinDerivedKeptFromBase` 가 실패한다.
