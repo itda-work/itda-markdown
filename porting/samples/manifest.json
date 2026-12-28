@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "06e9e8c3ea39ef520062e08f5586e91c45727a68",
+  "commit": "fafcc833d92b7b4acd81688534700d5a8ab44818",
   "go": "go1.27.4",
   "unicode": "17.0.0",
   "deps": {
@@ -315,8 +315,8 @@
       "fn": "mdoc.Render",
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
-      "samples": 4370,
-      "bytes": 5558485
+      "samples": 4425,
+      "bytes": 5619459
     },
     {
       "fn": "mdoc.RenderTOC",
@@ -392,8 +392,8 @@
       "fn": "mdoc.WbFormat",
       "file": "mdoc.WbFormat.jsonl",
       "signature": "func WbFormat(kind, lang, src string) (WbFormatResult, error)",
-      "samples": 46,
-      "bytes": 10705
+      "samples": 86,
+      "bytes": 21029
     },
     {
       "fn": "mdoc.WriteTable",

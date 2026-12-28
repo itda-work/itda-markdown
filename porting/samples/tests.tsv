@@ -611,6 +611,12 @@ mdoc/highlighthttp_test.go:TestHTTPBodyKeptNested	mdoc.Render	3	3
 mdoc/highlighthttp_test.go:TestHTTPBodyPositions	mdoc.Render	2	2	
 mdoc/highlighthttp_test.go:TestHTTPBodyPositions	mdoc.WbFormat	1	1	
 mdoc/highlighthttp_test.go:TestHTTPLexerRegistered	-	0	0	
+mdoc/highlighttext_test.go:TestHighlightKeepsNestedText	mdoc.Render	6	6	
+mdoc/highlighttext_test.go:TestHighlightKeepsText	mdoc.Render	51	39	상한을 넘어 고르지 않음 12개
+mdoc/highlighttext_test.go:TestHighlightKeepsText	mdoc.WbFormat	34	34	
+mdoc/highlighttext_test.go:TestHighlightTextEdges	mdoc.Render	10	10	
+mdoc/highlighttext_test.go:TestHighlightTextEdges	mdoc.WbFormat	6	6	
+mdoc/highlighttext_test.go:TestHighlightTokensText	-	0	0	
 mdoc/imagebox_test.go:TestImageBox	mdoc.Render	29	29	
 mdoc/imagebox_test.go:TestImageBoxAbsent	mdoc.Render	1	1	
 mdoc/imagebox_test.go:TestImageBoxFrontmatter	mdoc.MetaValues	1	1	
