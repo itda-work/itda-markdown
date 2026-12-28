@@ -301,3 +301,29 @@ fn char_em(c: char) -> f64 {
         0.55
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn code_width() {
+        for (src, want) in [("`iiWW`", 4.0 * WORD_CODE_EM), ("`가나`", 2.0 * char_em('가'))] {
+            let p = crate::state::Pass::parse(src.as_bytes().into(), &Default::default(), &Default::default(), 64).unwrap();
+            let (cell, _) = p.st.borrow().cell_widths(&p.cx.tree, p.cx.tree.first_child(p.doc).unwrap());
+            assert!((cell.word - want - WORD_CODE_PAD).abs() < 1e-9, "{src}: {}", cell.word);
+        }
+    }
+
+    /// 어림의 최소 너비가 `web/base.css` 의 규칙과 같다(규칙마다 세 곳).
+    #[test]
+    fn min_width_matches_css() {
+        let css = include_str!("../../../web/base.css");
+        for (name, want) in [("[data-word-break]", WORD_BREAK_MIN), ("[data-word-break=\"room\"]", WORD_ROOM_MIN)] {
+            let rule = format!("{name}) {{ min-width: ");
+            let got: Vec<f64> = css.split(&rule).skip(1).map(|s| s.split("em; }").next().unwrap().parse().unwrap()).collect();
+            assert_eq!(got, [want; 3], "{name}");
+        }
+        const { assert!(WORD_ROOM_MIN * 2.0 >= WORD_KEEP_MAX) };
+    }
+}

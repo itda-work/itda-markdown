@@ -180,6 +180,7 @@ dependencies = [
  "memchr",
  "port-samples",
  "regex",
+ "serde_json",
  "texmath",
  "text-width",
 ]

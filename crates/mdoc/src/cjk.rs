@@ -299,3 +299,111 @@ impl State {
         n > MAX_DELIMITERS_PER_BLOCK
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cjk_chars() {
+        for c in "가힣ㄱᄀ字あア。「～（〰㊗\u{20000}\u{1f202}".chars() {
+            assert!(is_cjk(c), "{c:?}");
+        }
+        for c in "a\"(%‘·😀⌚\u{1f37a}".chars() {
+            assert!(!is_cjk(c), "{c:?}");
+        }
+    }
+
+    /// 앞 글자·표시·뒤 글자에서 닫을 수 있는지·열 수 있는지의 표다.
+    #[test]
+    fn flanking_table() {
+        for (out, marker, inner, end, start) in [
+            (' ', '*', ' ', false, false),
+            (' ', '*', '"', false, true),
+            (' ', '*', 'a', false, true),
+            (' ', '*', '～', false, true),
+            (' ', '*', '字', false, true),
+            (' ', '_', ' ', false, false),
+            (' ', '_', '"', false, true),
+            (' ', '_', 'a', false, true),
+            (' ', '_', '～', false, true),
+            (' ', '_', '字', false, true),
+            ('"', '*', '"', true, true),
+            ('"', '*', 'a', false, true),
+            ('"', '*', '字', true, true),
+            ('～', '*', 'a', true, true),
+            ('"', '_', '"', true, true),
+            ('"', '_', 'a', false, true),
+            ('"', '_', '字', false, true),
+            ('～', '_', 'a', false, true),
+            ('a', '*', 'a', true, true),
+            ('a', '_', 'a', false, false),
+        ] {
+            let (before, after) = (classify(out), classify(inner));
+            let (left, right) = flanking(before, after);
+            let got = if marker == '_' {
+                (right && (!left || after.any(SPACE | PUNCT)), left && (!right || before.any(SPACE | PUNCT)))
+            } else {
+                (right, left)
+            };
+            assert_eq!(got, (end, start), "{out:?} {marker} {inner:?}");
+        }
+    }
+
+    /// 강조·취소선 파서만 더한 goldmark 다.
+    fn markdown(strike: bool) -> goldmark::Markdown {
+        struct Cjk(Shared, bool);
+        impl goldmark::Extender for Cjk {
+            fn extend(&self, b: &mut goldmark::Builder) {
+                b.parser.add_inline_parser(CjkEmphasisParser { st: self.0.clone() }, 499);
+                if self.1 {
+                    b.parser.add_inline_parser(CjkStrikeParser { st: self.0.clone() }, 499);
+                }
+            }
+        }
+        let st = crate::state::test_state(b"");
+        let mut b = goldmark::Markdown::builder();
+        b.renderer.options.allow_unsafe = true;
+        if strike {
+            b = b.with(&goldmark::extension::Strikethrough);
+        }
+        b.with(&Cjk(st, strike)).build()
+    }
+
+    /// CJK 없는 CommonMark 예제는 goldmark 기본과 결과가 같다.
+    #[test]
+    fn commonmark_spec_unchanged() {
+        let examples: Vec<serde_json::Value> = serde_json::from_str(include_str!("../../goldmark/testdata/spec.json")).unwrap();
+        let mut plain = goldmark::Markdown::builder();
+        plain.renderer.options.allow_unsafe = true;
+        let (plain, cjk) = (plain.build(), markdown(false));
+        let mut emphasis = 0;
+        for e in &examples {
+            let src = e["markdown"].as_str().unwrap();
+            if src.chars().any(|c| classify(c).any(CJK | IVS | SVS)) {
+                continue;
+            }
+            emphasis += usize::from(e["section"] == "Emphasis and strong emphasis");
+            let (a, b) = (plain.convert(src.as_bytes()).unwrap(), cjk.convert(src.as_bytes()).unwrap());
+            assert_eq!(String::from_utf8_lossy(&a), String::from_utf8_lossy(&b), "예제 {} {src:?}", e["example"]);
+        }
+        assert_eq!(emphasis, 132);
+    }
+
+    /// goldmark 의 취소선 예제가 그대로 통과한다.
+    #[test]
+    fn goldmark_strikethrough_cases() {
+        const PART: &str = "//- - - - - - - - -//\n";
+        const END: &str = "//= = = = = = = = = = = = = = = = = = = = = = = =//";
+        let md = markdown(true);
+        let mut total = 0;
+        for case in include_str!("../../goldmark/testdata/strikethrough.txt").split(END) {
+            let mut parts = case.split(PART);
+            let (Some(_), Some(src), Some(want)) = (parts.next(), parts.next(), parts.next()) else { continue };
+            let got = md.convert(src.trim_end_matches('\n').as_bytes()).unwrap();
+            assert_eq!(String::from_utf8_lossy(&got).trim(), want.trim(), "{src:?}");
+            total += 1;
+        }
+        assert_eq!(total, 5);
+    }
+}

@@ -20,6 +20,8 @@ just samples-dir 문서폴더 결과폴더   # 저장소 밖 문서를 같은 �
 
 고르기에서 빠진 입력까지 보려면 상한을 늘려 저장소 밖에 만든다: `go run ./porting/samplegen make -out /tmp/표본 -max 5000 -bytes 5000000`.
 
+`mdoc.Render` 표본의 입력을 임의로 자르고 섞은 글로 Go 판과 `crates/mdoc` 을 견주려면 `just mdoc-fuzz <씨> <개수> <저장소 밖 폴더>`.
+
 ## 표본 한 줄
 
 ```json

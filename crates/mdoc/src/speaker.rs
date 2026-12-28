@@ -428,3 +428,24 @@ fn speaker_warn_text(code: &str) -> Option<&'static str> {
         _ => return None,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 노트 밖에서만 나는 경고 말고는 모든 코드에 노트 안의 문구가 있다.
+    #[test]
+    fn warn_texts() {
+        let outside = [
+            WARN_FRONTMATTER_INVALID,
+            WARN_FRONTMATTER_VALUE,
+            WARN_FRONTMATTER_TYPO,
+            WARN_FOLDER_SLIDES_UNUSED,
+            WARN_TODO_LEFT,
+            WARN_SPEAKER_EXPOSED,
+        ];
+        for code in crate::mdoc::tests::warn_codes() {
+            assert_eq!(speaker_warn_text(code).is_none(), outside.contains(&code), "{code}");
+        }
+    }
+}
