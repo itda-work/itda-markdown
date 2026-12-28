@@ -1,10 +1,13 @@
 //! Go 판 `mdoc` 을 옮긴 것. Go 파일 하나가 같은 이름의 모듈 하나다(`mdoc/chart.go` → `chart.rs`).
-//!
-//! 아직 옮기지 않은 갈래의 자리는 `later.rs` 에 모아 두었다.
-// 부르는 쪽(변환·코드 블록·자리 찾기)이 다 들어올 때까지만 둔다.
+// 자리 찾기 갈래가 들어올 때까지만 둔다.
 #![allow(dead_code)]
 
 mod attrs;
+pub mod chart;
+#[cfg(test)]
+mod charthtml_test;
+pub mod chartscatter;
+pub mod chartsvg;
 mod cjk;
 mod cjk_ranges;
 #[cfg(test)]
@@ -22,13 +25,14 @@ mod diagram;
 mod diagramsize;
 mod doc;
 mod fence;
+mod gomath;
 mod gotext;
 mod headings;
 mod highlight;
 mod imagebox;
 mod indentclose;
 pub mod inherit;
-mod later;
+pub mod kpi;
 mod linkclose;
 mod linkify;
 pub mod liststyle;

@@ -1,0 +1,270 @@
+package mdoc
+
+// chartgen(porting/chartgen)이 go build -overlay 로 mdoc 에 얹는 파일이다. chart·kpi 를 감싸 트리에서 꺼낸 입력과 나온 결과를
+// 넘기고, 밖에서 부를 수 없는 작은 함수를 내준다. 저장소의 mdoc 에는 들어가지 않는다.
+
+import (
+	"bufio"
+	"bytes"
+	"regexp"
+	"strconv"
+
+	"github.com/yuin/goldmark/ast"
+	extast "github.com/yuin/goldmark/extension/ast"
+)
+
+// ChartgenHook 은 감싼 함수가 불릴 때마다 함수 이름·입력·결과를 받는다.
+var ChartgenHook func(fn string, args, out []any)
+
+type ChartgenCell struct {
+	Text string
+	Line int // nodeLine, 모르면 0
+}
+
+type ChartgenTable struct {
+	Caption string
+	Header  []ChartgenCell
+	Rows    [][]ChartgenCell
+}
+
+type ChartgenBlock struct {
+	Line    int
+	ID      string
+	Classes []string
+	Data    [][2]string
+	Table   *ChartgenTable
+}
+
+// ChartgenChart 는 그린 차트에서 HTML 말고 다른 자리가 읽는 것이다(표를 남길지, ChartValues 의 계열).
+type ChartgenChart struct {
+	HTML       string
+	TableBelow bool
+	Scatter    bool
+	Series     []ChartSeries
+}
+
+var chartgenSVG = regexp.MustCompile(`(?s)<svg class="chart-svg.*?</svg>`)
+
+// ChartgenHTML 은 변환 가운데 차트·KPI 만 하고(그 앞의 표 캡션 옮기기는 아래의 간단한 것으로, 뒤의 data-line 달기는 그대로) 온 문서를
+// 그린 HTML 과 경고를 넘긴다. 노드를 옮기는 일을 다른 변환 없이 견주려는 것이다. 차트의 SVG 는 chart 가 따로 견주므로 `<svg/>` 로 줄인다.
+// 머리말이나 펜스 코드가 있는 문서와 차트·KPI 컨테이너가 없는 문서는 넘기지 않는다.
+func ChartgenHTML(src []byte, requireDesc bool) {
+	src = normalize(src)
+	if _, _, ok := splitFrontmatter(src); ok {
+		return
+	}
+	meta, body, _, _ := parseFrontmatter(src, nil)
+	st := newState(body, meta, Options{RequireFigureDesc: requireDesc})
+	doc, over := st.parseGuarded(body)
+	if over > 0 {
+		return
+	}
+	var charts, kpis []*Container
+	var tables []*extast.Table
+	fenced := false
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch n := n.(type) {
+		case *ast.FencedCodeBlock:
+			fenced = true
+		case *extast.Table:
+			tables = append(tables, n)
+		case *Container:
+			switch n.Name {
+			case "chart":
+				charts = append(charts, n)
+			case "kpi":
+				kpis = append(kpis, n)
+			}
+		}
+		return ast.WalkContinue, nil
+	})
+	if fenced || len(charts)+len(kpis) == 0 {
+		return
+	}
+	for _, t := range tables { // 「: 」 로 시작하는 다음 문단을 통째로 캡션으로 — 머리의 「: 」 도 남긴다
+		if p, ok := t.NextSibling().(*ast.Paragraph); ok && p.Lines().Len() > 0 {
+			first := p.Lines().At(0)
+			if bytes.HasPrefix(first.Value(body), []byte(": ")) {
+				c := &TableCaption{}
+				moveChildren(c, p)
+				p.Parent().RemoveChild(p.Parent(), p)
+				t.InsertBefore(t, t.FirstChild(), c)
+			}
+		}
+	}
+	for _, c := range charts {
+		st.chartgenChart(c)
+	}
+	for _, c := range kpis {
+		st.chartgenKPI(c)
+	}
+	for c := doc.FirstChild(); c != nil; c = c.NextSibling() {
+		if line := st.blockLine(c); line > 0 {
+			c.SetAttributeString("data-line", []byte(strconv.Itoa(line)))
+		}
+	}
+	var b bytes.Buffer
+	if err := st.md.Renderer().Render(&b, body, doc); err != nil {
+		panic(err)
+	}
+	html := chartgenSVG.ReplaceAllString(b.String(), "<svg/>")
+	ChartgenHook("html", []any{string(src), requireDesc}, []any{html, append([]Warning{}, st.warns...)})
+}
+
+func (st *state) chart(c *Container) {
+	in := ChartgenBlock{Line: st.lines.line(c.Pos()), ID: c.Attrs.ID, Classes: c.Attrs.Classes, Data: c.Attrs.Data}
+	row := func(r ast.Node) []ChartgenCell {
+		var out []ChartgenCell
+		for _, n := range cells(r) {
+			out = append(out, ChartgenCell{plainText(n, st.src), st.nodeLine(n, 0)})
+		}
+		return out
+	}
+	for n := c.FirstChild(); n != nil && in.Table == nil; n = n.NextSibling() {
+		t, ok := n.(*extast.Table)
+		if !ok {
+			continue
+		}
+		in.Table = &ChartgenTable{}
+		for n := t.FirstChild(); n != nil; n = n.NextSibling() {
+			switch n := n.(type) {
+			case *TableCaption:
+				in.Table.Caption = plainText(n, st.src)
+			case *extast.TableHeader:
+				in.Table.Header = row(n)
+			case *extast.TableRow:
+				in.Table.Rows = append(in.Table.Rows, row(n))
+			}
+		}
+	}
+	parent, prev, warned := c.Parent(), c.PreviousSibling(), len(st.warns)
+	st.chartgenChart(c)
+	var out *ChartgenChart
+	n := parent.FirstChild()
+	if prev != nil {
+		n = prev.NextSibling()
+	}
+	if ch, ok := n.(*Chart); ok {
+		var b bytes.Buffer
+		w := bufio.NewWriter(&b)
+		if _, err := (&htmlRenderer{st}).chart(w, st.src, ch, true); err != nil {
+			panic(err)
+		}
+		_ = w.Flush()
+		out = &ChartgenChart{HTML: b.String(), TableBelow: ch.TableBelow, Scatter: ch.Scatter != nil}
+		for _, s := range ch.Series {
+			out.Series = append(out.Series, ChartSeries{Col: s.Col, Values: s.Values, Has: s.Has})
+		}
+	}
+	ChartgenHook("chart", []any{in, st.opts.RequireFigureDesc}, []any{out, append([]Warning{}, st.warns[warned:]...)})
+}
+
+// ChartgenKPI 는 :::kpi 바로 안의 첫 정의 목록과 첫 3열 표다. 없으면 null.
+type ChartgenKPI struct {
+	Line int
+	List []ChartgenPart
+	Rows [][]string
+}
+
+type ChartgenPart struct {
+	Term  bool
+	Class string
+	Text  string
+}
+
+func (st *state) kpi(c *Container) {
+	in := ChartgenKPI{Line: st.lines.line(c.Pos())}
+	part := func(n ast.Node) ChartgenPart {
+		p := ChartgenPart{Text: plainText(n, st.src)}
+		_, p.Term = n.(*extast.DefinitionTerm)
+		if v, ok := n.AttributeString("class"); ok {
+			p.Class = string(v.([]byte))
+		}
+		return p
+	}
+	for n := c.FirstChild(); n != nil; n = n.NextSibling() {
+		switch n := n.(type) {
+		case *extast.DefinitionList:
+			if in.List == nil {
+				in.List = []ChartgenPart{}
+				for d := n.FirstChild(); d != nil; d = d.NextSibling() {
+					in.List = append(in.List, part(d))
+				}
+			}
+		case *extast.Table:
+			if in.Rows == nil && len(n.Alignments) == 3 {
+				in.Rows = [][]string{}
+				for r := n.FirstChild(); r != nil; r = r.NextSibling() {
+					if _, ok := r.(*extast.TableRow); !ok {
+						continue
+					}
+					row := []string{}
+					for _, cell := range cells(r) {
+						row = append(row, plainText(cell, st.src))
+					}
+					in.Rows = append(in.Rows, row)
+				}
+			}
+		}
+	}
+	warned := len(st.warns)
+	st.chartgenKPI(c)
+	tiles := len(c.Attrs.Classes) > 0 && c.Attrs.Classes[0] == "kpi-tiles"
+	var items [][]ChartgenPart
+	for n := c.FirstChild(); n != nil; n = n.NextSibling() {
+		if l, ok := n.(*KPIList); ok {
+			items = [][]ChartgenPart{}
+			for it := l.FirstChild(); it != nil; it = it.NextSibling() {
+				var item []ChartgenPart
+				for d := it.FirstChild(); d != nil; d = d.NextSibling() {
+					item = append(item, part(d))
+				}
+				items = append(items, item)
+			}
+		}
+	}
+	ChartgenHook("kpi", []any{in}, []any{tiles, items, append([]Warning{}, st.warns[warned:]...)})
+}
+
+// ChartgenTags 는 KPI 묶음·항목을 열고 닫는 글이다.
+func ChartgenTags() (out []string) {
+	var r htmlRenderer
+	for _, entering := range []bool{true, false} {
+		var b bytes.Buffer
+		w := bufio.NewWriter(&b)
+		_, _ = r.kpiList(w, nil, nil, entering)
+		_ = w.Flush()
+		out = append(out, b.String())
+		b.Reset()
+		_, _ = r.kpiItem(w, nil, nil, entering)
+		_ = w.Flush()
+		out = append(out, b.String())
+	}
+	return out
+}
+
+func ChartgenNumber(s, unit string) []any {
+	v, dec, pct, ok, empty := parseChartNumber(s, unit)
+	return []any{v, dec, pct, ok, empty}
+}
+
+func ChartgenNiceTicks(lo, hi float64) []any {
+	tlo, thi, step, dec := niceTicks(lo, hi)
+	return []any{tlo, thi, step, dec}
+}
+
+func ChartgenAlignTicks(n, k0 int, lo, hi float64) []any {
+	tlo, step, dec := alignTicks(n, k0, lo, hi)
+	return []any{tlo, step, dec}
+}
+
+func ChartgenFmtNum(v float64, dec int) string           { return fmtNum(v, dec) }
+func ChartgenFmtVal(v float64, dec int) string           { return fmtVal(v, dec) }
+func ChartgenPct(v float64) string                       { return pctText(v) }
+func ChartgenNiceUp(v float64) float64                   { return niceUp(v) }
+func ChartgenFit(s string, size, width float64) string   { return fitText(s, size, width) }
+func ChartgenWrap(s string, size, width float64) []string { return wrap2(s, size, width) }
+func ChartgenClip(s string) string                       { return clip(s) }

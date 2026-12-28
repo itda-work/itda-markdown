@@ -10,6 +10,7 @@ use goldmark::text::lines_value;
 use goldmark::util::{escape_html, resolve_entity_names, resolve_numeric_references, unescape_punctuations, url_escape};
 use highlight::Token;
 
+use crate::chart::CHART;
 use crate::codecols::parse_code_cols;
 use crate::codesrc::{is_drawn, src_error_box};
 use crate::codetitle::parse_code_info;
@@ -21,6 +22,7 @@ use crate::highlight::{
     highlight_lexers, highlight_tokens,
 };
 use crate::imagebox::{BoxAt, figure_image};
+use crate::kpi::{KPI_ITEM, KPI_LIST};
 use crate::math::{math_div, raw_lines};
 use crate::mdoc::{LineIndex, WARN_BAD_ATTRIBUTE, WARN_CODE_SRC_IGNORED, WARN_DIAGRAM};
 use crate::meta::Meta;
@@ -44,7 +46,7 @@ pub(crate) struct HtmlRenderer {
 
 impl HtmlRenderer {
     pub fn new(st: Shared) -> Self {
-        let ext: [(&ExtKind, Func); 12] = [
+        let ext: [(&ExtKind, Func); 15] = [
             (&CONTAINER, Self::container),
             (&ALERT, Self::alert),
             (&ALERT_HEADING, Self::alert_heading),
@@ -57,6 +59,9 @@ impl HtmlRenderer {
             (&PAUSE, |r, n, entering, cx| r.empty_div("pause", n, entering, cx)),
             (&MATH_INLINE, Self::math_inline),
             (&MATH_BLOCK, Self::math_block),
+            (&CHART, Self::chart),
+            (&KPI_LIST, Self::kpi_list),
+            (&KPI_ITEM, Self::kpi_item),
         ];
         let mut funcs: Vec<(NodeKind, Func)> = vec![
             (NodeKind::HEADING, Self::heading),
@@ -71,7 +76,6 @@ impl HtmlRenderer {
             (MARK.kind(), Self::mark),
         ];
         funcs.extend(ext.map(|(k, f)| (k.kind(), f)));
-        // 차트·KPI 갈래의 노드(Chart·KPIList·KPIItem)도 여기에 더한다
         funcs.sort_by_key(|(k, _)| *k);
         Self { st, funcs }
     }
