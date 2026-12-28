@@ -9,8 +9,9 @@ import (
 	"github.com/itda-work/itda-markdown/mdoc"
 )
 
-// 넣어 보는 글. 표는 줄바꿈으로 끝나고 차트는 그렇지 않다.
+// 넣어 보는 글. 표는 줄바꿈으로 끝나고 차트는 그렇지 않다. openBlock 은 닫히지 않아 뒤 글을 삼킨다.
 const (
+	openBlock  = "<!-- a -->\n:::chart\n| a |\n|---|\n"
 	tableBlock = "<!-- itda-data {\"v\":1} -->\n| 지점 | 매출(원) |\n| :-- | --: |\n| 강남 | 100 |\n\nTable: 지점 매출 · 판1 기준\n"
 	chartBlock = "<!-- itda-data -->\n:::chart{type=bar}\n\n| a | b |\n|---|--:|\n| x | 1 |\n\n: 캡\n\n:::"
 )
@@ -107,6 +108,8 @@ func dumpLine(src []byte, lines []string, l int) string {
 	spot("fits-table", s, ok)
 	s, ok = mdoc.InsertFitsAt(src, l, chartBlock)
 	spot("fits-chart", s, ok)
+	s, ok = mdoc.InsertFitsAt(src, l, openBlock)
+	spot("fits-open", s, ok)
 	pos, text, tail := mdoc.InsertText(string(src), l, tableBlock)
 	p("text %d %d %s %d", l, pos, fnv64(text), tail)
 
