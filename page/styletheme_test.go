@@ -32,6 +32,8 @@ func TestStyleThemeContrast(t *testing.T) {
 		chartLineShort map[int]bool
 	}
 	cases := map[string]spec{
+		// bold(구조 테마)는 차트 여덟 색만 본다(#57). 흰 바탕만이다 — 옅은 강조색 상자(--accent-soft) 안의 차트는 3:1 을 보장하지 않는다. 글자 조합은 TestBoldFootContrast.
+		"bold": {},
 		"slate": {min: 4.5, pairs: []pair{
 			{"--ink", "--paper"}, {"--muted", "--paper"}, {"--accent", "--paper"}, {"--highlight", "--paper"},
 			{"--link", "--paper"}, {"--alert-note", "--paper"},

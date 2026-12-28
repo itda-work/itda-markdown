@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "141a0da6125cd7e4da726b7fbd435c87a1b74a24",
+  "commit": "436cd35f94dda8b22e4133e677ca31a9b49a3553",
   "go": "go1.27.4",
   "unicode": "17.0.0",
   "deps": {
@@ -309,14 +309,14 @@
       "file": "mdoc.Parse.jsonl",
       "signature": "func Parse(src []byte, opts Options) (*Doc, error)",
       "samples": 141,
-      "bytes": 3722523
+      "bytes": 3728389
     },
     {
       "fn": "mdoc.Render",
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
-      "samples": 4456,
-      "bytes": 5690283
+      "samples": 4454,
+      "bytes": 5681955
     },
     {
       "fn": "mdoc.RenderTOC",
@@ -421,14 +421,14 @@
       "file": "mdsyntax.Topic.jsonl",
       "signature": "func Topic(name string) (string, error)",
       "samples": 10,
-      "bytes": 568252
+      "bytes": 568652
     },
     {
       "fn": "page.CheckOpts",
       "file": "page.CheckOpts.jsonl",
       "signature": "func CheckOpts(src []byte, path string, ts *Themes, opts mdoc.Options) (CheckResult, error)",
       "samples": 86,
-      "bytes": 530991
+      "bytes": 532081
     },
     {
       "fn": "page.FolderMetaStop",
@@ -456,7 +456,7 @@
       "file": "page.RenderViewOpts.jsonl",
       "signature": "func RenderViewOpts(src []byte, path string, ts *Themes, themeOverride string, opts mdoc.Options) View",
       "samples": 129,
-      "bytes": 1655632
+      "bytes": 1657966
     },
     {
       "fn": "page.ThemeGroups",
