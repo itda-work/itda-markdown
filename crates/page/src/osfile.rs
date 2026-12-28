@@ -1,9 +1,19 @@
 //! 운영 체제의 파일 — Go 의 `os` 와 같은 오류 문구, 경로 바이트 바꾸기, 막히지 않는 열기, 폴더 하나에 가둔 파일 연산(`os.Root`).
 
+#[cfg(not(unix))]
+mod other;
+#[cfg(unix)]
+mod unix;
+
 use std::ffi::OsString;
-use std::fs::{self, File, Metadata, OpenOptions};
+use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
+
+#[cfg(not(unix))]
+pub use other::{Made, Root, open};
+#[cfg(unix)]
+pub use unix::{Made, Root, open};
 
 use crate::cat;
 use crate::gopath::{OS, clean};
@@ -71,47 +81,6 @@ fn getwd() -> Result<Vec<u8>, Vec<u8>> {
     Ok(path_bytes(&dir).to_vec())
 }
 
-/// 읽기로 열되 FIFO 에서 막히지 않게 한다 — FIFO 를 파일 이름으로 두면 쓰는 쪽이 없을 때 열기가 막힌다. 막지 않고 열어 보통 파일인지 본 뒤
-/// 거부한다. 보통 파일의 읽기에는 영향이 없다. Windows 의 이름 있는 파이프는 파일 경로로 열리지 않아 더할 것이 없다. 그 밖의 운영 체제는
-/// 실행해 보지 않았다(미검증).
-fn read_options(follow: bool) -> OpenOptions {
-    let mut o = OpenOptions::new();
-    o.read(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        o.custom_flags(flags::NONBLOCK | if follow { 0 } else { flags::NOFOLLOW });
-    }
-    #[cfg(windows)]
-    if !follow {
-        use std::os::windows::fs::OpenOptionsExt;
-        o.custom_flags(0x0020_0000); // FILE_FLAG_OPEN_REPARSE_POINT — 링크를 따라가지 않고 링크 자신을 연다
-    }
-    #[cfg(not(any(unix, windows)))]
-    let _ = follow;
-    o
-}
-
-#[cfg(unix)]
-mod flags {
-    #[cfg(any(target_os = "linux", target_os = "android"))]
-    pub const NONBLOCK: i32 = 0x800;
-    #[cfg(all(any(target_os = "linux", target_os = "android"), any(target_arch = "arm", target_arch = "aarch64")))]
-    pub const NOFOLLOW: i32 = 0x8000;
-    #[cfg(all(any(target_os = "linux", target_os = "android"), not(any(target_arch = "arm", target_arch = "aarch64"))))]
-    pub const NOFOLLOW: i32 = 0x2_0000;
-    // macOS·iOS 와 BSD
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
-    pub const NONBLOCK: i32 = 0x4;
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
-    pub const NOFOLLOW: i32 = 0x100;
-}
-
-/// 읽기로 연다(링크는 따라간다, FIFO 에서 막히지 않는다).
-pub fn open(p: &Path) -> io::Result<File> {
-    read_options(true).open(p)
-}
-
 /// `limit` 바이트까지 읽는다. 더 있으면 `limit + 1` 바이트가 온다.
 pub fn read_limit(f: File, limit: u64) -> io::Result<Vec<u8>> {
     let mut b = Vec::new();
@@ -119,107 +88,26 @@ pub fn read_limit(f: File, limit: u64) -> io::Result<Vec<u8>> {
     Ok(b)
 }
 
-/// 폴더 하나에 가둔 파일 연산(Go 의 `os.Root`).
-///
-/// 표준 라이브러리에 폴더 핸들 기준의 열기(openat)가 없어, 받는 경로의 조각마다 링크가 아닌지 보고 연 다음 한 번 더 본다: 뿌리부터
-/// 조각마다 링크 아닌 폴더이고, 그 자리의 파일이 연 파일과 같은 것(장치·inode)이어야 한다. 그래서 검사와 열기 사이에 링크로 바꿔치기한
-/// 파일은 거부한다. Go 는 뿌리 안을 가리키는 링크로 바뀐 것은 따라가지만 여기서는 그것도 거부한다. Windows 에서는 연 파일의 동일성을 볼
-/// 안정된 방법이 표준 라이브러리에 없어 조각 검사까지만 한다.
-pub struct Root(PathBuf);
+/// 폴더에 든 것의 종류.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Dir,
+    Link,
+    File,
+    /// FIFO·소켓·장치
+    Other,
+}
 
+/// 뿌리 밖을 가리키거나 링크인 것.
 fn changed() -> io::Error {
     io::Error::other("path escapes from parent")
 }
 
-impl Root {
-    /// 없는 폴더도 오류다. 먼저 열고 폴더인지는 그 뒤에 본다 — 읽을 권한이 없는 파일은 폴더가 아니어서가 아니라 권한으로 거부된다.
-    /// (Go 는 FIFO 를 주면 여기서 막힌다. 막히지 않고 폴더가 아니라고 답한다.)
-    pub fn open(dir: &Path) -> io::Result<Self> {
-        let opened = if cfg!(unix) { open(dir)?.metadata()? } else { fs::metadata(dir)? };
-        if !opened.is_dir() {
-            return Err(io::Error::other("not a directory"));
-        }
-        fs::read_dir(dir)?;
-        Ok(Self(dir.to_owned()))
-    }
-
-    /// 슬래시 상대 경로 `rel` 의 자리. 뿌리 밖을 가리킬 수 있는 꼴은 오류다.
-    fn at(&self, rel: &[u8]) -> io::Result<PathBuf> {
-        let mut p = self.0.clone();
-        for part in rel.split(|&c| c == b'/') {
-            if matches!(part, b"" | b"." | b"..") || cfg!(windows) && !windows_name(part) {
-                return Err(changed());
-            }
-            p.push(os_path(part));
-        }
-        Ok(p)
-    }
-
-    /// `rel` 의 위 폴더들이 모두 링크 아닌 폴더이고, 그 자리의 것이 링크가 아닌지 본다.
-    fn check(&self, rel: &[u8]) -> io::Result<Metadata> {
-        for (i, _) in rel.iter().enumerate().filter(|(_, c)| **c == b'/') {
-            if !fs::symlink_metadata(self.at(&rel[..i])?)?.is_dir() {
-                return Err(changed());
-            }
-        }
-        let m = fs::symlink_metadata(self.at(rel)?)?;
-        if m.is_symlink() { Err(changed()) } else { Ok(m) }
-    }
-
-    /// 폴더에 든 것의 이름과 종류 — 이름 순. 뿌리는 빈 글이다.
-    pub fn read_dir(&self, rel: &[u8]) -> io::Result<Vec<(Vec<u8>, fs::FileType)>> {
-        let dir = if rel.is_empty() {
-            self.0.clone()
-        } else {
-            self.check(rel)?;
-            self.at(rel)?
-        };
-        let mut out = Vec::new();
-        for e in fs::read_dir(dir)? {
-            let e = e?;
-            out.push((e.file_name().as_encoded_bytes().to_vec(), e.file_type()?));
-        }
-        out.sort_by(|a, b| a.0.cmp(&b.0));
-        Ok(out)
-    }
-
-    /// 파일을 읽기로 연다. 링크는 따라가지 않는다.
-    pub fn open_file(&self, rel: &[u8]) -> io::Result<File> {
-        self.check(rel)?;
-        let f = read_options(false).open(self.at(rel)?)?;
-        let opened = f.metadata()?;
-        let now = self.check(rel)?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::MetadataExt;
-            if (opened.dev(), opened.ino()) != (now.dev(), now.ino()) {
-                return Err(changed());
-            }
-        }
-        if opened.is_symlink() || opened.file_type() != now.file_type() {
-            return Err(changed());
-        }
-        Ok(f)
-    }
-
-    pub fn mkdir(&self, rel: &[u8]) -> io::Result<()> {
-        new_dir(&self.at(rel)?)
-    }
-
-    /// 없는 파일을 새로 만들어 연다. 있으면(링크여도) 오류다.
-    pub fn create_new(&self, rel: &[u8]) -> io::Result<File> {
-        let mut o = OpenOptions::new();
-        o.write(true).create_new(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o644);
-        o.open(self.at(rel)?)
-    }
-
-    /// 파일이나 빈 폴더 하나를 지운다.
-    pub fn remove(&self, rel: &[u8]) -> io::Result<()> {
-        let p = self.at(rel)?;
-        if fs::symlink_metadata(&p)?.is_dir() { fs::remove_dir(p) } else { fs::remove_file(p) }
-    }
+/// [`Root`] 에 주는 슬래시 상대 경로의 조각. 뿌리 밖을 가리킬 수 있는 꼴은 오류다.
+fn parts(rel: &[u8]) -> io::Result<Vec<&[u8]>> {
+    let parts: Vec<_> = rel.split(|&c| c == b'/').collect();
+    let bad = |p: &&[u8]| matches!(*p, b"" | b"." | b"..") || cfg!(windows) && !windows_name(p);
+    if parts.iter().any(bad) { Err(changed()) } else { Ok(parts) }
 }
 
 fn new_dir(p: &Path) -> io::Result<()> {
@@ -268,6 +156,137 @@ fn windows_name(name: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 뿌리 `root` 와 바깥 폴더 `out`. 두 곳에 같은 이름의 파일이 있다.
+    #[cfg(unix)]
+    fn root_and_outside() -> (crate::samples::TempDir, Root) {
+        let dir = crate::samples::TempDir::new();
+        for p in ["root/acme/assets/logo.png", "root/acme/theme.json"] {
+            dir.put(p, "안");
+        }
+        for p in ["out/assets/logo.png", "out/theme.json"] {
+            dir.put(p, "밖");
+        }
+        let root = Root::open(&dir.path().join("root")).unwrap();
+        (dir, root)
+    }
+
+    /// `p` 아래의 이름과 내용(링크는 가리키는 곳).
+    #[cfg(unix)]
+    fn listing(p: &Path) -> Vec<(PathBuf, String)> {
+        let mut out = Vec::new();
+        for e in fs::read_dir(p).unwrap() {
+            let p = e.unwrap().path();
+            let m = fs::symlink_metadata(&p).unwrap();
+            let what = match m.is_symlink() {
+                true => format!("→ {}", fs::read_link(&p).unwrap().display()),
+                false if m.is_dir() => "폴더".into(),
+                false => fs::read_to_string(&p).unwrap(),
+            };
+            out.push((p.clone(), what));
+            if m.is_dir() {
+                out.extend(listing(&p));
+            }
+        }
+        out.sort();
+        out
+    }
+
+    #[cfg(unix)]
+    fn refused<T>(r: io::Result<T>) {
+        assert_eq!(r.err().expect("거부하지 않음").to_string(), changed().to_string());
+    }
+
+    /// 위 폴더나 그 자리의 것이 이미 링크면 읽기·목록·만들기를 거부한다 — 뿌리 안을 가리키는 링크도.
+    #[cfg(unix)]
+    #[test]
+    fn root_refuses_links() {
+        use std::os::unix::fs::symlink;
+        let (dir, root) = root_and_outside();
+        let at = |p: &str| dir.path().join(p);
+        for (name, to) in [("abs", at("out")), ("rel", "../out".into()), ("inside", "acme".into())] {
+            symlink(to, at("root").join(name)).unwrap();
+            symlink(at("root").join(name).join("theme.json"), at("root/acme").join(name)).unwrap();
+        }
+        let before = listing(dir.path());
+        for name in ["abs", "rel", "inside"] {
+            let below = |p: &str| [name, p].concat().into_bytes();
+            refused(root.open_file(&below("/theme.json")));
+            refused(root.open_file(&below("/assets/logo.png")));
+            refused(root.open_file(&cat!["acme/", name]));
+            refused(root.mkdir(&below("/new")));
+            refused(root.mkdir(&below("/assets/new")));
+            refused(root.create_new(&below("/new.json")));
+            refused(root.create_new(&below("/assets/new.json")));
+            for p in [name.to_owned(), format!("{name}/assets")] {
+                let e = root.read_dir(p.as_bytes()).unwrap_err();
+                assert_eq!(String::from_utf8(e).unwrap(), format!("openat {p}: path escapes from parent"));
+            }
+            // 그 자리에 링크가 있으면 새로 만들지 못한다
+            for r in [root.mkdir(name.as_bytes()).err(), root.create_new(&cat!["acme/", name]).err()] {
+                assert_eq!(r.unwrap().kind(), io::ErrorKind::AlreadyExists);
+            }
+        }
+        for p in ["../out/theme.json", "acme/../../out/theme.json", "/etc/hosts", "acme//theme.json", ".", ""] {
+            refused(root.open_file(p.as_bytes()));
+            refused(root.create_new(p.as_bytes()));
+            refused(root.mkdir(p.as_bytes()));
+        }
+        assert_eq!(listing(dir.path()), before);
+    }
+
+    /// 뿌리를 연 뒤 그 이름이 링크로 바뀌어도 연 폴더에서 일한다.
+    #[cfg(unix)]
+    #[test]
+    fn root_keeps_its_folder() {
+        let (dir, root) = root_and_outside();
+        let at = |p: &str| dir.path().join(p);
+        fs::rename(at("root"), at("moved")).unwrap();
+        std::os::unix::fs::symlink(at("out"), at("root")).unwrap();
+        let before = listing(&at("out"));
+        let names: Vec<_> = root.read_dir(b"").unwrap().into_iter().map(|(n, k)| (String::from_utf8(n).unwrap(), k)).collect();
+        assert_eq!(names, [("acme".to_owned(), Kind::Dir)]);
+        root.mkdir(b"new").unwrap();
+        assert!(at("moved/new").is_dir());
+        assert_eq!(listing(&at("out")), before);
+    }
+
+    /// 폴더를 만든 뒤 파일을 쓰기 전에 그 폴더를 바깥의 링크로 바꿔치기한다. 바깥에 쓰지도, 되돌리며 지우지도 않는다.
+    #[cfg(unix)]
+    #[test]
+    fn swapped_before_write() {
+        let (dir, root) = root_and_outside();
+        let at = |p: &str| dir.path().join(p);
+        for logo in [None, Some((b"logo".to_vec(), "assets/logo.png".to_owned()))] {
+            let folder = root.mkdir(b"new").unwrap();
+            fs::rename(at("root/new"), at("moved")).unwrap();
+            std::os::unix::fs::symlink(at("out"), at("root/new")).unwrap();
+            let before = listing(&at("out"));
+            let e = crate::usertheme::write_theme(&root, "new", &folder, logo.as_ref(), b"{}").unwrap_err();
+            let want = if logo.is_some() { "mkdirat new/assets" } else { "openat new/theme.json" };
+            assert_eq!(String::from_utf8(e).unwrap(), format!("{want}: path escapes from parent"));
+            assert_eq!(listing(&at("out")), before);
+            assert!(listing(&at("moved")).is_empty() && !at("root/new").is_symlink());
+            fs::remove_dir(at("moved")).unwrap();
+        }
+    }
+
+    /// 파일까지 만든 뒤 바꿔치기한다. 되돌리는 지우기는 만든 것을 지우고, 바깥의 같은 이름은 그대로 둔다.
+    #[cfg(unix)]
+    #[test]
+    fn swapped_before_remove() {
+        let (dir, root) = root_and_outside();
+        let at = |p: &str| dir.path().join(p);
+        let mut made = vec![root.mkdir(b"new").unwrap(), root.mkdir(b"new/assets").unwrap()];
+        made.extend(["new/assets/logo.png", "new/theme.json"].map(|p| root.create_new(p.as_bytes()).unwrap().1));
+        fs::rename(at("root/new"), at("moved")).unwrap();
+        std::os::unix::fs::symlink(at("out"), at("root/new")).unwrap();
+        let before = listing(&at("out"));
+        made.iter().rev().for_each(|m| m.remove().unwrap());
+        assert_eq!(listing(&at("out")), before);
+        assert!(listing(&at("moved")).is_empty() && !at("root/new").is_symlink());
+        assert_eq!(made[2].remove().unwrap_err().kind(), io::ErrorKind::NotFound);
+    }
 
     #[test]
     fn windows_names() {

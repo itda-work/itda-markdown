@@ -91,6 +91,7 @@ pub struct View {
 /// 강의 MCP 로 읽을 문서와 새 대화를 열 서비스를 지정한다.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AskView {
+    /// 비면 JSON 에는 `null` 로 나간다(Go 의 nil). 받는 쪽(web/ask.js)은 `null` 과 `[]` 를 똑같이 「묻기 없음」 으로 본다
     pub services: Vec<String>,
     pub course: String,
     pub doc: String,

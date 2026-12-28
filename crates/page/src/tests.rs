@@ -1217,6 +1217,30 @@ fn builtin_themes_are_scoped() {
     no_problems(ThemeCheck::Scope);
 }
 
+/// 권한을 줄인 테마 폴더. 성패와 오류 글은 Go 판을 돌려 얻은 것이다(더 많은 꼴은 `just cli-fuzz` 가 견준다).
+#[cfg(unix)]
+#[test]
+fn locked_theme_folder() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tree(&[("d/t0/theme.json", r#"{"extends":"mono"}"#), ("d/t0/assets/a.png", "")]);
+    let (root, at) = (dir.path().join("d"), dir.path().display().to_string());
+    for (locked, want) in [
+        ("d", format!("테마 폴더 {at}/d: openat .: permission denied")),
+        ("d/t0", format!("fstatat {at}/d/t0/theme.json: permission denied")),
+        ("d/t0/assets", format!("fstatat {at}/d/t0/assets/a.png: permission denied")),
+    ] {
+        let set = |mode| fs::set_permissions(dir.path().join(locked), fs::Permissions::from_mode(mode)).unwrap();
+        set(0o444);
+        let root_user = fs::read_dir(dir.path().join(locked).join(".")).is_ok(); // root 는 권한에 걸리지 않는다
+        let got = load_theme_set(&builtin(), &root);
+        set(0o755);
+        if root_user {
+            return;
+        }
+        assert_eq!(s(got.map_or_else(|e| e, |ts| ts.broken("t0").unwrap_or_default().to_vec())), want, "{locked}");
+    }
+}
+
 #[test]
 fn create_user_themes() {
     for (name, want) in

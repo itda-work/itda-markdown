@@ -74,6 +74,9 @@ func run(args []string) error {
 	}
 	defer func() {
 		_ = os.Chmod(filepath.Join(root, "locked"), 0o755)
+		for i, p := range locks {
+			_ = os.Chmod(filepath.Join(root, "perm", strconv.Itoa(i), p.path), 0o755)
+		}
 		_ = os.RemoveAll(root)
 	}()
 	g := &gen{r: rand.New(rand.NewPCG(seed, 11)), root: root}
@@ -202,9 +205,19 @@ func do(bin string, o one) (result, error) {
 }
 
 type gen struct {
-	r    *rand.Rand
-	root string
-	docs []string // 문서로 줄 이름들(읽히지 않는 것도 섞인다)
+	r      *rand.Rand
+	root   string
+	docs   []string // 문서로 줄 이름들(읽히지 않는 것도 섞인다)
+	locked []string // 권한을 줄인 테마 폴더들
+}
+
+// locks 는 테마 폴더 안에서 권한을 줄일 자리다.
+var locks = []struct {
+	path string
+	mode os.FileMode
+}{
+	{".", 0o444}, {".", 0o111}, {".", 0}, {"t0", 0o444}, {"t0", 0o111}, {"t0", 0},
+	{"t0/assets", 0o444}, {"t0/assets", 0o111}, {"t0/theme.json", 0}, {"t0/assets/a.png", 0o200},
 }
 
 func (g *gen) pick(l ...string) string { return l[g.r.IntN(len(l))] }
@@ -263,6 +276,20 @@ func (g *gen) files(repo string) error {
 	); err != nil {
 		return err
 	}
+	// 권한을 줄인 테마 폴더. 뿌리·테마·그 안의 폴더·파일 가운데 하나만 줄인다
+	for i, p := range locks {
+		dir := filepath.Join("perm", strconv.Itoa(i))
+		g.locked = append(g.locked, dir)
+		for f, s := range map[string]string{"t0/theme.json": `{"extends":"mono"}`, "t0/assets/a.png": "그림", "t1/theme.json": `{"extends":"mono"}`} {
+			f = at(filepath.Join(dir, f))
+			if err := errors.Join(os.MkdirAll(filepath.Dir(f), 0o755), os.WriteFile(f, []byte(s), 0o644)); err != nil {
+				return err
+			}
+		}
+		if err := os.Chmod(at(filepath.Join(dir, p.path)), p.mode); err != nil {
+			return err
+		}
+	}
 	g.docs = []string{
 		"a.md", "a.md", "a.md", "경고.md", "경고.md", "빈.md", "띄어 쓴 이름.md", "bytes.md", "bytes.md", "테마.md", "테마.md", "모르는 테마.md", "깨진 테마.md", "report.md", "charts.md", "겹.md",
 		"docs/deep/b.md", "docs/deep/깨짐.md", "other/c.md", "./docs/../a.md", "docs//deep/./b.md", at("a.md"), at("docs/../docs/deep/b.md"), "link/b.md", "link/../deep/b.md", "link.md", "../a.md", "b.md",
@@ -284,7 +311,7 @@ func (g *gen) flags() (out []string) {
 	for range g.pick("", "", "x", "x", "xx", "xxx") {
 		dash := g.pick("-", "-", "--")
 		theme := g.pick("mono", "bold", "acme", "broken", "nope", "", "none", "클래식", "\xff", "MONO", "a\nb\"", "-page")
-		dir := g.pick("t", "t", "t", "./t/", "없음", "", "a.md", "docs", "locked", "\xff", "noperm.md")
+		dir := g.pick("t", "t", "t", "./t/", "없음", "", "a.md", "docs", "locked", "\xff", "noperm.md", g.pick(g.locked...), g.pick(g.locked...), g.pick(g.locked...))
 		switch g.r.IntN(14) {
 		case 0, 1, 2:
 			out = append(out, dash+"page")

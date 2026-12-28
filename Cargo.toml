@@ -42,6 +42,8 @@ regex = { version = "1.13", default-features = false, features = ["std", "perf"]
 fancy-regex = "0.22"
 # Temml 을 돌리는 JS 실행기(QuickJS). C 컴파일러가 있어야 빌드된다
 rquickjs = "0.15"
+# 폴더 핸들 기준의 파일 연산(openat·mkdirat·unlinkat). 표준 라이브러리에는 없다
+rustix = { version = "1.1", default-features = false, features = ["fs", "std"] }
 # wasm 판에서 페이지의 Temml 을 부른다
 js-sys = "0.3"
 wasm-bindgen = "0.2"

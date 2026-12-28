@@ -23,7 +23,7 @@ use crate::compat::{eval_rel_color, is_accent};
 use crate::files::{Entry, Files, valid_path};
 use crate::foldermeta::mod_nanos;
 use crate::gopath::{OS, ext, join};
-use crate::osfile::{Root, mkdir_all, open, os_path, path_bytes, path_error, read_limit};
+use crate::osfile::{Kind, Made, Root, mkdir_all, open, os_path, path_bytes, path_error, read_limit};
 use crate::theme::{
     Broken, MAX_THEME_FILE, MAX_THEME_FILES, MAX_THEME_TOTAL, Themes, check_default, hidden_path, lower_ext, theme_file_type,
     valid_theme_name,
@@ -38,15 +38,15 @@ pub(crate) fn read_user_themes(dir: &Path) -> Result<(Files, Broken), Vec<u8>> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((files, broken)),
         Err(e) => return Err(fail(path_error("open", path_bytes(dir), &e))),
     };
-    for (name, kind) in root.read_dir(b"").map_err(|e| fail(path_error("readdir", path_bytes(dir), &e)))? {
+    for (name, kind) in root.read_dir(b"").map_err(fail)? {
         if name.starts_with(b".") {
             continue;
         }
-        if kind.is_symlink() {
+        if kind == Kind::Link {
             broken.insert(name, "링크인 테마 폴더는 쓰지 않는다 — 테마 폴더 안에 실제 폴더로 둬라".into());
             continue;
         }
-        if !kind.is_dir() {
+        if kind != Kind::Dir {
             continue; // 맨 위의 낱 파일(메모 등)은 테마가 아니다
         }
         let mut tree = Tree::default();
@@ -77,23 +77,23 @@ impl Tree {
             let op = if rel.is_empty() { "stat" } else { "readdir" };
             return Err(cat![op, " ", p, ": invalid argument"]);
         }
-        for (name, kind) in root.read_dir(p).map_err(|e| path_error("openat", p, &e))? {
+        for (name, kind) in root.read_dir(p)? {
             let p = cat![p, "/", name];
             let rel = if rel.is_empty() { name } else { cat![rel, "/", name] };
             if hidden_path(&rel) {
                 continue;
             }
-            if kind.is_symlink() {
+            if kind == Kind::Link {
                 return Err(cat![rel, ": 링크는 따라가지 않는다 — 실제 파일을 둬라"]);
             }
-            if kind.is_dir() {
+            if kind == Kind::Dir {
                 if rel.iter().filter(|&&c| c == b'/').count() > 3 {
                     return Err(cat![rel, ": 폴더가 너무 깊음"]);
                 }
                 self.read(root, &p, &rel)?;
                 continue;
             }
-            if !kind.is_file() {
+            if kind != Kind::File {
                 return Err(cat![rel, ": 보통 파일이 아님"]);
             }
             if theme_file_type(&lower_ext(&p)).is_none() {
@@ -309,53 +309,49 @@ pub fn create_user_theme(dir: &Path, ts: &Themes, req: &NewTheme, logo_path: Opt
 
     mkdir_all(dir)?;
     let root = Root::open(dir).map_err(|e| path_error("open", path_bytes(dir), &e))?;
-    if let Err(e) = root.mkdir(id.as_bytes()) {
-        if e.kind() == io::ErrorKind::AlreadyExists {
+    let folder = match root.mkdir(id.as_bytes()) {
+        Ok(made) => made,
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
             return Err(format!("테마 폴더에 {q} 가 이미 있다 — 덮어쓰지 않는다").into());
         }
-        return Err(path_error("mkdirat", id.as_bytes(), &e));
-    }
-    let mut made = Vec::new();
-    let written = write_theme(&root, &id, logo.as_ref(), &js, &mut made);
-    if let Err(e) = written {
-        // 만든 것을 거꾸로 지운다. 로고를 쓴 뒤 theme.json 에서 실패하면 assets 가 남아 폴더도 남는다(Go 판과 같다)
-        for p in made.iter().rev() {
-            _ = root.remove(p);
-        }
-        _ = root.remove(id.as_bytes());
-        if e.in_logo {
-            _ = root.remove(&cat![id, "/assets"]);
-        }
-        return Err(e.message);
-    }
+        Err(e) => return Err(path_error("mkdirat", id.as_bytes(), &e)),
+    };
+    write_theme(&root, &id, &folder, logo.as_ref(), &js)?;
     Ok(id)
 }
 
-/// 테마 파일을 쓰다 난 오류.
-struct WriteError {
-    message: Vec<u8>,
-    in_logo: bool,
-}
-
-fn write_theme(
+/// 방금 만든 테마 폴더(`folder`)에 파일을 쓴다. 실패하면 만든 것을 거꾸로 지운다. 로고를 쓴 뒤 theme.json 에서 실패하면 assets 가 남아 폴더도
+/// 남는다(Go 판과 같다).
+pub(crate) fn write_theme(
     root: &Root,
     id: &str,
+    folder: &Made,
     logo: Option<&(Vec<u8>, String)>,
     js: &[u8],
-    made: &mut Vec<Vec<u8>>,
-) -> Result<(), WriteError> {
+) -> Result<(), Vec<u8>> {
+    let mut made: Vec<Made> = Vec::new();
     let mut write = |rel: &str, b: &[u8]| {
         let p = cat![id, "/", rel];
-        let mut f = root.create_new(&p).map_err(|e| path_error("openat", &p, &e))?;
-        made.push(p.clone());
+        let (mut f, file) = root.create_new(&p).map_err(|e| path_error("openat", &p, &e))?;
+        made.push(file);
         f.write_all(b).map_err(|e| path_error("write", &p, &e))
     };
-    if let Some((b, name)) = logo {
-        let assets = cat![id, "/assets"];
-        root.mkdir(&assets).map_err(|e| WriteError { message: path_error("mkdirat", &assets, &e), in_logo: false })?;
-        write(name, b).map_err(|message| WriteError { message, in_logo: true })?;
+    let mut half_made = None; // 로고를 쓰다 실패한 assets
+    let written = (|| {
+        if let Some((b, name)) = logo {
+            let p = cat![id, "/assets"];
+            let assets = root.mkdir(&p).map_err(|e| path_error("mkdirat", &p, &e))?;
+            if let Err(why) = write(name, b) {
+                half_made = Some(assets);
+                return Err(why);
+            }
+        }
+        write("theme.json", js)
+    })();
+    if written.is_err() {
+        made.iter().rev().chain([folder]).chain(&half_made).for_each(|m| _ = m.remove());
     }
-    write("theme.json", js).map_err(|message| WriteError { message, in_logo: false })
+    written
 }
 
 /// 만든 theme.json 이다(칸 차례가 곧 파일의 키 차례).

@@ -19,6 +19,10 @@ regex.workspace = true
 themes = { path = "../themes" }
 web = { path = "../web" }
 
+# 사용자 테마 폴더에 가둔 파일 연산(src/osfile/unix.rs)
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
 # 표준 라이브러리의 시계가 없는 곳에서 렌더 시각을 읽는다(src/render.rs)
 [target.'cfg(target_family = "wasm")'.dependencies]
 js-sys.workspace = true
