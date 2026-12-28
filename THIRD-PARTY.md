@@ -37,8 +37,9 @@
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples`, `crates/goldmark` 의 시험 — 시험 전용) |
 | `roxmltree` | MIT 또는 Apache-2.0 | 그린 SVG 를 XML 로 읽어 보기(`crates/diagram` 의 시험 전용) |
 | `rquickjs` | MIT | Temml 을 돌리는 JS 실행기(`crates/texmath` 네이티브 판). `rquickjs-sys` 가 QuickJS(quickjs-ng, MIT — 크레이트 안 `quickjs/LICENSE`)의 C 소스를 함께 싣고 빌드한다 |
-| `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판) |
+| `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판), 렌더 시각(`crates/page` wasm 판 — `js-sys` 만) |
 | `fancy-regex` | MIT | 코드 색칠 규칙의 정규식(`crates/highlight`) |
+| `rustix` | MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception 가운데 하나(MIT 로 쓴다) | 사용자 테마 폴더에 가둔 파일 연산(`crates/page` 유닉스 판) |
 
 ## Rust 크레이트 — 간접 의존
 
@@ -55,6 +56,9 @@
 | `js-sys`(wasm 판) | `cfg-if`·`futures-util`·`futures-core`·`futures-task`·`pin-project-lite` | MIT 또는 Apache-2.0 |
 | `js-sys`(wasm 판) | `slab` | MIT |
 | `wasm-bindgen`(wasm 판) | `wasm-bindgen-shared` | MIT 또는 Apache-2.0 |
+| `rustix`(유닉스 판) | `bitflags` | MIT 또는 Apache-2.0 |
+| `rustix`(macOS 등 리눅스 밖의 유닉스 판) | `errno`·`libc` | MIT 또는 Apache-2.0 |
+| `rustix`(리눅스 판) | `linux-raw-sys` | MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception 가운데 하나 — MIT 로 쓴다 |
 | `serde_json`(시험 전용) | `itoa`·`serde_core` | MIT 또는 Apache-2.0 |
 | `serde_json`(시험 전용) | `memchr` | Unlicense 또는 MIT — MIT 로 쓴다 |
 | `serde_json`(시험 전용) | `zmij` | MIT |
@@ -67,7 +71,7 @@
 | `unicode-ident`(`wasm-bindgen` 의 매크로) | MIT 또는 Apache-2.0, 그리고 Unicode-3.0 |
 
 `Cargo.lock` 에는 네이티브(macOS·Linux·Windows)와 `wasm32-unknown-unknown` 에서 빌드하지 않는 `tokio`·`relative-path`·`serde`·
-`serde_derive` 도 적힌다.
+`serde_derive`·`windows-sys`·`windows-link` 도 적힌다.
 
 ## Rust 로 옮겨 적은 남의 코드·표
 
@@ -85,6 +89,11 @@
 | 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License v3. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT | `crates/goldmark/LICENSE-Unicode`, `licenses/go/LICENSE`, `crates/goldmark/LICENSE-goldmark` |
 | Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 | `licenses/go/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
 | Go 1.27.4 표준 라이브러리 `math` 의 `log`·`log10`·`pow`·`sin`·`cos`·`frexp`·`ldexp`·`max`·`min` | `crates/mdoc/src/gomath.rs` | BSD-3-Clause — Copyright 2009(`max`·`min` 은 2010, `sin`·`cos` 는 2011) The Go Authors. `log` 는 FreeBSD msun(Copyright (C) 1993 by Sun Microsystems, Inc.), `sin`·`cos` 는 Cephes(Stephen L. Moshier)에서 온 것이다 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `path`·`path/filepath`(`internal/filepathlite` 포함)의 경로 규칙과 `path_test.go` 의 시험 값 일부 | `crates/page/src/gopath.rs` | BSD-3-Clause — Copyright 2009, 2010, 2024 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `encoding/json`(`jsontext`·`internal/jsonwire` 포함)의 읽기·쓰기 규칙과 오류 문구, `strconv` 의 따옴표 규칙 | `crates/gostd/src/json.rs`, `crates/page/src/themefile.rs` | BSD-3-Clause — Copyright 2009, 2010, 2020, 2023 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `html` 의 `EscapeString` | `crates/gostd/src/html.rs` | BSD-3-Clause — Copyright 2010 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `os` 의 `Root`·`Getwd`·`MkdirAll` 과 장치 이름 규칙(`internal/filepathlite`), `io/fs` 의 `ValidPath`·`WalkDir`·`FileMode` 글 | `crates/page/src/` 의 `osfile.rs`·`osfile/`·`files.rs`·`usertheme.rs` | BSD-3-Clause — Copyright 2009, 2010, 2020, 2024 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `flag` 의 인자 읽기·오류 문구·쓰는 법의 꼴과 `strconv.ParseBool` | `crates/cli/src/flag.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
 
 ## 함께 넣은 자원
 

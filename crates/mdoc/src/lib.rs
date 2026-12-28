@@ -26,7 +26,7 @@ mod doc;
 mod fence;
 mod footnote_spans;
 mod gomath;
-mod gotext;
+pub mod gotext;
 mod headings;
 mod highlight;
 mod imagebox;
