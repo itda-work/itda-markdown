@@ -132,8 +132,8 @@ fn split_row(line: &str) -> Vec<&str> {
 
 impl Guides {
     /// 안내서의 첫 syntax 주제다 — 표의 뜻 칸이 다른 안내서로 링크하면 그 후보의 도움말은 그 주제다.
-    fn first_topic(&self, file: &str) -> Option<&str> {
-        scan(self.get(file).ok()?).into_iter().map(|l| l.topic).find(|t| !t.is_empty())
+    fn first_topic(&self, href: &str) -> Option<String> {
+        scan(&self.linked(href)?).into_iter().map(|l| l.topic).find(|t| !t.is_empty()).map(str::to_owned)
     }
 
     /// 표지 표에서 후보를 뽑는다. 표지가 없거나, 표지가 syntax 구간 밖이거나(도움말에 없는 글), 줄을 읽지 못하거나, 표가 비었으면 오류다 — 안내서를 고쳐
@@ -179,7 +179,7 @@ impl Guides {
             let joined = cells.join(" ");
             let linked = MD_LINK.captures_iter(&joined).filter_map(|m| self.first_topic(&m[2])).find(|t| *t != c.topic);
             if let Some(t) = linked {
-                (c.topic, c.section) = (t.to_owned(), String::new());
+                (c.topic, c.section) = (t, String::new());
             }
             // 차트 종류는 종류마다 절이 있다(### 3.1 `bar` — 세로 막대)
             if *kind == "chart-type" {

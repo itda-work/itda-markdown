@@ -33,7 +33,7 @@ fn edited(name: &str, edit: impl Fn(&str) -> String) -> Guides {
         Some((_, text)) => *text = edit(text),
         None => files.push((name.to_owned(), edit(""))),
     }
-    Guides::new(files)
+    Guides::new(&repo("spec"), files)
 }
 
 /// 컨테이너 표에 줄이 더해지면 후보가 따라 늘고 이름·뜻이 표 칸 그대로다.
@@ -47,6 +47,33 @@ fn completions_follow_guide_table() {
     let all = added.completions().unwrap();
     let got = all.iter().find(|c| c.name == "sidebar").expect("표에 더한 줄이 후보로 나오지 않음");
     assert_eq!((got.kind, &*got.detail, &*got.topic), ("container", "옆 칸", "core"));
+}
+
+/// 표가 다른 안내서로 링크하면 도움말은 그 안내서의 첫 주제다. 주소는 경로로 푼다(`./`·`../`·폴더). 주소 조각이 붙었거나 없는 파일이면 표가 든
+/// 주제 그대로다. 주소와 주제는 Go 시험과 함께 읽는 `mdsyntax/testdata/links.tsv` 에 있다.
+#[test]
+fn linked_guides() {
+    let text = read("mdsyntax/testdata/links.tsv");
+    let links: Vec<_> = text.lines().map(|l| l.split_once('\t').unwrap()).collect();
+    assert!(links.len() > 10);
+    let rows: String = links.iter().enumerate().map(|(i, (href, _))| format!("| `link{i}` | [뜻]({href}) |\n")).collect();
+
+    let top = std::env::temp_dir().join(format!("itda-syntaxgen-{}", std::process::id()));
+    let spec = top.join("spec");
+    std::fs::create_dir_all(spec.join("sub")).unwrap();
+    for s in SOURCES {
+        const END: &str = "<!-- containers:end -->";
+        std::fs::write(spec.join(s), read(&format!("spec/{s}")).replacen(END, &(rows.clone() + END), 1)).unwrap();
+    }
+    std::fs::write(spec.join("sub/deep.md"), "<!-- syntax:math:begin -->\n").unwrap();
+    std::fs::write(top.join("outer.md"), "<!-- syntax:slides:begin -->\r\n").unwrap();
+    let all = Guides::read(&spec).and_then(|g| g.completions());
+    std::fs::remove_dir_all(&top).unwrap();
+
+    let all = all.unwrap();
+    let got = |i: usize| all.iter().find(|c| c.name == format!("link{i}")).unwrap();
+    let got: Vec<_> = links.iter().enumerate().map(|(i, (href, _))| (*href, &*got(i).topic)).collect();
+    assert_eq!(got, links);
 }
 
 /// 표지 꼴이 틀리거나(대문자·꼬리 공백) SOURCES 밖 안내서에 표지가 있으면 조용히 빠지지 않고 오류다.

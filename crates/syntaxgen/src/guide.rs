@@ -1,7 +1,8 @@
 //! 안내서에서 주제별 단일본을 모은다.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 /// 주제 이름이다. 차례는 "all" 로 이을 때의 차례다.
 pub const TOPICS: [&str; 6] = ["index", "core", "charts", "math", "diagrams", "slides"];
@@ -49,8 +50,21 @@ impl<'a> Fence<'a> {
     }
 }
 
-/// 안내서 폴더의 `.md` 들(이름, 줄 끝을 LF 로 맞춘 글).
-pub struct Guides(BTreeMap<String, String>);
+/// 안내서 폴더와 그 바로 아래의 `.md` 들(이름, 줄 끝을 LF 로 맞춘 글).
+pub struct Guides(PathBuf, BTreeMap<String, String>);
+
+/// 경로를 글로만 정리한다(Go `filepath.Clean` — 심볼릭 링크를 따라가지 않고, 없는 폴더 뒤의 `..` 도 그 폴더를 지운다).
+fn clean(p: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in p.components() {
+        match (c, out.components().next_back()) {
+            (Component::CurDir, _) | (Component::ParentDir, Some(Component::RootDir)) => {}
+            (Component::ParentDir, Some(Component::Normal(_))) => _ = out.pop(),
+            _ => out.push(c),
+        }
+    }
+    out
+}
 
 /// 주제 하나에 모은 것.
 #[derive(Default)]
@@ -60,8 +74,8 @@ struct Topic {
 }
 
 impl Guides {
-    pub fn new(files: impl IntoIterator<Item = (String, String)>) -> Self {
-        Self(files.into_iter().map(|(name, text)| (name, text.replace("\r\n", "\n"))).collect())
+    pub fn new(dir: &Path, files: impl IntoIterator<Item = (String, String)>) -> Self {
+        Self(clean(dir), files.into_iter().map(|(name, text)| (name, text.replace("\r\n", "\n"))).collect())
     }
 
     pub fn read(dir: &Path) -> Result<Self, String> {
@@ -74,11 +88,23 @@ impl Guides {
                 files.push((name, std::fs::read_to_string(&path).map_err(|e| fail(&path, e))?));
             }
         }
-        Ok(Self::new(files))
+        Ok(Self::new(dir, files))
     }
 
     pub fn get(&self, name: &str) -> Result<&str, String> {
-        self.0.get(name).map(String::as_str).ok_or_else(|| format!("안내서 {name} 가 없음"))
+        self.1.get(name).map(String::as_str).ok_or_else(|| format!("안내서 {name} 가 없음"))
+    }
+
+    /// 안내서가 링크한 파일의 글이다. 주소는 안내서 폴더에서 잰 경로로 보고 [`clean`] 으로 정리한다(`/` 로 시작해도 그 폴더 아래다).
+    /// 주소 조각(`#절`)은 떼지 않으므로 그런 이름의 파일이 없으면 `None` 이다.
+    pub fn linked(&self, href: &str) -> Option<Cow<'_, str>> {
+        let path = clean(Path::new(&format!("{}/{href}", self.0.display())));
+        let name = path.strip_prefix(&self.0).ok().and_then(Path::to_str);
+        if let Some(text) = name.and_then(|n| self.1.get(n)) {
+            return Some(text.into());
+        }
+        let text = std::fs::read(path).ok()?;
+        Some(String::from_utf8_lossy(&text).replace("\r\n", "\n").into())
     }
 
     /// 주제별 단일본(주제, 글)을 [`TOPICS`] 차례로 만든다. 주제마다 머리(출처·손으로 고치지 말 것)를 붙인다. 구간이 닫히지 않았거나 겹치거나, 모르는
@@ -89,7 +115,7 @@ impl Guides {
             collect(src, self.get(src)?, &mut topics)?;
         }
         // SOURCES 밖의 안내서에 syntax 표지가 있으면 조용히 빠지지 않게 멈춘다
-        let stray = self.0.iter().find(|(name, text)| !SOURCES.contains(&name.as_str()) && text.contains("<!-- syntax:"));
+        let stray = self.1.iter().find(|(name, text)| !SOURCES.contains(&name.as_str()) && text.contains("<!-- syntax:"));
         if let Some((name, _)) = stray {
             return Err(format!("{name} 에 syntax 표지가 있으나 SOURCES 에 없음"));
         }
