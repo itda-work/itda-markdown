@@ -1,0 +1,22 @@
+[package]
+name = "texmath"
+description = "TeX 수식 하나를 MathML 로 바꾼다(Go 판 texmath 를 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# 네이티브 판은 내장한 Temml 을 QuickJS 에서 돌린다. wasm 판은 페이지가 올린 Temml 을 부른다(src/engine_wasm.rs).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+rquickjs.workspace = true
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true
