@@ -1,4 +1,4 @@
-//! 시험 전용 — `porting/samples` 의 표본을 읽고, 옮긴 함수의 결과와 견준다. 형식은 `porting/samples/README.md` 에 있다.
+//! 시험 전용 — `porting/samples`·`porting/edges` 의 표본을 읽고, 옮긴 함수의 결과와 견준다. 형식은 `porting/samples/README.md` 에 있다.
 
 use std::path::PathBuf;
 
@@ -15,30 +15,32 @@ pub struct Sample {
     pub out: Value,
 }
 
-fn dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting/samples")
+/// 표본 묶음의 폴더(`porting/` 아래) — 시험·문서에서 거둔 것과, 경계를 겨눠 만든 것(`porting/edges/README.md`).
+const SETS: [&str; 2] = ["samples", "edges"];
+
+fn read(set: &str, name: &str) -> String {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting").join(set).join(name);
+    std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
-fn read_json(name: &str) -> Value {
-    let p = dir().join(name);
-    let text = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
-    serde_json::from_str(&text).unwrap_or_else(|e| panic!("{name}: {e}"))
+/// 묶음에 있는 함수들(`manifest.json` 의 `functions`).
+fn functions(set: &str) -> Vec<Value> {
+    let mut m: Value = serde_json::from_str(&read(set, "manifest.json")).unwrap_or_else(|e| panic!("{set}/manifest.json: {e}"));
+    let Value::Array(l) = m["functions"].take() else { panic!("{set}/manifest.json: functions 가 목록이 아님") };
+    l
 }
 
-pub fn manifest() -> Value {
-    read_json("manifest.json")
-}
-
-/// 함수 하나의 표본 모두(예: `diagram/er.Render`). 수가 manifest 와 다르면 panic 한다.
+/// 함수 하나의 표본 모두(예: `diagram/er.Render`) — 묶음마다의 것을 잇는다. 어느 묶음에도 없거나 수가 manifest 와 다르면 panic 한다.
 pub fn load(func: &str) -> Vec<Sample> {
-    let m = manifest();
-    let f = m["functions"]
-        .as_array()
-        .and_then(|l| l.iter().find(|f| f["fn"] == func))
-        .unwrap_or_else(|| panic!("manifest.json 에 {func} 가 없음"));
+    let sets = SETS.iter().flat_map(|set| functions(set).into_iter().map(move |f| (set, f)));
+    let list: Vec<Sample> = sets.filter(|(_, f)| f["fn"] == func).flat_map(|(set, f)| load_file(set, &f)).collect();
+    assert!(!list.is_empty(), "manifest.json 에 {func} 가 없음");
+    list
+}
+
+fn load_file(set: &str, f: &Value) -> Vec<Sample> {
     let name = f["file"].as_str().expect("file");
-    let text = std::fs::read_to_string(dir().join(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
-    let list: Vec<Sample> = text
+    let list: Vec<Sample> = read(set, name)
         .lines()
         .map(|line| {
             let mut v: Value = serde_json::from_str(line).unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -52,8 +54,18 @@ pub fn load(func: &str) -> Vec<Sample> {
             }
         })
         .collect();
-    assert_eq!(Some(list.len() as u64), f["samples"].as_u64(), "{func}: 표본 수가 manifest.json 과 다름");
+    assert_eq!(Some(list.len() as u64), f["samples"].as_u64(), "{set}/{name}: 표본 수가 manifest.json 과 다름");
     list
+}
+
+/// `float64` 값. `$float` 을 푼다.
+pub fn float(v: &Value) -> f64 {
+    match v["$float"].as_str() {
+        Some("NaN") => f64::NAN,
+        Some("+Inf") => f64::INFINITY,
+        Some("-Inf") => f64::NEG_INFINITY,
+        _ => v.as_f64().unwrap_or_else(|| panic!("수가 아님: {v}")),
+    }
 }
 
 /// `string`·`[]byte` 값의 바이트. `null` 과 빠진 칸은 빈 글이다. `$base64`·`$repeat` 를 푼다.
@@ -136,15 +148,16 @@ mod tests {
 
     #[test]
     fn every_file_reads() {
-        let m = manifest();
-        let mut n = 0;
-        for f in m["functions"].as_array().unwrap() {
-            for s in load(f["fn"].as_str().unwrap()) {
-                assert_eq!(diff(&s.out, &s.out), None);
-                n += 1;
+        for (set, least) in SETS.iter().zip([10_000, 3_000]) {
+            let mut n = 0;
+            for f in functions(set) {
+                for s in load_file(set, &f) {
+                    assert_eq!(diff(&s.out, &s.out), None);
+                    n += 1;
+                }
             }
+            assert!(n > least, "{set}: 표본이 {n}개뿐");
         }
-        assert!(n > 10_000, "표본이 {n}개뿐");
     }
 
     #[test]

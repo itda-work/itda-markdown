@@ -32,12 +32,28 @@
 | 크레이트 | 사용권 | 쓰는 곳 |
 |---|---|---|
 | `memchr` | Unlicense 또는 MIT(MIT 로 쓴다) | 바이트·글 찾기(`crates/goldmark`) |
-| `regex` | MIT 또는 Apache-2.0 | 자동 링크·HTML 블록(`crates/goldmark`) |
+| `regex` | MIT 또는 Apache-2.0 | 자동 링크·HTML 블록(`crates/goldmark`), 그림 문장 읽기(`crates/diagram`) |
 | `serde_json` | MIT 또는 Apache-2.0 | 표본 읽기(`crates/port-samples`, `crates/goldmark` 의 시험 — 시험 전용) |
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples`, `crates/goldmark` 의 시험 — 시험 전용) |
+| `roxmltree` | MIT 또는 Apache-2.0 | 그린 SVG 를 XML 로 읽어 보기(`crates/diagram` 의 시험 전용) |
 
 `regex` 가 끌어오는 `regex-automata`·`regex-syntax` 는 MIT 또는 Apache-2.0, `aho-corasick` 은 Unlicense 또는 MIT 다(각 크레이트의
 `Cargo.toml` 에서 확인, 2026-12-28).
+
+## Rust 로 옮겨 적은 남의 코드·표
+
+사용권 전문은 `licenses/` 와 표의 자리에 원본 파일 그대로 있다. 이 코드나 표가 든 것을 배포할 때 함께 싣는다.
+`licenses/unicode/Unicode-3.0.txt` 는 <https://www.unicode.org/license.txt> 에서 2026-12-28 에 받았다.
+
+| 원본 | 자리 | 사용권 | 전문 |
+|---|---|---|---|
+| `github.com/mattn/go-runewidth` v0.0.19 의 너비 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2016 Yasuhiro Matsumoto. 데이터는 Unicode License v3 | `licenses/go-runewidth/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
+| `github.com/clipperhouse/uax29/v2` v2.6.0 의 글자 묶음 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2020 Matt Sherman. 데이터는 Unicode License v3 | `licenses/uax29/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
+| `gopkg.in/yaml.v3` v3.0.1 의 `readerc.go`·`scannerc.go`·`parserc.go`·`yamlh.go`·`yamlprivateh.go`·`apic.go` | `crates/diagram/src/yaml.rs` | MIT — Copyright (c) 2006-2010 Kirill Simonov, Copyright (c) 2006-2011 Kirill Simonov | `licenses/yaml.v3/LICENSE` |
+| `gopkg.in/yaml.v3` v3.0.1 의 `decode.go`·`resolve.go`(노드 만들기) | `crates/diagram/src/yaml.rs` | Apache-2.0 — Copyright (c) 2011-2019 Canonical Ltd. 고쳐서 옮김 | `licenses/yaml.v3/` 의 `LICENSE`·`NOTICE`·`LICENSE-APACHE-2.0.txt` |
+| goldmark v1.8.6 | `crates/goldmark/src/` | MIT — Copyright (c) 2019 Yusuke Inuzuka | `crates/goldmark/LICENSE-goldmark` |
+| 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License v3. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT | `licenses/unicode/Unicode-3.0.txt`, `licenses/go/LICENSE`, `crates/goldmark/LICENSE-goldmark` |
+| Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 | `licenses/go/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
 
 ## 함께 넣은 자원
 
@@ -48,7 +64,5 @@
 | Noto Serif KR(Bold, 한글·라틴 subset woff2 — editorial 테마) | `themes/editorial/assets/` | SIL Open Font License 1.1 — `themes/editorial/assets/OFL-NotoSerifKR.md` |
 | Lucide 아이콘 모양(공유 화면 `share.html` 의 심볼) | `web/share.html` | ISC(일부 MIT — Feather) — `web/LICENSE-Lucide.txt` |
 | CommonMark 0.31.2 명세의 예제 글(John MacFarlane) | `porting/samples/` 의 `commonmark:` 표본(개발용 — 배포물에 없음) | CC BY-SA 4.0 — 출처와 적은 꼴은 `porting/samples/README.md` |
-| goldmark v1.8.6(Yusuke Inuzuka)을 Rust 로 옮긴 코드 | `crates/goldmark/src/` | MIT — `crates/goldmark/LICENSE-goldmark` |
-| 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License V3 — <https://www.unicode.org/license.txt>. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT |
 | goldmark v1.8.6 의 시험 자료 | `crates/goldmark/testdata/`(개발용 — 배포물에 없음) | MIT — `crates/goldmark/LICENSE-goldmark`. `spec.json` 은 CommonMark 명세의 예제(John MacFarlane, CC BY-SA 4.0) |
 | Claude·OpenAI 서비스 아이콘(섹션 묻기 단추) | `web/base.css` `.itda-section-ask` | 각 회사의 상표 — 출처(Simple Icons 묶음 CC0-1.0·OpenAI 공식 로고 묶음)·상표 지침·표기는 `web/LICENSE-ask-icons.txt`. 묶음의 CC0 는 로고 사용 허락이 아니다 |

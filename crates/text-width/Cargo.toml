@@ -1,0 +1,14 @@
+[package]
+name = "text-width"
+description = "글자 너비(터미널 칸 수) — go-runewidth v0.0.19 와 같은 값"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true

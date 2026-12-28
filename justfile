@@ -56,6 +56,10 @@ rs-check:
 rs-test:
     cargo test
 
+# 경계를 겨눈 표본(porting/edges)을 지금 Go 판으로 다시 만든다(porting/edges/README.md)
+edges:
+    go run ./porting/edgegen make
+
 # crates/goldmark 의 정답(Go goldmark 의 지문)·시험 자료·글자 표를 다시 만든다(porting/goldmarkgen/README.md)
 goldmark-samples:
     go run ./porting/goldmarkgen tables

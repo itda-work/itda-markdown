@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "functions": [
+    {
+      "fn": "diagram.F1",
+      "file": "diagram.F1.jsonl",
+      "samples": 19,
+      "bytes": 1482
+    },
+    {
+      "fn": "diagram.ParseFrontmatter",
+      "file": "diagram.ParseFrontmatter.jsonl",
+      "samples": 4149,
+      "bytes": 1176070
+    },
+    {
+      "fn": "diagram.WrapLabel",
+      "file": "diagram.WrapLabel.jsonl",
+      "samples": 54,
+      "bytes": 5722
+    },
+    {
+      "fn": "diagram/classdiag.Render",
+      "file": "diagram-classdiag.Render.jsonl",
+      "samples": 8,
+      "bytes": 7283
+    },
+    {
+      "fn": "diagram/er.Render",
+      "file": "diagram-er.Render.jsonl",
+      "samples": 10,
+      "bytes": 10000
+    },
+    {
+      "fn": "diagram/flowchart.Render",
+      "file": "diagram-flowchart.Render.jsonl",
+      "samples": 10,
+      "bytes": 8172
+    },
+    {
+      "fn": "diagram/gantt.Render",
+      "file": "diagram-gantt.Render.jsonl",
+      "samples": 4,
+      "bytes": 5448
+    },
+    {
+      "fn": "diagram/sequence.Render",
+      "file": "diagram-sequence.Render.jsonl",
+      "samples": 16,
+      "bytes": 25453
+    },
+    {
+      "fn": "diagram/state.Render",
+      "file": "diagram-state.Render.jsonl",
+      "samples": 10,
+      "bytes": 9697
+    },
+    {
+      "fn": "diagram/timeline.Render",
+      "file": "diagram-timeline.Render.jsonl",
+      "samples": 8,
+      "bytes": 10815
+    },
+    {
+      "fn": "runewidth.StringWidth",
+      "file": "runewidth.StringWidth.jsonl",
+      "samples": 3959,
+      "bytes": 333415
+    },
+    {
+      "fn": "uax29.Graphemes",
+      "file": "uax29.Graphemes.jsonl",
+      "samples": 3959,
+      "bytes": 447204
+    }
+  ]
+}
