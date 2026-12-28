@@ -34,3 +34,12 @@ jobs:
           GOOS: js
           GOARCH: wasm
         run: go build ./mdoc/ ./page/ ./texmath/ ./cmd/itda-markdown-wasm/
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
