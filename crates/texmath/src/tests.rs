@@ -175,6 +175,113 @@ fn astral_is_error() {
     }
 }
 
+/// 외톨이 서로게이트는 U+FFFD 하나다.
+#[test]
+fn lone_surrogates() {
+    for (tex, want) in [
+        (r#"\char"D800"#, "<math><mi>\u{fffd}</mi></math>"),
+        (r#"\text{\char"D83D \char"DE00}"#, "<math><mtext>\u{fffd}\u{a0}\u{fffd}</mtext></math>"),
+    ] {
+        assert_eq!(fresh(tex, false).as_deref(), Ok(want), "{tex}");
+    }
+}
+
+/// Temml 을 믿지 않는 것으로 부른다(`trust: false`). `check` 의 막는 목록에 없는 명령도 HTML 속성을 만들지 못한다.
+#[test]
+fn trust_is_off() {
+    for (tex, name) in [(r"\id{x}{x}", r"\id"), (r"\data{a=b}{x}", r"\data")] {
+        let e = fresh(tex, false).unwrap_err();
+        let want = format!("수식 문법 오류: Function \"{name}\" is not trusted at position 1:");
+        assert_eq!((e.code, e.msg), (Code::Syntax, want));
+    }
+}
+
+/// 결과의 크기 상한. 매크로로 부풀린 것이다.
+#[test]
+fn output_limit() {
+    let tex = |n: usize| format!("\\def\\a{{{}}}{}", "x".repeat(2000), r"\a".repeat(n));
+    assert_eq!(fresh(&tex(11), false).map(|s| s.len()), Ok(220_026));
+    let e = fresh(&tex(20), false).unwrap_err();
+    assert_eq!((e.code, e.msg.as_str()), (Code::Limit, "수식의 결과가 너무 큼"));
+}
+
+/// 닫은 것은 하나만 뺀다 — `\right`·`\end` 를 앞에 두어 중첩 상한을 넘기지 못한다.
+#[test]
+fn closing_lowers_depth_by_one() {
+    for head in [r"\left(x\right)", r"\begin{matrix}x\end{matrix}", "{x}"] {
+        let nested = |n: usize| format!("{head}{}x{}", "{".repeat(n), "}".repeat(n));
+        let max = MAX_DEPTH as usize;
+        assert!(fresh(&nested(max), false).is_ok(), "{head}");
+        assert_eq!(code(fresh(&nested(max + 1), false)), Some(Code::Limit), "{head}");
+    }
+}
+
+/// 길이의 경계. 답은 Go 판에 넣어 본 것이다.
+#[test]
+fn length_boundaries() {
+    let width = |w: &str| sanitize::sanitize(&format!(r#"<math><mspace width="{w}"></mspace></math>"#), false);
+    for w in ["0", "0.0", "-0", ".5em", "10em", "-10em", "+10em", "100pt", "133px", "20ex", "180mu"] {
+        assert_eq!(width(w), Ok(format!(r#"<math><mspace width="{w}"></mspace></math>"#)));
+    }
+    for w in ["1", "5", "0.1", "10.1em", "-10.1em", "101pt", "134px", "140px", "21ex", "181mu"] {
+        assert_eq!(code(width(w)), Some(Code::Limit), "{w}");
+    }
+    for w in ["5width", ".", "1e3em"] {
+        assert_eq!(code(width(w)), Some(Code::Output), "{w}");
+    }
+}
+
+/// XML 로 읽지 못하는 글. 답은 Go 판에 넣어 본 것이다.
+#[test]
+fn xml_text() {
+    let text = |t: &str| sanitize::sanitize(&format!("<math><mtext>{t}</mtext></math>"), false);
+    for (t, want) in [
+        ("a]]b", "a]]b"),
+        ("a]>b", "a]&gt;b"),
+        ("&alpha;", "α"),
+        ("&#xD800;", "\u{fffd}"),
+        ("\t\n", "\t\n"),
+        ("a\u{7f}b", "a\u{7f}b"),
+        ("<![CDATA[a]]>", "a"),
+    ] {
+        assert_eq!(text(t), Ok(format!("<math><mtext>{want}</mtext></math>")), "{t:?}");
+    }
+    let bad =
+        ["a]]>b", "&nosuch;", "&amp", "&;", "&#;", "&#1;", "\u{1}", "\u{fffe}", "&#xFFFE;", "&#x110000;", "<![CDATA[a\u{1}]]>"];
+    let in_text = bad.map(|t| format!("<math><mtext>{t}</mtext></math>"));
+    let in_attr = ["\u{1}", "&nosuch;"].map(|t| format!(r#"<math><mi class="{t}">x</mi></math>"#));
+    for raw in in_text.iter().chain(&in_attr) {
+        let e = sanitize::sanitize(raw, false).unwrap_err();
+        assert_eq!((e.code, e.msg.as_str()), (Code::Output, "이 수식은 그릴 수 없음(XML 아님)"), "{raw:?}");
+    }
+}
+
+/// 이름공간. 요소는 MathML 것만, 속성은 이름공간 없는 것만 받는다. 답은 Go 판에 넣어 본 것이다.
+#[test]
+fn namespaces() {
+    for raw in [
+        r#"<math><mi xmlns="http://www.w3.org/1998/Math/MathML">x</mi></math>"#,
+        r#"<math><x:mi xmlns:x="http://www.w3.org/1998/Math/MathML">x</x:mi></math>"#,
+    ] {
+        assert_eq!(sanitize::sanitize(raw, false).as_deref(), Ok("<math><mi>x</mi></math>"), "{raw}");
+    }
+    for (raw, what) in [
+        (r#"<math><mi xmlns="http://www.w3.org/2000/svg">x</mi></math>"#, "<mi>"),
+        (r#"<math xmlns="http://www.w3.org/1999/xhtml"><mi>x</mi></math>"#, "<math>"),
+        (r#"<math><x:mi xmlns:x="http://www.w3.org/2000/svg">x</x:mi></math>"#, "<mi>"),
+        ("<math><x:mi>x</x:mi></math>", "<mi>"),
+        (r#"<math><mi x:mathvariant="bold">x</mi></math>"#, "x:mathvariant"),
+        (
+            r#"<math xmlns:x="http://www.w3.org/1998/Math/MathML"><mi x:mathvariant="bold">x</mi></math>"#,
+            "http://www.w3.org/1998/Math/MathML:mathvariant",
+        ),
+        (r#"<math><mi xml:class="tml-left">x</mi></math>"#, "http://www.w3.org/XML/1998/namespace:class"),
+    ] {
+        let e = sanitize::sanitize(raw, false).unwrap_err();
+        assert_eq!((e.code, e.msg), (Code::Output, format!("이 수식은 그릴 수 없음({what})")), "{raw}");
+    }
+}
+
 #[test]
 fn sanitize_rejects() {
     for raw in [
