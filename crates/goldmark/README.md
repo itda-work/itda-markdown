@@ -85,4 +85,4 @@ cx.tree.ext::<Container>(n); // Option<&Container>
 
 ## 사용권
 
-이 크레이트의 코드는 goldmark v1.8.6 을 옮긴 것이고, `testdata/` 는 그 모듈에서 그대로 베낀 것이다(`go run ./porting/goldmarkgen testdata`). 둘 다 goldmark 의 사용권 `LICENSE-goldmark`(MIT, Yusuke Inuzuka)를 따른다. 다만 `testdata/spec.json` 은 CommonMark 명세의 예제(John MacFarlane, CC BY-SA 4.0)다. `src/util/tables.rs` 의 공백·문장부호 범위와 대소문자 접기는 유니코드 문자 자료에서 온 것이다(저장소의 `THIRD-PARTY.md`).
+이 크레이트의 코드는 goldmark v1.8.6 을 옮긴 것이고, `testdata/` 는 그 모듈에서 그대로 베낀 것이다(`go run ./porting/goldmarkgen testdata`). 둘 다 goldmark 의 사용권 `LICENSE-goldmark`(MIT, Yusuke Inuzuka)를 따른다. 다만 `testdata/spec.json` 은 CommonMark 명세의 예제(John MacFarlane, CC BY-SA 4.0)다. `src/util/tables.rs` 의 공백·문장부호 범위와 대소문자 접기는 유니코드 문자 자료에서 온 것이고 `LICENSE-Unicode`(Unicode License V3)를 따른다.

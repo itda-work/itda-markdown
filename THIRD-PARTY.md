@@ -49,6 +49,6 @@
 | Lucide 아이콘 모양(공유 화면 `share.html` 의 심볼) | `web/share.html` | ISC(일부 MIT — Feather) — `web/LICENSE-Lucide.txt` |
 | CommonMark 0.31.2 명세의 예제 글(John MacFarlane) | `porting/samples/` 의 `commonmark:` 표본(개발용 — 배포물에 없음) | CC BY-SA 4.0 — 출처와 적은 꼴은 `porting/samples/README.md` |
 | goldmark v1.8.6(Yusuke Inuzuka)을 Rust 로 옮긴 코드 | `crates/goldmark/src/` | MIT — `crates/goldmark/LICENSE-goldmark` |
-| 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License V3 — <https://www.unicode.org/license.txt>. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT |
+| 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License V3 — `crates/goldmark/LICENSE-Unicode`(<https://www.unicode.org/license.txt> 그대로, 2026-12-28). 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT |
 | goldmark v1.8.6 의 시험 자료 | `crates/goldmark/testdata/`(개발용 — 배포물에 없음) | MIT — `crates/goldmark/LICENSE-goldmark`. `spec.json` 은 CommonMark 명세의 예제(John MacFarlane, CC BY-SA 4.0) |
 | Claude·OpenAI 서비스 아이콘(섹션 묻기 단추) | `web/base.css` `.itda-section-ask` | 각 회사의 상표 — 출처(Simple Icons 묶음 CC0-1.0·OpenAI 공식 로고 묶음)·상표 지침·표기는 `web/LICENSE-ask-icons.txt`. 묶음의 CC0 는 로고 사용 허락이 아니다 |
