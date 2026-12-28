@@ -1,0 +1,3 @@
+# 표본은 바이트 그대로다 — 줄 끝을 바꾸지 않는다
+*.jsonl -text linguist-generated
+*.json -text linguist-generated

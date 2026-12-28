@@ -158,6 +158,9 @@ dependencies = [
 [[package]]
 name = "text-width"
 version = "0.1.0"
+dependencies = [
+ "port-samples",
+]
 
 [[package]]
 name = "unicode-ident"

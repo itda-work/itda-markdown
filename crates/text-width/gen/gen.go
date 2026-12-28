@@ -109,5 +109,9 @@ func main() {
 	cmd.Dir, cmd.Stderr = tmp, os.Stderr
 	out, err := cmd.Output()
 	must(err)
-	must(os.WriteFile("crates/text-width/src/tables.rs", out, 0o644))
+	to := "crates/text-width/src/tables.rs"
+	if len(os.Args) > 1 {
+		to = os.Args[1] // 저장소의 표와 견줄 때(porting/edgegen 의 TestTables)
+	}
+	must(os.WriteFile(to, out, 0o644))
 }

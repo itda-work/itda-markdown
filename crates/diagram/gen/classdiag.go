@@ -27,7 +27,11 @@ func main() {
 		fmt.Fprintf(&b, "    (%s, %s),\n", r[1], r[2])
 	}
 	b.WriteString("];\n")
-	if err := os.WriteFile("crates/diagram/src/classdiag/names.rs", []byte(b.String()), 0o644); err != nil {
+	to := "crates/diagram/src/classdiag/names.rs"
+	if len(os.Args) > 1 {
+		to = os.Args[1] // 저장소의 표와 견줄 때(porting/edgegen 의 TestTables)
+	}
+	if err := os.WriteFile(to, []byte(b.String()), 0o644); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

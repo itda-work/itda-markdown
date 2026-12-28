@@ -1,8 +1,8 @@
-//! `porting/samples` 의 표본과 견준다.
+//! `porting/samples`·`porting/edges` 의 표본과 견준다.
 
 use diagram::layered::{self, Dir, Pt, Rect};
 use diagram::*;
-use port_samples::{Sample, Value, check, diff, json, text};
+use port_samples::{Sample, Value, check, diff, float, json, load, text};
 
 fn arg(s: &Sample, i: usize) -> String {
     text(&s.args[i]).expect("UTF-8")
@@ -96,7 +96,8 @@ fn common() {
     check("diagram.EncodeEntities", |s| json!([encode_entities(&arg(s, 0))]));
     check("diagram.Label", |s| pair(label(&arg(s, 0), &arg(s, 1), s.args[2] == true)));
     check("diagram.TextW", |s| json!([text_w(&arg(s, 0), s.args[1].as_f64().unwrap())]));
-    check("diagram.WrapLabel", |s| json!([wrap_label(&arg(s, 0), s.args[1].as_f64().unwrap())]));
+    check("diagram.WrapLabel", |s| json!([wrap_label(&arg(s, 0), float(&s.args[1]))]));
+    check("diagram.F1", |s| json!([f1(float(&s.args[0]))]));
     check("diagram.XMLProblem", |s| json!([xml_problem(&arg(s, 0), &arg(s, 1)).unwrap_or_default()]));
 }
 
@@ -116,6 +117,46 @@ fn frontmatter() {
         }
         Err(e) => json!([{}, error(&e)]),
     });
+}
+
+/// 옮긴 YAML 읽개의 오류 문구가 저마다 표본에 한 번은 나온다. 나온 문구가 Go 와 같은지는 `frontmatter` 가 본다.
+#[test]
+fn yaml_messages() {
+    // 어떤 입력으로도 닿지 않는 문구와 까닭
+    const UNREACHED: [&str; 1] = [
+        // 문구 없이 실패했을 때의 말이다(Go 의 `fail` 과 같다). 읽개·훑개·파서는 모두 문구를 적고 실패한다.
+        "unknown problem parsing YAML content",
+    ];
+    let source = include_str!("../src/yaml.rs");
+    // `…_error(` 가운데 정의 넷과, 받은 문구를 넘기는 collection_error 안의 하나는 문구가 없다
+    let calls: Vec<&str> = source.split("_error(").skip(1).collect();
+    let mut messages: Vec<&str> = calls
+        .iter()
+        .filter_map(|c| {
+            let call = &c[..c.find(['{', ';']).unwrap_or(c.len())];
+            call.split('"').nth(1)
+        })
+        .collect();
+    assert_eq!(messages.len() + 5, calls.len(), "문구를 뽑지 못한 _error( 가 있음");
+    messages.sort_unstable();
+    messages.dedup();
+    assert!(messages.len() >= 40, "문구가 {}개뿐", messages.len());
+
+    let outs: Vec<String> =
+        load("diagram.ParseFrontmatter").iter().filter_map(|s| s.out[1]["$error"].as_str().map(str::to_owned)).collect();
+    // 문구는 줄 번호 다음이나 괄호 바로 뒤에서 시작해 괄호로 끝난다
+    let seen = |m: &str| {
+        outs.iter().any(|o| {
+            let o = o.strip_suffix(&format!("{m})"));
+            o.is_some_and(|o| o.ends_with('(') || o.ends_with(": "))
+        })
+    };
+    let missing: Vec<&str> = messages.iter().copied().filter(|m| !seen(m)).collect();
+    assert!(missing.is_empty(), "표본에 없는 문구: {missing:#?}\nporting/edgegen/yaml.go 에 입력을 더한다");
+    assert!(source.contains("unknown anchor '{value}' referenced") && seen("unknown anchor 'none' referenced"));
+    for m in UNREACHED {
+        assert!(source.contains(m) && !outs.iter().any(|o| o.contains(m)), "{m}");
+    }
 }
 
 // ---- 계층 배치

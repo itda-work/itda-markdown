@@ -1,12 +1,15 @@
 # Go `diagram/` 과의 대응
 
-Go 판을 교체할 때까지 두는 문서다. 출력(SVG·캡션·설명·경고·오류)은 Go 와 같다 — `tests/samples.rs` 가 `porting/samples` 의 표본과 견준다.
+Go 판을 교체할 때까지 두는 문서다. 출력(SVG·캡션·설명·경고·오류)은 Go 와 같다 — `tests/samples.rs` 가 `porting/samples`(시험·문서에서 거둔 입력)와
+`porting/edges`(경계를 겨눈 입력)의 표본과 견준다. 만든 표(`src/unicode/tables.rs`·`src/classdiag/names.rs`)는 `go test ./porting/edgegen` 이
+생성기(`gen/`)를 다시 돌려 견준다.
 
 ## 다르게 둔 것
 
 - 공개 함수의 글은 UTF-8(`&str`)이다. 그림 원문만 바이트로 받고, Go 처럼 잘못된 바이트의 묶음을 U+FFFD 하나로 바꾼 뒤 읽는다
   (`unicode::to_valid`). 그래서 「UTF-8 이 아닌 글」 을 받은 공통 함수의 Go 답(예: `XMLProblem` 의 글자 번호 없는 문구)은 없다.
 - (값, 까닭) 두 글을 돌려주던 함수(`Label`·`Caption`·`AccValue` …)는 `Result` 다. 문구는 같다.
+- `wrap_label` 에 음수 너비를 주면 글자마다 나눈다. Go 는 panic 한다. 그림은 음수 너비를 주지 않는다.
 - 정규식은 `regex` 크레이트이고 글자 범주는 Go 와 같은 판의 표로 바꿔 넣는다(`src/re.rs`).
 
 ## Go 시험
@@ -96,6 +99,8 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 
 `src/yaml.rs` 는 yaml.v3 v3.0.1 의 읽개·훑개·파서와 노드 만들기를 옮긴 것이다. 그림의 frontmatter 가 쓰는 만큼만 있다.
 
+- 오류 문구는 저마다 `porting/edges` 의 표본에 한 번은 나온다(`tests/samples.rs` 의 `yaml_messages` 가 센다). 입력으로 닿지 않는 문구와 까닭은
+  그 시험의 `UNREACHED` 에 있다.
 - 첫 문서의 노드(종류·값·`!!null` 인지·줄·자식·별칭)만 만든다. 구조체·지도로 풀기, 수·날짜·불 태그 풀이, 병합 키(`<<`), 쓰기는 없다.
 - 주석은 버린다. 다만 주석의 자리가 오류의 줄 번호를 바꾸므로 읽는 차례는 그대로다.
 - 입력은 UTF-8 이다. UTF-16 과 잘못된 UTF-8 을 읽는 갈래는 없다(그림은 frontmatter 를 읽기 전에 UTF-8 로 바꾼다).
