@@ -121,6 +121,8 @@ fn matches_samples() {
 
 // ---- 모든 줄(porting/spotgen)
 
+// 넣어 보는 글. OPEN_BLOCK 은 닫히지 않아 뒤 글을 삼킨다.
+const OPEN_BLOCK: &str = "<!-- a -->\n:::chart\n| a |\n|---|\n";
 const TABLE_BLOCK: &str =
     "<!-- itda-data {\"v\":1} -->\n| 지점 | 매출(원) |\n| :-- | --: |\n| 강남 | 100 |\n\nTable: 지점 매출 · 판1 기준\n";
 const CHART_BLOCK: &str = "<!-- itda-data -->\n:::chart{type=bar}\n\n| a | b |\n|---|--:|\n| x | 1 |\n\n: 캡\n\n:::";
@@ -208,6 +210,7 @@ fn dump_line(src: &[u8], lines: &[&[u8]], l: isize) -> String {
         ("insert", insert_spot_at(src, l)),
         ("fits-table", insert_fits_at(src, l, table)),
         ("fits-chart", insert_fits_at(src, l, chart)),
+        ("fits-open", insert_fits_at(src, l, OPEN_BLOCK.as_bytes())),
     ] {
         match s {
             Ok(line) => p!("{what} {l} {line}"),
@@ -299,20 +302,16 @@ fn cases(big: bool) -> Vec<Case> {
     out
 }
 
-/// 글들을 CPU 수만큼 나눠 견준다 — by_line 이면 글을 하나씩, 그 줄들을 나눈다. 다른 글과 Rust 의 결과를 dir 에 적는다. at_least 는
-/// 견줬어야 하는 글의 수다.
+/// 글들을 CPU 수만큼 나눠 견준다 — by_line 이면 글을 하나씩, 그 줄들을 나눈다. 다른 글과 Rust 의 결과를 dir 에 적는다. 빠짐없이
+/// 견주므로 Go 가 죽어 정답이 없는 글이 하나라도 있으면 실패한다. at_least 는 글이 덜 읽혔는지 보는 수다.
 fn compare(cases: &[Case], by_line: bool, dir: &Path, at_least: usize) {
     let cpus = std::thread::available_parallelism().map_or(1, usize::from);
     let (docs, lines) = if by_line { (1, cpus) } else { (cpus, 1) };
-    let (mut same, mut dead, mut bad) = (0, 0, Vec::new());
-    for (c, got) in cases.iter().zip(each(cases.len(), docs, |i| dump(&cases[i].src, lines))) {
-        match got {
-            _ if c.want == "panic" => dead += 1, // Go 가 죽어 정답이 없다 — 여기까지 왔으면 Rust 는 죽지 않았다
-            got if fnv64(got.as_bytes()) == c.want => same += 1,
-            got => bad.push((c, got)),
-        }
-    }
-    println!("{}개 가운데 {same}개 같음, Go 가 죽어 견주지 못한 것 {dead}개", cases.len());
+    let got = each(cases.len(), docs, |i| dump(&cases[i].src, lines));
+    // Go 가 죽은 글의 지문은 panic 이라 여기 든다
+    let bad: Vec<_> = cases.iter().zip(got).filter(|(c, got)| fnv64(got.as_bytes()) != c.want).collect();
+    let dead = cases.iter().filter(|c| c.want == "panic").count();
+    println!("{}개 가운데 {}개 같음, Go 가 죽어 정답이 없는 것 {dead}개", cases.len(), cases.len() - bad.len());
     let mut names = Vec::new();
     for (i, (c, got)) in bad.into_iter().enumerate() {
         std::fs::write(dir.join(format!("bad-{i}.md")), &c.src).unwrap();
@@ -321,12 +320,12 @@ fn compare(cases: &[Case], by_line: bool, dir: &Path, at_least: usize) {
     }
     assert!(
         names.is_empty(),
-        "{}개가 다름. {} 의 bad-N.md 로 `go run ./porting/spotgen show` 를 돌려 bad-N.rust.txt 와 견준다\n{}",
+        "{}개가 다름(Go 가 죽은 것 {dead}개). {} 의 bad-N.md 로 `go run ./porting/spotgen show` 를 돌려 bad-N.rust.txt 와 견준다\n{}",
         names.len(),
         dir.display(),
         names[..names.len().min(20)].join("\n")
     );
-    assert!(same >= at_least, "견준 글이 {same}개뿐");
+    assert!(cases.len() >= at_least, "견준 글이 {}개뿐", cases.len());
 }
 
 fn bad_dir(name: &str) -> PathBuf {
@@ -362,5 +361,6 @@ fn matches_go_on_fuzz() {
         rest = tail;
         list.push(Case { name: format!("fuzz {i}"), src: src.to_vec(), want: want.to_owned() });
     }
-    compare(&list, false, &dir, list.len() / 2);
+    assert!(rest.is_empty(), "go.txt 의 줄 수가 in.bin 의 글 수보다 적음");
+    compare(&list, false, &dir, 1);
 }

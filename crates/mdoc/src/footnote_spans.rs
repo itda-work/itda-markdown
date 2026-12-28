@@ -33,16 +33,17 @@ pub(crate) struct FootnoteSpan {
 
 #[derive(Default)]
 pub(crate) struct FootnoteWatch {
-    installed: bool,
+    /// 붙인 횟수
+    installed: usize,
     /// 열렸으나 아직 닫히지 않은 정의
     open: HashMap<NodeId, FootnoteSpan>,
     spans: Vec<FootnoteSpan>,
 }
 
 impl FootnoteWatch {
-    /// 관찰기가 각주 파서에 붙었고 연 정의가 모두 닫혔는지다. 거짓이면 구간을 믿을 수 없다 — 호출자는 넣지 않는다.
+    /// 관찰기가 각주 파서에 한 번 붙었고 연 정의가 모두 닫혔는지다. 거짓이면 구간을 믿을 수 없다 — 호출자는 넣지 않는다.
     fn complete(&self) -> bool {
-        self.installed && self.open.is_empty()
+        self.installed == 1 && self.open.is_empty()
     }
 }
 
@@ -131,7 +132,7 @@ pub(crate) fn watch_footnotes(c: &mut Config, st: &Shared) -> Rc<RefCell<Footnot
     let found = c.wrap_block_parser("Footnote", |inner| {
         Box::new(FootnoteObserver { inner, st: st.clone(), watch: watch.clone() }) //
     });
-    watch.borrow_mut().installed = found;
+    watch.borrow_mut().installed += usize::from(found);
     watch
 }
 
@@ -381,6 +382,12 @@ mod tests {
         let src = "본문\n\n[^a]: 각주\n".as_bytes();
         assert!(parse_spots(src).is_some());
         assert!(parse_watched(src, |_, _| Rc::default()).is_none(), "미설치");
+        let twice = |c: &mut Config, st: &Shared| {
+            let w = watch_footnotes(c, st);
+            w.borrow_mut().installed += 1;
+            w
+        };
+        assert!(parse_watched(src, twice).is_none(), "두 번 설치");
         let never_closed = |c: &mut Config, st: &Shared| {
             let w = watch_footnotes(c, st);
             let span = FootnoteSpan { start: 0, end: 0, top_level: true, parent: NodeKind::DOCUMENT };

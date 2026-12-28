@@ -37,4 +37,8 @@ var edges = []string{
 	"a\tb\nc\td", "\ta\tb\n\tc\td\n", "글\n\n    코드\n\n\n    코드\n", ":::box\na\tb\nc\td\n:::\n", "- a\tb\n  c\td\n", "a\tb\n\t\nc\td\n", "# a\tb\nc\td\n", "`a\tb\nc`\td\n",
 	// 붙은 블록
 	"# 가\n## 나\n글\n***\n글\n===\n- 가\n> 나\n", "*\n\t$$0", "-\n\n  글\n", "1.\n2.\n", "***", "\\\n", "[a]: /u", "[a]: /u\n\n\n글\n",
+	// 닫히지 않은 차트 뒤에 각주 목록이 오는 글, 끝의 빈 줄이 여럿인 닫히지 않은 수식, 뒤 글을 삼키는 글을 넣어 볼 글
+	":::chart\n| a |\n|---|\n\n글[^a]\n\n[^a]: 정의\n", "$$\nx\n\n\n", "글\n\n뒤\n",
+	// 따옴표 칸
+	"a\t\"x\ty\"\nc\td\n", "a\t\"x\ny\"\nc\td\n", "\"가 \"\"나\"\"\"\tb\n\"c\"\t\"d\n",
 }
