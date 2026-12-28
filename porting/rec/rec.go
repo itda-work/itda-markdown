@@ -29,6 +29,7 @@ import (
 const (
 	EnvDir  = "ITDA_SAMPLES_REC"  // 기록 파일을 둘 폴더
 	EnvMax  = "ITDA_SAMPLES_MAX"  // 시험·함수마다 남길 입력 수
+	EnvArgs = "ITDA_SAMPLES_ARGS" // 거둘 입력 하나의 바이트 상한(비면 MaxArgs)
 	EnvRoot = "ITDA_SAMPLES_ROOT" // 저장소 폴더(온 곳을 상대 경로로 적는다)
 	// OverlayFile 은 감싼 함수가 든 파일 이름이다. 호출 스택에서 이 파일이 두 번 나오면 다른 기록 안의 호출이다.
 	OverlayFile = "zz_samples_rec.go"
@@ -114,6 +115,12 @@ var (
 	mu      sync.Mutex
 	buckets = map[[2]string]*Bucket{}
 	maxKeep = sync.OnceValue(func() int { n, _ := strconv.Atoi(os.Getenv(EnvMax)); return n })
+	maxArgs = sync.OnceValue(func() int {
+		if n, err := strconv.Atoi(os.Getenv(EnvArgs)); err == nil {
+			return n
+		}
+		return MaxArgs
+	})
 
 	wrapped sync.Map // Call.wrap 이 끼운 함수의 코드 주소(reflect.MakeFunc 는 모두 한 주소다)
 
@@ -331,7 +338,7 @@ func (c *Call) log(name string, l CallLog) {
 // 흔들리지 않고, 무작위 시험의 수십만 입력에서 한쪽으로 몰리지 않는다.
 func (c *Call) End(results ...any) {
 	size := Size(c.args, c.calls)
-	if c.bad == "" && size > MaxArgs {
+	if c.bad == "" && size > maxArgs() {
 		c.bad = "입력이 큼"
 	}
 	if c.bad == "" && hasLocalPath(c.args) {
