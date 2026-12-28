@@ -15,3 +15,4 @@ regex.workspace = true
 
 [dev-dependencies]
 port-samples.workspace = true
+roxmltree.workspace = true
