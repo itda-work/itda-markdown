@@ -773,6 +773,7 @@
 {"fn":"parseChartNumber","args":["0.1234567890123456789012345",{"$base64":"/w=="}],"out":[0.12345678901234568,25,false,true,false]}
 {"fn":"parseChartNumber","args":["0.1234567890123456789012345","1"],"out":[0.12345678901234568,25,false,true,false]}
 {"fn":"parseChartNumber","args":["38.2억 원","억 원"],"out":[38.2,1,false,true,false]}
+{"fn":"parseChartNumber","args":["38.2 억 원","억 원"],"out":[38.2,1,false,true,false]}
 {"fn":"parseChartNumber","args":["38.2 억 원%","억 원"],"out":[0,0,false,false,false]}
 {"fn":"parseChartNumber","args":["38.2% 억 원","억 원"],"out":[38.2,1,true,true,false]}
 {"fn":"clip","args":[""],"out":[""]}
@@ -1265,6 +1266,39 @@
 {"fn":"fmtNum","args":[1e-300,4],"out":["0.0000"]}
 {"fn":"fmtVal","args":[1e-300,4],"out":["0.000000"]}
 {"fn":"niceUp","args":[1e-300],"out":[9.999999999999994e-301]}
+{"fn":"fmtNum","args":[-0.001,0],"out":["0"]}
+{"fn":"fmtVal","args":[-0.001,0],"out":["-0.001"]}
+{"fn":"fmtNum","args":[-0.001,1],"out":["0.0"]}
+{"fn":"fmtVal","args":[-0.001,1],"out":["-0.001"]}
+{"fn":"fmtNum","args":[-0.001,2],"out":["0.00"]}
+{"fn":"fmtVal","args":[-0.001,2],"out":["-0.001"]}
+{"fn":"fmtNum","args":[-0.001,3],"out":["-0.001"]}
+{"fn":"fmtVal","args":[-0.001,3],"out":["-0.001"]}
+{"fn":"fmtNum","args":[-0.001,4],"out":["-0.0010"]}
+{"fn":"fmtVal","args":[-0.001,4],"out":["-0.0010"]}
+{"fn":"niceUp","args":[-0.001],"out":[1]}
+{"fn":"fmtNum","args":[0.00049,0],"out":["0"]}
+{"fn":"fmtVal","args":[0.00049,0],"out":["0.0005"]}
+{"fn":"fmtNum","args":[0.00049,1],"out":["0.0"]}
+{"fn":"fmtVal","args":[0.00049,1],"out":["0.0005"]}
+{"fn":"fmtNum","args":[0.00049,2],"out":["0.00"]}
+{"fn":"fmtVal","args":[0.00049,2],"out":["0.0005"]}
+{"fn":"fmtNum","args":[0.00049,3],"out":["0.000"]}
+{"fn":"fmtVal","args":[0.00049,3],"out":["0.0005"]}
+{"fn":"fmtNum","args":[0.00049,4],"out":["0.0005"]}
+{"fn":"fmtVal","args":[0.00049,4],"out":["0.0005"]}
+{"fn":"niceUp","args":[0.00049],"out":[0.0005]}
+{"fn":"fmtNum","args":[1234.6,0],"out":["1,235"]}
+{"fn":"fmtVal","args":[1234.6,0],"out":["1,235"]}
+{"fn":"fmtNum","args":[1234.6,1],"out":["1,234.6"]}
+{"fn":"fmtVal","args":[1234.6,1],"out":["1,234.6"]}
+{"fn":"fmtNum","args":[1234.6,2],"out":["1,234.60"]}
+{"fn":"fmtVal","args":[1234.6,2],"out":["1,234.60"]}
+{"fn":"fmtNum","args":[1234.6,3],"out":["1,234.600"]}
+{"fn":"fmtVal","args":[1234.6,3],"out":["1,234.600"]}
+{"fn":"fmtNum","args":[1234.6,4],"out":["1,234.6000"]}
+{"fn":"fmtVal","args":[1234.6,4],"out":["1,234.6000"]}
+{"fn":"niceUp","args":[1234.6],"out":[2000]}
 {"fn":"fmtNum","args":[1e-20,0],"out":["0"]}
 {"fn":"fmtVal","args":[1e-20,0],"out":["0.000000"]}
 {"fn":"fmtNum","args":[1e-20,1],"out":["0.0"]}
