@@ -133,8 +133,12 @@ mod tests {
             ("~~a_b@c.org~~", "mailto:"),
         ] {
             assert!(same(src), "{src:?}");
-            let html = crate::render(src.as_bytes(), &Default::default()).unwrap().html;
-            assert!(String::from_utf8(html).unwrap().contains(&format!("href=\"{href}")), "{src:?}");
+            let html = String::from_utf8(crate::render(src.as_bytes(), &Default::default()).unwrap().html).unwrap();
+            let want = String::from_utf8(plain.convert(src.as_bytes()).unwrap()).unwrap();
+            for kind in ["mailto:", "http"] {
+                let has = |html: &str| html.contains(&format!("href=\"{kind}"));
+                assert_eq!((has(&html), has(&want)), (kind == href, kind == href), "{src:?} {kind}");
+            }
         }
     }
 }

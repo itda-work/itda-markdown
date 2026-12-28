@@ -68,3 +68,5 @@ jobs:
       - run: scripts/build-wasm-rs.sh
       - run: scripts/build-wasm-rs.sh --fail-on-purpose
       - run: cargo test --locked --release -p wasm -- --include-ignored
+      # 개발 빌드(rust 잡)에서 수를 줄인 성질 시험을 줄이지 않고 돌린다(just rs-props 와 같다)
+      - run: cargo test --locked --release -p mdoc --lib -- nesting_test textprop_test linkify footnote_combos

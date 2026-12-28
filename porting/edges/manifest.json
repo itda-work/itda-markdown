@@ -22,8 +22,8 @@
     {
       "fn": "diagram/classdiag.Render",
       "file": "diagram-classdiag.Render.jsonl",
-      "samples": 37,
-      "bytes": 44266
+      "samples": 38,
+      "bytes": 44869
     },
     {
       "fn": "diagram/er.Render",

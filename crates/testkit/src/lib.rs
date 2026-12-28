@@ -35,6 +35,11 @@ impl Rng {
     }
 }
 
+/// 지어내는 글의 수 — 릴리스 빌드(`just rs-props`)는 Go 시험과 같은 `full` 개, 개발 빌드는 `dev` 개.
+pub const fn cases(dev: usize, full: usize) -> usize {
+    if cfg!(debug_assertions) { dev } else { full }
+}
+
 /// 저장소 안의 파일.
 pub fn repo(p: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(p)

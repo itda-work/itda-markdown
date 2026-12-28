@@ -38,10 +38,9 @@ fn error(e: &Error) -> Value {
     json!({ "$error": e.to_string(), "type": "diagram.Error", "value": object(vec![("Line", json!(e.line)), ("Msg", json!(e.msg))]) })
 }
 
-type Render = fn(&[u8]) -> Result<Diagram, Error>;
-
-fn call_render(s: &Sample, render: Render) -> Value {
-    match render(&port_samples::bytes(&s.args[0])) {
+/// 그림 종류 하나의 `Render` 표본.
+fn check_render(func: &str, render: fn(&[u8]) -> Result<Diagram, Error>) {
+    check(func, |s| match render(&port_samples::bytes(&s.args[0])) {
         Ok(d) => {
             let issues = d.issues.iter().map(|i| object(vec![("Line", json!(i.line)), ("Msg", json!(i.msg))])).collect();
             let fields =
@@ -49,40 +48,7 @@ fn call_render(s: &Sample, render: Render) -> Value {
             json!([object(fields), null])
         }
         Err(e) => json!([{}, error(&e)]),
-    }
-}
-
-/// 그림 종류 하나의 `Render` 표본.
-fn check_render(func: &str, render: Render) {
-    check(func, |s| call_render(s, render));
-}
-
-/// 저장소 밖 폴더에 있는 일곱 종류의 `Render` 표본과 견준다. `just go-all` 이 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "DIAGRAM_SAMPLES_DIR 가 필요"]
-fn samples_in_dir() {
-    let dir = std::path::PathBuf::from(std::env::var("DIAGRAM_SAMPLES_DIR").expect("DIAGRAM_SAMPLES_DIR"));
-    let kinds: [(&str, Render); 7] = [
-        ("flowchart", flowchart::render),
-        ("er", er::render),
-        ("state", state::render),
-        ("classdiag", classdiag::render),
-        ("gantt", gantt::render),
-        ("timeline", timeline::render),
-        ("sequence", sequence::render),
-    ];
-    let mut bad = Vec::new();
-    for (kind, render) in kinds {
-        let lines = std::fs::read_to_string(dir.join(format!("diagram-{kind}.Render.jsonl"))).unwrap();
-        let (mut n, before) = (0, bad.len());
-        for s in lines.lines().map(port_samples::parse_line) {
-            n += 1;
-            bad.extend(diff(&s.out, &call_render(&s, render)).map(|d| format!("{kind} {} {}\n  {d}", s.id, s.args[0])));
-        }
-        println!("diagram/{kind}.Render: 견준 것 {n}개, 다른 것 {}개", bad.len() - before);
-        assert!(n > 0, "{kind} 의 표본이 없음");
-    }
-    assert!(bad.is_empty(), "{}개가 다름\n{}", bad.len(), bad[..bad.len().min(12)].join("\n"));
+    });
 }
 
 /// 무작위 흐름도 300개(`porting/corpus`)를 그린 결과의 지문이 Go 판과 같다(flowchart_test.go TestCorpusHash).

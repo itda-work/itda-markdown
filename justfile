@@ -61,7 +61,7 @@ rs-test: node-check
     ITDA_MARKDOWN_STRICT=1 cargo test
     @if command -v pandoc >/dev/null; then cargo test -p mdoc --lib -- --ignored inline_math_like_pandoc; else echo "건너뜀: pandoc 이 없어 inline_math_like_pandoc 을 돌리지 않음"; fi
 
-# 무작위 글로 보는 성질 시험을 릴리스 빌드로. 개발 빌드에서 수를 줄인 것(crates/mdoc/src/nesting_test.rs)을 Go 시험과 같은 수로 본다
+# 무작위 글로 보는 성질 시험을 릴리스 빌드로. 개발 빌드에서 수를 줄인 것(testkit::cases)을 Go 시험과 같은 수로 본다. CI 의 rust-wasm 잡도 돌린다
 rs-props:
     cargo test --locked --release -p mdoc --lib -- nesting_test textprop_test linkify footnote_combos
 
@@ -125,11 +125,13 @@ mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
 
-# Go 시험이 넣은 입력을 하나도 고르지 않고 모두 두 판으로 견준다 — 문서(Render·Parse·TableAt), 자리 찾기, 그림 일곱 종류의 Render.
-# 표본(porting/samples)은 시험마다 수와 크기를 제한하지만 여기서는 풀고, 큰 입력도 거둔다. 커밋한 상태에서 돌린다. dir 은 저장소 밖의 폴더
+# Go 시험이 공개 함수에 넣은 입력을 고르지 않고 두 판으로 견준다. 표본(porting/samples)은 시험마다 수와 크기를 제한하지만 여기서는 풀고, 큰
+# 입력도 거둔다. 표본을 읽는 시험이 그 폴더를 대신 읽는다(crates/port-samples). 입력만으로 같은 결과가 나오지 않는 것은 빠지고 dir 의 tests.tsv
+# 에 적힌다. 커밋한 상태에서 돌린다. dir 은 저장소 밖의 폴더
 go-all dir:
     go run ./porting/samplegen make -commit HEAD -max 1000000 -bytes 4000000000 -args 4194304 -out "{{dir}}"
-    MDOC_SAMPLES_DIR="{{dir}}" DIAGRAM_SAMPLES_DIR="{{dir}}" cargo test --locked --release --no-fail-fast -p mdoc -p diagram --lib --test samples -- --ignored --nocapture samples_in_dir matches_go_in_dir
+    PORT_SAMPLES_DIR="{{absolute_path(dir)}}" cargo test --locked --release --no-fail-fast -p port-samples -p text-width -p texmath -p mdsyntax -p diagram -p page -p cli -- --nocapture
+    PORT_SAMPLES_DIR="{{absolute_path(dir)}}" cargo test --locked --release --no-fail-fast -p mdoc --lib --test meta_samples --test charts -- --nocapture samples::render_samples samples::render_toc_samples samples::container_names samples::parse_samples samples::table_ matches_samples sample_functions constants frontmatter_schema meta_values resolve severity tidy normalize
 
 # 테마·폴더 기본값·회사 테마·View JSON 의 입력 n 묶음을 지어내 Go 와 Rust 의 page 를 견준다. dir 은 저장소 밖의 있는 폴더.
 # -d=fmahash=n 은 곱셈·덧셈을 합치지 않게 한다(porting/samplegen/fma.go). 그 값이 빌드에 내는 기록은 실패했을 때만 보인다

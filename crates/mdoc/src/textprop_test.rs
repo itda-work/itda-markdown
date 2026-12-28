@@ -1,10 +1,10 @@
 //! 무작위 글로 보는 성질 — 원문 글자가 사라지지 않는다(Go 의 `textprop_test.go`), 수식은 원문을 지키고 그리지 못하면 경고한다(Go 의
 //! `mathprop_test.go`). 표본과 견주는 시험이 아니라서, 결과를 일부러 바꾸고 표본을 다시 만들어도 이 성질은 그대로 본다.
 //!
-//! 조각과 섞는 비율은 Go 시험과 같고 난수는 다르다(씨는 고정). 글은 Go 시험의 것이 아니다.
+//! 조각과 섞는 비율은 Go 시험과 같고 난수는 다르다(씨는 고정). 글은 Go 시험의 것이 아니다. 개발 빌드는 글의 수를 줄인다([`cases`]).
 
 use goldmark::ast::{NodeId, NodeKind, Tree, Walk, WalkStatus};
-use testkit::Rng;
+use testkit::{Rng, cases};
 
 use crate::cjk::MAX_DELIMITERS_PER_BLOCK;
 use crate::linkclose::MAX_LINK_CLOSERS_PER_BLOCK;
@@ -77,7 +77,8 @@ fn text_preserved() {
     ];
     let mut rng = Rng(1166);
     let (mut marked, mut limited) = (0, 0);
-    for i in 0..3000 {
+    let docs = cases(600, 3000);
+    for i in 0..docs {
         let (mut src, mut marks) = (String::from("시작 "), Vec::new());
         for j in 0..1 + rng.below(30) {
             match rng.below(10) {
@@ -96,7 +97,7 @@ fn text_preserved() {
         marked += marks.len();
         limited += usize::from(r.warnings.iter().any(|w| w.code == crate::mdoc::WARN_TOO_COMPLEX));
     }
-    assert!(marked > 10_000 && limited > 100, "표식 {marked}개, 상한에 걸린 글 {limited}개 — 본 것이 거의 없다");
+    assert!(marked > docs * 10 / 3 && limited > docs / 30, "표식 {marked}개, 상한에 걸린 글 {limited}개 — 본 것이 거의 없다");
 }
 
 /// 판정 자체의 시험이다 — 결과 글자에서 표식 하나를 지우면 그 표식을 찾아낸다(Go 의 `TestTextPreservedOracle`).
@@ -135,7 +136,8 @@ fn fold(s: &str) -> String {
 fn math_raw_and_warnings() {
     let mut rng = Rng(1164);
     let (mut drawn, mut failed) = (0, 0);
-    for i in 0..3000 {
+    let docs = cases(600, 3000);
+    for i in 0..docs {
         let n = 1 + rng.below(40);
         let src = rng.join(MATH_ATOMS, n);
         let what = format!("#{i} {src:?}");
@@ -177,5 +179,5 @@ fn math_raw_and_warnings() {
         drawn += maths;
         failed += errors;
     }
-    assert!(drawn > 300 && failed > 300, "그린 수식 {drawn}개, 그리지 못한 수식 {failed}개 — 본 것이 거의 없다");
+    assert!(drawn > docs / 15 && failed > docs / 15, "그린 수식 {drawn}개, 그리지 못한 수식 {failed}개 — 본 것이 거의 없다");
 }

@@ -27,6 +27,7 @@ var readCases = []struct {
 		"classDiagram\nA : 값 = 1\nA : 경로/이름\nA : #35;태그\nA : x#59;y",
 		"classDiagram\ndirection LR\nclass A\ndirection  RL",
 		"classDiagram\naccTitle: 제목\naccDescr {\n  둘째\n}\nclass A",
+		"classDiagram\nclass 목록~T~",
 		"classDiagram\nclass 목록~T~\n목록~T~ <|-- 구현\n목록 : +크기() int",
 		"classDiagram\nclass A\nA~T~ --> B~U~\nclass B~V~\nB~W~ : +x",
 		"classDiagram\nA~T~ \"1\" --> \"*\" B~K, V~ : 담는다\nA~X~ .. B",

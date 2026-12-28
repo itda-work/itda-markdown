@@ -1,6 +1,6 @@
 //! 시험 전용 — `porting/samples`·`porting/edges` 의 표본을 읽고, 옮긴 함수의 결과와 견준다. 형식은 `porting/samples/README.md` 에 있다.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use base64::Engine as _;
 pub use serde_json::{Map, Value, json};
@@ -18,30 +18,50 @@ pub struct Sample {
 /// 표본 묶음의 폴더(`porting/` 아래) — 시험·문서에서 거둔 것과, 경계를 겨눠 만든 것(`porting/edges/README.md`).
 const SETS: [&str; 2] = ["samples", "edges"];
 
-fn read(set: &str, name: &str) -> String {
-    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting").join(set).join(name);
+/// 저장소에 있는 묶음의 폴더.
+fn in_repo(set: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting").join(set)
+}
+
+/// 묶음을 읽을 폴더. `PORT_SAMPLES_DIR` 가 있으면 `samples` 대신 그 폴더다 — 상한을 풀어 만든 표본을 같은 시험으로 견준다(`just go-all`).
+fn folder(set: &str) -> PathBuf {
+    match std::env::var_os("PORT_SAMPLES_DIR") {
+        Some(dir) if set == SETS[0] => dir.into(),
+        _ => in_repo(set),
+    }
+}
+
+fn read(dir: &Path, name: &str) -> String {
+    let p = dir.join(name);
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
-/// 묶음에 있는 함수들(`manifest.json` 의 `functions`).
-fn functions(set: &str) -> Vec<Value> {
-    let mut m: Value = serde_json::from_str(&read(set, "manifest.json")).unwrap_or_else(|e| panic!("{set}/manifest.json: {e}"));
-    let Value::Array(l) = m["functions"].take() else { panic!("{set}/manifest.json: functions 가 목록이 아님") };
+/// 폴더에 있는 함수들(`manifest.json` 의 `functions`).
+fn functions(dir: &Path) -> Vec<Value> {
+    let at = dir.display();
+    let mut m: Value = serde_json::from_str(&read(dir, "manifest.json")).unwrap_or_else(|e| panic!("{at}/manifest.json: {e}"));
+    let Value::Array(l) = m["functions"].take() else { panic!("{at}/manifest.json: functions 가 목록이 아님") };
     l
 }
 
 /// 함수 하나의 표본 모두(예: `diagram/er.Render`) — 묶음마다의 것을 잇는다. 어느 묶음에도 없거나 수가 manifest 와 다르면 panic 한다.
 pub fn load(func: &str) -> Vec<Sample> {
-    let sets = SETS.iter().flat_map(|set| functions(set).into_iter().map(move |f| (set, f)));
-    let list: Vec<Sample> = sets.filter(|(_, f)| f["fn"] == func).flat_map(|(set, f)| load_file(set, &f)).collect();
+    let mut list = Vec::new();
+    for dir in SETS.map(folder) {
+        for f in functions(&dir).iter().filter(|f| f["fn"] == func) {
+            list.extend(load_file(&dir, f));
+        }
+    }
     assert!(!list.is_empty(), "manifest.json 에 {func} 가 없음");
     list
 }
 
-fn load_file(set: &str, f: &Value) -> Vec<Sample> {
+fn load_file(dir: &Path, f: &Value) -> Vec<Sample> {
     let name = f["file"].as_str().expect("file");
-    let list: Vec<Sample> = read(set, name).lines().map(parse_line).collect();
-    assert_eq!(Some(list.len() as u64), f["samples"].as_u64(), "{set}/{name}: 표본 수가 manifest.json 과 다름");
+    let list: Vec<Sample> = read(dir, name).lines().map(parse_line).collect();
+    let at = dir.display();
+    assert!(!list.is_empty(), "{at}/{name}: 표본이 없음");
+    assert_eq!(Some(list.len() as u64), f["samples"].as_u64(), "{at}/{name}: 표본 수가 manifest.json 과 다름");
     list
 }
 
@@ -149,6 +169,7 @@ pub fn check(func: &str, call: impl Fn(&Sample) -> Value) {
     let list = load(func);
     let bad: Vec<String> =
         list.iter().filter_map(|s| diff(&s.out, &call(s)).map(|d| format!("{} {:?}\n  {d}", s.id, s.from.first()))).collect();
+    println!("{func}: 견준 것 {}개, 다른 것 {}개", list.len(), bad.len());
     assert!(bad.is_empty(), "{func}: {}개 가운데 {}개가 다름\n{}", list.len(), bad.len(), bad[..bad.len().min(10)].join("\n"));
 }
 
@@ -160,14 +181,23 @@ mod tests {
     fn every_file_reads() {
         for (set, least) in SETS.iter().zip([10_000, 3_000]) {
             let mut n = 0;
-            for f in functions(set) {
-                for s in load_file(set, &f) {
+            for f in functions(&folder(set)) {
+                for s in load_file(&folder(set), &f) {
                     assert_eq!(diff(&s.out, &s.out), None);
                     n += 1;
                 }
             }
             assert!(n > least, "{set}: 표본이 {n}개뿐");
         }
+    }
+
+    /// `PORT_SAMPLES_DIR` 의 폴더에 저장소 표본의 함수가 빠짐없이 있다. 빠지면 [`load`] 가 경계 표본만 읽고 지나칠 수 있다.
+    #[test]
+    fn no_function_missing() {
+        let names = |dir: &Path| functions(dir).iter().map(|f| f["fn"].as_str().expect("fn").to_owned()).collect::<Vec<_>>();
+        let got = names(&folder(SETS[0]));
+        let missing: Vec<_> = names(&in_repo(SETS[0])).into_iter().filter(|f| !got.contains(f)).collect();
+        assert!(missing.is_empty(), "없는 함수 {missing:?}");
     }
 
     #[test]

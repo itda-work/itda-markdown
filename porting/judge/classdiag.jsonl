@@ -1515,6 +1515,7 @@
 {"src":"classDiagram\nA : 값 = 1\nA : 경로/이름\nA : #35;태그\nA : x#59;y","value":"dir=0 A{.0:값 = 1;.0:경로/이름;.0:#태그;.0:x;y|}"}
 {"src":"classDiagram\ndirection LR\nclass A\ndirection  RL","value":"dir=3 A{|}"}
 {"src":"classDiagram\naccTitle: 제목\naccDescr {\n  둘째\n}\nclass A","value":"dir=0 A{|} | acc=제목/둘째"}
+{"src":"classDiagram\nclass 목록~T~","value":"dir=0 목록<T>{|}"}
 {"src":"classDiagram\nclass 목록~T~\n목록~T~ <|-- 구현\n목록 : +크기() int","value":"dir=0 목록<T>{|.0:+크기() : int} 구현{|} | 목록>구현:extension:none:--"}
 {"src":"classDiagram\nclass A\nA~T~ --> B~U~\nclass B~V~\nB~W~ : +x","value":"dir=0 A{|} B<U>{.0:+x|} | A>B:none:dependency:--"}
 {"src":"classDiagram\nA~T~ \"1\" --> \"*\" B~K, V~ : 담는다\nA~X~ .. B","value":"dir=0 A<T>{|} B<K, V>{|} | A>B:none:dependency:--\"담는다\"[1,*] A>B:none:none:.."}

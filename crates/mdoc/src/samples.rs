@@ -160,7 +160,8 @@ fn result(r: &RenderResult) -> Value {
 }
 
 /// 표본을 스레드 넷으로 나눠 모두 견준다.
-pub(crate) fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
+fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
+    assert!(!all.is_empty(), "{func}: 견줄 표본이 없음");
     let next = AtomicUsize::new(0);
     let run = || {
         let mut bad = Vec::new();

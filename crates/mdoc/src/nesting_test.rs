@@ -3,8 +3,8 @@
 //! 문서의 결과는 둘 가운데 하나다. 실제 깊이가 상한 안이면 상한 없는 렌더와 결과 전체가 같고, 넘으면 문서 전체가 원문 글자이며 경고는 65번째
 //! 겹을 연 줄에 난다. 실제 깊이는 제품의 판정([`nesting_depth`](super::nesting))을 쓰지 않고 여기서 따로 센다([`real_depth`]).
 //!
-//! 생성기와 조각은 Go 시험과 같고 난수는 다르다(씨는 고정). 글은 Go 시험의 것이 아니다. 개발 빌드에서 오래 걸리는 둘
-//! ([`syntax_variants`]·[`realistic_docs`])은 문서 수를 줄이고, Go 시험과 같은 수는 릴리스 빌드(`just rs-props`)에서 본다.
+//! 생성기와 조각은 Go 시험과 같고 난수는 다르다(씨는 고정). 글은 Go 시험의 것이 아니다. 개발 빌드는 문서 수를 줄이고([`cases`]), Go 시험과
+//! 같은 수는 릴리스 빌드(`just rs-props`, CI 의 `rust-wasm` 잡)에서 본다.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -12,7 +12,7 @@ use std::rc::Rc;
 use goldmark::ast::{NodeId, NodeKind};
 use goldmark::parser::{BlockParser, Context, State as Flags};
 use goldmark::text::SourceReader;
-use testkit::Rng;
+use testkit::{Rng, cases};
 
 use crate::mdoc::{Options, RenderResult, WARN_TOO_COMPLEX, normalize, parse_limit};
 use crate::meta::parse_frontmatter;
@@ -288,7 +288,8 @@ fn syntax_variants() {
     }
     let mut rng = Rng(1265);
     let mut raw = 0;
-    for i in 0..if cfg!(debug_assertions) { 100 } else { 400 } {
+    let docs = cases(40, 400);
+    for i in 0..docs {
         let mut g = RealDoc::new(&mut rng, i % 2 == 1);
         let n = 5 + g.rng.below(30);
         g.blocks(n, 0, "", "");
@@ -303,7 +304,7 @@ fn syntax_variants() {
             raw += usize::from(decision(&form).is_some());
         }
     }
-    assert!(raw > 30, "상한을 넘은 문서가 {raw}개뿐");
+    assert!(raw > docs / 4, "상한을 넘은 문서가 {raw}개뿐");
 }
 
 /// 상한 아래의 보통 문서는 크기와 무관하게 보통 렌더다(Go 의 `TestNestingNormalDocsNotFlagged` 가운데 지은 문서. 저장소의 문서는
@@ -337,8 +338,8 @@ fn normal_docs() {
 fn realistic_docs() {
     let mut rng = Rng(1264);
     let mut worst = 0;
-    // 뒤의 넷은 8만 줄 남짓한 큰 문서다
-    for i in if cfg!(debug_assertions) { 270..301 } else { 0..304 } {
+    // 뒤의 넷은 8만 줄 남짓한 큰 문서다(릴리스 빌드에서만)
+    for i in 0..cases(12, 304) {
         let mut g = RealDoc::new(&mut rng, i % 2 == 1);
         if g.rng.one_in(3) {
             g.out += "---\ntitle: 문서\n---\n\n";
@@ -366,7 +367,8 @@ fn random_docs() {
     let atoms = [ATOMS, TEXT_ATOMS].concat();
     let mut rng = Rng(126);
     let mut raw = 0;
-    for i in 0..10_000 {
+    let docs = cases(1000, 10_000);
+    for i in 0..docs {
         let mut src = String::new();
         for _ in 0..1 + rng.below(40) {
             if i % 10 == 9 && rng.one_in(8) {
@@ -385,7 +387,7 @@ fn random_docs() {
         assert!(i % 10 == 9 || !is_raw, "깊은 조각 없는 문서가 안전 모드 {src:?}");
         raw += usize::from(is_raw);
     }
-    assert!(raw >= 100, "상한을 넘는 문서가 너무 적음: {raw}");
+    assert!(raw >= docs / 100, "상한을 넘는 문서가 너무 적음: {raw}");
 }
 
 /// 보통 부분 + 상한 근처의 깊은 부분 + 보통 부분. 안전 모드에서도 깊은 부분 앞뒤의 글이 남는다(Go 의 `TestNestingRestUnchanged`).
@@ -422,7 +424,8 @@ fn rest_unchanged() {
     }
     let mut rng = Rng(1167);
     let mut raw = 0;
-    for _ in 0..400 {
+    let docs = cases(100, 400);
+    for _ in 0..docs {
         let part = |rng: &mut Rng| {
             let n = 1 + rng.below(6);
             rng.join(NORMAL, n)
@@ -431,7 +434,7 @@ fn rest_unchanged() {
         let src = format!("{head}\n\n앞 경계\n\n{deep}\n\n경계 문단\n\n{tail}\nEND_MARK\n");
         raw += usize::from(family(&src, ["END_MARK", "앞 경계", "경계 문단"]));
     }
-    assert!((100..300).contains(&raw), "안전 모드 {raw}개 — 한쪽으로 쏠림");
+    assert!((docs / 4..docs * 3 / 4).contains(&raw), "안전 모드 {raw}개 — 한쪽으로 쏠림");
 }
 
 /// 상한 근처에서 `:::` 여는 줄·닫는 줄·본문과 안쪽 블록(HTML·펜스·수식·목록·인용·표)이 엇갈린다. 안전 모드에서도 본문 표식이 남는다(Go 의
@@ -447,7 +450,8 @@ fn phantom_family() {
     ];
     let mut rng = Rng(1261);
     let mut raw = 0;
-    for _ in 0..2000 {
+    let docs = cases(200, 2000);
+    for _ in 0..docs {
         let mut src = String::from("앞 문단 HEAD\n\n") + &":::box\n".repeat(MAX_NESTING_DEPTH - 2 + rng.below(6));
         let mut marks = Vec::new();
         for j in 0..3 + rng.below(30) {
@@ -462,7 +466,7 @@ fn phantom_family() {
         src += "\n경계 문단\n\n- OUT\n\n:::box\n상자 OUT\n:::\n\nEND_MARK\n";
         raw += usize::from(family(&src, marks.iter().map(|m| &**m).chain(["HEAD", "OUT", "END_MARK"])));
     }
-    assert!((500..1950).contains(&raw), "안전 모드 {raw}개 — 한쪽으로 쏠림");
+    assert!((docs / 4..docs * 39 / 40).contains(&raw), "안전 모드 {raw}개 — 한쪽으로 쏠림");
 }
 
 /// 상한 근처의 인용·목록·각주 정의 줄과 그 다음 줄(이어쓰기일 수 있는 줄) — `:::` 없이(Go 의 `TestNestingRefusedLineFamily`).
@@ -475,7 +479,8 @@ fn refused_line_family() {
     const NEXTS: &[&str] = &["OUT", "- OUT", "1. OUT", "> OUT", "# OUT", ":::box", "OUT ```", "```", "| x |\n|---|", "    OUT"];
     let mut rng = Rng(1262);
     let mut raw = 0;
-    for _ in 0..3000 {
+    let docs = cases(600, 3000);
+    for _ in 0..docs {
         let p = rng.pick(&["> ", "- ", "1. ", "> - ", "[^a]: "]);
         let mut n = MAX_NESTING_DEPTH - 1 + rng.below(4);
         if p == "> - " {
@@ -488,5 +493,5 @@ fn refused_line_family() {
         let src = format!("앞 문단 HEAD\n\n{deep}{}\n뒤 줄\n\n경계 문단\n\nEND_MARK\n", rng.pick(NEXTS));
         raw += usize::from(family(&src, ["HEAD", "OUT", "END_MARK"]));
     }
-    assert!((500..2500).contains(&raw), "안전 모드 {raw}개 — 한쪽으로 쏠림");
+    assert!((docs / 6..docs * 5 / 6).contains(&raw), "안전 모드 {raw}개 — 한쪽으로 쏠림");
 }

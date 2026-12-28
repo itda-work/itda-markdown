@@ -134,10 +134,10 @@ impl Drawn {
     }
 }
 
-/// 이름이 점점 길어지는 계열들의 표. 값은 `v(행, 계열)`.
-fn wide_table(rows: usize, series: usize, v: impl Fn(usize, usize) -> String) -> String {
+/// 이름이 점점 길어지는 계열들의 표. 계열의 이름은 `name(1..)`, 값은 `v(행, 계열)`.
+fn wide_table(rows: usize, series: usize, name: fn(usize) -> String, v: impl Fn(usize, usize) -> String) -> String {
     let mut b = String::from("| 항목 |");
-    b.extend((1..=series).map(|s| format!(" {} |", series_name(s))));
+    b.extend((1..=series).map(|s| format!(" {} |", name(s))));
     b += &format!("\n|--|{}\n", "--|".repeat(series));
     for i in 0..rows {
         b += &format!("| {}{i} |", *LONG);
@@ -167,11 +167,13 @@ fn axis2() {
                 };
                 let name = format!("{kind} rows={rows} series={series} at={at} scale={scale}");
                 let attrs = format!(r#"type={kind} axis2="{}" unit2="%""#, series_name(at));
-                let d = Drawn::new(name, &attrs, &wide_table(rows, series, v));
+                let d = Drawn::new(name, &attrs, &wide_table(rows, series, series_name, v));
                 let name = &d.name;
                 assert_eq!(d.warnings, 0, "{name}");
                 let right: Vec<_> = d.texts("ax2").collect();
-                assert!(right.len() == d.grid.len() && right.len() >= 2, "{name}: 눈금 {}/{}", d.grid.len(), right.len());
+                let left = d.texts.iter().filter(|t| t.class == "tick" && t.anchor == "end").count();
+                let ticks = [d.grid.len(), left, right.len()];
+                assert!(ticks == [ticks[0]; 3] && ticks[0] >= 2, "{name}: 격자선·왼쪽 눈금·오른쪽 눈금의 수 {ticks:?}");
                 let [_, top, x2, bottom] = d.plot();
                 for p in d.dots("dot") {
                     let ok = (0.0..=WIDTH).contains(&p.x) && p.y >= top - 0.1 && p.y <= bottom + 0.1;
@@ -192,7 +194,7 @@ fn combo() {
     for (rows, series, reference) in product(&[1, 2, 12, 30, 60], &[2, 3, 8], &["", "ref=0", &long_ref, "ref=-5000"]) {
         for line in [1, series] {
             let name = format!("rows={rows} series={series} line={line} {reference}");
-            let table = wide_table(rows, series, |i, s| value(i, s).to_string());
+            let table = wide_table(rows, series, series_name, |i, s| value(i, s).to_string());
             let d = Drawn::new(name, &format!("line=\"{}\" {reference}", series_name(line)), &table);
             let name = &d.name;
             assert_eq!(d.warnings, 0, "{name}");
@@ -212,7 +214,8 @@ fn reference_bounds() {
     let refs = ["", "ref=0", &long_ref, "ref=-5000", "ref=1e15", "ref=0.001"];
     for (kind, rows, series) in product(&["bar", "hbar", "stacked", "line", "area"], &[1, 2, 30, 60], &[1, 8]) {
         for reference in refs {
-            let table = wide_table(rows, series, |i, s| value(i, s).to_string());
+            let name = |s| format!("계열 {s} {}", "이름".repeat(s - 1));
+            let table = wide_table(rows, series, name, |i, s| value(i, s).to_string());
             let d = Drawn::new(
                 format!("{kind} rows={rows} series={series} {reference}"),
                 &format!("type={kind} {reference}"),
