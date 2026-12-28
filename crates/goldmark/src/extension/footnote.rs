@@ -85,6 +85,9 @@ impl BlockParser for FootnoteBlockParser {
             }
         };
         cx.tree.append_child(list, node);
+        if let NodeData::Footnote(f) = &cx.tree[node].data {
+            cx.builtin.footnotes.entry(f.reference.clone()).or_insert(node); // 이름이 같으면 먼저 닫힌 것을 쓴다
+        }
     }
 
     fn can_interrupt_paragraph(&self) -> bool {
@@ -118,7 +121,7 @@ impl InlineParser for FootnoteParser {
         let value = block.value(Segment::new(segment.start + open as isize, segment.start + close as isize));
         block.advance(close as isize + 1);
 
-        let def = cx.tree.children(list).find(|&d| note(&cx.tree, d).is_some_and(|f| *f.reference == *value))?;
+        let def = *cx.builtin.footnotes.get(&value[..])?;
         let mut number = index(&cx.tree, def);
         if number < 0 {
             // 처음 부른 차례가 번호다
@@ -151,6 +154,7 @@ impl AstTransformer for Transformer {
 
     fn transform(&self, document: NodeId, _reader: &mut SourceReader<'_>, cx: &mut Context) {
         let links = std::mem::take(&mut cx.builtin.footnote_links);
+        cx.builtin.footnotes.clear();
         let Some(list) = cx.builtin.footnote_list.take() else { return };
         let tree = &mut cx.tree;
 

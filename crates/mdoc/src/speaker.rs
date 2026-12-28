@@ -8,6 +8,7 @@
 //! 글은 `Options::speaker` 가 참일 때만 첫 파싱의 AST 에서 따로 그려 `RenderResult::speaker` 에 싣는다([`Pass::render_speakers`]). 거짓이면 변환도
 //! 하지 않으므로 발표자 노트 안의 코드 블록 src 파일을 읽지 않는다(`Options::read_include` 를 부르지 않는다).
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 
 use goldmark::ast::{Footnote, FootnoteLink, NodeData, NodeId, NodeKind, Tree, Walk, WalkStatus};
@@ -207,6 +208,7 @@ impl Pass {
         }
         let notes = SpeakerFootnotes::new(tree, doc, list);
         self.transform();
+        notes.thin_references(&mut self.cx.tree);
         {
             let (mut st, main) = (self.st.borrow_mut(), main.st.borrow());
             st.toc = main.toc.clone();
@@ -294,7 +296,7 @@ impl SpeakerFootnotes {
                 }
             }
         }
-        let (_, reached) = f.reach(tree, doc);
+        let (_, reached, _) = f.reach(tree, doc);
         tree.remove_children(list);
         for &d in &reached {
             tree.append_child(list, d);
@@ -306,23 +308,39 @@ impl SpeakerFootnotes {
     }
 
     /// root 의 참조와, 거기서 정의를 거쳐 닿는 참조·정의를 만난 차례로 모은다(정의는 한 번씩이라 순환해도 끝난다).
-    fn reach(&self, tree: &Tree, root: NodeId) -> (Vec<NodeId>, Vec<NodeId>) {
+    /// 셋째는 정의가 몇 번째인지다(1부터).
+    fn reach(&self, tree: &Tree, root: NodeId) -> (Vec<NodeId>, Vec<NodeId>, HashMap<NodeId, isize>) {
         let mut links = footnote_links(tree, root);
         let mut defs = Vec::new();
+        let mut order = HashMap::new();
         let mut i = 0;
         while i < links.len() {
-            if let Some(&d) = self.def.get(&links[i]).filter(|d| !defs.contains(*d)) {
+            if let Some(&d) = self.def.get(&links[i])
+                && let Entry::Vacant(e) = order.entry(d)
+            {
                 defs.push(d);
+                e.insert(defs.len() as isize);
                 links.extend(footnote_links(tree, d));
             }
             i += 1;
         }
-        (links, defs)
+        (links, defs, order)
+    }
+
+    /// 정의 안에 잇따른 참조 정의(`[이름]: 주소`)를 하나만 남긴다. 그려지지 않아 [`MAX_SPEAKER_BYTES_PER_DOC`] 가 세지 않는데, 노트마다
+    /// 정의를 다시 훑는다. 하나는 남긴다 — 렌더러가 첫 자식의 종류와 다음 형제가 있는지를 본다.
+    fn thin_references(&self, tree: &mut Tree) {
+        let is_def = |tree: &Tree, n: NodeId| tree.kind(n) == NodeKind::LINK_REFERENCE_DEFINITION;
+        for d in self.def.values().copied().collect::<HashSet<_>>() {
+            for r in nodes_in(tree, d, |n| is_def(tree, n) && tree.previous_sibling(n).is_some_and(|p| is_def(tree, p))) {
+                tree.detach(r);
+            }
+        }
     }
 
     /// 노트 n 의 참조와 정의에 1부터 번호를 매기고, 정의의 되돌림 링크를 이 노트의 참조로 다시 단 목록을 돌려준다(각주가 없으면 `None`).
     fn number(&self, tree: &mut Tree, n: NodeId) -> Option<NodeId> {
-        let (links, defs) = self.reach(tree, n);
+        let (links, defs, order) = self.reach(tree, n);
         if defs.is_empty() {
             return None;
         }
@@ -331,7 +349,7 @@ impl SpeakerFootnotes {
             let d = self.def.get(&l).copied();
             let count = refs.entry(d).or_default();
             if let NodeData::FootnoteLink(k) = &mut tree[l].data {
-                k.index = defs.iter().position(|&x| Some(x) == d).map_or(0, |i| i as isize + 1);
+                k.index = d.and_then(|d| order.get(&d).copied()).unwrap_or(0);
                 k.ref_index = *count;
             }
             *count += 1;
