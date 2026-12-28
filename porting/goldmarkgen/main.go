@@ -13,13 +13,14 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const usage = `쓰는 법: go run ./porting/goldmarkgen <명령>
   tables               crates/goldmark/src/util/tables.rs 를 다시 만든다
   make                 porting/goldmarkgen/samples.tsv 를 다시 만든다
-  testdata             goldmark 모듈의 시험 자료를 crates/goldmark/testdata 에 베낀다
-  check                지금 goldmark 의 결과를 samples.tsv·testdata 와 견준다
+  testdata             goldmark 모듈의 시험 자료와 LICENSE 를 crates/goldmark 에 베낀다
+  check                지금 goldmark 의 결과를 samples.tsv·tables.rs·testdata 와 견준다
   show <조> <파일>      파일 하나의 결과를 낸다(조: mdoc·full·tree)
   fuzz <씨> <수> <폴더>  고친 글을 만들어 <폴더>/in.bin 과 정답 지문 <폴더>/go.txt 를 적는다
   bench <파일> <초>     문서 하나를 파싱·렌더하는 가장 짧은 시간(ns)`
@@ -69,17 +70,11 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		m, f, t := render(src)
-		switch args[1] {
-		case "mdoc":
-			_, err = os.Stdout.Write(m)
-		case "full":
-			_, err = os.Stdout.Write(f)
-		case "tree":
-			_, err = os.Stdout.Write(t)
-		default:
-			return fmt.Errorf("모르는 조: %s", args[1])
+		b, err := show(args[1], src)
+		if err != nil {
+			return err
 		}
+		_, err = os.Stdout.Write(b)
 		return err
 	case args[0] == "fuzz" && len(args) == 4:
 		seed, err := strconv.ParseUint(args[1], 10, 64)
@@ -128,12 +123,24 @@ func check() error {
 	if !bytes.Equal(want, samples(in)) {
 		return fmt.Errorf("%s 가 지금 goldmark·표본과 다름 — just goldmark-samples 로 다시 만들고 바뀐 줄을 본다", samplesPath)
 	}
+	// 글자 표는 goldmark 와 이 도구를 돌리는 Go 의 유니코드 판에서 나온다
+	t, err := tables()
+	if err != nil {
+		return err
+	}
+	if got, err := os.ReadFile(tablesPath); err != nil || !bytes.Equal(t, got) {
+		return fmt.Errorf("%s 가 지금 goldmark·Go unicode %s 의 것과 다름(%v) — just goldmark-samples 로 다시 만든다", tablesPath, unicode.Version, err)
+	}
 	return checkTestdata()
 }
 
-const testdataPath = "crates/goldmark/testdata"
+const (
+	testdataPath = "crates/goldmark/testdata"
+	// 옮긴 코드와 시험 자료의 사용권. 크레이트와 함께 가도록 뿌리에 둔다
+	licensePath = "crates/goldmark/LICENSE-goldmark"
+)
 
-// testdata 는 goldmark 모듈의 시험 자료 가운데 옮긴 것에 드는 파일이다(typographer 는 옮기지 않았다).
+// testdata 는 goldmark 모듈의 사용권과, 시험 자료 가운데 옮긴 것에 드는 파일이다(typographer 는 옮기지 않았다).
 func testdata() (map[string][]byte, error) {
 	dir, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/yuin/goldmark").Output()
 	if err != nil {
@@ -149,7 +156,11 @@ func testdata() (map[string][]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		ret[filepath.Join(testdataPath, filepath.Base(p))] = b
+		to := filepath.Join(testdataPath, filepath.Base(p))
+		if p == "LICENSE" {
+			to = licensePath
+		}
+		ret[to] = b
 	}
 	return ret, nil
 }

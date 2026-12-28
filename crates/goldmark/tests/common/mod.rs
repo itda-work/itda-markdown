@@ -2,6 +2,7 @@
 #![allow(dead_code)] // 시험마다 쓰는 것이 다르다
 
 use std::fmt::Write as _;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use goldmark::Markdown;
@@ -47,18 +48,26 @@ impl Pair {
     }
 
     pub fn render(&self, src: &[u8]) -> Output {
+        let (mdoc, tree) = self.render_mdoc(src);
+        Output { mdoc, full: self.full.convert(src).unwrap(), tree }
+    }
+
+    fn render_mdoc(&self, src: &[u8]) -> (Vec<u8>, String) {
         let mut cx = Context::new();
         let doc = self.mdoc.parser.parse(&mut SourceReader::new(src), &mut cx).unwrap();
         let tree = dump(&cx.tree, doc, src);
         let mut mdoc = Vec::new();
         self.mdoc.renderer.render(&mut mdoc, src, &mut cx.tree, doc).unwrap();
-        Output { mdoc, full: self.full.convert(src).unwrap(), tree }
+        (mdoc, tree)
     }
 
-    /// 지문 셋: mdoc 조 HTML, 모두 켠 HTML, mdoc 조 트리.
-    pub fn line(&self, src: &[u8]) -> String {
-        let o = self.render(src);
-        format!("{:016x}\t{:016x}\t{:016x}", hash(&o.mdoc), hash(&o.full), hash(o.tree.as_bytes()))
+    /// 지문 셋: mdoc 조 HTML, 모두 켠 HTML, mdoc 조 트리. 죽은 조의 칸은 `None` 이다.
+    pub fn cells(&self, src: &[u8]) -> [Option<String>; 3] {
+        let print = |b: &[u8]| format!("{:016x}", hash(b));
+        let mdoc = catch_unwind(AssertUnwindSafe(|| self.render_mdoc(src))).ok();
+        let full = catch_unwind(AssertUnwindSafe(|| self.full.convert(src).unwrap())).ok();
+        let (html, tree) = mdoc.unzip();
+        [html.map(|b| print(&b)), full.map(|b| print(&b)), tree.map(|t| print(t.as_bytes()))]
     }
 }
 

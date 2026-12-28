@@ -49,19 +49,38 @@ func newFull() goldmark.Markdown {
 	)
 }
 
-// render 는 두 조의 HTML 과 mdoc 조의 트리다.
-func render(src []byte) (mdoc, full, tree []byte) {
+func renderMdoc(md goldmark.Markdown, src []byte, doc ast.Node) []byte {
+	var b bytes.Buffer
+	if err := md.Renderer().Render(&b, src, doc); err != nil {
+		panic(err)
+	}
+	return b.Bytes()
+}
+
+func renderFull(src []byte) []byte {
+	var b bytes.Buffer
+	if err := newFull().Convert(src, &b); err != nil {
+		panic(err)
+	}
+	return b.Bytes()
+}
+
+// show 는 한 조의 결과 그대로다. mdoc·full 은 HTML, tree 는 mdoc 조의 트리다.
+func show(mode string, src []byte) ([]byte, error) {
+	if mode == "full" {
+		return renderFull(src), nil
+	}
 	md := newMdoc()
 	doc := md.Parser().Parse(text.NewReader(src))
-	var t, m, f bytes.Buffer
-	dump(&t, doc, src, 0)
-	if err := md.Renderer().Render(&m, src, doc); err != nil {
-		panic(err)
+	switch mode {
+	case "mdoc":
+		return renderMdoc(md, src, doc), nil
+	case "tree":
+		var b bytes.Buffer
+		dump(&b, doc, src, 0)
+		return b.Bytes(), nil
 	}
-	if err := newFull().Convert(src, &f); err != nil {
-		panic(err)
-	}
-	return m.Bytes(), f.Bytes(), t.Bytes()
+	return nil, fmt.Errorf("모르는 조: %s", mode)
 }
 
 // hash 는 FNV-1a 64 다. Rust 쪽 시험(crates/goldmark/tests/common/mod.rs)도 같은 식을 쓴다.
@@ -73,9 +92,24 @@ func hash(b []byte) uint64 {
 	return h
 }
 
+// line 은 지문 셋(mdoc 조 HTML·full 조 HTML·mdoc 조 트리)이다. goldmark 가 죽은 조의 칸만 panic 이다.
 func line(src []byte) string {
-	m, f, t := render(src)
-	return fmt.Sprintf("%016x\t%016x\t%016x", hash(m), hash(f), hash(t))
+	cells := [3]string{"panic", "panic", "panic"}
+	guard := func(f func()) {
+		defer func() { _ = recover() }()
+		f()
+	}
+	set := func(i int, b []byte) { cells[i] = fmt.Sprintf("%016x", hash(b)) }
+	guard(func() {
+		md := newMdoc()
+		doc := md.Parser().Parse(text.NewReader(src))
+		var t bytes.Buffer
+		dump(&t, doc, src, 0)
+		set(2, t.Bytes())
+		set(0, renderMdoc(md, src, doc))
+	})
+	guard(func() { set(1, renderFull(src)) })
+	return strings.Join(cells[:], "\t")
 }
 
 func seg(w *bytes.Buffer, s text.Segment) {
@@ -162,7 +196,7 @@ type input struct {
 	src  []byte
 }
 
-// sampleInputs 는 mdoc.Render·mdoc.Parse 표본의 입력 글이다. 같은 글은 한 번만 넣는다.
+// sampleInputs 는 mdoc.Render·mdoc.Parse 표본의 입력 글과 경계의 글(edges)이다. 표본의 같은 글은 한 번만 넣는다.
 func sampleInputs() ([]input, error) {
 	var ret []input
 	seen := map[string]bool{}
@@ -189,7 +223,7 @@ func sampleInputs() ([]input, error) {
 			}
 		}
 	}
-	return ret, nil
+	return append(ret, edges()...), nil
 }
 
 // inputs 는 sampleInputs 에 저장소의 .md 를 더한 것이다. 이미 있는 글은 빼서 크기를 줄인다.
@@ -254,8 +288,8 @@ func samples(in []input) []byte {
 	var b bytes.Buffer
 	for _, i := range in {
 		fmt.Fprintf(&b, "%s\t%s", i.name, line(i.src))
-		if strings.HasPrefix(i.name, "file:") {
-			// 문서는 고쳐지므로 그때의 글을 함께 적는다
+		if strings.HasPrefix(i.name, "file:") || strings.HasPrefix(i.name, "edge:") {
+			// porting/samples 에 없는 글은 함께 적는다. 문서는 고쳐지므로 그때의 글이다
 			fmt.Fprintf(&b, "\t%s", base64.StdEncoding.EncodeToString(i.src))
 		}
 		b.WriteByte('\n')
@@ -270,7 +304,7 @@ var pieces = []string{
 	"<![CDATA[", "]]>", "<!A", "<div>\n", "<script>", "</script>", "<a b='", "<https://a.b>", "<a@b.c>",
 	"\n", "\n\n", "\r\n", "\t", " ", "  ", "    ", "  \n", "\\\n", "\\", "\\|", "|", "|-|-|\n",
 	"| a | b |\n|:-:|--:|\n| `c\\|d` | e |\n", "-", "- ", "+ ", "1. ", "1) ", "10. ", "> ", ">", "# ", "###### ", " #",
-	"===\n", "---\n", "***\n", ": ", ":   ", ":", "- [ ] ", "- [x] ", "&amp;", "&#35;", "&#x1F600;", "&#0;", "&copy", "&", ";",
+	"===\n", "---\n", "***\n", ": ", ":   ", ":", "- [ ] ", "- [x] ", "- [X] ", "&amp;", "&#35;", "&#x1F600;", "&#0;", "&copy", "&", ";",
 	"http://a.b/c?d=e&f", "www.a.com", "a@b.co", "{#id .c k=v}", "{", "}", "\"", "'", "=", "\x00", "\xff", "\xed\x95",
 	"한글", "「글」", "é", "ẞ", "\u00a0", "\u3000", "\ufffd", "😀",
 }
@@ -318,7 +352,7 @@ func fuzz(seed uint64, n int, dir string) error {
 		if err := writeDoc(&docs, b); err != nil {
 			return err
 		}
-		fmt.Fprintln(&hashes, safeLine(b))
+		fmt.Fprintln(&hashes, line(b))
 	}
 	if err := os.WriteFile(filepath.Join(dir, "in.bin"), docs.Bytes(), 0o644); err != nil {
 		return err
@@ -335,14 +369,4 @@ func fuzz(seed uint64, n int, dir string) error {
 		return err
 	}
 	return w.Close()
-}
-
-// safeLine 은 goldmark 가 panic 하면 panic 이라고 적는다.
-func safeLine(b []byte) (s string) {
-	defer func() {
-		if recover() != nil {
-			s = "panic"
-		}
-	}()
-	return line(b)
 }

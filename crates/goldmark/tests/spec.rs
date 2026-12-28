@@ -263,6 +263,23 @@ fn linkify_with_own_regex() {
     );
 }
 
+/// mdoc 이 주는 정규식 글(`mdoc/linkify.go` linkifyURL·linkifyWWW) 그대로. Go 의 `\d` 는 ASCII 숫자만이다.
+/// 기대값은 Go 의 것이다(samples.tsv 의 `edge:url-unicode-digit` 도 같은 글을 기본 정규식으로 본다).
+#[test]
+fn linkify_with_go_patterns() {
+    let url = r##"^(?:http|https|ftp)://[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-z]+(?::\d+)?(?:[/#?][-a-zA-Z0-9@:%_+.~#$!?&/=\(\);,'">\^{}\[\]`]*)?"##;
+    let www = r##"^www\.[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-z]+(?:[/#?][-a-zA-Z0-9@:%_\+.~#!?&/=\(\);,'">\^{}\[\]`]*)?"##;
+    let md = Markdown::builder().with(&Linkify(LinkifyParser::from_patterns(url, www).unwrap())).build();
+    for (src, want) in [
+        ("http://a.co:٣/x", "<p><a href=\"http://a.co\">http://a.co</a>:٣/x</p>\n"),
+        ("http://a.co:3/x", "<p><a href=\"http://a.co:3/x\">http://a.co:3/x</a></p>\n"),
+        ("www.a.co/x", "<p><a href=\"http://www.a.co/x\">www.a.co/x</a></p>\n"),
+    ] {
+        assert_eq!(convert(&md, src), want);
+    }
+    assert!(LinkifyParser::from_patterns("(", www).is_err());
+}
+
 #[test]
 fn footnote_id_prefix() {
     let f = Footnote { id_prefix: Some(std::rc::Rc::new(|_, _| b"x-".to_vec())) };

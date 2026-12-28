@@ -230,7 +230,9 @@ mod tests {
     #[test]
     fn deep_values_do_not_overflow() {
         let deep = |n: usize| format!("{{a={}1{}}}", "[".repeat(n), "]".repeat(n));
-        assert!(parse(&deep(MAX_DEPTH)).is_some());
+        // README 에 적은 상한이다. 128 겹까지 원본과 같은 것은 samples.tsv 의 edge:attribute-depth-* 가 본다
+        assert!(parse(&deep(128)).is_some());
+        assert!(parse(&deep(129)).is_none());
         assert!(parse(&deep(1_000_000)).is_none());
         assert!(parse(&"{a=".repeat(1_000_000)).is_none());
     }

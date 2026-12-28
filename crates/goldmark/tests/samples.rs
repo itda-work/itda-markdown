@@ -17,16 +17,22 @@ fn report(bad: &[String], total: usize) {
     assert!(bad.is_empty(), "{total}개 가운데 {}개가 다름:\n{}", bad.len(), bad[..bad.len().min(20)].join("\n"));
 }
 
-/// 어긋난 지문의 이름(mdoc HTML·full HTML·트리).
-fn differing(want: &str, got: &str) -> String {
-    let names = ["mdoc", "full", "tree"];
-    names
-        .iter()
-        .zip(want.split('\t').zip(got.split('\t')))
-        .filter(|(_, (w, g))| w != g)
-        .map(|(n, _)| *n)
-        .collect::<Vec<_>>()
-        .join(",")
+/// Go 가 적은 지문 셋과 견주어 어긋난 칸(mdoc HTML·full HTML·트리)과 Go 가 죽은 칸의 수를 낸다.
+///
+/// Go 가 죽은 칸은 견줄 정답이 없어 Rust 가 죽지 않는지만 본다.
+fn compare(pair: &Pair, src: &[u8], want: &str) -> (Vec<String>, usize) {
+    let want: Vec<&str> = want.split('\t').collect();
+    assert_eq!(want.len(), 3, "지문은 셋이다: {want:?}");
+    let (mut bad, mut go_panics) = (Vec::new(), 0);
+    for ((name, want), got) in ["mdoc", "full", "tree"].iter().zip(want).zip(pair.cells(src)) {
+        go_panics += usize::from(want == "panic");
+        match got {
+            None => bad.push(format!("{name} 에서 죽음")),
+            Some(got) if want != "panic" && got != want => bad.push((*name).to_owned()),
+            Some(_) => {}
+        }
+    }
+    (bad, go_panics)
 }
 
 #[test]
@@ -43,17 +49,18 @@ fn matches_go_on_samples() {
     let mut seen = std::collections::HashSet::new();
     for line in tsv.lines() {
         let (name, rest) = line.split_once('\t').unwrap();
-        let (want, src) = match name.strip_prefix("file:") {
-            Some(_) => {
-                let (want, b64) = rest.rsplit_once('\t').unwrap();
-                (want, base64::engine::general_purpose::STANDARD.decode(b64).unwrap())
-            }
-            None => (rest, inputs[name].clone()),
+        let (want, src) = if name.starts_with("file:") || name.starts_with("edge:") {
+            let (want, b64) = rest.rsplit_once('\t').unwrap();
+            (want, base64::engine::general_purpose::STANDARD.decode(b64).unwrap())
+        } else {
+            (rest, inputs[name].clone())
         };
-        let got = pair.line(&src);
-        if got != want {
-            bad.push(format!("{name}: {}", differing(want, &got)));
+        let (what, go_panics) = compare(&pair, &src, want);
+        if !what.is_empty() {
+            bad.push(format!("{name}: {}", what.join(",")));
         }
+        // 표본에서 Go 가 죽는 것은 아는 하나뿐이다(README 「원본과 다른 점」)
+        assert_eq!(go_panics, usize::from(name == "edge:heading-id-number"), "{name}: Go 가 죽은 칸");
         seen.insert(src);
     }
     // 표본이 늘었는데 지문을 만들지 않은 입력
@@ -80,24 +87,17 @@ fn matches_go_on_fuzz() {
         let (src, tail) = tail.split_at(u32::from_le_bytes(*n) as usize);
         rest = tail;
         total += 1;
-        let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pair.line(src)));
-        if want == "panic" {
-            go_panics += 1; // Go 가 죽는 입력은 견줄 정답이 없다
-            if got.is_err() {
-                continue;
-            }
+        let (what, dead) = compare(&pair, src, want);
+        go_panics += dead;
+        if dead > 0 {
             std::fs::write(dir.join(format!("go-panic-{total}.md")), src).unwrap();
-            continue;
         }
-        let what = match &got {
-            Ok(g) if g == want => continue,
-            Ok(g) => differing(want, g),
-            Err(_) => "panic".to_owned(),
-        };
-        let p = dir.join(format!("bad-{total}.md"));
-        std::fs::write(&p, src).unwrap();
-        bad.push(format!("{} ({} 바이트): {what}", p.display(), src.len()));
+        if !what.is_empty() {
+            let p = dir.join(format!("bad-{total}.md"));
+            std::fs::write(&p, src).unwrap();
+            bad.push(format!("{} ({} 바이트): {}", p.display(), src.len(), what.join(",")));
+        }
     }
-    println!("{total}개 견줌, Go 가 죽은 입력 {go_panics}개");
+    println!("{total}개 견줌, Go 가 죽어 견주지 못한 칸 {go_panics}개(입력마다 세 칸)");
     report(&bad, total);
 }

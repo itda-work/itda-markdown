@@ -47,6 +47,7 @@ cx.tree.ext::<Container>(n); // Option<&Container>
 - 같은 우선순위는 넣은 차례다. 원본의 정렬은 안정 정렬이 아니라서, 같은 수를 가진 파서가 같은 글자를 노리면 원본의 차례는 정해져 있지 않다.
 - 등록된 파서를 감싸려면 `b.parser.wrap_block_parser("Blockquote", |inner| …)`·`wrap_inline_parser` 를 쓴다. 이름은 trait 의 `name` 이다.
 - 여닫는 구분자(`==글==`)는 `scan_delimiter` 로 읽어 `cx.push_delimiter` 로 넣는다. 짝은 블록이 끝날 때 `DelimiterProcessor` 로 맞춘다. 자식을 갖는 인라인을 닫을 때는 `process_delimiters` 를 부른다.
+- 자동 링크의 정규식을 바꿀 때는 `LinkifyParser::from_patterns(url, www)` 에 정규식 글을 준다. `Regex::new` 로 만들면 유니코드 모드라 `\d` 가 Go 와 달리 `٣` 도 받는다.
 - 렌더러는 `RenderContext::render(자식)` 으로 자식을 스스로 그리고 `SkipChildren` 을 돌려줄 수 있다. 이때는 호출이 겹치므로 깊이만큼 스택을 쓴다. `Renderer::render` 에 문서 아닌 노드를 주면 그 부분만 그린다.
 
 ## 상태
@@ -82,4 +83,6 @@ cx.tree.ext::<Container>(n); // Option<&Container>
 - `tests/custom_nodes.rs` — 바깥에서 확장 끼우기
 - `tests/pathological.rs` — 깊고 긴 입력. 256KB 스택에서 돈다
 
-`testdata/` 는 goldmark v1.8.6 모듈에서 그대로 베낀 것이다(`go run ./porting/goldmarkgen testdata`). 사용권은 `testdata/LICENSE`(MIT, Yusuke Inuzuka)이고, `spec.json` 은 CommonMark 명세의 예제(John MacFarlane, CC BY-SA 4.0)다. 이 크레이트의 코드도 goldmark 를 옮긴 것이라 같은 사용권 알림을 따른다.
+## 사용권
+
+이 크레이트의 코드는 goldmark v1.8.6 을 옮긴 것이고, `testdata/` 는 그 모듈에서 그대로 베낀 것이다(`go run ./porting/goldmarkgen testdata`). 둘 다 goldmark 의 사용권 `LICENSE-goldmark`(MIT, Yusuke Inuzuka)를 따른다. 다만 `testdata/spec.json` 은 CommonMark 명세의 예제(John MacFarlane, CC BY-SA 4.0)다. `src/util/tables.rs` 의 공백·문장부호 범위와 대소문자 접기는 유니코드 문자 자료에서 온 것이다(저장소의 `THIRD-PARTY.md`).

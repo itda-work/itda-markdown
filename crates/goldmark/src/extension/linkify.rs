@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use regex::bytes::Regex;
+use regex::bytes::{Regex, RegexBuilder};
 
 use crate::ast::{AutoLink, AutoLinkType, NodeData, NodeId, NodeKind};
 use crate::parser::{Context, InlineParser};
@@ -10,19 +10,16 @@ use crate::text::{BlockReader, Reader, Segment};
 use crate::util;
 use crate::{Builder, Extender};
 
-static WWW: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r##"(?-u)^www\.[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-z]+(?:[/#?][-a-zA-Z0-9@:%_\+.~#!?&/=\(\);,'">\^{}\[\]`]*)?"##)
-        .expect("정규식")
-});
+const WWW: &str = r##"^www\.[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-z]+(?:[/#?][-a-zA-Z0-9@:%_\+.~#!?&/=\(\);,'">\^{}\[\]`]*)?"##;
 
-static URL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r##"(?-u)^(?:http|https|ftp)://[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-z]+(?::\d+)?(?:[/#?][-a-zA-Z0-9@:%_+.~#$!?&/=\(\);,'">\^{}\[\]`]*)?"##,
-    )
-    .expect("정규식")
-});
+const URL: &str = r##"^(?:http|https|ftp)://[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-z]+(?::\d+)?(?:[/#?][-a-zA-Z0-9@:%_+.~#$!?&/=\(\);,'">\^{}\[\]`]*)?"##;
+
+static DEFAULT: LazyLock<LinkifyParser> = LazyLock::new(|| LinkifyParser::from_patterns(URL, WWW).expect("정규식"));
 
 /// 정규식은 줄에서 지금 자리부터의 글에 대고, 그 머리에서 맞은 것만 쓴다. `^` 로 시작하게 적는다.
+///
+/// Go 의 정규식 글을 옮길 때는 [`from_patterns`](Self::from_patterns) 로 만든다. [`Regex::new`] 는 유니코드 모드라
+/// `\d` 가 `٣` 같은 숫자도 받아 원본과 달라진다.
 #[derive(Clone)]
 pub struct LinkifyParser {
     /// `http:`·`https:`·`ftp:` 로 시작하는 글에 댄다.
@@ -33,7 +30,17 @@ pub struct LinkifyParser {
 
 impl Default for LinkifyParser {
     fn default() -> Self {
-        Self { url: URL.clone(), www: WWW.clone() }
+        DEFAULT.clone()
+    }
+}
+
+impl LinkifyParser {
+    /// 정규식 글로 만든다. 유니코드 모드를 꺼서 `\d`·`\w`·`\b` 가 Go 처럼 ASCII 만 본다.
+    ///
+    /// 글자 단위가 바이트이므로 `.` 이나 `[^…]` 는 여러 바이트 글자를 바이트마다 센다(Go 는 글자마다). `\s` 는 Go 와 달리 세로 탭도 받는다.
+    pub fn from_patterns(url: &str, www: &str) -> Result<Self, regex::Error> {
+        let compile = |p| RegexBuilder::new(p).unicode(false).build();
+        Ok(Self { url: compile(url)?, www: compile(www)? })
     }
 }
 
