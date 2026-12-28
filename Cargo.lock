@@ -174,7 +174,10 @@ dependencies = [
 name = "mdoc"
 version = "0.1.0"
 dependencies = [
+ "diagram",
  "goldmark",
+ "port-samples",
+ "regex",
 ]
 
 [[package]]
