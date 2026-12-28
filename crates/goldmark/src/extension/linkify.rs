@@ -38,6 +38,7 @@ impl LinkifyParser {
     /// 정규식 글로 만든다. 유니코드 모드를 꺼서 `\d`·`\w`·`\b` 가 Go 처럼 ASCII 만 본다.
     ///
     /// 글자 단위가 바이트이므로 `.` 이나 `[^…]` 는 여러 바이트 글자를 바이트마다 센다(Go 는 글자마다). `\s` 는 Go 와 달리 세로 탭도 받는다.
+    /// `(?i)` 는 ASCII 만 접는다(Go 는 `k` 로 `K`(U+212A)를, `s` 로 `ſ` 를 받는다).
     pub fn from_patterns(url: &str, www: &str) -> Result<Self, regex::Error> {
         let compile = |p| RegexBuilder::new(p).unicode(false).build();
         Ok(Self { url: compile(url)?, www: compile(www)? })
