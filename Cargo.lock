@@ -461,6 +461,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "syntaxgen"
+version = "0.1.0"
+dependencies = [
+ "gostd",
+ "regex",
+ "testkit",
+]
+
+[[package]]
 name = "testkit"
 version = "0.1.0"
 dependencies = [

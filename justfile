@@ -56,9 +56,13 @@ rs-check:
     cargo fmt --check
     cargo clippy --all-targets -- -D warnings
 
-# 시험
+# 시험. node 가 없으면 web 의 JS 시험은 건너뛴다 — ITDA_MARKDOWN_STRICT=1 이면 실패한다
 rs-test:
     cargo test
+
+# 문법 단일본 다시 만들기의 Rust 판(crates/syntaxgen). just syntax 와 같은 파일을 쓴다
+rs-syntax:
+    cargo run --locked -q -p syntaxgen
 
 # 브라우저용 렌더 입구의 Rust 판: build/web-rs/ (scripts/build-wasm-rs.sh). wasm32-unknown-unknown 대상과 Cargo.lock 과 같은 판의 wasm-bindgen 명령이 필요하다
 rs-wasm:
