@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "ef0c59fef9ef47acc8d4e5449eaf5207e7179baf",
+  "commit": "436cd35f94dda8b22e4133e677ca31a9b49a3553",
   "go": "go1.27.4",
   "unicode": "17.0.0",
   "deps": {
