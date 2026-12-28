@@ -157,10 +157,12 @@ impl State {
         for n in found {
             let Some(c) = tree.ext_mut::<Container>(n) else { continue };
             let speaker = c.speaker;
-            let own = c.name.clone();
-            let attrs = std::mem::take(&mut c.attrs);
-            let width = std::mem::take(&mut c.width);
-            c.name = b"notes".to_vec();
+            let before = Container {
+                name: std::mem::replace(&mut c.name, b"notes".to_vec()),
+                attrs: std::mem::take(&mut c.attrs),
+                width: std::mem::take(&mut c.width),
+                ..Container::default()
+            };
             if self.speaker_pass {
                 if in_speaker(tree, tree.parent(n)) {
                     unwrap(tree, n);
@@ -169,13 +171,12 @@ impl State {
             }
             let line = self.lines.line(tree.pos(n));
             let (name, what) = if speaker { ("speaker", "발표자 노트") } else { ("notes", "슬라이드 노트") };
-            let before = Container { name: own, attrs, ..Container::default() };
             let a = &before.attrs;
             if before.classes() != [name.as_bytes()]
                 || !a.id.is_empty()
                 || !a.data.is_empty()
                 || a.unnumbered
-                || !width.is_empty()
+                || !before.width.is_empty()
             {
                 let msg = format!("{what}에는 다른 class·id·속성을 붙이지 않습니다 — 버림(쪽 나눔은 --- 로 따로 씁니다)");
                 self.warn(line, WARN_BAD_ATTRIBUTE, msg);

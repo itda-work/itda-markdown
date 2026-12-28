@@ -184,6 +184,8 @@ fn include_bytes_limit() {
     assert_eq!((r.codes(), r.warnings[0].0), (vec![WARN_CODE_SRC_TOO_LARGE], 3));
     assert!(r.warnings[0].2.contains("256KB"), "{}", r.warnings[0].2);
     assert!(r.html.contains(r#"<div class="code-src-error" data-line="3""#) && !r.html.contains("<pre"));
+    assert!(r.html.contains(&format!(r#"data-code="{WARN_CODE_SRC_TOO_LARGE}""#)), "{}", r.html);
+    assert!(code_src_error_code(WARN_CODE_SRC_TOO_LARGE));
 }
 
 /// 색칠은 블록 64KB·1000줄, 문서 256KB 까지다. 넘는 블록은 색 없이 그린다(Go 의 `TestHighlightFallbackAndLimits`).
@@ -191,7 +193,9 @@ fn include_bytes_limit() {
 fn highlight_limits() {
     let _one = alone();
     let colored = |code: &str, times: usize| {
-        html(&format!("```go\n{code}```\n\n").repeat(times)).count("<code class=\"language-go\"><span")
+        let r = html(&format!("```go\n{code}```\n\n").repeat(times));
+        assert_eq!(r.count("<code class=\"language-go\">"), times, "색이 없어도 블록은 모두 그린다");
+        r.count("<code class=\"language-go\"><span")
     };
     let long = "x".repeat((64 << 10) - 1);
     assert_eq!(colored(&format!("{long}\n"), 1), 1);

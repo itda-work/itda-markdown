@@ -6,22 +6,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use mdoc::CONTAINER_NAMES;
 use testkit::{re, read, repo};
 
-/// 시험을 뺀 소스(파일 이름, 글). `#[cfg(test)]` 모듈은 파일 끝에 있고, 줄 주석은 뺀다.
+/// 시험을 뺀 소스(파일 이름, 글). `#[cfg(test)]` 모듈은 줄머리의 `}` 까지만 빼고 그 뒤에 남은 글은 본다. 줄 주석도 뺀다.
 fn sources(krate: &str) -> BTreeMap<String, String> {
     let dir = format!("crates/{krate}/src");
     let lib = read(&format!("{dir}/lib.rs"));
     let test_files: BTreeSet<_> =
         re(r"#\[cfg\(test\)\]\nmod (\w+);").captures_iter(&lib).map(|m| format!("{}.rs", &m[1])).collect();
     assert!(!test_files.is_empty());
-    let tests = re(r"(?m)^#\[cfg\(test\)\]\n(pub\(crate\) )?mod \w+ \{");
+    let tests = re(r"(?ms)^#\[cfg\(test\)\]\n(?:pub\(crate\) )?mod \w+ \{$.*?^\}$");
     let comment = re(r"(?m)^\s*//.*$");
     let mut out = BTreeMap::new();
     for e in std::fs::read_dir(repo(&dir)).unwrap() {
         let name = e.unwrap().file_name().into_string().unwrap();
         if name.ends_with(".rs") && !test_files.contains(&name) {
             let src = read(&format!("{dir}/{name}")).replace("\r\n", "\n");
-            let end = tests.find(&src).map_or(src.len(), |m| m.start());
-            out.insert(name, comment.replace_all(&src[..end], "").into_owned());
+            out.insert(name, comment.replace_all(&tests.replace_all(&src, ""), "").into_owned());
         }
     }
     out
@@ -47,14 +46,14 @@ const COMPARED: [&str; 4] = [
 ];
 
 /// 이름을 상수와 견주지 않고 쓰는 줄이다. 이름으로 가려 다루는 줄이면 여기에 더하지 않고 `==`·`!=` 로 적는다.
-const NO_DECISION: [(&str, &str); 7] = [
+const NO_DECISION: [(&str, &str); 6] = [
     ("containernames.rs", "let (open, end, names) = if n.name.is_empty() {"),
     ("containernames.rs", r#"(":::", "", vec![n.name.as_slice()])"#),
     ("nodes.rs", "let name = (!self.name.is_empty()).then_some(self.name.as_slice());"),
     ("nodes.rs", "if n.name.is_empty() || self.missed_speaker(n) {"),
     ("nodes.rs", "n.name.clone()"),
-    ("transform.rs", "let own = c.name.clone();"),
-    ("transform.rs", r#"c.name = b"notes".to_vec();"#),
+    // 새 Container 의 name 칸으로 바로 옮긴다 — 다른 이름의 변수에 담으면 그 변수를 견주는 것을 이 시험이 보지 못한다
+    ("transform.rs", r#"name: std::mem::replace(&mut c.name, b"notes".to_vec()),"#),
 ];
 
 /// 렌더러가 이름으로 가려 다루는 컨테이너는 모두 문법 목록에 있다 — 새 컨테이너를 렌더러에만 더하면 여기서 실패한다(Go 의
@@ -125,33 +124,44 @@ fn arguments(src: &str) -> Vec<&str> {
 }
 
 /// 경고 코드 자리에 글자를 바로 적은 곳. `code: &'static str` 을 받는 함수를 소스에서 찾아, 부르는 자리의 그 인자와 `code:` 칸을 본다.
+/// 글자의 꼴은 가리지 않는다 — 그 인자에 따옴표가 있으면 글자로 적은 것이다.
 fn literal_codes(files: &BTreeMap<String, String>) -> (Vec<String>, usize) {
     let decl = re(r"\b(pub(?:\(crate\))? )?fn (\w+)\(");
-    // (이름, 몇째 인자, 비공개면 그 파일 — push 처럼 흔한 이름이 다른 타입의 것과 섞이지 않게)
-    let mut takes: Vec<(&str, usize, Option<&str>)> = Vec::new();
+    let owner = re(r"(?m)^impl(?:<[^>]*>)? (?:[^{\n]* for )?(\w+)");
+    // (부르는 꼴, 몇째 인자(self 도 센다), 비공개면 그 파일 — push 처럼 흔한 이름이 다른 타입의 것과 섞이지 않게)
+    let mut takes = Vec::new();
     for (file, src) in files {
         for m in decl.captures_iter(src) {
-            let args = arguments(&src[m.get(0).unwrap().end()..]);
-            let mut args = args.iter().filter(|a| !a.ends_with("self"));
-            if let Some(at) = args.position(|a| a.starts_with("code: &'static str")) {
-                takes.push((m.get(2).unwrap().as_str(), at, m.get(1).is_none().then_some(file)));
+            let whole = m.get(0).unwrap();
+            let args = arguments(&src[whole.end()..]);
+            if let Some(at) = args.iter().position(|a| a.starts_with("code: &'static str")) {
+                let name = &m[2];
+                let of = owner.captures_iter(&src[..whole.start()]).last().map(|o| o[1].to_owned());
+                // self 가 없는 함수는 new 처럼 다른 타입에도 있는 이름이라 그 타입의 것만 본다
+                let call = match (args[0].ends_with("self"), of) {
+                    (true, _) => format!(r"(?:\.|::){name}\("),
+                    (false, Some(of)) => format!(r"\b{of}::{name}\("),
+                    (false, None) => format!(r"\b{name}\("),
+                };
+                takes.push((re(&call), at, m.get(1).is_none().then_some(file)));
             }
         }
     }
     let (mut bad, mut calls) = (Vec::new(), 0);
     let field = re(r#"\bcode: "[^"]*""#);
-    let code = re(r#""[a-z0-9]+(?:-[a-z0-9]+)*""#);
     for (file, src) in files {
         bad.extend(field.find_iter(src).map(|m| format!("{file}: {}", m.as_str())));
-        for (name, at, only) in &takes {
+        for (call, at, only) in &takes {
             if only.is_some_and(|f| f != file) {
                 continue;
             }
-            for m in re(&format!(r"(?:\.|::){name}\(")).find_iter(src) {
-                if let Some(arg) = arguments(&src[m.end()..]).get(*at) {
+            for m in call.find_iter(src) {
+                // `값.이름(…)` 이면 self 가 괄호 밖에 있다. `타입::이름(값, …)` 이면 첫 인자다
+                let at = at - usize::from(m.as_str().starts_with('.'));
+                if let Some(arg) = arguments(&src[m.end()..]).get(at) {
                     calls += usize::from(arg.contains("WARN_"));
-                    if code.is_match(arg) {
-                        bad.push(format!("{file}: {name}(… {arg} …)"));
+                    if arg.contains('"') {
+                        bad.push(format!("{file}: {}… {arg} …)", m.as_str()));
                     }
                 }
             }

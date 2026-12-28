@@ -1,5 +1,5 @@
-//! 글 안 수식의 자리를 Pandoc 과 견준다(Go 의 `TestMathPropPandoc`). pandoc 이 있을 때만 돌고, 없으면 `ITDA_MARKDOWN_STRICT=1` 이어도
-//! 건너뛴다(Go 와 같다).
+//! 글 안 수식의 자리를 Pandoc 과 견준다(Go 의 `TestMathPropPandoc`). `cargo test` 의 결과에는 돌지 않은 것(ignored)으로 나온다.
+//! `just rs-test` 가 pandoc 이 있으면 켜서 돌리고, 없으면 건너뛰었다고 적는다. pandoc 없이 켜면 실패한다.
 
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -75,14 +75,11 @@ fn our_math(tree: &Tree, block: NodeId) -> Vec<String> {
 }
 
 #[test]
+#[ignore = "pandoc 이 있어야 한다"]
 fn inline_math_like_pandoc() {
     let mut cmd = Command::new("pandoc");
     cmd.args(["-f", "markdown-raw_tex-smart+tex_math_dollars", "-t", "json"]).stdin(Stdio::piped()).stdout(Stdio::piped());
-    let mut pandoc = match cmd.spawn() {
-        Ok(p) => p,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return eprintln!("pandoc 이 없어 건너뜀"),
-        Err(e) => panic!("pandoc: {e}"),
-    };
+    let mut pandoc = cmd.spawn().unwrap_or_else(|e| panic!("pandoc: {e}"));
     let paras = paragraphs(2000);
     let src = paras.join("\n\n") + "\n";
     pandoc.stdin.take().unwrap().write_all(src.as_bytes()).unwrap();
