@@ -102,7 +102,7 @@ impl BlockParser for ContainerParser {
                 match css_length(w) {
                     Some(css) => n.width = css,
                     None => {
-                        let what = if n.speaker { "가 ".into() } else { format!(" {} 는 ", quote(w)) };
+                        let what = if n.speaker { " 가 ".into() } else { format!(" {} 는 ", quote(w)) };
                         let msg = format!("column width{what}길이 형식(40%·60mm 등)이 아니라 버림");
                         st.warn(line_no, WARN_BAD_ATTRIBUTE, msg);
                     }

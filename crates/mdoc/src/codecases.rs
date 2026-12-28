@@ -331,6 +331,15 @@ fn sample_body(src: &[u8]) -> Vec<u8> {
     [&blank, &src[end..]].concat()
 }
 
+/// 표본의 `ReadInclude` 가 돌려준 오류다.
+pub(crate) fn include_error(e: &Value) -> Box<dyn std::error::Error> {
+    if e["type"] != "mdoc.IncludeError" {
+        return e["$error"].to_string().into();
+    }
+    let kind = KINDS[e["value"]["Kind"].as_u64().expect("Kind") as usize - 1];
+    IncludeError::new(kind, e["value"]["Detail"].as_str().unwrap_or_default()).into()
+}
+
 fn sample_options(s: &Sample) -> Options {
     let o = &s.args[1];
     let mut opts = Options { no_math: o["NoMath"] == true, ..Options::default() };
@@ -344,11 +353,7 @@ fn sample_options(s: &Sample) -> Options {
             let Some(out) = files.get(rel.as_bytes()) else { return Err(IncludeError::from(IncludeKind::Missing).into()) };
             match &out[1] {
                 Value::Null => Ok(bytes(&out[0])),
-                e if e["type"] == "mdoc.IncludeError" => {
-                    let kind = KINDS[e["value"]["Kind"].as_u64().expect("Kind") as usize - 1];
-                    Err(IncludeError::new(kind, e["value"]["Detail"].as_str().unwrap_or_default()).into())
-                }
-                e => Err(e.to_string().into()),
+                e => Err(include_error(e)),
             }
         }));
     }
