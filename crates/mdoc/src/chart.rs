@@ -16,7 +16,7 @@ use regex::Regex;
 use crate::chartscatter::{CHART_MAX_BUBBLES, CHART_MAX_POINTS, ChartScatter, read_scatter};
 use crate::gomath;
 pub use crate::gotext::quote;
-use crate::gotext::{clip_runes, equal_fold, fields, to_lower, trim_space};
+use crate::gotext::{equal_fold, fields, to_lower, trim_space};
 use crate::headings::plain_text;
 use crate::mdoc::{WARN_CHART, WARN_FIGURE_NO_DESC, Warning};
 use crate::nodes::{TABLE_CAPTION, container};
@@ -580,11 +580,7 @@ pub fn cell_text(s: &[u8]) -> Vec<u8> {
 
 /// 경고에 담을 글을 한 줄 40자로 줄인다.
 pub fn clip(s: &[u8]) -> Vec<u8> {
-    let s = cell_text(s);
-    match clip_runes(&s, 40) {
-        Some(head) => format!("{head}…").into_bytes(),
-        None => s,
-    }
+    crate::transform::clip(s)
 }
 
 pub(crate) fn quote_clip(s: &[u8]) -> String {
