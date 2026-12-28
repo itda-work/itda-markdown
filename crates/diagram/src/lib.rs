@@ -15,6 +15,7 @@ mod re;
 mod reader;
 pub mod sequence;
 mod shape;
+pub mod state;
 mod strict;
 mod svg;
 mod text;

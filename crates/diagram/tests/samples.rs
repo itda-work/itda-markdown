@@ -61,6 +61,11 @@ fn er_render() {
 }
 
 #[test]
+fn state_render() {
+    check_render("diagram/state.Render", state::render);
+}
+
+#[test]
 fn timeline_render() {
     check_render("diagram/timeline.Render", timeline::render);
 }
