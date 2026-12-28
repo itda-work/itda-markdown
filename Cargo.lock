@@ -263,6 +263,7 @@ dependencies = [
  "port-samples",
  "regex",
  "rustix",
+ "testkit",
  "themes",
  "web",
 ]
@@ -457,6 +458,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "testkit"
+version = "0.1.0"
+dependencies = [
+ "regex",
 ]
 
 [[package]]

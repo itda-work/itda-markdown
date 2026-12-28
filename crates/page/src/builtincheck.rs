@@ -124,7 +124,7 @@ const NEST_AT_RULES: [&[u8]; 6] = [b"media", b"supports", b"scope", b"layer", b"
 
 /// 리프 규칙(선언 블록)만 남긴다. 주석은 미리 지운 것을 받는다. @묶음은 [`at_name`] 이 뽑은 이름(소문자)으로 식별한다 — " @media\nprint"·"@MEDIA"·
 /// "@supports(…" 같은 표기 변형을 ASCII 공백 자르기로는 못 얻는다. 겹친 묶음은 스택으로 들른다.
-fn slide_css_rules(css: &[u8]) -> Result<Vec<CssBlock<'_>>, Vec<u8>> {
+pub(crate) fn slide_css_rules(css: &[u8]) -> Result<Vec<CssBlock<'_>>, Vec<u8>> {
     let mut out = Vec::new();
     let mut open = vec![split_css_blocks(css)?.into_iter()];
     while let Some(blocks) = open.last_mut() {
@@ -158,7 +158,7 @@ fn has_rule_blocks(css: &[u8]) -> bool {
 }
 
 /// 선택자 목록을 괄호 바깥(깊이 0)의 쉼표로만 나눈다 — :is(a, b)·[a=b, c] 안의 쉼표는 조각을 가르지 않는다.
-fn slide_selector_pieces(sel: &[u8]) -> Vec<&[u8]> {
+pub(crate) fn slide_selector_pieces(sel: &[u8]) -> Vec<&[u8]> {
     let mut depth = 0;
     let comma = |&c: &u8| {
         depth += i32::from(matches!(c, b'(' | b'[')) - i32::from(matches!(c, b')' | b']'));

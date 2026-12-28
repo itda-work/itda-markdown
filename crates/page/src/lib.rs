@@ -11,6 +11,8 @@ mod builtincheck;
 mod check;
 mod compat;
 mod containernames;
+#[cfg(test)]
+mod csstests;
 mod files;
 mod foldermeta;
 #[cfg(test)]
