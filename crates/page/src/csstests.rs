@@ -128,6 +128,9 @@ struct Style {
 /// 조합은 테마마다 실제로 쓰는 것만 적는다(theme.css 와 base.css 의 어휘 규칙). 할 일 표 머리(강조색 면) 안 인라인 요소는 base 가 머리
 /// 글자색·투명 바탕으로 맞추므로 code·del·kbd 의 쌍은 --accent-ink / --accent 하나이고, mark 안은 먹색 / 노랑이다.
 const STYLES: &[Style] = &[
+    // bold(구조 테마)는 차트 여덟 색만 본다(#57). 흰 바탕만이다 — 옅은 강조색 상자(--accent-soft) 안의 차트는 3:1 을 보장하지 않는다.
+    // 글자 조합은 bold_foot_contrast.
+    Style { name: "bold", min: 4.5, pairs: &[], chart_edged: &[], chart_line_short: &[] },
     Style {
         name: "slate",
         min: 4.5,
