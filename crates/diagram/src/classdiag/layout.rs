@@ -50,8 +50,8 @@ pub(super) struct ClassBox {
 pub(super) struct Card {
     pub text: String,
     pub c: Pt,
-    w: f64,
-    h: f64,
+    pub w: f64,
+    pub h: f64,
 }
 
 pub(super) struct Laid {

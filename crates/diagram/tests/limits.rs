@@ -3,7 +3,8 @@
 mod common;
 
 use common::{Render, draws, rejects};
-use diagram::{MAX_LABEL, MAX_SOURCE, classdiag, er, flowchart, gantt, sequence, state, timeline};
+use diagram::layered::{Edge, Graph, Node, layout};
+use diagram::{MAX_LABEL, MAX_SOURCE, classdiag, er, flowchart, gantt, parse_frontmatter, sequence, state, timeline};
 
 /// `item(0)`…`item(n-1)` 을 이은 글.
 fn many(n: usize, item: impl Fn(usize) -> String) -> String {
@@ -21,6 +22,41 @@ fn limit(render: Render, head: &str, max: usize, lines: usize, msg: &str, item: 
 fn label_limit(render: Render, src: &str, line: usize) {
     draws(render, &src.replace('§', &"가".repeat(MAX_LABEL)));
     rejects(render, &src.replace('§', &"가".repeat(MAX_LABEL + 1)), line, "자를 넘음");
+}
+
+/// 깊은 입력에서 스택이 넘치지 않는다 — 256KB 스택(시험의 기본은 2MB)에서 원문 상한까지 깊게 겹친다.
+#[test]
+fn deep_inputs() {
+    let run = || {
+        let fill = |head: &str, item: &str| format!("{head}{}", item.repeat((MAX_SOURCE - head.len() - 8) / item.len()));
+        for open in ["[", "{a: ", "- ", "? ", "[{a: ", "!!seq [", "&a ["] {
+            // 원문으로 오는 frontmatter 와, 상한 없이 바로 부르는 경우(YAML 의 깊이 상한 10000 을 넘긴다)
+            let _ = flowchart::render(format!("{}\n---\ngraph", fill("---\nx: ", open)).as_bytes());
+            assert!(parse_frontmatter(&format!("---\nx: {}\n---\n", open.repeat(20_000))).is_err());
+        }
+        let nested = format!("---\nx: {}{}\ntitle: 제목\n---\n", "[".repeat(9_000), "]".repeat(9_000));
+        assert!(parse_frontmatter(&nested).is_ok());
+        for (render, head, item) in [
+            (flowchart::render as Render, "graph TD\nA", "[("),
+            (flowchart::render, "graph TD\n", "subgraph a\n"),
+            (flowchart::render, "graph TD\nA", " --> A"),
+            (sequence::render, "sequenceDiagram\n", "loop\n"),
+            (state::render, "stateDiagram-v2\n", "state A {\n"),
+            (classdiag::render, "classDiagram\nclass A {\n+", "A~"),
+            (classdiag::render, "classDiagram\nclass A", "~T"),
+            (er::render, "erDiagram\n", "A {\n"),
+            (timeline::render, "timeline\n2026", " : a"),
+            (gantt::render, "gantt\na :", "after a "),
+        ] {
+            let _ = render(fill(head, item).as_bytes());
+        }
+        // 계층이 가장 깊은 배치 — 노드 상한의 사슬
+        draws(flowchart::render, &format!("graph TD\n{}", many(149, |i| format!("n{i} ----> n{}\n", i + 1))));
+        let nodes = vec![Node { w: 10.0, h: 10.0, cluster: None }; 5_000];
+        let edges = (1..5_000).map(|i| Edge { from: i - 1, to: i, length: 1, ..Edge::default() }).collect();
+        assert!(layout(&Graph { nodes, edges, node_sep: 10.0, rank_sep: 10.0, ..Graph::default() }).is_ok());
+    };
+    std::thread::Builder::new().stack_size(256 << 10).spawn(run).unwrap().join().unwrap();
 }
 
 #[test]

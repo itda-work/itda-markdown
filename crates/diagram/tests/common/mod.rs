@@ -1,7 +1,8 @@
 //! 시험이 함께 쓰는 것 — 난수, 그린 SVG 를 XML 로 읽기.
 #![allow(dead_code)] // 시험 파일마다 쓰는 것이 다르다
 
-use diagram::{Diagram, Error, text_w};
+use diagram::layered::{EdgePath, Pt};
+use diagram::{Diagram, Error, TextFn, text_w};
 use roxmltree::{Document, Node};
 
 pub type Render = fn(&[u8]) -> Result<Diagram, Error>;
@@ -35,8 +36,12 @@ pub fn rejects(render: Render, src: &str, line: usize, part: &str) {
     }
 }
 
+/// 그린 SVG. 두 번 그려 같은지도 본다.
 pub fn draws(render: Render, src: &str) -> String {
-    render(src.as_bytes()).unwrap_or_else(|e| panic!("{e}\n{src:.400}")).svg
+    let draw = || render(src.as_bytes()).unwrap_or_else(|e| panic!("{e}\n{src:.400}")).svg;
+    let svg = draw();
+    assert!(svg == draw(), "두 번 그린 결과가 다름\n{src}");
+    svg
 }
 
 /// [x0,x1]×[y0,y1].
@@ -44,6 +49,11 @@ pub fn draws(render: Render, src: &str) -> String {
 pub struct Area(pub f64, pub f64, pub f64, pub f64);
 
 impl Area {
+    /// 가운데와 크기로.
+    pub fn around(c: Pt, w: f64, h: f64) -> Area {
+        Area(c.x - w / 2.0, c.y - h / 2.0, c.x + w / 2.0, c.y + h / 2.0)
+    }
+
     /// tol 넘게 파고드는지(맞닿음은 겹침이 아니다).
     pub fn overlaps(self, b: Area, tol: f64) -> bool {
         self.0 < b.2 - tol && b.0 < self.2 - tol && self.1 < b.3 - tol && b.1 < self.3 - tol
@@ -259,6 +269,84 @@ impl Svg {
         let flat = self.flat();
         (0..flat.len()).find_map(|i| (i + 1..=flat.len()).find(|&j| wrapped(v, &flat[i..j])).map(|j| own(&flat[i..j])))
     }
+}
+
+/// 배치된 간선의 라벨 상자.
+fn label_area(e: &EdgePath) -> Option<Area> {
+    (!e.label.is_empty()).then(|| Area::around(e.lc, e.lw, e.lh))
+}
+
+/// 그래프 꼴 그림(흐름도·ER·상태도·클래스도)의 공통 성질 — 상자·점·라벨이 그림 안이고, 상자끼리·라벨끼리·라벨과 상자가 `tol` 넘게
+/// 겹치지 않는다. `extra` 는 라벨처럼 볼 다른 글 상자다.
+pub fn check_graph((w, h): (f64, f64), boxes: &[Area], edges: &[EdgePath], extra: &[Area], tol: f64, src: &str) {
+    let all = Area(0.0, 0.0, w, h);
+    for (i, b) in boxes.iter().enumerate() {
+        assert!(all.contains(*b, 0.01), "상자 {i} 가 그림 밖 {b:?}\n{src}");
+        assert!(!boxes[..i].iter().any(|o| b.overlaps(*o, tol)), "상자 {i} 가 다른 상자와 겹침\n{src}");
+    }
+    for (i, p) in edges.iter().enumerate().flat_map(|(i, e)| e.pts.iter().map(move |p| (i, p))) {
+        assert!(all.contains(Area(p.x, p.y, p.x, p.y), 0.01), "간선 {i} 의 점 {p:?} 가 그림 밖\n{src}");
+    }
+    let labels: Vec<Area> = edges.iter().filter_map(label_area).chain(extra.iter().copied()).collect();
+    for (i, l) in labels.iter().enumerate() {
+        assert!(all.contains(*l, 0.01), "라벨 {i} 가 그림 밖 {l:?}\n{src}");
+        assert!(!labels[..i].iter().any(|o| l.overlaps(*o, tol)), "라벨 {i} 가 다른 라벨과 겹침\n{src}");
+        assert!(!boxes.iter().any(|b| l.overlaps(*b, tol)), "라벨 {i} 가 상자와 겹침\n{src}");
+    }
+}
+
+/// 클래스들이 이 차례로 그려졌는지 — 앞 클래스의 마지막이 뒤 클래스의 처음보다 먼저다(없는 클래스는 건너뛴다).
+pub fn check_order(svg: &Svg, classes: &[&str], src: &str) {
+    let mut last = None;
+    for class in classes {
+        let at: Vec<usize> = (0..svg.els.len()).filter(|&i| svg.els[i].is(class)).collect();
+        if let (Some(&first), Some(&end)) = (at.first(), at.last()) {
+            assert!(last < Some(first), "{class} 의 그리는 차례가 다름\n{src}");
+            last = Some(end);
+        }
+    }
+}
+
+/// 바탕 바로 뒤에 그 글자가 온다.
+pub fn check_backed(svg: &Svg, back: &str, texts: &[&str], src: &str) {
+    for (i, _) in svg.els.iter().enumerate().filter(|(_, e)| e.is(back)) {
+        let next = svg.els.get(i + 1);
+        assert!(next.is_some_and(|n| texts.iter().any(|t| n.is(t))), "{back} 뒤에 글자가 없음\n{src}");
+    }
+}
+
+/// 요소와 글자가 모두 그림 안이다.
+pub fn check_inside(svg: &Svg, src: &str) {
+    let all = Area(0.0, 0.0, svg.w, svg.h);
+    for e in &svg.els {
+        assert!(all.contains(e.area, 0.05), "<{} {}> 가 그림 {}×{} 밖 {:?}\n{src}", e.tag, e.class, svg.w, svg.h, e.area);
+    }
+}
+
+/// 그려진 사용자 글(원문에서 「값」 이 든 것)이 모두 출력 관문이 보는 글에 들어 있다 — 관문의 필드 목록에서 빠진 글이 없는지 본다.
+pub fn check_gate(render: Render, src: &str, each: impl FnOnce(&mut TextFn) -> Result<(), Error>) {
+    let mut seen = Vec::new();
+    each(&mut |_, v, line| {
+        assert!(v.is_empty() || line > 0, "줄 번호가 없음 {v:?}");
+        seen.push(v.to_owned());
+        Ok(())
+    })
+    .expect("관문");
+    let svg = Svg::read(&draws(render, src));
+    let drawn = svg.flat().into_iter().flat_map(|t| t.split(['[', ']', '«', '»', '<', '>'])).filter(|t| t.contains('값'));
+    let mut found: Vec<&str> = drawn.collect();
+    for t in &found {
+        assert!(seen.iter().any(|v| v.contains(t)), "관문이 보지 않는 글 {t:?}\n{src}");
+    }
+    found.sort_unstable();
+    found.dedup();
+    assert_eq!(found.len(), src.matches('값').count(), "그려지지 않은 글이 있음 {found:?}\n{src}");
+}
+
+/// 무작위 그림과 네 방향의 극단 그림을 함께 돌린다. `head` 는 첫 줄이다.
+pub fn turned(head: &str, bodies: &[String]) -> Vec<String> {
+    let dirs = ["", "direction TB\n", "direction BT\n", "direction LR\n", "direction RL\n"];
+    dirs.iter().flat_map(|d| bodies.iter().map(move |b| format!("{head}\n{d}{b}"))).collect()
 }
 
 /// 줄들이 값을 보이는 글자 그대로 나눈 것인지 — 줄은 비지 않고 앞뒤·연속 빈칸이 없으며, 줄 경계에서는 빈칸 하나만 빠질 수 있다.

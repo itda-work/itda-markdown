@@ -64,3 +64,14 @@ impl Chart {
         self.sections.iter().try_for_each(|s| f("section 이름", &s.name, s.line))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// policy_test.go TestGateCoversAllText
+    #[test]
+    fn gate_covers_text() {
+        let src = "timeline\nsection 값1\n값2 : 값3 : 값4";
+        let (c, _) = super::parse::parse(src.as_bytes()).unwrap();
+        crate::testkit::check_gate(super::render, src, |f| c.each_text(f));
+    }
+}

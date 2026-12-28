@@ -25,6 +25,13 @@ pub mod timeline;
 pub mod unicode;
 mod yaml;
 
+// 통합 시험의 도우미를 모듈 안 시험도 함께 쓴다
+#[cfg(test)]
+extern crate self as diagram;
+#[cfg(test)]
+#[path = "../tests/common/mod.rs"]
+mod testkit;
+
 use std::fmt;
 
 pub use entity::*;

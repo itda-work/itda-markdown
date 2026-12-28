@@ -6,6 +6,8 @@
 mod layout;
 mod parse;
 mod svg;
+#[cfg(test)]
+mod tests;
 
 use crate::layered::Dir;
 use crate::{Diagram, Error, TextFn};

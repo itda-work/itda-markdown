@@ -95,3 +95,14 @@ impl Chart {
         used
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// policy_test.go TestGateCoversAllText
+    #[test]
+    fn gate_covers_text() {
+        let src = "gantt\nsection 값1\n값2 :2026-01-01, 1d\naxisFormat 값3";
+        let (c, _) = super::parse::parse(src.as_bytes()).unwrap();
+        crate::testkit::check_gate(super::render, src, |f| c.each_text(f));
+    }
+}

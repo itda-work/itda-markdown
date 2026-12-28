@@ -167,3 +167,14 @@ impl Chart {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// policy_test.go TestGateCoversAllText
+    #[test]
+    fn gate_covers_text() {
+        let src = "sequenceDiagram\nbox 값1\nparticipant 값2\nparticipant A as 값3\nend\nA->>A: 값4\nNote over A: 값5\nalt 값6\nelse 값7\nend";
+        let (c, _) = super::parse::parse(src.as_bytes()).unwrap();
+        crate::testkit::check_gate(super::render, src, |f| c.each_text(f));
+    }
+}
