@@ -1,0 +1,37 @@
+{"id":"0244f8c19647261b","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["앞\n\n\tQ1\tQ2\nA\t1\t2\n","\tQ1\tQ2\nA\t1\t2\n",3,4],"out":[true]}
+{"id":"0c9a8994c2da87da","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["> a\tb\n> c\td\n","a\tb\n> c\td\n",1,2],"out":[false]}
+{"id":"2e43a1dbf629768b","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\nc\td\n","a\tb\nc\td",2,3],"out":[false]}
+{"id":"330a7e4d37ba1769","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\n```\tc\n","a\tb\n```\tc\n",1,2],"out":[true]}
+{"id":"3607303db4387d89","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["- item\na\tb\nc\td\n","a\tb\nc\td\n",2,3],"out":[false]}
+{"id":"393045be08a5aba2","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["# 제목a\tb\nc\td\n","a\tb\nc\td\n",1,2],"out":[false]}
+{"id":"482ea2b2834902a0","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["```\na\tb\nc\td\n```\n","a\tb\nc\td\n",2,3],"out":[false]}
+{"id":"4a111b60668ab947","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\nc\td\n","a\tb\nc\td\n",1,1],"out":[false]}
+{"id":"4a30d2e1581eb9ce","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["| x | y |\n|---|---|\na\tb\nc\td\n","a\tb\nc\td\n",3,4],"out":[false]}
+{"id":"538620f4b7ed1b26","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\nX\td\n","a\tb\nc\td",1,2],"out":[false]}
+{"id":"551b40c7bbb46a12","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["<div>\na\tb\nc\td\n</div>\n","a\tb\nc\td\n",2,3],"out":[false]}
+{"id":"5638612d3f27e335","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\nc\td\n","a\tb\nc\td\n",0,1],"out":[false]}
+{"id":"65531267071a51f0","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["~~~go\n\ta\tb\n\tc\td\n~~~\n","\ta\tb\n\tc\td\n",2,3],"out":[false]}
+{"id":"6f6785d022f76617","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\nc\td","a\tb\nc\td",1,2],"out":[true]}
+{"id":"711d8c50df2754e8","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["| h | i |\n|---|---|\na\tb\nc\td\n","a\tb\nc\td\n",3,4],"out":[false]}
+{"id":"78295a1da6c1af22","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["para\n\n    x := 1\n\tQ\tR\nc\td\n    y := 2\n","\tQ\tR\nc\td",4,5],"out":[false]}
+{"id":"78e2aaa754404080","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["para\n\n    x := 1a\tb\nc\td\n    y := 2\n","a\tb\nc\td",3,4],"out":[false]}
+{"id":"7e4fc703bf18a596","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["No\tv\n1.\tz\n","No\tv\n1.\tz\n",1,2],"out":[true]}
+{"id":"7ef60b323fe05b6d","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":[">\tq\na\tb\n",">\tq\na\tb\n",1,2],"out":[true]}
+{"id":"7fb60d0d0eb86f68","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["#\tName\tScore\n1\tA\t90\n","#\tName\tScore\n1\tA\t90\n",1,2],"out":[true]}
+{"id":"947f4e61c450bb3f","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["p\n\na\tb\nc\td\n===\n","a\tb\nc\td\n",3,4],"out":[false]}
+{"id":"9c32ed674b906cad","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["앞\n\na\tb\n\t\nc\td\n","a\tb\n\t\nc\td\n",3,5],"out":[true]}
+{"id":"a4b652fa59db3eb4","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\nX\tY\nc\td\n","a\tb\nc\tq\nc\td\n",1,3],"out":[false]}
+{"id":"afc243822b6931e5","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["> q\na\tb\nc\td\n","a\tb\nc\td\n",2,3],"out":[false]}
+{"id":"b5857fa148090675","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["앞 글a\tb\nc\td뒤 글\n","a\tb\nc\td",1,2],"out":[true]}
+{"id":"b71c7b6b08624ad1","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["p\n\na\tb\nc\td\n---\n","a\tb\nc\td\n",3,4],"out":[false]}
+{"id":"b8c1bb7001347ed3","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["    code\n\tQ\tR\nc\td\n","\tQ\tR\nc\td\n",2,3],"out":[true]}
+{"id":"b8cd809ba5e3d54a","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\n---\t-\n","a\tb\n---\t-\n",1,2],"out":[true]}
+{"id":"bcd8457e32ff45c6","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\n=\t=\n","a\tb\n=\t=\n",1,2],"out":[true]}
+{"id":"c5e20dcb9b7a5b34","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["앞\n\na\t\"x\n\ny\"\nc\td\n","a\t\"x\n\ny\"\nc\td\n",3,6],"out":[true]}
+{"id":"c64d1d7af818493f","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["---\na\tb\nc\td\n---\n","a\tb\nc\td\n",2,3],"out":[false]}
+{"id":"d08c78ed61ac62c5","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["앞\n\na\tb\nc\td\n","a\tb\nc\td\n",3,4],"out":[true]}
+{"id":"e2743944d33b0b10","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["x\ty\n-\tz\n","x\ty\n-\tz\n",1,2],"out":[true]}
+{"id":"e644cb523d58d918","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":[":::chart\na\tb\nc\td\n:::\n","a\tb\nc\td\n",2,3],"out":[true]}
+{"id":"e8b79d27f1a8ed36","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["a\tb\n","a\tb",1,1],"out":[false]}
+{"id":"edb0b955877bc8a8","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["para\n\n    x := 1\na\tb\nc\td\n\n    y := 2\n","a\tb\nc\td\n",4,5],"out":[false]}
+{"id":"fd7f420cb5444c06","from":["mdoc/tabtable_test.go:TestTabPasteSpot"],"args":["- 항목\n  a\tb\n  c\td\n","a\tb\n  c\td\n",2,3],"out":[false]}

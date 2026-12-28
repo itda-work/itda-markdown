@@ -1,0 +1,21 @@
+{"id":"0734e485b562f4fa","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":[""],"out":["",{"$error":"src: src 경로가 비어 있습니다","type":"mdoc.IncludeError","value":{"Kind":1}}]}
+{"id":"20cf1806c613f5cd","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":[".git/config.txt"],"out":["",{"$error":"src: `` 에 숨긴 이름(. 으로 시작)이 있어 불러오지 않습니다","type":"mdoc.IncludeError","value":{"Kind":3}}]}
+{"id":"25800efbb19d785c","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["~/x.sh"],"out":["",{"$error":"src: `` 는 문서 폴더 밖을 가리켜 불러올 수 없습니다(문서 폴더 아래 상대 경로만)","type":"mdoc.IncludeError","value":{"Kind":2}}]}
+{"id":"2d29a1b945fa4a44","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["a\\x.sh"],"out":["",{"$error":"src: `` 는 문서 폴더 밖을 가리켜 불러올 수 없습니다(문서 폴더 아래 상대 경로만) — 경로 구분은 / 로 적습니다","type":"mdoc.IncludeError","value":{"Kind":2,"Detail":"경로 구분은 / 로 적습니다"}}]}
+{"id":"468a8de8aaa801ea","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["io.sh"],"out":["io.sh",null]}
+{"id":"48287bc9442999d7","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["bad.txt"],"out":["bad.txt",null]}
+{"id":"50677fdf6d486b87","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["dir.sh"],"out":["dir.sh",null]}
+{"id":"527a84b0f5de4e9a","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["assets/03/a.ps1"],"out":["assets/03/a.ps1",null]}
+{"id":"59c563255bebbf82","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["../x.ps1"],"out":["",{"$error":"src: `` 는 문서 폴더 밖을 가리켜 불러올 수 없습니다(문서 폴더 아래 상대 경로만)","type":"mdoc.IncludeError","value":{"Kind":2}}]}
+{"id":"689f5df277d4915b","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["link.sh"],"out":["link.sh",null]}
+{"id":"6c8c0d8eb8a6637e","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["none.sh"],"out":["none.sh",null]}
+{"id":"6f105c00498260cb","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["big.txt"],"out":["big.txt",null]}
+{"id":"7aad63044d78477c","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["Makefile"],"out":["",{"$error":"src: `` 는 확장자가 없어 코드로 불러올 수 없는 파일입니다(텍스트 코드 파일만)","type":"mdoc.IncludeError","value":{"Kind":5}}]}
+{"id":"91362f3ed9b58314","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["tool.exe"],"out":["",{"$error":"src: `` 는 확장자가 없어 코드로 불러올 수 없는 파일입니다(텍스트 코드 파일만)","type":"mdoc.IncludeError","value":{"Kind":5}}]}
+{"id":"9cd261f6564c1125","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["a/../../x.sh"],"out":["",{"$error":"src: `` 는 문서 폴더 밖을 가리켜 불러올 수 없습니다(문서 폴더 아래 상대 경로만)","type":"mdoc.IncludeError","value":{"Kind":2}}]}
+{"id":"9f024caee901e009","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["doc.md"],"out":["",{"$error":"src: `` 는 확장자가 없어 코드로 불러올 수 없는 파일입니다(텍스트 코드 파일만)","type":"mdoc.IncludeError","value":{"Kind":5}}]}
+{"id":"a5bf203ac8cf8e28","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["nul.txt"],"out":["nul.txt",null]}
+{"id":"abbc008263985df9","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["new.sh"],"out":["new.sh",null]}
+{"id":"ada69cfb70bd2392","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["https://e.com/x.sh"],"out":["",{"$error":"src: `` 는 문서 폴더 밖을 가리켜 불러올 수 없습니다(문서 폴더 아래 상대 경로만)","type":"mdoc.IncludeError","value":{"Kind":2}}]}
+{"id":"b8ab71ed5b191800","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["a/.env.txt"],"out":["",{"$error":"src: `` 에 숨긴 이름(. 으로 시작)이 있어 불러오지 않습니다","type":"mdoc.IncludeError","value":{"Kind":3}}]}
+{"id":"fa3c31460db50d18","from":["mdoc/codesrc_test.go:TestCodeSrcRejects"],"args":["/etc/x.sh"],"out":["",{"$error":"src: `` 는 문서 폴더 밖을 가리켜 불러올 수 없습니다(문서 폴더 아래 상대 경로만)","type":"mdoc.IncludeError","value":{"Kind":2}}]}

@@ -1,0 +1,37 @@
+{"id":"ca6633891109867d","from":["mdoc/tabtable_test.go:TestTabTableCells"],"args":["  이름 \t a|b \n x\\|y\t**굵게**  \n"],"out":[{"Header":["이름","a\\|b"],"Align":["",""],"Rows":[["x\\|y","**굵게**"]],"Notes":[],"Tabs":true},null]}
+{"id":"318681e46345c53b","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["\"hi\" there\tb\nc\td\n"],"out":[{"Header":["\"hi\" there","b"],"Align":["",""],"Rows":[["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"68e6d576e0fb1e03","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["\"abc\"\tb\nc\t\"d\"\n"],"out":[{"Header":["\"abc\"","b"],"Align":["",""],"Rows":[["c","\"d\""]],"Notes":[],"Tabs":true},null]}
+{"id":"74f0093ae4d59a4e","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"x\ny\"\tb\n1\t\"말 \"\"그대로\"\"\"\t\"탭\t안\"\n"],"out":[{"Header":["a","x<br>y","b"],"Align":["","",""],"Rows":[["1","말 \"그대로\"","탭\t안"]],"Notes":[],"Tabs":true},null]}
+{"id":"8d206c4627ad7648","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"x\ny\tb\nc\td"],"out":[{"Header":["a","\"x"],"Align":["",""],"Rows":[["y","b"],["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"8dcdcb00ef2f874c","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"x\ny\"\nc\td\te"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"8fbf63d684da805a","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"x\nc\td\n"],"out":[{"Header":["a","\"x"],"Align":["",""],"Rows":[["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"905d2773072c5bc2","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"한 줄\n둘째 줄\"\tb\nc\td\te\n"],"out":[{"Header":["a","한 줄<br>둘째 줄","b"],"Align":["","",""],"Rows":[["c","d","e"]],"Notes":[],"Tabs":true},null]}
+{"id":"ab4e697b52f24a80","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["\"a\tb\n12\"\tc\nd\te"],"out":[{"Header":["a\tb<br>12","c"],"Align":["",""],"Rows":[["d","e"]],"Notes":[],"Tabs":true},null]}
+{"id":"ae76bc50bbfc1f78","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"x\ty\" 뒤\nc\td\te\n"],"out":[{"Header":["a","\"x","y\" 뒤"],"Align":["","",""],"Rows":[["c","d","e"]],"Notes":[],"Tabs":true},null]}
+{"id":"c0c2b523ed6c0685","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["a\t\"x\" 뒤\nc\td\n"],"out":[{"Header":["a","\"x\" 뒤"],"Align":["",""],"Rows":[["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"d881b3cb4b21c14b","from":["mdoc/tabtable_test.go:TestTabTableQuoted"],"args":["키\t5\"\n길이\t3\"\n"],"out":[{"Header":["키","5\""],"Align":["",""],"Rows":[["길이","3\""]],"Notes":[],"Tabs":true},null]}
+{"id":"185ecd4a28e33760","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["\tfoo()\n\tbar()"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"329e2015edbfcdb5","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\nc\td"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"352ed796264f81d6","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n\t\nc\td"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["",""],["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"3bc39ca4da70779a","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"3cde76e1cfdf67f4","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["가\n나\n"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"4d475098bd20b8fb","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\nc\td\te"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"4e7c53f3bbaaf96e","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\t\tc\n\tb\t"],"out":[{"Header":["a","","c"],"Align":["","",""],"Rows":[["","b",""]],"Notes":[],"Tabs":true},null]}
+{"id":"546c7aa48dfbd6fc","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["\tQ1\tQ2\nA\t1\t2"],"out":[{"Header":["","Q1","Q2"],"Align":["","",""],"Rows":[["A","1","2"]],"Notes":[],"Tabs":true},null]}
+{"id":"55202210378352f3","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n\n"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"5748604ebee977b0","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\rc\td"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"59f13c0090639ac5","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n\t\t\nc\td"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"6e36751bb644a530","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":[""],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"71fe9bcbebba9a2d","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n\nc\td"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"778cdf15ace9034e","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["\t- 하나\n\t- 둘"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"7f51ab1608b7fa89","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["- 하나\n\t- 둘"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"8a50a0dc5597ecf7","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["#\tName\n1\tA"],"out":[{"Header":["#","Name"],"Align":["",""],"Rows":[["1","A"]],"Notes":[],"Tabs":true},null]}
+{"id":"8b54f9224cdbbf5e","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n \t \nc\td"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["",""],["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"8be327c622047b19","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"b4ece399293eb6d9","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\nc\td\ne\tf\ng\th"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["c","d"],["e","f"],["g","h"]],"Notes":[],"Tabs":true},null]}
+{"id":"cf00d6ead653b1bc","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\n \nc\td"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"d1c69a6c96825249","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\r\nc\td\r\n"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["c","d"]],"Notes":[],"Tabs":true},null]}
+{"id":"e5f0b351537c668f","from":["mdoc/tabtable_test.go:TestTabTableRules"],"args":["a\tb\nc\td\ne"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}
+{"id":"0d2bf91c8f17a02a","from":["mdoc/tabtable_test.go:TestTabTableSample"],"args":["모델\t이런 질문이면\t맞는 일\t비용 감각\nHaiku\t실수해도 금방 다시 하면 되나?\t분류 · 추출 · 짧은 정리\t×1\nSonnet\t늘 하던 일반 업무인가?\t회의록 · 보고서 · 자료 비교\t×2\nOpus\t계획이 필요하거나 결과 품질이 중요한가?\t계획 · 정밀 검토 · 구현\t×5\nFable\t가장 어려운 문제인가?\t최상위 — 플랜에 따라 크레딧\t×10\n"],"out":[{"Header":["모델","이런 질문이면","맞는 일","비용 감각"],"Align":["","","",""],"Rows":[["Haiku","실수해도 금방 다시 하면 되나?","분류 · 추출 · 짧은 정리","×1"],["Sonnet","늘 하던 일반 업무인가?","회의록 · 보고서 · 자료 비교","×2"],["Opus","계획이 필요하거나 결과 품질이 중요한가?","계획 · 정밀 검토 · 구현","×5"],["Fable","가장 어려운 문제인가?","최상위 — 플랜에 따라 크레딧","×10"]],"Notes":[],"Tabs":true},null]}
+{"id":"33e948c9874dfc5f","from":["mdoc/tabtable_test.go:TestTabTableTooBig","mdoc/tabtable_test.go:TestTabTableWrite"],"args":["a\tb\na\tb\na\tb\n"],"out":[{"Header":["a","b"],"Align":["",""],"Rows":[["a","b"],["a","b"]],"Notes":[],"Tabs":true},null]}
+{"id":"ebff7ad5620813e0","from":["mdoc/tabtable_test.go:TestTabTableTooBig"],"args":["a\tb\na\tb\na\tb\na\tb\nc\n"],"out":[{},{"$error":"탭으로 나뉜 표가 아님"}]}

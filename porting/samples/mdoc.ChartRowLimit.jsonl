@@ -1,0 +1,9 @@
+{"id":"03b3ea55752b77b4","from":["const"],"args":["bubble"],"out":[40]}
+{"id":"7031826eb7d280b3","from":["const"],"args":["bar"],"out":[60]}
+{"id":"71b217693f9c2da3","from":["const"],"args":["stacked"],"out":[60]}
+{"id":"c5407cc2124f31b9","from":["const"],"args":["hbar"],"out":[30]}
+{"id":"d03e439a3789fe8a","from":["const"],"args":["line"],"out":[60]}
+{"id":"d8a33d81e93de623","from":["const"],"args":["scatter"],"out":[200]}
+{"id":"e31efe345e4d3503","from":["const"],"args":["area"],"out":[60]}
+{"id":"f08a2b8f722ee5ac","from":["const"],"args":["pie"],"out":[60]}
+{"id":"f8eb9b2c6997e261","from":["const"],"args":["donut"],"out":[60]}

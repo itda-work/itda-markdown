@@ -1,0 +1,6 @@
+{"id":"cc48a9523d80d32c","from":["mdoc/table_test.go:TestFormatTable"],"args":["a\r\nb | c \\| d"],"out":["a<br>b \\| c \\| d"]}
+{"id":"1886e69ef94955ae","from":["mdoc/table_test.go:TestWriteTableBudget"],"args":["y"],"out":["y"]}
+{"id":"2bfba85537558671","from":["mdoc/table_test.go:TestWriteTableBudget"],"args":["b"],"out":["b"]}
+{"id":"5e276970a7e698b2","from":["mdoc/table_test.go:TestWriteTableBudget"],"args":["긴 칸"],"out":["긴 칸"]}
+{"id":"633799f5f51409bc","from":["mdoc/table_test.go:TestWriteTableBudget"],"args":["x"],"out":["x"]}
+{"id":"bc27078514dd6dbd","from":["mdoc/table_test.go:TestWriteTableBudget"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"],"out":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"]}

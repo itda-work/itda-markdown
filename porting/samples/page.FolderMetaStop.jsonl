@@ -1,0 +1,7 @@
+{"id":"06ab6df20e265adb","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["C:\\"],"out":[true]}
+{"id":"5edcc505a9ac7edb","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["/Volumes/Backup/프로젝트"],"out":[false]}
+{"id":"60dfa2573f8c24f8","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["/Users/a/docs"],"out":[false]}
+{"id":"7dd5a1cf347e298d","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["C:\\docs"],"out":[false]}
+{"id":"9cff8fe028a25a11","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["/"],"out":[true]}
+{"id":"a0667fe8585c039e","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["/Volumes"],"out":[false]}
+{"id":"e61112084e114f2f","from":["page/foldermeta_test.go:TestFolderMetaStop"],"args":["/Volumes/Backup"],"out":[true]}

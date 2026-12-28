@@ -1,0 +1,10 @@
+{"id":"059834462e477d04","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":140,"Y":70}],"out":[{"X":120,"Y":60}]}
+{"id":"097c4ccf0acea7fd","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":-500,"Y":50}],"out":[{"X":80,"Y":50}]}
+{"id":"1bbde97954bb4751","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":100,"Y":51}],"out":[{"X":100,"Y":60}]}
+{"id":"20d4a24977d71be5","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":120,"Y":60}],"out":[{"X":120,"Y":60}]}
+{"id":"27eeffefd1cf5c7a","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":100,"Y":50}],"out":[{"X":100,"Y":50}]}
+{"id":"3ca25fa53b98aa3a","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":160,"Y":60}],"out":[{"X":120,"Y":53.333333333333336}]}
+{"id":"78583c4ecba9abeb","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":3,"Y":4}},{"X":10,"Y":10}],"out":[{"X":3,"Y":4}]}
+{"id":"98be662cfe543e92","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":500,"Y":50}],"out":[{"X":120,"Y":50}]}
+{"id":"c7829f18f407e49b","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":110,"Y":100}],"out":[{"X":102,"Y":60}]}
+{"id":"ec86599aa700286f","from":["diagram/layered/layered_test.go:TestClipRect"],"args":[{"C":{"X":100,"Y":50},"W":40,"H":20},{"X":100,"Y":-9}],"out":[{"X":100,"Y":40}]}
