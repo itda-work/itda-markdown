@@ -76,6 +76,7 @@ dependencies = [
  "page",
  "port-samples",
  "rustix",
+ "testkit",
  "web",
 ]
 

@@ -45,6 +45,8 @@ mod nesting;
 mod nodes;
 mod notes_at;
 mod notes_slot;
+#[cfg(test)]
+mod pandoc_test;
 mod pitfall;
 mod refscope;
 mod render;

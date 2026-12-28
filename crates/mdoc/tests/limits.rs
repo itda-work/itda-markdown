@@ -171,6 +171,45 @@ fn code_src_paths_linear() {
     });
 }
 
+/// 불러오는 파일은 256KB 까지다. 넘으면 오류 칸과 경고 하나다(Go 의 `TestCodeSrcRejects` 가운데 표본에 없는 큰 파일).
+#[test]
+fn include_bytes_limit() {
+    let _one = alone();
+    let include = |n: usize| {
+        let read: ReadInclude = std::rc::Rc::new(move |_| Ok(vec![b'a'; n]));
+        render_with("앞\n\n```sh src=\"big.txt\"\n```\n", &Options { read_include: Some(read), ..Options::default() })
+    };
+    assert!(include(MAX_INCLUDE_BYTES).warnings.is_empty());
+    let r = include(MAX_INCLUDE_BYTES + 1);
+    assert_eq!((r.codes(), r.warnings[0].0), (vec![WARN_CODE_SRC_TOO_LARGE], 3));
+    assert!(r.warnings[0].2.contains("256KB"), "{}", r.warnings[0].2);
+    assert!(r.html.contains(r#"<div class="code-src-error" data-line="3""#) && !r.html.contains("<pre"));
+}
+
+/// 색칠은 블록 64KB·1000줄, 문서 256KB 까지다. 넘는 블록은 색 없이 그린다(Go 의 `TestHighlightFallbackAndLimits`).
+#[test]
+fn highlight_limits() {
+    let _one = alone();
+    let colored = |code: &str, times: usize| {
+        html(&format!("```go\n{code}```\n\n").repeat(times)).count("<code class=\"language-go\"><span")
+    };
+    let long = "x".repeat((64 << 10) - 1);
+    assert_eq!(colored(&format!("{long}\n"), 1), 1);
+    assert_eq!(colored(&format!("{long}x\n"), 1), 0);
+    assert_eq!(colored(&"x\n".repeat(1000), 1), 1);
+    assert_eq!(colored(&"x\n".repeat(1001), 1), 0);
+    assert_eq!(colored(&format!("{long}\n"), 5), 4);
+}
+
+/// 판서는 64KB 까지 받는다(Go 의 `TestWbFormatLimits`).
+#[test]
+fn wb_bytes_limit() {
+    let _one = alone();
+    let run = |n: usize| wb_format("code", b"go", "x".repeat(n).as_bytes());
+    assert!(run(WB_FORMAT_MAX_BYTES).is_ok());
+    assert!(matches!(run(WB_FORMAT_MAX_BYTES + 1), Err(WbFormatError::TooLarge)));
+}
+
 /// 판서의 모르는 언어 펜스는 등록부를 훑지 않는다 — 펜스 수천 개를 넣어도 아는 언어만큼 걸린다.
 #[test]
 fn wb_unknown_languages() {

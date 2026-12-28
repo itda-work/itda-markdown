@@ -69,6 +69,51 @@ fn samples() {
     });
 }
 
+/// 저장소의 문서와 끼워 넣은 테마를 지금 것으로 그린다 — 표본은 뜰 때의 것만 본다(Go 의 `TestRender`·`TestRenderPage`·
+/// `TestRenderPageUnknownTheme`).
+#[test]
+fn render_repo_docs() {
+    let report = testkit::read("mdoc/testdata/report.md");
+    let guide = testkit::read("spec/samples/charts-guide.md");
+    let dir = Dir::new(&[("report.md", report.as_bytes()), ("guide.md", guide.as_bytes())]);
+    let (out, _, code) = dir.run(&["render", "report.md"]);
+    let want = mdoc::render(report.as_bytes(), &mdoc::Options::default()).unwrap().html;
+    assert!(out.as_bytes() == want && code == 0, "render 출력이 mdoc::render 와 다름");
+
+    let (out, _, code) = dir.run(&["render", "-page", "-theme", "mono", "guide.md"]);
+    assert_eq!(code, 0);
+    let want = [
+        "<!doctype html>",
+        "<title>차트 안내서 예제</title>",
+        "@scope (.page) {",
+        "/* 테마 mono",
+        r#"<div class="page"><div class="page-body">"#,
+        r#"<figure class="chart chart-bar"#,
+    ];
+    testkit::assert_has("단일 HTML", &out, &want);
+    testkit::assert_lacks("단일 HTML", &out, &["<script"]);
+
+    let (out, err, code) = dir.run(&["render", "-page", "-theme", "nope", "report.md"]);
+    assert_eq!((out.as_str(), code, err.lines().count()), ("", 2, 1), "{err}");
+    let mut themes: Vec<_> = std::fs::read_dir(testkit::repo("themes")).unwrap().map(|e| e.unwrap().path()).collect();
+    themes.retain(|p| p.join("theme.json").exists());
+    themes.sort();
+    let names: Vec<_> = themes.iter().map(|p| p.file_name().unwrap().to_str().unwrap()).collect();
+    testkit::assert_has("모르는 테마", &err, &["\"nope\"", &names.join(", ")]);
+}
+
+/// 도움말은 저장소의 단일본 그대로다(Go 의 `TestSyntax`).
+#[test]
+fn syntax_topics() {
+    let dir = Dir::new(&[]);
+    let (out, _, code) = dir.run(&["syntax"]);
+    assert!(code == 0 && out.contains("core\n") && out.ends_with("all\n"), "{out}");
+    let (out, _, code) = dir.run(&["syntax", "charts"]);
+    assert!(code == 0 && out.contains("주제 charts"), "{out:.200}");
+    assert_eq!(out.trim_end(), testkit::read("mdsyntax/topics/charts.md").trim_end());
+    assert_eq!(dir.run(&["syntax", "nope"]).2, 2);
+}
+
 /// 경고는 심각도와 상관없이 종료 코드 1 이다. 표본에는 error·info 하나만 든 문서가 없다.
 #[test]
 fn check_lines() {

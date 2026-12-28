@@ -56,9 +56,9 @@ rs-check:
     cargo fmt --check
     cargo clippy --all-targets -- -D warnings
 
-# 시험. node 가 없으면 web 의 JS 시험은 건너뛴다 — ITDA_MARKDOWN_STRICT=1 이면 실패한다
-rs-test:
-    cargo test
+# 시험. ITDA_MARKDOWN_STRICT=1 — node(web 의 JS 시험)가 없으면 건너뛰지 않고 실패한다(test 와 같은 규칙)
+rs-test: node-check
+    ITDA_MARKDOWN_STRICT=1 cargo test
 
 # 문법 단일본 다시 만들기의 Rust 판(crates/syntaxgen). just syntax 와 같은 파일을 쓴다
 rs-syntax:

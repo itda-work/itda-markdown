@@ -30,6 +30,10 @@ const HIGHLIGHT_OFF: [&str; 8] = [
 /// [`HIGHLIGHT_OFF`] 를 뺀 렉서 등록부다. 안쪽 언어도 여기서 찾으므로 rst·HTTP·markdown·org 의 안쪽 블록에서도 빠진다. HTTP 는 본문까지
 /// 나눈다(chroma 의 것은 본문을 잃는다).
 pub(crate) fn highlight_lexers() -> &'static Registry {
+    #[cfg(test)]
+    if tests::nothing_off() {
+        return tests::all_lexers();
+    }
     static REGISTRY: LazyLock<Registry> = LazyLock::new(|| Registry::without(&HIGHLIGHT_OFF));
     &REGISTRY
 }
@@ -40,6 +44,10 @@ fn lower_names(lexers: impl Iterator<Item = Lexer>) -> HashSet<String> {
 
 /// [`HIGHLIGHT_OFF`] 렉서의 이름·별칭(소문자)인지다. 판서가 이 이름을 받으면 다른 언어로 추정하지 않는다(wbformat.rs `wb_lexer`).
 pub(crate) fn highlight_off_name(name: &str) -> bool {
+    #[cfg(test)]
+    if tests::nothing_off() {
+        return false;
+    }
     static NAMES: LazyLock<HashSet<String>> =
         LazyLock::new(|| lower_names(highlight::lexers().filter(|l| HIGHLIGHT_OFF.contains(&l.name()))));
     NAMES.contains(name)
@@ -47,6 +55,10 @@ pub(crate) fn highlight_off_name(name: &str) -> bool {
 
 /// 색칠하는 언어의 이름·별칭(소문자)인지다.
 pub(crate) fn highlight_language(name: &str) -> bool {
+    #[cfg(test)]
+    if tests::nothing_off() {
+        return tests::all_lexers().get(name).is_some();
+    }
     static NAMES: LazyLock<HashSet<String>> = LazyLock::new(|| {
         let mut names = lower_names(highlight_lexers().lexers());
         names.insert("yml".to_owned()); // YAML 파일 확장자
@@ -93,7 +105,76 @@ pub(crate) fn editor_token_kind(t: TokenType) -> Option<&'static str> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use super::*;
+    use crate::mdoc::{Options, render};
+    use crate::wbformat::wb_format;
+
+    thread_local!(static NOTHING_OFF: Cell<bool> = const { Cell::new(false) });
+
+    /// 살아 있는 동안 이 스레드의 렌더와 판서가 [`HIGHLIGHT_OFF`] 의 렉서까지 돌린다 — 실패하는 렉서를 문서에 넣어 보는 길이다.
+    struct NothingOff;
+
+    impl NothingOff {
+        fn new() -> Self {
+            NOTHING_OFF.set(true);
+            Self
+        }
+    }
+
+    impl Drop for NothingOff {
+        fn drop(&mut self) {
+            NOTHING_OFF.set(false);
+        }
+    }
+
+    pub(super) fn nothing_off() -> bool {
+        NOTHING_OFF.get()
+    }
+
+    pub(super) fn all_lexers() -> &'static Registry {
+        static REGISTRY: LazyLock<Registry> = LazyLock::new(|| Registry::without(&[]));
+        &REGISTRY
+    }
+
+    /// 렉서가 실패하면 그 블록만 모르는 언어처럼 색 없이 그린다 — 원문이 그대로 있고, 다음 블록은 색칠한다. 편집기 토큰과 판서도 같다.
+    /// HTTP 본문의 렉서가 실패할 때도 그 블록 전체가 그렇다(Go 의 `TestHighlightGuardKeepsDocument`·`TestHTTPBodyGuard`).
+    #[test]
+    fn failing_lexer_keeps_the_document() {
+        const NEXT: &str = "```go\nvar a = 1\n```\n";
+        const HEAD: &str = "HTTP/1.1 200 OK\nContent-Type: ";
+        let _on = NothingOff::new();
+        let draw = |src: &str| {
+            let r = render(src.as_bytes(), &Options::default()).unwrap();
+            (String::from_utf8(r.html).unwrap(), r.editor_tokens)
+        };
+        let next = draw(NEXT).0;
+        let colored = &next[next.find("<code").unwrap()..];
+        assert!(colored.contains("class=\"hl-"), "{colored}");
+        for (lang, bad) in [
+            ("sourcepawn", "가 f() {\n  <b> & \"둘째\"\n}\n".to_owned()),
+            ("yang", "/* a /* b */ */\n<b> 둘째\n".to_owned()),
+            ("psl", "#WARN\n<b> 둘째\n".to_owned()),
+            ("http", format!("{HEAD}text/x-sourcepawn\n\n가 f() {{\n  <b> 둘째\n}}\n")),
+            ("http", format!("{HEAD}application/yang\n\n/* a /* b */ */\n<b> 둘째\n")),
+        ] {
+            assert!(highlight_lexers().get(lang).unwrap().tokenise(bad.as_bytes()).is_err(), "{lang}: 실패하는 글이 아님");
+            let page = |lang: &str| draw(&format!("```{lang} {{2}}\n{bad}```\n\n{NEXT}"));
+            let (html, blocks) = page(lang);
+            assert_eq!(html, page("no-such-lang").0.replace("no-such-lang", lang), "{lang}: 모르는 언어와 다름");
+
+            let (first, rest) = html.split_once("</code>").unwrap();
+            assert!(!first.contains("class=\"hl-") && rest.ends_with(colored), "{lang}: {html}");
+            let shown = testkit::re("<[^>]*>").replace_all(first, "");
+            let shown = shown.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
+            assert_eq!(shown, bad, "{lang}: 원문이 그대로 있지 않음");
+
+            assert_eq!(blocks.len(), 2, "{lang}");
+            assert!(blocks[0].tokens.is_empty() && !blocks[1].tokens.is_empty(), "{lang}: {blocks:?}");
+            assert_eq!(wb_format("code", lang.as_bytes(), bad.as_bytes()).unwrap().spans, [], "{lang}: 판서");
+        }
+    }
 
     #[test]
     fn off_languages_are_unknown() {

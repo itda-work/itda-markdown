@@ -202,6 +202,27 @@ mod tests {
         raw
     }
 
+    /// 이 파일 머리의 근거를 소스에서 다시 본다(Go 의 `TestNestingGoldmarkContract`): 연 노드를 버리는 길은 하나고, `REQUIRE_PARAGRAPH` 를
+    /// 돌려주는 것은 정의 목록과 밑줄 제목뿐이다. 상한을 건 파서가 빠지면 [`wrap_nesting_gates`] 가 panic 한다.
+    #[test]
+    fn accepted_blocks_contract() {
+        const FLAG: &str = "REQUIRE_PARAGRAPH";
+        let mut users = Vec::new();
+        for dir in ["extension", "parser"] {
+            for e in std::fs::read_dir(testkit::repo("crates/goldmark/src").join(dir)).unwrap() {
+                let path = e.unwrap().path();
+                if std::fs::read_to_string(&path).unwrap().contains(FLAG) {
+                    users.push(format!("{dir}/{}", path.file_name().unwrap().to_str().unwrap()));
+                }
+            }
+        }
+        users.sort();
+        assert_eq!(users, ["extension/definition_list.rs", "parser/heading.rs", "parser/mod.rs"]);
+        let parser = testkit::read("crates/goldmark/src/parser/mod.rs");
+        assert_eq!(parser.matches(FLAG).count(), 2, "상수와, 여는 길의 판정 하나");
+        assert!(!testkit::read("crates/mdoc/src/container.rs").contains(FLAG));
+    }
+
     /// 얕은 문서는 되풀이해도, 같은 문서의 어느 꼴이어도 보통 렌더다.
     #[test]
     fn syntax_variants() {
