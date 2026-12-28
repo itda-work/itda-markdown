@@ -11,8 +11,11 @@ mod lex;
 mod math;
 mod policy;
 mod re;
+mod reader;
+pub mod sequence;
 mod svg;
 mod text;
+pub mod timeline;
 pub mod unicode;
 mod yaml;
 

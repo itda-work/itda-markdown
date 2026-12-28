@@ -4,43 +4,19 @@
 use super::layout::{Laid, ROUND_RX, cyl_ry, shape_poly};
 use super::{Graph, Shape, Stroke};
 use crate::layered::{Pt, basis, hyp};
-use crate::{LINE_H, SCALE, Writer, aria_refs, f1};
+use crate::reader::Head;
+use crate::svg::BASELINE;
+use crate::{FONT_SIZE, LINE_H, Writer, f1};
 
-/// 글자 크기의 0.35 — 가운데에서 기준선까지.
-const BASELINE: f64 = 4.9;
-
-pub(super) fn draw(g: &Graph, l: &Laid) -> String {
-    let mut s = Writer::default();
+pub(super) fn draw(g: &Graph, l: &Laid, head: &Head) -> String {
     let at = &l.at;
-    let label = [&g.acc_title, &g.title].into_iter().find(|t| !t.is_empty()).map_or("흐름도", |t| t);
-    let view = format!("0 0 {} {}", f1(at.w), f1(at.h));
-    s.open(
-        "svg",
-        &[
-            ("class", "diagram-svg"),
-            ("viewBox", &view),
-            ("width", &f1(at.w * SCALE)),
-            ("height", &f1(at.h * SCALE)),
-            ("role", "img"),
-            ("aria-label", label),
-        ],
-    );
-    if !g.acc_descr.is_empty() {
-        s.open("title", &[]);
-        s.text(&g.acc_descr);
-        s.close("title");
-    }
-
+    let mut s = Writer::begin(at.w, at.h, head, "흐름도");
     if !at.clusters.is_empty() {
         s.open("g", &[("class", "clusters")]);
         for c in at.clusters.iter().filter(|c| c.show) {
-            let (x, y, w, h) = (f1(c.x), f1(c.y), f1(c.w), f1(c.h));
-            s.leaf("rect", &[("class", "cl-box"), ("x", &x), ("y", &y), ("width", &w), ("height", &h), ("rx", "4")]);
+            s.round_rect("cl-box", [c.x, c.y, c.w, c.h], 4.0);
             for (i, t) in c.title.iter().enumerate() {
-                let y = c.y + 2.0 + LINE_H * (i as f64 + 0.5) + BASELINE;
-                s.open("text", &[("class", "cl-title"), ("x", &f1(c.x + 8.0)), ("y", &f1(y)), ("font-size", "13")]);
-                s.text(t);
-                s.close("text");
+                s.line_text("cl-title", c.x + 8.0, c.y + 2.0 + LINE_H * (i as f64 + 0.5) + BASELINE, 13.0, t);
             }
         }
         s.close("g");
@@ -66,13 +42,13 @@ pub(super) fn draw(g: &Graph, l: &Laid) -> String {
             heads.push(arrow_head(pts[0], pts[1], thick));
             pts[0] = pull_back(pts[0], pts[1], 6.0);
         }
-        s.leaf("path", &[("class", class), ("d", &basis(&pts))]);
+        s.path(class, &basis(&pts));
     }
     s.close("g");
     if !heads.is_empty() {
         s.open("g", &[("class", "heads")]);
         for h in &heads {
-            s.leaf("path", &[("class", "head"), ("d", h)]);
+            s.path("head", h);
         }
         s.close("g");
     }
@@ -80,9 +56,7 @@ pub(super) fn draw(g: &Graph, l: &Laid) -> String {
     if shown().any(|(_, ep)| !ep.label.is_empty()) {
         s.open("g", &[("class", "elabels")]);
         for (_, ep) in shown().filter(|(_, ep)| !ep.label.is_empty()) {
-            let (x, y) = (f1(ep.lc.x - ep.lw / 2.0), f1(ep.lc.y - ep.lh / 2.0));
-            let (w, h) = (f1(ep.lw), f1(ep.lh));
-            s.leaf("rect", &[("class", "el-bg"), ("x", &x), ("y", &y), ("width", &w), ("height", &h), ("rx", "2")]);
+            s.round_rect("el-bg", [ep.lc.x - ep.lw / 2.0, ep.lc.y - ep.lh / 2.0, ep.lw, ep.lh], 2.0);
             write_lines(&mut s, "el", ep.lc, &ep.label);
         }
         s.close("g");
@@ -90,58 +64,46 @@ pub(super) fn draw(g: &Graph, l: &Laid) -> String {
 
     s.open("g", &[("class", "nodes")]);
     for ((n, b), lines) in g.nodes.iter().zip(&at.nodes).zip(&l.lines) {
-        let (x0, y0) = (b.c.x - b.w / 2.0, b.c.y - b.h / 2.0);
+        let (x, y) = (b.c.x - b.w / 2.0, b.c.y - b.h / 2.0);
         let mut tc = b.c;
-        let (x, y, w, h) = (f1(x0), f1(y0), f1(b.w), f1(b.h));
-        let rect = [("class", "node"), ("x", &*x), ("y", &y), ("width", &w), ("height", &h)];
         match n.shape {
-            Shape::Rect => s.leaf("rect", &rect),
-            Shape::Round => s.leaf("rect", &[&rect[..], &[("rx", &f1(ROUND_RX))]].concat()),
-            Shape::Stadium => s.leaf("rect", &[&rect[..], &[("rx", &f1(b.h / 2.0))]].concat()),
+            Shape::Rect => s.rect("node", x, y, b.w, b.h),
+            Shape::Round => s.round_rect("node", [x, y, b.w, b.h], ROUND_RX),
+            Shape::Stadium => s.round_rect("node", [x, y, b.w, b.h], b.h / 2.0),
             Shape::Subroutine => {
-                s.leaf("rect", &rect);
-                for x in [x0 + 7.0, x0 + b.w - 7.0].map(f1) {
-                    s.leaf("line", &[("class", "node-in"), ("x1", &x), ("y1", &y), ("x2", &x), ("y2", &f1(y0 + b.h))]);
+                s.rect("node", x, y, b.w, b.h);
+                for x in [x + 7.0, x + b.w - 7.0] {
+                    s.line("node-in", x, y, x, y + b.h);
                 }
             }
-            Shape::Circle => {
-                s.leaf("circle", &[("class", "node"), ("cx", &f1(b.c.x)), ("cy", &f1(b.c.y)), ("r", &f1(b.w / 2.0))]);
-            }
+            Shape::Circle => s.shape("circle", "node", &[("cx", b.c.x), ("cy", b.c.y), ("r", b.w / 2.0)]),
             Shape::Cylinder => {
                 let ry = cyl_ry(b.w);
-                let x1 = f1(x0 + b.w);
-                let (top, bottom) = (f1(y0 + ry), f1(y0 + b.h - ry));
+                let (x0, x1) = (f1(x), f1(x + b.w));
+                let (top, bottom) = (f1(y + ry), f1(y + b.h - ry));
                 let arc = format!(" A{} {} 0 0 ", f1(b.w / 2.0), f1(ry));
-                let body = format!("M{x} {top}{arc}1 {x1} {top} L{x1} {bottom}{arc}1 {x} {bottom} Z");
-                s.leaf("path", &[("class", "node"), ("d", &body)]);
-                s.leaf("path", &[("class", "node rim"), ("d", &format!("M{x} {top}{arc}0 {x1} {top}"))]);
+                s.path("node", &format!("M{x0} {top}{arc}1 {x1} {top} L{x1} {bottom}{arc}1 {x0} {bottom} Z"));
+                s.path("node rim", &format!("M{x0} {top}{arc}0 {x1} {top}"));
                 tc.y += ry / 2.0;
             }
-            _ => s.leaf("path", &[("class", "node"), ("d", &poly_path(&shape_poly(b, n.shape)))]),
+            _ => s.path("node", &poly_path(&shape_poly(b, n.shape))),
         }
         write_lines(&mut s, "nl", tc, lines);
     }
     s.close("g");
-    s.close("svg");
-    aria_refs(s.finish())
+    s.end()
 }
 
-/// 가운데 `c` 에 줄들을 쓴다(줄마다 tspan).
+/// 가운데 `c` 에 줄들을 쓴다(여러 줄이면 줄마다 tspan).
 fn write_lines(s: &mut Writer, class: &str, c: Pt, lines: &[String]) {
     let top = c.y - lines.len() as f64 * LINE_H / 2.0;
-    let x = f1(c.x);
     if let [line] = lines {
-        let y = f1(top + LINE_H / 2.0 + BASELINE);
-        s.open("text", &[("class", class), ("x", &x), ("y", &y), ("text-anchor", "middle"), ("font-size", "14")]);
-        s.text(line);
-        s.close("text");
+        s.mid_text(class, c.x, top + LINE_H / 2.0 + BASELINE, FONT_SIZE, line);
         return;
     }
     s.open("text", &[("class", class), ("text-anchor", "middle"), ("font-size", "14")]);
     for (i, line) in lines.iter().enumerate() {
-        s.open("tspan", &[("x", &x), ("y", &f1(top + LINE_H * (i as f64 + 0.5) + BASELINE))]);
-        s.text(line);
-        s.close("tspan");
+        s.span(c.x, top + LINE_H * (i as f64 + 0.5) + BASELINE, line);
     }
     s.close("text");
 }

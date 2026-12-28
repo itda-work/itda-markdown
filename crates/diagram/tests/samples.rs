@@ -56,6 +56,16 @@ fn flowchart_render() {
 }
 
 #[test]
+fn timeline_render() {
+    check_render("diagram/timeline.Render", timeline::render);
+}
+
+#[test]
+fn sequence_render() {
+    check_render("diagram/sequence.Render", sequence::render);
+}
+
+#[test]
 fn common() {
     check("diagram.AccLine", |s| match acc_line(&arg(s, 0), &arg(s, 1)) {
         Some((c, v)) => json!([c as u32, v, true]),

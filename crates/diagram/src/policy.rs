@@ -251,12 +251,12 @@ pub fn aria_refs(svg: String) -> String {
     [&svg[..i], &v, &svg[j..]].concat()
 }
 
-/// 출력 관문이 사용자 글 하나마다 부르는 함수 — (「형.필드」, 경고 문구의 이름, 값, 그 값이 나온 줄).
-pub type TextFn<'a> = dyn FnMut(&'static str, &str, &str, usize) -> Result<(), Error> + 'a;
+/// 출력 관문이 사용자 글 하나마다 부르는 함수 — (경고 문구의 이름, 값, 그 값이 나온 줄).
+pub type TextFn<'a> = dyn FnMut(&str, &str, usize) -> Result<(), Error> + 'a;
 
 /// 출력 관문 — `each` 가 넘기는 사용자 글자가 모두 [`crate::xml_chars`] 를 지나도 그대로인지 보고, 아니면 그 줄의 오류다.
 pub fn gate(each: impl FnOnce(&mut TextFn) -> Result<(), Error>) -> Result<(), Error> {
-    each(&mut |_, what, v, line| match xml_problem(v, what) {
+    each(&mut |what, v, line| match xml_problem(v, what) {
         Some(msg) => Err(Error::new(line, msg)),
         None => Ok(()),
     })
@@ -315,7 +315,7 @@ mod tests {
 
     #[test]
     fn gates() {
-        let run = |v: &str| gate(|f| f("a.b", "이름", v, 7));
+        let run = |v: &str| gate(|f| f("이름", v, 7));
         assert_eq!(run("a"), Ok(()));
         assert_eq!(run("a\u{FFFE}").unwrap_err().line, 7);
     }

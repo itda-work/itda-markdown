@@ -2,6 +2,9 @@
 
 use std::borrow::Cow;
 
+use crate::reader::Head;
+use crate::{LINE_H, aria_refs};
+
 /// SVG 요소를 쌓는다. 사용자 글자는 `text` 와 속성 값으로만 들어간다(둘 다 [`esc`] 를 지난다).
 #[derive(Default)]
 pub struct Writer(String);
@@ -39,7 +42,94 @@ impl Writer {
     pub fn finish(self) -> String {
         self.0
     }
+
+    /// 그림의 첫 요소와 설명. `kind` 는 접근성 이름을 적지 않은 그림의 이름이다.
+    pub(crate) fn begin(w: f64, h: f64, head: &Head, kind: &str) -> Writer {
+        let mut s = Writer::default();
+        s.open(
+            "svg",
+            &[
+                ("class", "diagram-svg"),
+                ("viewBox", &format!("0 0 {} {}", f1(w), f1(h))),
+                ("width", &f1(w * SCALE)),
+                ("height", &f1(h * SCALE)),
+                ("role", "img"),
+                ("aria-label", head.label(kind)),
+            ],
+        );
+        if !head.acc_descr.text.is_empty() {
+            s.open("title", &[]);
+            s.text(&head.acc_descr.text);
+            s.close("title");
+        }
+        s
+    }
+
+    /// [`Writer::begin`] 으로 연 그림을 닫는다.
+    pub(crate) fn end(mut self) -> String {
+        self.close("svg");
+        aria_refs(self.0)
+    }
+
+    /// 빈 요소 하나 — 클래스와 수 속성들.
+    pub(crate) fn shape(&mut self, tag: &str, class: &str, at: &[(&str, f64)]) {
+        let at: Vec<(&str, String)> = at.iter().map(|(k, v)| (*k, f1(*v))).collect();
+        let attrs: Vec<(&str, &str)> = [("class", class)].into_iter().chain(at.iter().map(|(k, v)| (*k, &**v))).collect();
+        self.leaf(tag, &attrs);
+    }
+
+    pub(crate) fn rect(&mut self, class: &str, x: f64, y: f64, w: f64, h: f64) {
+        self.shape("rect", class, &[("x", x), ("y", y), ("width", w), ("height", h)]);
+    }
+
+    /// 모서리가 둥근 사각형.
+    pub(crate) fn round_rect(&mut self, class: &str, [x, y, w, h]: [f64; 4], rx: f64) {
+        self.shape("rect", class, &[("x", x), ("y", y), ("width", w), ("height", h), ("rx", rx)]);
+    }
+
+    pub(crate) fn line(&mut self, class: &str, x1: f64, y1: f64, x2: f64, y2: f64) {
+        self.shape("line", class, &[("x1", x1), ("y1", y1), ("x2", x2), ("y2", y2)]);
+    }
+
+    pub(crate) fn path(&mut self, class: &str, d: &str) {
+        self.leaf("path", &[("class", class), ("d", d)]);
+    }
+
+    /// 한 줄 글(왼쪽 맞춤).
+    pub(crate) fn line_text(&mut self, class: &str, x: f64, y: f64, size: f64, text: &str) {
+        self.open("text", &[("class", class), ("x", &f1(x)), ("y", &f1(y)), ("font-size", &f1(size))]);
+        self.text(text);
+        self.close("text");
+    }
+
+    /// 한 줄 글(가운데 맞춤).
+    pub(crate) fn mid_text(&mut self, class: &str, x: f64, y: f64, size: f64, text: &str) {
+        let (x, y, size) = (f1(x), f1(y), f1(size));
+        self.open("text", &[("class", class), ("x", &x), ("y", &y), ("text-anchor", "middle"), ("font-size", &size)]);
+        self.text(text);
+        self.close("text");
+    }
+
+    /// 줄 하나(`<tspan>`).
+    pub(crate) fn span(&mut self, x: f64, y: f64, text: &str) {
+        self.open("tspan", &[("x", &f1(x)), ("y", &f1(y))]);
+        self.text(text);
+        self.close("tspan");
+    }
+
+    /// 상자 안에 줄들을 가운데 맞춤으로 쓴다(줄마다 `<tspan>`).
+    pub(crate) fn box_text(&mut self, class: &str, [x, y, w, h]: [f64; 4], lines: &[String]) {
+        let top = y + (h - lines.len() as f64 * LINE_H) / 2.0;
+        self.open("text", &[("class", class), ("text-anchor", "middle"), ("font-size", "14")]);
+        for (i, line) in lines.iter().enumerate() {
+            self.span(x + w / 2.0, top + LINE_H * (i as f64 + 0.5) + BASELINE, line);
+        }
+        self.close("text");
+    }
 }
+
+/// 글자 크기 14 의 0.35 — 줄 가운데에서 기준선까지. Go 의 상수식 FontSize*0.35 는 정확히 4.9 로 접힌다.
+pub(crate) const BASELINE: f64 = 4.9;
 
 fn esc_into(out: &mut String, s: &str) {
     for c in s.chars() {

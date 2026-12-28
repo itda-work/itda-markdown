@@ -8,7 +8,7 @@ mod parse;
 mod svg;
 
 use crate::layered::Dir;
-use crate::{Diagram, Error, MAX_SOURCE, TextFn};
+use crate::{Diagram, Error, TextFn};
 
 /// 노드 수의 상한.
 pub const MAX_NODES: usize = 150;
@@ -20,12 +20,9 @@ pub const MAX_LENGTH: usize = 4;
 
 /// mermaid 원문 하나를 그린다.
 pub fn render(src: &[u8]) -> Result<Diagram, Error> {
-    if src.len() > MAX_SOURCE {
-        return Err(Error::new(0, format!("그림 원문이 {}KB 를 넘음", MAX_SOURCE >> 10)));
-    }
-    let (g, issues) = parse::parse(src)?;
-    let l = layout::layout(&g)?;
-    Ok(Diagram { svg: svg::draw(&g, &l), caption: g.title, descr: g.acc_descr, issues })
+    let (g, r) = parse::parse(src)?;
+    let svg = svg::draw(&g, &layout::layout(&g)?, &r.head);
+    Ok(r.head.finish(svg, r.issues))
 }
 
 /// 노드 모양.
@@ -110,37 +107,28 @@ struct Cluster {
     line: usize,
 }
 
-/// 읽은 그림. `*_line` 은 그 글이 나온 줄이다.
+/// 읽은 그림.
 #[derive(Debug, Default)]
 struct Graph {
     dir: Dir,
     nodes: Vec<Node>,
     edges: Vec<Edge>,
     clusters: Vec<Cluster>,
-    title: String,
-    title_line: usize,
-    acc_title: String,
-    acc_title_line: usize,
-    acc_descr: String,
-    acc_descr_line: usize,
 }
 
 impl Graph {
-    /// SVG·결과로 나가는 사용자 글자를 하나씩 넘긴다. 출력 글자 필드 목록은 여기 한곳이다.
+    /// SVG 로 나가는 사용자 글자를 하나씩 넘긴다. 출력 글자 필드 목록은 여기 한곳이다.
     fn each_text(&self, f: &mut TextFn) -> Result<(), Error> {
-        f("Graph.Title", "frontmatter title", &self.title, self.title_line)?;
-        f("Graph.AccTitle", "accTitle", &self.acc_title, self.acc_title_line)?;
-        f("Graph.AccDescr", "accDescr", &self.acc_descr, self.acc_descr_line)?;
         for n in &self.nodes {
-            f("Node.ID", "노드 이름", &n.id, n.line)?;
-            f("Node.Label", "라벨", &n.label, n.label_line)?;
+            f("노드 이름", &n.id, n.line)?;
+            f("라벨", &n.label, n.label_line)?;
         }
         for e in &self.edges {
-            f("Edge.Label", "라벨", &e.link.label, e.line)?;
+            f("라벨", &e.link.label, e.line)?;
         }
         for c in &self.clusters {
-            f("Cluster.ID", "subgraph 이름", &c.id, c.line)?;
-            f("Cluster.Title", "라벨", &c.title, c.line)?;
+            f("subgraph 이름", &c.id, c.line)?;
+            f("라벨", &c.title, c.line)?;
         }
         Ok(())
     }
