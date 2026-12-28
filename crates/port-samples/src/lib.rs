@@ -45,11 +45,15 @@ fn functions(dir: &Path) -> Vec<Value> {
 }
 
 /// 함수 하나의 표본 모두(예: `diagram/er.Render`) — 묶음마다의 것을 잇는다. 어느 묶음에도 없거나 수가 manifest 와 다르면 panic 한다.
+/// 저장소의 묶음에 있는 함수가 대신 읽는 폴더(`PORT_SAMPLES_DIR`)에 없어도 그렇다 — 경계 표본만 견주고 지나가지 않는다.
 pub fn load(func: &str) -> Vec<Sample> {
+    let find = |dir: &Path| functions(dir).into_iter().find(|f| f["fn"] == func);
     let mut list = Vec::new();
-    for dir in SETS.map(folder) {
-        for f in functions(&dir).iter().filter(|f| f["fn"] == func) {
-            list.extend(load_file(&dir, f));
+    for set in SETS {
+        let dir = folder(set);
+        match find(&dir) {
+            Some(f) => list.extend(load_file(&dir, &f)),
+            None => assert!(find(&in_repo(set)).is_none(), "{}/manifest.json 에 {func} 가 없음", dir.display()),
         }
     }
     assert!(!list.is_empty(), "manifest.json 에 {func} 가 없음");
@@ -191,7 +195,7 @@ mod tests {
         }
     }
 
-    /// `PORT_SAMPLES_DIR` 의 폴더에 저장소 표본의 함수가 빠짐없이 있다. 빠지면 [`load`] 가 경계 표본만 읽고 지나칠 수 있다.
+    /// `PORT_SAMPLES_DIR` 의 폴더에 저장소 표본의 함수가 빠짐없이 있다. [`load`] 도 부른 함수마다 보지만 여기서는 빠진 것을 한꺼번에 보인다.
     #[test]
     fn no_function_missing() {
         let names = |dir: &Path| functions(dir).iter().map(|f| f["fn"].as_str().expect("fn").to_owned()).collect::<Vec<_>>();

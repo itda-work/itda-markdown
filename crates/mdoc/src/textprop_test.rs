@@ -179,5 +179,6 @@ fn math_raw_and_warnings() {
         drawn += maths;
         failed += errors;
     }
-    assert!(drawn > docs / 15 && failed > docs / 15, "그린 수식 {drawn}개, 그리지 못한 수식 {failed}개 — 본 것이 거의 없다");
+    let least = cases(docs / 15, docs / 10);
+    assert!(drawn > least && failed > least, "그린 수식 {drawn}개, 그리지 못한 수식 {failed}개 — 본 것이 거의 없다");
 }
