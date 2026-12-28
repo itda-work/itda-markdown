@@ -1,0 +1,23 @@
+[package]
+name = "page"
+description = "렌더 결과를 테마로 조립해 화면에 넘길 문서를 만든다 (Go 판 page 를 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagram.workspace = true
+gostd.workspace = true
+mdoc = { path = "../mdoc" }
+mdsyntax = { path = "../mdsyntax" }
+regex.workspace = true
+themes = { path = "../themes" }
+web = { path = "../web" }
+
+[dev-dependencies]
+port-samples.workspace = true

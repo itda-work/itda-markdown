@@ -1,0 +1,15 @@
+[package]
+name = "gostd"
+description = "Go 표준 꾸러미와 바이트까지 같은 JSON 읽기·쓰기와 sha256"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagram.workspace = true
+goldmark.workspace = true

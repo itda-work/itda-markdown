@@ -135,6 +135,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "gostd"
+version = "0.1.0"
+dependencies = [
+ "diagram",
+ "goldmark",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -187,10 +195,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "mdsyntax"
+version = "0.1.0"
+dependencies = [
+ "diagram",
+ "gostd",
+ "port-samples",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+
+[[package]]
+name = "page"
+version = "0.1.0"
+dependencies = [
+ "diagram",
+ "gostd",
+ "mdoc",
+ "mdsyntax",
+ "port-samples",
+ "regex",
+ "themes",
+ "web",
+]
 
 [[package]]
 name = "pin-project-lite"
@@ -389,6 +420,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "themes"
+version = "0.1.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
 name = "tokio"
 version = "1.55.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -446,6 +484,10 @@ checksum = "dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4"
 dependencies = [
  "unicode-ident",
 ]
+
+[[package]]
+name = "web"
+version = "0.1.0"
 
 [[package]]
 name = "yaml"

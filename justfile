@@ -85,6 +85,13 @@ mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
 
+# 테마·폴더 기본값·회사 테마·View JSON 의 입력 n 묶음을 지어내 Go 와 Rust 의 page 를 견준다. dir 은 저장소 밖의 있는 폴더.
+# -d=fmahash=n 은 곱셈·덧셈을 합치지 않게 한다(porting/samplegen/fma.go). 그 값이 빌드에 내는 기록은 실패했을 때만 보인다
+page-fuzz seed n dir:
+    GSHS_LOGFILE=/dev/null go build -gcflags=all=-d=fmahash=n -o "{{dir}}/pagegen" ./porting/pagegen > "{{dir}}/build.log" 2>&1 || { tail -n 40 "{{dir}}/build.log"; exit 1; }
+    "{{dir}}/pagegen" "{{seed}}" "{{n}}" "{{dir}}"
+    PAGE_FUZZ_DIR="{{dir}}" cargo test --release -p page --lib -- --ignored --nocapture matches_go_on_fuzz
+
 # Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
 rs-data:
     go run ./porting/rsdata xml crates/texmath/src/tables.rs

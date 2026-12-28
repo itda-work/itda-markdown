@@ -13,7 +13,7 @@ mod diagram;
 mod diagramsize;
 mod doc;
 mod fence;
-mod gotext;
+pub mod gotext;
 mod headings;
 mod imagebox;
 mod indentclose;

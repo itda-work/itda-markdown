@@ -1,0 +1,11 @@
+[package]
+name = "web"
+description = "쪽 모델 자원 — 문서 기본 모양·쪽 나눔·슬라이드·공유 화면·글꼴 (Go 판 web 을 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
