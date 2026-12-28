@@ -4,13 +4,15 @@ import (
 	"fmt"
 	"hash/fnv"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"github.com/itda-work/itda-markdown/mdoc"
 )
 
-// 넣어 보는 글. 표는 줄바꿈으로 끝나고 차트는 그렇지 않다.
+// 넣어 보는 글. 표는 줄바꿈으로 끝나고 차트는 그렇지 않다. openBlock 은 닫히지 않아 뒤 글을 삼킨다.
 const (
+	openBlock  = "<!-- a -->\n:::chart\n| a |\n|---|\n"
 	tableBlock = "<!-- itda-data {\"v\":1} -->\n| 지점 | 매출(원) |\n| :-- | --: |\n| 강남 | 100 |\n\nTable: 지점 매출 · 판1 기준\n"
 	chartBlock = "<!-- itda-data -->\n:::chart{type=bar}\n\n| a | b |\n|---|--:|\n| x | 1 |\n\n: 캡\n\n:::"
 )
@@ -58,6 +60,11 @@ func dump(src []byte, workers int) (string, bool) {
 	lf := strings.ReplaceAll(strings.ReplaceAll(strings.TrimPrefix(string(src), "\ufeff"), "\r\n", "\n"), "\r", "\n")
 	lines := strings.Split(lf, "\n")
 	parts := make([]string, len(lines)+5) // 첫 칸은 줄과 무관한 것, 그다음이 -1 줄부터다
+	// 줄 l 의 최상위 블록은 l 과 l-1 에서 쓴다 — 한 번만 부른다
+	tops := make([]func() (mdoc.TopBlock, bool), len(parts)+1)
+	for i := range tops {
+		tops[i] = sync.OnceValues(func() (mdoc.TopBlock, bool) { return mdoc.TopBlockAt(src, i-2) })
+	}
 	var dead atomic.Bool
 	each(len(parts), workers, func(i int) {
 		defer func() {
@@ -69,16 +76,17 @@ func dump(src []byte, workers int) (string, bool) {
 			cell, brs, dropped := mdoc.EscapeCell(string(src))
 			parts[i] = fmt.Sprintf("cell %s %d %d\n", fnv64(cell), brs, dropped)
 		} else {
-			parts[i] = dumpLine(src, lines, i-2)
+			parts[i] = dumpLine(src, lines, i-2, tops[i], tops[i+1])
 		}
 	})
 	return strings.Join(parts, ""), !dead.Load()
 }
 
-func dumpLine(src []byte, lines []string, l int) string {
+// dumpLine 은 줄 l 의 결과다. top 과 nextTop 은 그 줄과 다음 줄의 TopBlockAt 이다.
+func dumpLine(src []byte, lines []string, l int, top, nextTop func() (mdoc.TopBlock, bool)) string {
 	var b strings.Builder
 	p := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
-	if t, ok := mdoc.TopBlockAt(src, l); ok {
+	if t, ok := top(); ok {
 		attrs := ""
 		for _, kv := range t.ChartAttrs {
 			attrs += kv[0] + "=" + kv[1] + "\x00"
@@ -107,12 +115,14 @@ func dumpLine(src []byte, lines []string, l int) string {
 	spot("fits-table", s, ok)
 	s, ok = mdoc.InsertFitsAt(src, l, chartBlock)
 	spot("fits-chart", s, ok)
+	s, ok = mdoc.InsertFitsAt(src, l, openBlock)
+	spot("fits-open", s, ok)
 	pos, text, tail := mdoc.InsertText(string(src), l, tableBlock)
 	p("text %d %d %s %d", l, pos, fnv64(text), tail)
 
 	// 바꾸기: 다음 줄의 최상위 블록 끝까지, 그리고 한 줄 더. 다음 줄에 블록이 없으면 다음 줄까지
 	to := l + 1
-	if t, ok := mdoc.TopBlockAt(src, l+1); ok {
+	if t, ok := nextTop(); ok {
 		to = max(to, t.End)
 	}
 	table := strings.TrimSuffix(tableBlock, "\n")

@@ -83,11 +83,11 @@ func (c *cases) add(fn string, args []any, call func() []any) {
 	fmt.Fprintf(&c.out, `{"fn":%q,"args":%s,"out":%s}`+"\n", fn, a, o)
 }
 
-// guarded 는 Go 판이 panic 하면 결과 대신 "panic" 이라고 적는다.
+// guarded 는 Go 판이 panic 하면 결과 대신 "panic" 과 그 까닭을 적는다.
 func guarded(call func() []any) (out []any) {
 	defer func() {
-		if recover() != nil {
-			out = []any{"panic"}
+		if e := recover(); e != nil {
+			out = []any{"panic", fmt.Sprint(e)}
 		}
 	}()
 	return call()

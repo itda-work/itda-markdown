@@ -7,7 +7,7 @@ use mdoc::chart::*;
 use mdoc::chartsvg::*;
 use mdoc::kpi::*;
 use mdoc::{WARN_CHART, WARN_KPI_AMBIGUOUS, Warning};
-use port_samples::{Map, Value, bytes, diff, float, from_bytes, json, load};
+use port_samples::{Map, Value, bytes, diff, float, from_bytes, from_float, json, load};
 
 /// 0 값인 칸을 뺀 객체(표본의 구조체 꼴).
 fn object(fields: Vec<(&str, Value)>) -> Value {
@@ -129,19 +129,19 @@ fn call(name: &str, a: &[Value]) -> Value {
         "fmtNum" => json!([fmt_num(num(0), uint(&a[1]))]),
         "fmtVal" => json!([fmt_val(num(0), uint(&a[1]))]),
         "pctText" => json!([pct_text(num(0))]),
-        "niceUp" => json!([nice_up(num(0))]),
+        "niceUp" => json!([from_float(nice_up(num(0)))]),
         "niceTicks" => {
             let (lo, hi, step, dec) = nice_ticks(num(0), num(1));
-            json!([lo, hi, step, dec])
+            json!([from_float(lo), from_float(hi), from_float(step), dec])
         }
         "settleTicks" => {
             let t = nice_ticks(num(0), num(1));
             let (lo, hi, step, dec) = settle_ticks(tick_walk(t.0, t.1, t.2), num(0), num(1), t);
-            json!([lo, hi, step, dec])
+            json!([from_float(lo), from_float(hi), from_float(step), dec])
         }
         "alignTicks" | "alignTicksIn" => {
             let (lo, step, dec) = align_ticks(int(0), int(1), num(2), num(3), name == "alignTicksIn");
-            json!([lo, step, dec])
+            json!([from_float(lo), from_float(step), dec])
         }
         _ => panic!("모르는 함수 {name}"),
     }

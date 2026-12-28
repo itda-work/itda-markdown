@@ -174,8 +174,8 @@ fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
         bad
     };
     let bad: Vec<String> = std::thread::scope(|scope| {
-        // 깊이 겹친 블록은 최적화하지 않은 빌드에서 시험 스레드의 기본 스택을 넘는다
-        let spawn = |_| std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, run).unwrap();
+        // 스택은 wasm 의 기본 크기만 준다 — 상한까지 겹친 글도 여기에 들어야 한다(examples/measure.rs 로 잰다)
+        let spawn = |_| std::thread::Builder::new().stack_size(1 << 20).spawn_scoped(scope, run).unwrap();
         (0..4).map(spawn).collect::<Vec<_>>().into_iter().flat_map(|t| t.join().unwrap()).collect()
     });
     println!("{func}: 견준 것 {}개, 다른 것 {}개", all.len(), bad.len());

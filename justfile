@@ -28,6 +28,10 @@ syntax:
 samples commit="":
     go run ./porting/samplegen make -commit "{{commit}}"
 
+# Go 판이나 표본이 바뀐 뒤 나머지 정답을 모두 다시 만든다(함께 돌린다)
+[parallel]
+answers: goldmark-samples edges codes charts rs-lexers spot-samples
+
 # 표본의 입력으로 지금 Go 판을 다시 불러 견준다
 samples-check:
     go run ./porting/samplegen check
