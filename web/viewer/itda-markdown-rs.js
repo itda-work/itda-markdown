@@ -75,7 +75,13 @@
     };
   }
 
-  const message = e => (e && typeof e.message === "string" ? e.message : String(e));
+  // message 는 던져진 것의 글이다. 글로 바꾸는 것마저 던지는 값이면 Go 판처럼 "<undefined>" 다
+  function message(e) {
+    try {
+      const m = e && e.message;
+      return typeof m === "string" ? m : String(e);
+    } catch (_) { return "<undefined>"; }
+  }
 
   // optsText 는 전역 itdaMarkdown 이 받은 옵션을 JSON 글로 바꾼다. 없음·undefined·null 이면 undefined 다.
   function optsText(opts) {
@@ -100,6 +106,18 @@
       }
       try { return f(live); } catch (e) { live = null; throw e; }
     };
+    // rising 은 View 의 렌더 시각(version)이 앞에 낸 것보다 크게 한다. 인스턴스 안에서는 wasm 이 그렇게 하지만, 새로 만들면 그 기억이
+    // 사라져 시계가 굵은 브라우저에서 되돌아갈 수 있다. 1000 은 wasm 과 같은 걸음이다(crates/page/src/render.rs). 오류 View 의 0 은 둔다.
+    // View JSON 을 풀지 않고 theme_rev 바로 앞의 수만 본다
+    let last = 0;
+    const rising = view => {
+      const end = view.lastIndexOf(',"theme_rev":'), at = view.lastIndexOf(":", end) + 1;
+      const v = Number(view.slice(at, end));
+      if (v === 0) return view;
+      if (v > last) { last = v; return view; }
+      last += 1000;
+      return view.slice(0, at) + last + view.slice(end);
+    };
     // 까닭을 담은 View. 새 인스턴스도 만들지 못하면 화면이 읽는 칸만 채운다
     const failed = why => {
       try { return use(w => w.error_view(why)); } catch (e) {
@@ -111,7 +129,7 @@
         if (typeof src !== "string") return failed("첫 인자는 원문 문자열이다");
         let o;
         try { o = optsText(opts); } catch (e) { return failed(message(e)); }
-        try { return use(w => w.render(src, o)); } catch (e) { return failed("렌더하지 못함: " + message(e)); }
+        try { return rising(use(w => w.render(src, o))); } catch (e) { return failed("렌더하지 못함: " + message(e)); }
       },
       themes() {
         try { return use(w => w.themes()); } catch (e) { return "[]"; }

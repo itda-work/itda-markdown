@@ -51,12 +51,27 @@ trap 'rm -rf "$OUT"/*.tmp' EXIT
 if [ ${#FEATURES[@]} -eq 0 ] && grep -q itdaMarkdownFail "$OUT/bindgen.tmp/itda-markdown_bg.wasm"; then
   echo "배포물에 시험용 길(fail-on-purpose)이 들었음" >&2; exit 1
 fi
+# Chrome 은 주 스레드에서 8MB 넘는 모듈의 인스턴스를 바로 만들지 못한다 — 넘으면 죽은 뒤의 복구(itda-markdown-rs.js)가 안 된다
+SIZE=$(wc -c < "$OUT/bindgen.tmp/itda-markdown_bg.wasm" | tr -d ' ')
+if [ "$SIZE" -gt 8388608 ]; then
+  echo "wasm 이 너무 큼: $SIZE 바이트(한도 8388608). Chrome 이 주 스레드에서 인스턴스를 다시 만들지 못해, 한 번 죽으면 되살아나지 않는다" >&2; exit 1
+fi
+# 이음매가 제 주소를 읽는 자리를 뺀다. 부를 때마다 돌아 주소가 about:srcdoc 같은 문서에서는 던지는데, 로더는 늘 모듈을 넘겨 쓸 일이 없다
+SELF_URL="    if (typeof document !== 'undefined' && document.currentScript !== null) {
+        script_src = new URL(document.currentScript.src, location.href).toString();
+    }
+"
+GLUE=$(cat "$OUT/bindgen.tmp/itda-markdown.js")
+BARE=${GLUE/"$SELF_URL"/}
+if [ "$BARE" = "$GLUE" ] || [[ $BARE == *currentScript* ]]; then
+  echo "wasm-bindgen 이 낸 이음매의 꼴이 예상과 다름: document.currentScript 를 읽는 자리를 빼지 못함(scripts/build-wasm-rs.sh 의 SELF_URL)" >&2; exit 1
+fi
 mv "$OUT/bindgen.tmp/itda-markdown_bg.wasm" "$OUT/itda-markdown.wasm.tmp"
 gzip -9 -n -c "$OUT/itda-markdown.wasm.tmp" > "$OUT/itda-markdown.wasm.gz.tmp"
 {
   echo '// wasm-bindgen 이 만든 이음매 — scripts/build-wasm-rs.sh. 손으로 고치지 않는다.'
   echo 'globalThis.ItdaMarkdownBindgen = function () {'
-  cat "$OUT/bindgen.tmp/itda-markdown.js"
+  printf '%s\n' "$BARE"
   echo 'return wasm_bindgen;'
   echo '};'
 } > "$OUT/itda-markdown-bindgen.js.tmp"

@@ -298,7 +298,8 @@ fn matches_native() {
     gostd::json::list(&mut want, Some(&ts.list()), |b, t| t.write_json(b));
     assert_eq!(out(&rest[css.len()]), str(&want));
     let version = &rest[css.len() + 1]["out"];
-    assert!(!version["go"].as_str().unwrap().is_empty() && !version["commit"].as_str().unwrap().is_empty(), "{version}");
+    // git 이 없는 곳에서 만들면 commit 은 비어 있다
+    assert!(!version["go"].as_str().unwrap().is_empty() && version["commit"].is_string(), "{version}");
 }
 
 /// 표본의 원문을 테마와 옵션을 돌려 가며 그린다.
@@ -401,6 +402,58 @@ fn recovers_after_panic() {
     // 배포물은 같은 글을 적어도 죽지 않는다
     let got = run("web-rs", &cases[..2]);
     assert!(got.iter().all(|g| comparable(out(g)) == want));
+}
+
+/// 시계가 멈춰 있어도, 그 사이 인스턴스를 새로 만들어도 렌더 시각은 오른다. 받는 쪽처럼 JS 의 수(f64)로 견준다.
+#[test]
+#[ignore = "just rs-wasm-test"]
+fn version_rises_across_instances() {
+    let now = 1_800_000_000_000_u64;
+    // 본문에 같은 글이 있어도 렌더 시각만 바뀐다
+    let src = "# 제목\n\n본문 ,\"theme_rev\":1 \"version\":2\n";
+    let good = json!({"fn": "render", "args": [src], "now": now});
+    let bad = json!({"fn": "render", "args": [src], "now": now, "fail": "panic"});
+    let wrong = json!({"fn": "render", "args": [src, "{"], "now": now});
+    let cases = [&good, &good, &good, &bad, &good, &good, &wrong, &bad, &good].map(Value::clone);
+    let got = run("web-rs-fail", &cases);
+    let views: Vec<Value> = got.iter().map(|g| out(g).parse().unwrap()).collect();
+    let (failed, drawn): (Vec<_>, Vec<_>) = views.iter().partition(|v| v["error"].is_string());
+    assert_eq!((failed.len(), drawn.len()), (3, 6));
+    assert!(failed.iter().all(|v| v["version"] == 0));
+    let at: Vec<f64> = drawn.iter().map(|v| v["version"].as_f64().unwrap()).collect();
+    assert!(at[0] == now as f64 * 1e6 && at.is_sorted_by(|a, b| a < b), "{at:?}");
+    let want = comparable(&Native::default().view(&builtin_themes().unwrap(), src));
+    assert!(got.iter().map(|g| comparable(out(g))).zip(&views).all(|(g, v)| v["error"].is_string() || g == want));
+}
+
+/// 옵션을 글로 바꾸다 무엇이 던져져도 부른 쪽에는 정해진 꼴로 돌아간다.
+#[test]
+#[ignore = "just rs-wasm-test"]
+fn odd_thrown_values() {
+    let list = [("throwBare", "<undefined>"), ("throwMessage", "<undefined>"), ("throwText", "글")];
+    let case = |f: &str, mode: &str| json!({"fn": f, "args": ["classic"], "opts": mode});
+    let cases: Vec<Value> = list.iter().flat_map(|(mode, _)| [case("render", mode), case("themeCSS", mode)]).collect();
+    for ((mode, want), got) in list.iter().zip(run("web-rs", &cases).chunks(2)) {
+        let view: Value = out(&got[0]).parse().unwrap_or_else(|e| panic!("{mode}: {e}: {}", got[0]));
+        assert_eq!(view["error"], format!("렌더하지 못함: JavaScript error: {want}"), "{mode}");
+        assert!(got[1]["thrown"].is_null() && got[1]["out"].is_null(), "{mode}: {}", got[1]);
+    }
+}
+
+/// 주소를 풀 수 없는 문서의 스크립트 안에서도 인스턴스를 새로 만든다.
+#[test]
+#[ignore = "just rs-wasm-test"]
+fn recovers_inside_srcdoc_script() {
+    let cases = [
+        json!({"fn": "render", "args": ["본문"], "fail": "panic", "srcdoc": true}),
+        json!({"fn": "render", "args": ["본문"], "srcdoc": true}),
+        json!({"fn": "themes", "args": [], "srcdoc": true}),
+    ];
+    let got = run("web-rs-fail", &cases);
+    let views: Vec<Value> = got.iter().map(|g| out(g).parse().unwrap()).collect();
+    assert_eq!(views[0]["error"], "렌더하지 못함: 일부러 냄 7");
+    assert!(views[1]["error"].is_null() && views[1]["html"].as_str().unwrap().contains("본문"), "{}", views[1]);
+    assert!(!views[2].as_array().unwrap().is_empty());
 }
 
 /// Go 판의 뷰어 시험(`viewer.cjs`)을 고치지 않고 Rust 판의 로더와 wasm 으로 돌린다. 그 시험이 `wasm_exec.js` 를 올리는 자리에 이음매를,

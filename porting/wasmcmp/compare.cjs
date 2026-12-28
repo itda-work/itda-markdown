@@ -44,7 +44,7 @@ const odd = [
   () => [], () => [undefined], () => [null], () => [1, {}], () => [{}], () => ["본문", undefined], () => ["본문", null], () => ["본문", 5], () => ["본문", NaN],
   () => ["본문", true], () => ["본문", Symbol("x")], () => ["본문", () => 1], () => ["본문", []], () => ["본문", [1]], () => ["본문", new Map()],
   () => ["본문", new String('{"theme":"mono"}')], () => ["본문", { toJSON: () => undefined }], () => ["본문", { toJSON: () => 5 }],
-  () => ["본문", { toJSON() { throw new Error("못 바꿈"); } }], () => { const o = {}; o.theme = o; return ["본문", o]; },
+  () => ["본문", { toJSON() { throw new Error("못 바꿈"); } }], () => ["본문", { toJSON() { throw Object.create(null); } }], () => { const o = {}; o.theme = o; return ["본문", o]; },
   () => ["짝 없는 \ud800 글자 \udfff\ud800", { theme: "mono\ud800" }], () => ["NUL \0 과 \ufeff", {}], () => ["\ufeff# 제목", {}], () => ["", {}], () => ["mono", { unscoped: true }],
 ];
 

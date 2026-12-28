@@ -2,7 +2,8 @@
 // 전역 itdaMarkdown 을 불러 결과를 적는다.
 //   node run.cjs <itda-markdown.wasm 등이 든 폴더> <cases.jsonl> <out.jsonl>
 //
-// 사례 한 줄: {fn: "render"|"themes"|"themeCSS"|"version", args: […], temml?: 그 부름 동안의 globalThis.temml, fail?: 일부러 죽는 꼴}
+// 사례 한 줄: {fn: "render"|"themes"|"themeCSS"|"version", args: […], temml?: 그 부름 동안의 globalThis.temml, fail?: 일부러 죽는 꼴,
+//   opts?: args 뒤에 붙일 JSON 으로 적을 수 없는 옵션, now?: 그 부름 동안의 Date.now(), srcdoc?: 주소가 about:srcdoc 인 문서의 스크립트 안인 척}
 // 결과 한 줄: {out: 돌려준 값, ms: 걸린 시간, thrown?: 던진 것}
 "use strict";
 const fs = require("fs");
@@ -22,6 +23,13 @@ const temmlModes = {
   throwGetter: () => ({ get renderToString() { throw new Error("읽지 못함"); } }),
 };
 
+// 글로 바꾸다 던지는 옵션
+const optsModes = {
+  throwBare: () => ({ toJSON() { throw Object.create(null); } }),
+  throwMessage: () => ({ toJSON() { throw { get message() { throw Object.create(null); } }; } }),
+  throwText: () => ({ toJSON() { throw "글"; } }),
+};
+
 // 이음매·Temml·로더를 올리고 itdaMarkdown 을 돌려준다.
 async function loadRust(dir) {
   const script = name => vm.runInThisContext(fs.readFileSync(path.join(dir, name), "utf8"), { filename: name });
@@ -36,16 +44,22 @@ function call(api, c) {
   const { temml } = globalThis;
   if (c.temml) globalThis.temml = temmlModes[c.temml]();
   if (c.fail) globalThis.itdaMarkdownFail = c.fail;
+  const { now } = Date;
+  if (c.now) Date.now = () => c.now;
+  if (c.srcdoc) Object.assign(globalThis, { document: { currentScript: { src: "" } }, location: { href: "about:srcdoc" } });
+  const args = c.opts ? [...c.args, optsModes[c.opts]()] : c.args;
   const t0 = performance.now();
   const r = {};
   try {
-    r.out = c.fn === "version" ? api.version : api[c.fn](...c.args);
+    r.out = c.fn === "version" ? api.version : api[c.fn](...args);
   } catch (e) {
     r.thrown = String(e);
   }
   r.ms = performance.now() - t0;
   globalThis.temml = temml;
   delete globalThis.itdaMarkdownFail;
+  Date.now = now;
+  if (c.srcdoc) { delete globalThis.document; delete globalThis.location; }
   return r;
 }
 
