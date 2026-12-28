@@ -28,6 +28,10 @@ syntax:
 samples commit="":
     go run ./porting/samplegen make -commit "{{commit}}"
 
+# Go 판이나 표본이 바뀐 뒤 나머지 정답을 모두 다시 만든다(함께 돌린다)
+[parallel]
+answers: goldmark-samples edges codes charts rs-lexers spot-samples
+
 # 표본의 입력으로 지금 Go 판을 다시 불러 견준다
 samples-check:
     go run ./porting/samplegen check
@@ -75,10 +79,53 @@ goldmark-fuzz seed n dir:
     go run ./porting/goldmarkgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     GOLDMARK_FUZZ_DIR="{{dir}}" cargo test --release -p goldmark --test samples -- --ignored --nocapture
 
+# 머리말·폴더 기본값·YAML 을 지어낸 글 n 묶음과 소수 20n 개로 Go 와 Rust 를 견준다. dir 은 저장소 밖의 있는 폴더
+meta-fuzz seed n dir:
+    go run ./porting/edgegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    META_FUZZ_DIR="{{dir}}" cargo test --release -p yaml -p mdoc -p diagram matches_go_on_fuzz -- --ignored --nocapture
+
+# 고친 글 n 개를 만들어 Go 와 Rust 의 mdoc 을 견준다. dir 은 저장소 밖의 폴더
+mdoc-fuzz seed n dir:
+    go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
+
+# 코드 블록과 판서 색칠의 정답을 지금 Go 판으로 다시 만든다(porting/codes/README.md)
+codes:
+    go run ./porting/codegen make
+
+# 되는대로 만든 입력 n 묶음으로 Go 와 Rust 의 코드 블록·판서 색칠을 견준다. dir 은 저장소 밖의 있는 폴더
+code-fuzz seed n dir:
+    go run ./porting/codegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_CODE_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture go_fuzz
+
+# 차트·KPI 의 정답을 지금 Go 판으로 다시 만든다(porting/charts/README.md). porting/samples 가 바뀌어도 다시 만든다
+charts:
+    go run ./porting/chartgen make
+
+# 되는대로 만든 문서 n 개로 Go 와 Rust 의 차트·KPI 를 견준다. dir 은 저장소 밖의 있는 폴더
+chart-fuzz seed n dir:
+    go run ./porting/chartgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_CHART_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib --test charts -- --ignored --nocapture fuzz
+
+# mdoc 의 자리 찾기(InsertSpotAt·NotesAt 등)를 글의 모든 줄에서 부른 정답을 다시 만든다(porting/spotgen/README.md)
+spot-samples:
+    go run ./porting/spotgen make
+
+# 큰 글까지 두 판의 자리 찾기를 그 정답과 견준다
+spot-check:
+    go run ./porting/spotgen check all
+    cargo test --release -p mdoc --lib -- --include-ignored --nocapture matches_go_on_every_line
+
+# 고친 글 n 개를 만들어 Go 와 Rust 의 자리 찾기를 견준다. dir 은 저장소 밖의 있는 폴더
+spot-fuzz seed n dir:
+    go run ./porting/spotgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    SPOT_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture matches_go_on_fuzz
+
 # Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
 rs-data:
     go run ./porting/rsdata xml crates/texmath/src/tables.rs
     go run ./porting/rsdata chroma crates/highlight/src/rules.txt
+    go run ./porting/rsdata mdoc crates/mdoc/src/tables.rs
 
 # 코드 색칠의 정답을 다시 만든다(porting/lexers, 1~2분). 프로세스 셋으로 나눠 돌린다
 rs-lexers:

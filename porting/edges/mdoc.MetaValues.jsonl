@@ -1,0 +1,510 @@
+{"id":"8a398aefd295","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.234e-05,"TextSize":1.234e-05}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.234e-05","slides.text-size":"1.234e-05","toc-depth":"0"}]}
+{"id":"25d68c0f8b39","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":0.0001,"TextSize":0.0001}}],"out":[{"author":"","papersize":"","slides.font-scale":"0.0001","slides.text-size":"0.0001","toc-depth":"0"}]}
+{"id":"396d5c7d24c2","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":0.3,"TextSize":0.3}}],"out":[{"author":"","papersize":"","slides.font-scale":"0.3","slides.text-size":"0.3","toc-depth":"0"}]}
+{"id":"4cb6d1909daf","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1,"TextSize":1}}],"out":[{"author":"","papersize":"","slides.font-scale":"1","slides.text-size":"1","toc-depth":"0"}]}
+{"id":"268632c9c9eb","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":17.5,"TextSize":17.5}}],"out":[{"author":"","papersize":"","slides.font-scale":"17.5","slides.text-size":"17.5","toc-depth":"0"}]}
+{"id":"54a447b93255","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":100000,"TextSize":100000}}],"out":[{"author":"","papersize":"","slides.font-scale":"100000","slides.text-size":"100000","toc-depth":"0"}]}
+{"id":"724b0f7b4dc0","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":123456.5,"TextSize":123456.5}}],"out":[{"author":"","papersize":"","slides.font-scale":"123456.5","slides.text-size":"123456.5","toc-depth":"0"}]}
+{"id":"06e92cebed35","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":999999.5,"TextSize":999999.5}}],"out":[{"author":"","papersize":"","slides.font-scale":"999999.5","slides.text-size":"999999.5","toc-depth":"0"}]}
+{"id":"2b9ec5ad7c53","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1e+06,"TextSize":1e+06}}],"out":[{"author":"","papersize":"","slides.font-scale":"1e+06","slides.text-size":"1e+06","toc-depth":"0"}]}
+{"id":"25ae00850602","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.234567e+06,"TextSize":1.234567e+06}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.234567e+06","slides.text-size":"1.234567e+06","toc-depth":"0"}]}
+{"id":"1b29728a13e3","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1e+21,"TextSize":1e+21}}],"out":[{"author":"","papersize":"","slides.font-scale":"1e+21","slides.text-size":"1e+21","toc-depth":"0"}]}
+{"id":"d97467d309d0","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1e+100,"TextSize":1e+100}}],"out":[{"author":"","papersize":"","slides.font-scale":"1e+100","slides.text-size":"1e+100","toc-depth":"0"}]}
+{"id":"b623f0ee0559","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":5e-324,"TextSize":5e-324}}],"out":[{"author":"","papersize":"","slides.font-scale":"5e-324","slides.text-size":"5e-324","toc-depth":"0"}]}
+{"id":"de2de2217541","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.7976931348623157e+308,"TextSize":1.7976931348623157e+308}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.7976931348623157e+308","slides.text-size":"1.7976931348623157e+308","toc-depth":"0"}]}
+{"id":"82481036fdfb","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":{"$float":"+Inf"},"TextSize":{"$float":"+Inf"}}}],"out":[{"author":"","papersize":"","slides.font-scale":"+Inf","slides.text-size":"+Inf","toc-depth":"0"}]}
+{"id":"3b3a2a2ddd7c","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":{"$float":"-Inf"},"TextSize":{"$float":"-Inf"}}}],"out":[{"author":"","papersize":"","toc-depth":"0"}]}
+{"id":"440d44392dd3","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":{"$float":"NaN"},"TextSize":{"$float":"NaN"}}}],"out":[{"author":"","papersize":"","toc-depth":"0"}]}
+{"id":"77500e304eb2","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":-1,"TextSize":-1}}],"out":[{"author":"","papersize":"","toc-depth":"0"}]}
+{"id":"edff1bdefea4","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.5990860206990162e+14,"TextSize":1.5990860206990162e+14}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.5990860206990162e+14","slides.text-size":"1.5990860206990162e+14","toc-depth":"0"}]}
+{"id":"72c7a776dd79","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.0000000000000012e+14,"TextSize":1.0000000000000012e+14}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.0000000000000012e+14","slides.text-size":"1.0000000000000012e+14","toc-depth":"0"}]}
+{"id":"90d26897f4fd","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.0000000000000038e+14,"TextSize":1.0000000000000038e+14}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.0000000000000038e+14","slides.text-size":"1.0000000000000038e+14","toc-depth":"0"}]}
+{"id":"3af1abaf8765","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":5.629499534213121e+14,"TextSize":5.629499534213121e+14}}],"out":[{"author":"","papersize":"","slides.font-scale":"5.629499534213121e+14","slides.text-size":"5.629499534213121e+14","toc-depth":"0"}]}
+{"id":"d28f98c48e07","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.0000000000000002e+15,"TextSize":1.0000000000000002e+15}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.0000000000000002e+15","slides.text-size":"1.0000000000000002e+15","toc-depth":"0"}]}
+{"id":"e3111c28a0d4","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.0000000000000008e+15,"TextSize":1.0000000000000008e+15}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.0000000000000008e+15","slides.text-size":"1.0000000000000008e+15","toc-depth":"0"}]}
+{"id":"03fbc3d354d1","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":2.2517998136852478e+15,"TextSize":2.2517998136852478e+15}}],"out":[{"author":"","papersize":"","slides.font-scale":"2.2517998136852478e+15","slides.text-size":"2.2517998136852478e+15","toc-depth":"0"}]}
+{"id":"d15c9aa1340e","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.8014398509481984e+16,"TextSize":1.8014398509481984e+16}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.8014398509481984e+16","slides.text-size":"1.8014398509481984e+16","toc-depth":"0"}]}
+{"id":"b0c8e008a6fe","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.1529215046068472e+18,"TextSize":1.1529215046068472e+18}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.1529215046068472e+18","slides.text-size":"1.1529215046068472e+18","toc-depth":"0"}]}
+{"id":"ffeb38b654ab","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":4.611686018427388e+18,"TextSize":4.611686018427388e+18}}],"out":[{"author":"","papersize":"","slides.font-scale":"4.611686018427388e+18","slides.text-size":"4.611686018427388e+18","toc-depth":"0"}]}
+{"id":"817d4bd94e0e","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":1.5e-323,"TextSize":1.5e-323}}],"out":[{"author":"","papersize":"","slides.font-scale":"1.5e-323","slides.text-size":"1.5e-323","toc-depth":"0"}]}
+{"id":"ee3a44df71f6","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":2.2250738585072014e-308,"TextSize":2.2250738585072014e-308}}],"out":[{"author":"","papersize":"","slides.font-scale":"2.2250738585072014e-308","slides.text-size":"2.2250738585072014e-308","toc-depth":"0"}]}
+{"id":"90332bad8e80","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":4.450147717014403e-308,"TextSize":4.450147717014403e-308}}],"out":[{"author":"","papersize":"","slides.font-scale":"4.450147717014403e-308","slides.text-size":"4.450147717014403e-308","toc-depth":"0"}]}
+{"id":"b2116fcd8eca","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":4.4501477170144023e-308,"TextSize":4.4501477170144023e-308}}],"out":[{"author":"","papersize":"","slides.font-scale":"4.4501477170144023e-308","slides.text-size":"4.4501477170144023e-308","toc-depth":"0"}]}
+{"id":"ac1b260aaf47","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":5.960464477539063e-08,"TextSize":5.960464477539063e-08}}],"out":[{"author":"","papersize":"","slides.font-scale":"5.960464477539063e-08","slides.text-size":"5.960464477539063e-08","toc-depth":"0"}]}
+{"id":"06c69dd39133","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":6.189700196426902e+26,"TextSize":6.189700196426902e+26}}],"out":[{"author":"","papersize":"","slides.font-scale":"6.189700196426902e+26","slides.text-size":"6.189700196426902e+26","toc-depth":"0"}]}
+{"id":"edb8d15ff148","from":["edge:number"],"args":[{"Author":[""],"Slides":{"FontScale":5.316911983139664e+36,"TextSize":5.316911983139664e+36}}],"out":[{"author":"","papersize":"","slides.font-scale":"5.316911983139664e+36","slides.text-size":"5.316911983139664e+36","toc-depth":"0"}]}
+{"id":"b9dedbb201ff","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4"}],"out":[{}]}
+{"id":"816516d834fe","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름"}]}],"out":[{}]}
+{"id":"22f456cdc2d2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{}}],"out":[{}]}
+{"id":"e9702c52023e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Code":{}}],"out":[{}]}
+{"id":"0f691323c70c","from":["edge:meta-value"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"글"}]}
+{"id":"13f7cd5a7c06","from":["edge:meta-value"],"args":[{"Present":true,"Subtitle":"글","TOCDepth":3,"PaperSize":"a4"}],"out":[{"subtitle":"글"}]}
+{"id":"663e10750ae1","from":["edge:meta-value"],"args":[{"Present":true,"Author":["글"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"글"}]}
+{"id":"733b1cb0cf58","from":["edge:meta-value"],"args":[{"Present":true,"Date":"글","TOCDepth":3,"PaperSize":"a4"}],"out":[{"date":"글"}]}
+{"id":"e8336e2bdd9a","from":["edge:meta-value"],"args":[{"Present":true,"Lang":"글","TOCDepth":3,"PaperSize":"a4"}],"out":[{"lang":"글"}]}
+{"id":"c934a055bf3f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"글"}],"out":[{"theme":"글"}]}
+{"id":"aa364bc23fa8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","DocNo":"글"}],"out":[{"doc-no":"글"}]}
+{"id":"715c1c0df92b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Version":"글"}],"out":[{"version":"글"}]}
+{"id":"7779e8d4f76f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Classification":"글"}],"out":[{"classification":"글"}]}
+{"id":"72777dd3d6aa","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Organization":"글"}],"out":[{"organization":"글"}]}
+{"id":"c66b6b0b647d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"글"}]}],"out":[{}]}
+{"id":"2a2a2d2181b9","from":["edge:meta-value"],"args":[{"Present":true,"Title":"글\n둘","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"글\n둘"}]}
+{"id":"93d19bc31ac1","from":["edge:meta-value"],"args":[{"Present":true,"Author":["글\n둘"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"글\n둘"}]}
+{"id":"085577d8170d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"글\n둘"}]}],"out":[{}]}
+{"id":"ede9215526d7","from":["edge:meta-value"],"args":[{"Present":true,"Title":"가 나","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"가 나"}]}
+{"id":"63093e615af8","from":["edge:meta-value"],"args":[{"Present":true,"Author":["가 나"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"가 나"}]}
+{"id":"34c41e9915c3","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"가 나"}]}],"out":[{}]}
+{"id":"9d7f3154cbb4","from":["edge:meta-value"],"args":[{"TOCDepth":3,"PaperSize":"a4"}],"out":[{}]}
+{"id":"2d223fcdf823","from":["edge:meta-value"],"args":[{"Present":true,"Title":"true","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"true"}]}
+{"id":"1a8c5c35b2ef","from":["edge:meta-value"],"args":[{"Present":true,"Author":["true"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"true"}]}
+{"id":"5fd17d04718e","from":["edge:meta-value"],"args":[{"Present":true,"TOC":true,"TOCDepth":3,"PaperSize":"a4"}],"out":[{"toc":"true"}]}
+{"id":"b7b4a25311d8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"true"}]}],"out":[{}]}
+{"id":"b5b7c9e86cb3","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Incremental":true}}],"out":[{"slides.incremental":"true"}]}
+{"id":"5bdaabb95601","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Code":{"LineNumbers":true}}],"out":[{"code.line-numbers":"true"}]}
+{"id":"25e3f4686f32","from":["edge:meta-value"],"args":[{"Present":true,"Title":"false","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"false"}]}
+{"id":"e26bae5595e7","from":["edge:meta-value"],"args":[{"Present":true,"Author":["false"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"false"}]}
+{"id":"83b8ab6c7f47","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"false"}]}],"out":[{}]}
+{"id":"4293d225ee03","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Code":{"LineNumbers":false}}],"out":[{"code.line-numbers":"false"}]}
+{"id":"2e2baff48766","from":["edge:meta-value"],"args":[{"Present":true,"Title":"yes","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"yes"}]}
+{"id":"174b906d0ac9","from":["edge:meta-value"],"args":[{"Present":true,"Author":["yes"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"yes"}]}
+{"id":"3fcf48979d70","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"yes"}]}],"out":[{}]}
+{"id":"6df95110eb68","from":["edge:meta-value"],"args":[{"Present":true,"Title":"off","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"off"}]}
+{"id":"388a3dbf8ad6","from":["edge:meta-value"],"args":[{"Present":true,"Author":["off"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"off"}]}
+{"id":"61995a85c514","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"off"}]}],"out":[{}]}
+{"id":"6256a84476c0","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1"}]}
+{"id":"f48441e5146a","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1"}]}
+{"id":"53e229f14548","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":1,"PaperSize":"a4"}],"out":[{"toc-depth":"1"}]}
+{"id":"52814833a89d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1px"}],"out":[{"image-margin":"1px"}]}
+{"id":"33c1f1af7127","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1px"}],"out":[{"image-padding":"1px"}]}
+{"id":"e9501c579da1","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1"}]}],"out":[{}]}
+{"id":"7f3a14d6f16e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Level":1}}],"out":[{"slides.level":"1"}]}
+{"id":"d506c9c75751","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"FontScale":1}}],"out":[{"slides.font-scale":"1"}]}
+{"id":"7ed2ae53873b","from":["edge:meta-value"],"args":[{"Present":true,"Title":"3","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"3"}]}
+{"id":"0a72bb51c05e","from":["edge:meta-value"],"args":[{"Present":true,"Author":["3"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"3"}]}
+{"id":"a43c57f2ab42","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"3px"}],"out":[{"image-margin":"3px"}]}
+{"id":"4a6f0866e1cc","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"3px"}],"out":[{"image-padding":"3px"}]}
+{"id":"7fc68d464f13","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"3"}]}],"out":[{}]}
+{"id":"11924af420d3","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Level":3}}],"out":[{"slides.level":"3"}]}
+{"id":"bedea7b1aa33","from":["edge:meta-value"],"args":[{"Present":true,"Title":"6","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"6"}]}
+{"id":"050f1b9d2dd8","from":["edge:meta-value"],"args":[{"Present":true,"Author":["6"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"6"}]}
+{"id":"2344be87c0d0","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":6,"PaperSize":"a4"}],"out":[{"toc-depth":"6"}]}
+{"id":"40bef986900e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"6px"}],"out":[{"image-margin":"6px"}]}
+{"id":"b92908d0253b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"6px"}],"out":[{"image-padding":"6px"}]}
+{"id":"a44461c2986d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"6"}]}],"out":[{}]}
+{"id":"e4fedc05723d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Level":6}}],"out":[{"slides.level":"6"}]}
+{"id":"6c6e66956f3e","from":["edge:meta-value"],"args":[{"Present":true,"Title":"7","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"7"}]}
+{"id":"f3013af066f2","from":["edge:meta-value"],"args":[{"Present":true,"Author":["7"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"7"}]}
+{"id":"c8eb5bd9268c","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"7px"}],"out":[{"image-margin":"7px"}]}
+{"id":"9f6eb6e67be4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"7px"}],"out":[{"image-padding":"7px"}]}
+{"id":"ad3d960894a1","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"7"}]}],"out":[{}]}
+{"id":"05232ce4874b","from":["edge:meta-value"],"args":[{"Present":true,"Title":"0","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"0"}]}
+{"id":"c3ac2862b3e0","from":["edge:meta-value"],"args":[{"Present":true,"Author":["0"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"0"}]}
+{"id":"35872eb06119","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"0px"}],"out":[{"image-margin":"0px"}]}
+{"id":"fbf28528d228","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"0px"}],"out":[{"image-padding":"0px"}]}
+{"id":"7b56c25a0a7b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"0"}]}],"out":[{}]}
+{"id":"96a17e1b661a","from":["edge:meta-value"],"args":[{"Present":true,"Title":"-1","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"-1"}]}
+{"id":"c98d8b582afa","from":["edge:meta-value"],"args":[{"Present":true,"Author":["-1"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"-1"}]}
+{"id":"e1268591459e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"-1"}]}],"out":[{}]}
+{"id":"dfe8cd713a21","from":["edge:meta-value"],"args":[{"Present":true,"Title":"2.9","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"2.9"}]}
+{"id":"6396486b97f6","from":["edge:meta-value"],"args":[{"Present":true,"Author":["2.9"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"2.9"}]}
+{"id":"7c0aedb33541","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":2,"PaperSize":"a4"}],"out":[{"toc-depth":"2"}]}
+{"id":"0d564c8b6a47","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"2.9px"}],"out":[{"image-margin":"2.9px"}]}
+{"id":"4c523aa04f26","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"2.9px"}],"out":[{"image-padding":"2.9px"}]}
+{"id":"ec67a1a7b8d0","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"2.9"}]}],"out":[{}]}
+{"id":"9ac5ab840492","from":["edge:meta-value"],"args":[{"Present":true,"Title":"2","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"2"}]}
+{"id":"399d696eac10","from":["edge:meta-value"],"args":[{"Present":true,"Author":["2"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"2"}]}
+{"id":"25ccfce06729","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"2px"}],"out":[{"image-margin":"2px"}]}
+{"id":"edf04a47c3a4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"2px"}],"out":[{"image-padding":"2px"}]}
+{"id":"911c869050b2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"2"}]}],"out":[{}]}
+{"id":"d7fce128e290","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1e1","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1e1"}]}
+{"id":"4b695d58f329","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1e1"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1e1"}]}
+{"id":"d64b7969cacb","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1e1"}]}],"out":[{}]}
+{"id":"74eb541efd28","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"TextSize":10}}],"out":[{"slides.text-size":"10"}]}
+{"id":"c26688a7f335","from":["edge:meta-value"],"args":[{"Present":true,"Title":"0x2","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"0x2"}]}
+{"id":"5f956eec50b5","from":["edge:meta-value"],"args":[{"Present":true,"Author":["0x2"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"0x2"}]}
+{"id":"4c79f325fb72","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"0x2"}]}],"out":[{}]}
+{"id":"a10f23006319","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Level":2}}],"out":[{"slides.level":"2"}]}
+{"id":"0cf8ed233081","from":["edge:meta-value"],"args":[{"Present":true,"Title":"10","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"10"}]}
+{"id":"1f104bd76eab","from":["edge:meta-value"],"args":[{"Present":true,"Author":["10"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"10"}]}
+{"id":"db06ba23ddab","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"10px"}],"out":[{"image-margin":"10px"}]}
+{"id":"288357de7392","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"10px"}],"out":[{"image-padding":"10px"}]}
+{"id":"67a14f17605a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"10"}]}],"out":[{}]}
+{"id":"7bd661a9c233","from":["edge:meta-value"],"args":[{"Present":true,"Title":"17.5","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"17.5"}]}
+{"id":"16d8cb4acb0b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["17.5"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"17.5"}]}
+{"id":"9cbbcf30b60c","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"17.5px"}],"out":[{"image-margin":"17.5px"}]}
+{"id":"6139d6887ba8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"17.5px"}],"out":[{"image-padding":"17.5px"}]}
+{"id":"bf32e164fd4e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"17.5"}]}],"out":[{}]}
+{"id":"02596633b566","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"TextSize":17.5}}],"out":[{"slides.text-size":"17.5"}]}
+{"id":"aeb9d70d9040","from":["edge:meta-value"],"args":[{"Present":true,"Title":"18pt","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"18pt"}]}
+{"id":"2838529534f9","from":["edge:meta-value"],"args":[{"Present":true,"Author":["18pt"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"18pt"}]}
+{"id":"b7ea99b6ea7c","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"18pt"}],"out":[{"image-margin":"18pt"}]}
+{"id":"bf39cd143a08","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"18pt"}],"out":[{"image-padding":"18pt"}]}
+{"id":"3ef7aacd0746","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"18pt"}]}],"out":[{}]}
+{"id":"da33b66b6018","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"TextSize":18}}],"out":[{"slides.text-size":"18"}]}
+{"id":"a8d06fb12b53","from":["edge:meta-value"],"args":[{"Present":true,"Title":" 18 pt ","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":" 18 pt "}]}
+{"id":"60da28b11080","from":["edge:meta-value"],"args":[{"Present":true,"Author":[" 18 pt "],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":" 18 pt "}]}
+{"id":"a43d6f756dfb","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":" 18 pt "}]}],"out":[{}]}
+{"id":"b90bdc6222b1","from":["edge:meta-value"],"args":[{"Present":true,"Title":"18 px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"18 px"}]}
+{"id":"b3d351d8c8ff","from":["edge:meta-value"],"args":[{"Present":true,"Author":["18 px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"18 px"}]}
+{"id":"1d6fe656bc48","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"18 px"}]}],"out":[{}]}
+{"id":"7c70ab07201a","from":["edge:meta-value"],"args":[{"Present":true,"Title":"32","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"32"}]}
+{"id":"253f5d1f6423","from":["edge:meta-value"],"args":[{"Present":true,"Author":["32"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"32"}]}
+{"id":"90a9466d7066","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"32px"}],"out":[{"image-margin":"32px"}]}
+{"id":"de0ee9d59a7e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"32px"}],"out":[{"image-padding":"32px"}]}
+{"id":"fb0b1772fca8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"32"}]}],"out":[{}]}
+{"id":"40e207353f08","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"TextSize":32}}],"out":[{"slides.text-size":"32"}]}
+{"id":"184922a4c294","from":["edge:meta-value"],"args":[{"Present":true,"Title":"32.1","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"32.1"}]}
+{"id":"54baf293a3d2","from":["edge:meta-value"],"args":[{"Present":true,"Author":["32.1"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"32.1"}]}
+{"id":"e621e04c98f6","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"32.1px"}],"out":[{"image-margin":"32.1px"}]}
+{"id":"092c7e069ad8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"32.1px"}],"out":[{"image-padding":"32.1px"}]}
+{"id":"a63a85e1ad3e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"32.1"}]}],"out":[{}]}
+{"id":"1497a2aa1c04","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1_8","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1_8"}]}
+{"id":"1a9138963fa5","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1_8"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1_8"}]}
+{"id":"e8fceadbed1b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1_8"}]}],"out":[{}]}
+{"id":"875ed6b8ba74","from":["edge:meta-value"],"args":[{"Present":true,"Title":"0x1p4","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"0x1p4"}]}
+{"id":"b789d4c363bd","from":["edge:meta-value"],"args":[{"Present":true,"Author":["0x1p4"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"0x1p4"}]}
+{"id":"4be557ab7198","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"0x1p4"}]}],"out":[{}]}
+{"id":"8a9070cec015","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"TextSize":16}}],"out":[{"slides.text-size":"16"}]}
+{"id":"11fafb26619b","from":["edge:meta-value"],"args":[{"Present":true,"Title":"inf","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"inf"}]}
+{"id":"0e9283f2e93c","from":["edge:meta-value"],"args":[{"Present":true,"Author":["inf"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"inf"}]}
+{"id":"7cb3a2a4b96b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"inf"}]}],"out":[{}]}
+{"id":"36434d034d9c","from":["edge:meta-value"],"args":[{"Present":true,"Title":"nan","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"nan"}]}
+{"id":"17442357c4cd","from":["edge:meta-value"],"args":[{"Present":true,"Author":["nan"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"nan"}]}
+{"id":"aefe176e145b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"nan"}]}],"out":[{}]}
+{"id":"3bda5f8458c9","from":["edge:meta-value"],"args":[{"Present":true,"Title":".nan","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":".nan"}]}
+{"id":"7376c5edbe09","from":["edge:meta-value"],"args":[{"Present":true,"Author":[".nan"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":".nan"}]}
+{"id":"1f891cb5bb67","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":".nan"}]}],"out":[{}]}
+{"id":"4591d0771712","from":["edge:meta-value"],"args":[{"Present":true,"Title":".inf","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":".inf"}]}
+{"id":"074f79226823","from":["edge:meta-value"],"args":[{"Present":true,"Author":[".inf"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":".inf"}]}
+{"id":"7ca6d810deb1","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":".inf"}]}],"out":[{}]}
+{"id":"cfa3b4cb7255","from":["edge:meta-value"],"args":[{"Present":true,"Title":"0.6","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"0.6"}]}
+{"id":"46fa63716d62","from":["edge:meta-value"],"args":[{"Present":true,"Author":["0.6"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"0.6"}]}
+{"id":"063eb20c983f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"0.6px"}],"out":[{"image-margin":"0.6px"}]}
+{"id":"c16b1738839d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"0.6px"}],"out":[{"image-padding":"0.6px"}]}
+{"id":"cb1750e469ed","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"0.6"}]}],"out":[{}]}
+{"id":"5d458616b34a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"FontScale":0.6}}],"out":[{"slides.font-scale":"0.6"}]}
+{"id":"a5b585330d83","from":["edge:meta-value"],"args":[{"Present":true,"Title":"0.59","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"0.59"}]}
+{"id":"58ac562c8a2d","from":["edge:meta-value"],"args":[{"Present":true,"Author":["0.59"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"0.59"}]}
+{"id":"22cce23d1e4a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"0.59px"}],"out":[{"image-margin":"0.59px"}]}
+{"id":"bea35ab15d64","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"0.59px"}],"out":[{"image-padding":"0.59px"}]}
+{"id":"e928301ec77e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"0.59"}]}],"out":[{}]}
+{"id":"8b1a37063983","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1.5","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1.5"}]}
+{"id":"a1367015168a","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1.5"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1.5"}]}
+{"id":"1de5db48d1cc","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1.5px"}],"out":[{"image-margin":"1.5px"}]}
+{"id":"11ec2337cafa","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1.5px"}],"out":[{"image-padding":"1.5px"}]}
+{"id":"1fbb3dccba71","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1.5"}]}],"out":[{}]}
+{"id":"1a80976498b2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"FontScale":1.5}}],"out":[{"slides.font-scale":"1.5"}]}
+{"id":"bf631eab227d","from":["edge:meta-value"],"args":[{"Present":true,"Title":"0.9","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"0.9"}]}
+{"id":"172c249ff64e","from":["edge:meta-value"],"args":[{"Present":true,"Author":["0.9"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"0.9"}]}
+{"id":"d8fa2869a910","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"0.9px"}],"out":[{"image-margin":"0.9px"}]}
+{"id":"1cf38a18b8b9","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"0.9px"}],"out":[{"image-padding":"0.9px"}]}
+{"id":"bef1ce4de405","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"0.9"}]}],"out":[{}]}
+{"id":"05ee7460cea4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"FontScale":0.9}}],"out":[{"slides.font-scale":"0.9"}]}
+{"id":"1ed3a0864aac","from":["edge:meta-value"],"args":[{"Present":true,"Title":"a4","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"a4"}]}
+{"id":"7edfac2ab3ca","from":["edge:meta-value"],"args":[{"Present":true,"Author":["a4"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"a4"}]}
+{"id":"af43740e12fb","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"a4"}]}],"out":[{}]}
+{"id":"1644302be5b1","from":["edge:meta-value"],"args":[{"Present":true,"Title":"A4","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"A4"}]}
+{"id":"82153386c3cd","from":["edge:meta-value"],"args":[{"Present":true,"Author":["A4"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"A4"}]}
+{"id":"68a31100f51e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"A4"}]}],"out":[{}]}
+{"id":"ae9789b9f8d2","from":["edge:meta-value"],"args":[{"Present":true,"Title":"a4-Landscape","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"a4-Landscape"}]}
+{"id":"31587b26b369","from":["edge:meta-value"],"args":[{"Present":true,"Author":["a4-Landscape"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"a4-Landscape"}]}
+{"id":"372ed42b5986","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4-landscape"}],"out":[{"papersize":"a4-landscape"}]}
+{"id":"6e2ac68ac0ee","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"a4-Landscape"}]}],"out":[{}]}
+{"id":"977443ad8134","from":["edge:meta-value"],"args":[{"Present":true,"Title":" a4 ","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":" a4 "}]}
+{"id":"695a177e4dde","from":["edge:meta-value"],"args":[{"Present":true,"Author":[" a4 "],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":" a4 "}]}
+{"id":"1d2ddc607ba1","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":" a4 "}]}],"out":[{}]}
+{"id":"16494b75ac38","from":["edge:meta-value"],"args":[{"Present":true,"Title":"b5","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"b5"}]}
+{"id":"83c67f10248f","from":["edge:meta-value"],"args":[{"Present":true,"Author":["b5"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"b5"}]}
+{"id":"6de1723a4047","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"b5"}]}],"out":[{}]}
+{"id":"d7b61b6fe83a","from":["edge:meta-value"],"args":[{"Present":true,"Title":"16:9","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"16:9"}]}
+{"id":"aa9ce6d2447d","from":["edge:meta-value"],"args":[{"Present":true,"Author":["16:9"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"16:9"}]}
+{"id":"2e22825c4759","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"16:9"}]}],"out":[{}]}
+{"id":"b17f8732c9af","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Ratio":"16:9"}}],"out":[{"slides.ratio":"16:9"}]}
+{"id":"d1d8739853aa","from":["edge:meta-value"],"args":[{"Present":true,"Title":"4/3","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"4/3"}]}
+{"id":"6fec7eb4119d","from":["edge:meta-value"],"args":[{"Present":true,"Author":["4/3"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"4/3"}]}
+{"id":"6e93212773dc","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"4/3"}]}],"out":[{}]}
+{"id":"f5f7c59129a9","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Ratio":"4:3"}}],"out":[{"slides.ratio":"4:3"}]}
+{"id":"54ce2307a4fc","from":["edge:meta-value"],"args":[{"Present":true,"Title":"21:9","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"21:9"}]}
+{"id":"8478f3b93853","from":["edge:meta-value"],"args":[{"Present":true,"Author":["21:9"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"21:9"}]}
+{"id":"351fea1041ae","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"21:9"}]}],"out":[{}]}
+{"id":"91f34511b9c1","from":["edge:meta-value"],"args":[{"Present":true,"Title":"none","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"none"}]}
+{"id":"b1cd25ea76a5","from":["edge:meta-value"],"args":[{"Present":true,"Author":["none"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"none"}]}
+{"id":"33f47d4026bd","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"none"}]}],"out":[{}]}
+{"id":"50469bb037e3","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"none"}}],"out":[{"slides.transition":"none"}]}
+{"id":"81760ea6925e","from":["edge:meta-value"],"args":[{"Present":true,"Title":"Fade","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"Fade"}]}
+{"id":"3f1135d5e376","from":["edge:meta-value"],"args":[{"Present":true,"Author":["Fade"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"Fade"}]}
+{"id":"78a01b4ebf3a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"Fade"}]}],"out":[{}]}
+{"id":"61ad348db868","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"fade"}}],"out":[{"slides.transition":"fade"}]}
+{"id":"499a56188825","from":["edge:meta-value"],"args":[{"Present":true,"Title":"push","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"push"}]}
+{"id":"4a7370e866f3","from":["edge:meta-value"],"args":[{"Present":true,"Author":["push"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"push"}]}
+{"id":"c42d8a54c8c9","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"push"}]}],"out":[{}]}
+{"id":"ac36e52319f0","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{"Transition":"push"}}],"out":[{"slides.transition":"push"}]}
+{"id":"fc5a4d3df500","from":["edge:meta-value"],"args":[{"Present":true,"Title":"zoooom","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"zoooom"}]}
+{"id":"57ddecc671f6","from":["edge:meta-value"],"args":[{"Present":true,"Author":["zoooom"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"zoooom"}]}
+{"id":"539adfb20688","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"zoooom"}]}],"out":[{}]}
+{"id":"d583d89bc834","from":["edge:meta-value"],"args":[{"Present":true,"Title":"gaejosik","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"gaejosik"}]}
+{"id":"133c60747a11","from":["edge:meta-value"],"args":[{"Present":true,"Author":["gaejosik"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"gaejosik"}]}
+{"id":"b348907fc83f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"gaejosik"}],"out":[{"list-style":"gaejosik"}]}
+{"id":"a4c8c334068e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"gaejosik"}]}],"out":[{}]}
+{"id":"dafd49d0599b","from":["edge:meta-value"],"args":[{"Present":true,"Title":"Gongmun","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"Gongmun"}]}
+{"id":"c2b6a2f5e9a5","from":["edge:meta-value"],"args":[{"Present":true,"Author":["Gongmun"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"Gongmun"}]}
+{"id":"5b1343ee5420","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"gongmun"}],"out":[{"list-style":"gongmun"}]}
+{"id":"d11f825261d2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"Gongmun"}]}],"out":[{}]}
+{"id":"2830d6842eba","from":["edge:meta-value"],"args":[{"Present":true,"Title":"plain","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"plain"}]}
+{"id":"23f6b67ff29b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["plain"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"plain"}]}
+{"id":"8a344610a67d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"plain"}],"out":[{"list-style":"plain"}]}
+{"id":"40ba866c676f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"plain"}]}],"out":[{}]}
+{"id":"f8dbac55561d","from":["edge:meta-value"],"args":[{"Present":true,"Author":["gaejosik","gongmun"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"gaejosik, gongmun"}]}
+{"id":"a6ee97acd7b8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ListStyle":"gaejosik gongmun"}],"out":[{"list-style":"gaejosik gongmun"}]}
+{"id":"1da117960d3a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"gaejosik, gongmun","List":["gaejosik","gongmun"]}]}],"out":[{}]}
+{"id":"a175a6cb4cf2","from":["edge:meta-value"],"args":[{"Present":true,"Author":["plain","gongmun"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"plain, gongmun"}]}
+{"id":"7661aeebef07","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"plain, gongmun","List":["plain","gongmun"]}]}],"out":[{}]}
+{"id":"b3114a514150","from":["edge:meta-value"],"args":[{"Present":true,"Author":["plain","plain"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"plain, plain"}]}
+{"id":"e6d9ef56122e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"plain, plain","List":["plain","plain"]}]}],"out":[{}]}
+{"id":"2b43c2c1cf21","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","List":[]}]}],"out":[{}]}
+{"id":"19fc52cfcee9","from":["edge:meta-value"],"args":[{"Present":true,"Author":[""],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":""}]}
+{"id":"fe7d2947ef1a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","List":[""]}]}],"out":[{}]}
+{"id":"d0c0269a6a4d","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"[[a]]"}]}],"out":[{}]}
+{"id":"144e21d0add9","from":["edge:meta-value"],"args":[{"Present":true,"Author":["gaejosik","x"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"gaejosik, x"}]}
+{"id":"77015285d0b9","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"gaejosik, x","List":["gaejosik","x"]}]}],"out":[{}]}
+{"id":"64253c07fc7d","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1px 2px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1px 2px"}]}
+{"id":"9344b2d7364e","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1px 2px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1px 2px"}]}
+{"id":"75791ca8e73a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1px 2px"}],"out":[{"image-margin":"1px 2px"}]}
+{"id":"d734fe1ce975","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1px 2px"}],"out":[{"image-padding":"1px 2px"}]}
+{"id":"411cca65814c","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1px 2px"}]}],"out":[{}]}
+{"id":"e32f6a8d0664","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1mm 2cm 3in 4pt","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1mm 2cm 3in 4pt"}]}
+{"id":"c9fc0e29552a","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1mm 2cm 3in 4pt"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1mm 2cm 3in 4pt"}]}
+{"id":"3a1fcff3246b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1mm 2cm 3in 4pt"}],"out":[{"image-margin":"1mm 2cm 3in 4pt"}]}
+{"id":"6cd43ff41893","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1mm 2cm 3in 4pt"}],"out":[{"image-padding":"1mm 2cm 3in 4pt"}]}
+{"id":"a43c6fa71a3a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1mm 2cm 3in 4pt"}]}],"out":[{}]}
+{"id":"f866fc7ef1c3","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1 2 3 4 5","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1 2 3 4 5"}]}
+{"id":"724886a1babf","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1 2 3 4 5"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1 2 3 4 5"}]}
+{"id":"072eb64456ab","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1 2 3 4 5"}]}],"out":[{}]}
+{"id":"672dffe2db60","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1%","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1%"}]}
+{"id":"1840cfc8a8c2","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1%"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1%"}]}
+{"id":"e17d7e034347","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1%"}]}],"out":[{}]}
+{"id":"d9f1591963fa","from":["edge:meta-value"],"args":[{"Present":true,"Title":"-1px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"-1px"}]}
+{"id":"dd09b4d40027","from":["edge:meta-value"],"args":[{"Present":true,"Author":["-1px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"-1px"}]}
+{"id":"c17097bcc805","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"-1px"}]}],"out":[{}]}
+{"id":"58bf62e464d0","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1.50em","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1.50em"}]}
+{"id":"ccc63d65ccde","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1.50em"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1.50em"}]}
+{"id":"67810f3a78b0","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1.50em"}],"out":[{"image-margin":"1.50em"}]}
+{"id":"fb03a8ea4220","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1.50em"}],"out":[{"image-padding":"1.50em"}]}
+{"id":"c631fc01f092","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1.50em"}]}],"out":[{}]}
+{"id":"3114ea1aabd6","from":["edge:meta-value"],"args":[{"Present":true,"Title":".5rem","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":".5rem"}]}
+{"id":"928d9b3dd198","from":["edge:meta-value"],"args":[{"Present":true,"Author":[".5rem"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":".5rem"}]}
+{"id":"1ed4b522a0a9","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":".5rem"}],"out":[{"image-margin":".5rem"}]}
+{"id":"f60124b931e3","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":".5rem"}],"out":[{"image-padding":".5rem"}]}
+{"id":"505ed403bf03","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":".5rem"}]}],"out":[{}]}
+{"id":"e63c6864d1af","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1.px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1.px"}]}
+{"id":"9ed467ec7ccc","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1.px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1.px"}]}
+{"id":"3179513c0382","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1.px"}]}],"out":[{}]}
+{"id":"4c9cd9ff917a","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1e2px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1e2px"}]}
+{"id":"9f0fe16f0b8e","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1e2px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1e2px"}]}
+{"id":"16bff2e6ed80","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1e2px"}]}],"out":[{}]}
+{"id":"de0e0344c1da","from":["edge:meta-value"],"args":[{"Present":true,"Title":"10PT","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"10PT"}]}
+{"id":"7ed5b1db5698","from":["edge:meta-value"],"args":[{"Present":true,"Author":["10PT"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"10PT"}]}
+{"id":"70c0a9ac68a4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"10PT"}]}],"out":[{}]}
+{"id":"0d61728b627c","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1px  2","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1px  2"}]}
+{"id":"09ca93552aeb","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1px  2"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1px  2"}]}
+{"id":"0c48b5f888b4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1px  2"}]}],"out":[{}]}
+{"id":"529a0df899b7","from":["edge:meta-value"],"args":[{"Present":true,"Title":"1ch 2pc","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"1ch 2pc"}]}
+{"id":"1d767f6dcf6f","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1ch 2pc"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1ch 2pc"}]}
+{"id":"066adb746fe2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1ch 2pc"}],"out":[{"image-margin":"1ch 2pc"}]}
+{"id":"0169888d3623","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1ch 2pc"}],"out":[{"image-padding":"1ch 2pc"}]}
+{"id":"5e6a0fcb8d18","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1ch 2pc"}]}],"out":[{}]}
+{"id":"881ec53c4b61","from":["edge:meta-value"],"args":[{"Present":true,"Title":"+1px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"+1px"}]}
+{"id":"a3bfd79d628b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["+1px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"+1px"}]}
+{"id":"d01f999414d4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"+1px"}]}],"out":[{}]}
+{"id":"2b7db4db688b","from":["edge:meta-value"],"args":[{"Present":true,"Title":"00.10px","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"00.10px"}]}
+{"id":"88d9e76d9f68","from":["edge:meta-value"],"args":[{"Present":true,"Author":["00.10px"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"00.10px"}]}
+{"id":"668f3a67167a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"00.10px"}],"out":[{"image-margin":"00.10px"}]}
+{"id":"fc6b61125a4f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"00.10px"}],"out":[{"image-padding":"00.10px"}]}
+{"id":"2ab504e34511","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"00.10px"}]}],"out":[{}]}
+{"id":"8e90db238c7c","from":["edge:meta-value"],"args":[{"Present":true,"Title":"2026-01-02","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"2026-01-02"}]}
+{"id":"306601b1c010","from":["edge:meta-value"],"args":[{"Present":true,"Author":["2026-01-02"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"2026-01-02"}]}
+{"id":"fdc6830880a2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"2026-01-02"}]}],"out":[{}]}
+{"id":"f0eb17fe6e52","from":["edge:meta-value"],"args":[{"Present":true,"Title":"2026-01-02T03:04:05Z","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"2026-01-02T03:04:05Z"}]}
+{"id":"e81c944b7f0b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["2026-01-02T03:04:05Z"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"2026-01-02T03:04:05Z"}]}
+{"id":"1f410da5d900","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"2026-01-02T03:04:05Z"}]}],"out":[{}]}
+{"id":"b5606c42f275","from":["edge:meta-value"],"args":[{"Present":true,"Author":["가","나"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"가, 나"}]}
+{"id":"0865b1e2697b","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"가, 나","List":["가","나"]}]}],"out":[{}]}
+{"id":"5b97768c6aff","from":["edge:meta-value"],"args":[{"Present":true,"Author":["1","","x"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"1, , x"}]}
+{"id":"074650c72617","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"1, , x","List":["1","","x"]}]}],"out":[{}]}
+{"id":"3ec4235b6073","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"[{name: 가}, 나]"}]}],"out":[{}]}
+{"id":"a29cabbea84c","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"[{name: [가]}]"}]}],"out":[{}]}
+{"id":"8a1c8aab2be1","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"[{x: 가}]"}]}],"out":[{}]}
+{"id":"0e4989bd04b9","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"{a: 1}"}]}],"out":[{}]}
+{"id":"903800d06dc2","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"{a: {b: [1, 2]}, c: ~}"}]}],"out":[{}]}
+{"id":"022bce910205","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"[{a: 1}, 2]"}]}],"out":[{}]}
+{"id":"7829a2f1082b","from":["edge:meta-value"],"args":[{"Present":true,"Title":"a","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"a"}]}
+{"id":"c378cfa58d1a","from":["edge:meta-value"],"args":[{"Present":true,"Author":["a"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"a"}]}
+{"id":"f95a2d9a734e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"a"}]}],"out":[{}]}
+{"id":"b943a4957e18","from":["edge:meta-value"],"args":[{"Present":true,"Title":"eWVz","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"eWVz"}]}
+{"id":"b2ab5e50009b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["eWVz"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"eWVz"}]}
+{"id":"5448f3e7961e","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"eWVz"}]}],"out":[{}]}
+{"id":"182aa56f9145","from":["edge:meta-value"],"args":[{"Present":true,"Title":"가\n나\n","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"가\n나\n"}]}
+{"id":"e84071f23034","from":["edge:meta-value"],"args":[{"Present":true,"Author":["가\n나\n"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"가\n나\n"}]}
+{"id":"4afc8c530cc3","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"가\n나\n"}]}],"out":[{}]}
+{"id":"ba3cc8a37936","from":["edge:meta-value"],"args":[{"Present":true,"Title":"값","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"값"}]}
+{"id":"06b0ccadbc7b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["값"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"값"}]}
+{"id":"e5ece2004985","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"값"}]}],"out":[{}]}
+{"id":"bbcaa04ea28c","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"&m {a: 1}"}]}],"out":[{}]}
+{"id":"c2c8e7d3bc87","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"- name: 가\n  mail: x\n- 나"}]}],"out":[{}]}
+{"id":"73a42f476db4","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"a: 1\nb: [2]"}]}],"out":[{}]}
+{"id":"7472a6ae72b6","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"# 주석\na: 1 # 옆"}]}],"out":[{}]}
+{"id":"09ea63f9646a","from":["edge:meta-value"],"args":[{"Present":true,"Title":" a4　","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":" a4　"}]}
+{"id":"aa3711c9198b","from":["edge:meta-value"],"args":[{"Present":true,"Author":[" a4　"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":" a4　"}]}
+{"id":"262be26fe813","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":" a4　"}]}],"out":[{}]}
+{"id":"bae401d289b8","from":["edge:meta-value"],"args":[{"Present":true,"Title":" 18　","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":" 18　"}]}
+{"id":"82152dfd4794","from":["edge:meta-value"],"args":[{"Present":true,"Author":[" 18　"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":" 18　"}]}
+{"id":"7bc0c3dcb2e8","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"18px"}],"out":[{"image-margin":"18px"}]}
+{"id":"fa03bbaab82f","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"18px"}],"out":[{"image-padding":"18px"}]}
+{"id":"a952bbbf878a","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":" 18　"}]}],"out":[{}]}
+{"id":"75d933914084","from":["edge:meta-value"],"args":[{"Present":true,"Title":"İ","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"İ"}]}
+{"id":"7ffeafc7057b","from":["edge:meta-value"],"args":[{"Present":true,"Author":["İ"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"İ"}]}
+{"id":"420db15eda72","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"İ"}]}],"out":[{}]}
+{"id":"3dffd3e1286d","from":["edge:meta-value"],"args":[{"Present":true,"Title":"K","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"K"}]}
+{"id":"5272c7f484da","from":["edge:meta-value"],"args":[{"Present":true,"Author":["K"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"K"}]}
+{"id":"f293b642dd52","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"K"}]}],"out":[{}]}
+{"id":"6392fe0c6fe8","from":["edge:meta-value"],"args":[{"Present":true,"Title":"GONGMUN","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"GONGMUN"}]}
+{"id":"48064d7a2e4c","from":["edge:meta-value"],"args":[{"Present":true,"Author":["GONGMUN"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"GONGMUN"}]}
+{"id":"de6632d464ad","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"GONGMUN"}]}],"out":[{}]}
+{"id":"cfc601dab599","from":["edge:meta-value"],"args":[{"Present":true,"Title":"ſlide","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"ſlide"}]}
+{"id":"dcdcb28d7a56","from":["edge:meta-value"],"args":[{"Present":true,"Author":["ſlide"],"TOCDepth":3,"PaperSize":"a4"}],"out":[{"author":"ſlide"}]}
+{"id":"f7bcb44decc7","from":["edge:meta-value"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"모름","Value":"ſlide"}]}],"out":[{}]}
+{"id":"60c975cd5f7d","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"수신","Value":"글"}]}],"out":[{}]}
+{"id":"770f11821a12","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"toc_depth","Value":"글"}]}],"out":[{}]}
+{"id":"cbc9dbc98de1","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"Toc-Depth","Value":"글"}]}],"out":[{}]}
+{"id":"cc15e6ac85be","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"tittle","Value":"글"}]}],"out":[{}]}
+{"id":"8c2554e4f964","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"titel","Value":"글"}]}],"out":[{}]}
+{"id":"b044820f59d7","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"titl","Value":"글"}]}],"out":[{}]}
+{"id":"eebd8a7abe0f","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"ttl","Value":"글"}]}],"out":[{}]}
+{"id":"b7bd83d430f9","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"tco","Value":"글"}]}],"out":[{}]}
+{"id":"5e05866d1292","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"themes","Value":"글"}]}],"out":[{}]}
+{"id":"c3ffeb756fe9","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"ratio","Value":"글"}]}],"out":[{}]}
+{"id":"5bac78ce7a36","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"level","Value":"글"}]}],"out":[{}]}
+{"id":"465374e44e27","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"Slides","Value":"글"}]}],"out":[{}]}
+{"id":"278b829e69fc","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"slide","Value":"글"}]}],"out":[{}]}
+{"id":"2c4084c68bad","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"cod","Value":"글"}]}],"out":[{}]}
+{"id":"6173a03948a9","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"paper-size","Value":"글"}]}],"out":[{}]}
+{"id":"fb4dbb7e3bd6","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"list_style","Value":"글"}]}],"out":[{}]}
+{"id":"7f4e208eb51c","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"liststyel","Value":"글"}]}],"out":[{}]}
+{"id":"d3d54302b15d","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"image-magrin","Value":"글"}]}],"out":[{}]}
+{"id":"624c3dea8d4e","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"image-paddign","Value":"글"}]}],"out":[{}]}
+{"id":"9e56d400ec22","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"image-padgin","Value":"글"}]}],"out":[{}]}
+{"id":"d53fe2609c0d","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"doc--no","Value":"글"}]}],"out":[{}]}
+{"id":"e627fc174e75","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"-","Value":"글"}]}],"out":[{}]}
+{"id":"a9712c87b714","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"_","Value":"글"}]}],"out":[{}]}
+{"id":"92a537c5f98f","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"<<","Value":"글"}]}],"out":[{}]}
+{"id":"00db5186afe2","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"1","Value":"글"}]}],"out":[{}]}
+{"id":"9c278ea3445b","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"~","Value":"글"}]}],"out":[{}]}
+{"id":"bc8632b50e56","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"a b","Value":"글"}]}],"out":[{}]}
+{"id":"a935a243b94e","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"organisation","Value":"글"}]}],"out":[{}]}
+{"id":"20b17373ade9","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"clasification","Value":"글"}]}],"out":[{}]}
+{"id":"b0c4a6970653","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"number-sectoins","Value":"글"}]}],"out":[{}]}
+{"id":"f345a82612c4","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"verison","Value":"글"}]}],"out":[{}]}
+{"id":"7b5dc9fdea0d","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"xlang","Value":"글"}]}],"out":[{}]}
+{"id":"a2daebab3b24","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"제목","Value":"글"}]}],"out":[{}]}
+{"id":"cfb2b83d88de","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"title ","Value":"글"}]}],"out":[{}]}
+{"id":"dd630ac1c5d7","from":["edge:meta-key"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"title​","Value":"글"}]}],"out":[{}]}
+{"id":"c99d717d45ab","from":["edge:meta-group"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Slides":{}}],"out":[{"title":"글"}]}
+{"id":"e52f637feaa8","from":["edge:meta-group"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Slides":{"Ratio":"4:3"}}],"out":[{"slides.ratio":"4:3","title":"글"}]}
+{"id":"e4b02df89628","from":["edge:meta-group"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Code":{}}],"out":[{"title":"글"}]}
+{"id":"c51a216ffd5d","from":["edge:meta-group"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Code":{"LineNumbers":false}}],"out":[{"code.line-numbers":"false","title":"글"}]}
+{"id":"503561627fa4","from":["edge:meta-doc"],"args":[{"Title":"폴더","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"폴더"}]}
+{"id":"75a5a998dbfa","from":["edge:meta-doc"],"args":[{"TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"}]}],"out":[{"theme":"b"}]}
+{"id":"7b7fe44fb620","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"폴더","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"폴더"}]}
+{"id":"abd00aefed13","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"}]}],"out":[{"theme":"b"}]}
+{"id":"9745836dd716","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"a","TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"}]}],"out":[{"theme":"b","title":"a"}]}
+{"id":"fcd49e126928","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"c","TOCDepth":3,"PaperSize":"a4"}],"out":[{"title":"c"}]}
+{"id":"db4470c24cfc","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"c","TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"}]}],"out":[{"theme":"b","title":"c"}]}
+{"id":"97e0e8503945","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"폴더","TOCDepth":3,"PaperSize":"a4","Slides":{"Level":3}}],"out":[{"slides.level":"3","title":"폴더"}]}
+{"id":"9e42c473a269","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"b","Slides":{},"Extra":[{"Key":"them","Value":"c"}]}],"out":[{"theme":"b"}]}
+{"id":"3d47538bd97c","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"a","Value":"둘"}]}],"out":[{"title":"글"}]}
+{"id":"d6429f6c5a6f","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"},{"Key":"a","Value":"둘"}]}],"out":[{"theme":"b","title":"글"}]}
+{"id":"0403fe5592e0","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"글"},{"Key":"y","Value":"*a"}]}],"out":[{}]}
+{"id":"0ec16dbae48f","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"},{"Key":"x","Value":"글"},{"Key":"y","Value":"*a"}]}],"out":[{"theme":"b"}]}
+{"id":"507d79c8f33e","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"&a {level: 2}"}]}],"out":[{}]}
+{"id":"a47f6737ef19","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"폴더","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"&a {level: 2}"}]}],"out":[{"title":"폴더"}]}
+{"id":"f84a8e186816","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"},{"Key":"x","Value":"&a {level: 2}"}]}],"out":[{"theme":"b"}]}
+{"id":"183a84f9d38a","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"1","List":["1"]},{"Key":"y","Value":"[*a]"}]}],"out":[{}]}
+{"id":"c7d80fb73e73","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"폴더","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"1","List":["1"]},{"Key":"y","Value":"[*a]"}]}],"out":[{"title":"폴더"}]}
+{"id":"479aab97c3af","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"},{"Key":"x","Value":"1","List":["1"]},{"Key":"y","Value":"[*a]"}]}],"out":[{"theme":"b"}]}
+{"id":"52d0e1650a91","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Value":"1"},{"Value":"2"}]}],"out":[{}]}
+{"id":"aa87b5e94a8f","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"폴더","TOCDepth":3,"PaperSize":"a4","Extra":[{"Value":"2"}]}],"out":[{"title":"폴더"}]}
+{"id":"4ade5eb7e244","from":["edge:meta-doc"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"},{"Value":"2"}]}],"out":[{"theme":"b"}]}
+{"id":"e07c6b6facc7","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"a","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"{a: 1} # 옆"}]}],"out":[{"title":"a"}]}
+{"id":"ca709c6c255c","from":["edge:meta-doc"],"args":[{"Present":true,"Title":"a","TOCDepth":3,"PaperSize":"a4","Theme":"b","Extra":[{"Key":"them","Value":"c"},{"Key":"x","Value":"{a: 1} # 옆"}]}],"out":[{"theme":"b","title":"a"}]}
+{"id":"3e6699b980f7","from":["edge:meta-folder"],"args":[{"Present":true,"Lang":"ko","TOCDepth":3,"PaperSize":"a4"}],"out":[{"lang":"ko"}]}
+{"id":"e69dbf9cba64","from":["edge:meta-folder"],"args":[{"Present":true,"Title":"a","Lang":"ko","TOCDepth":3,"PaperSize":"a4"}],"out":[{"lang":"ko","title":"a"}]}
+{"id":"998b0c0bfb20","from":["edge:meta-folder"],"args":[{"Present":true,"Title":"a","Lang":"ko","TOCDepth":3,"PaperSize":"a4","Theme":"b"}],"out":[{"lang":"ko","theme":"b","title":"a"}]}
+{"id":"321ccf068113","from":["edge:meta-random"],"args":[{"Present":true,"Title":"00.10px","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"a: ON # 옆\n# 아래"}]}],"out":[{"title":"00.10px"}]}
+{"id":"36cb215d1d17","from":["edge:meta-random"],"args":[{"Present":true,"Title":"Fade","TOCDepth":3,"PaperSize":"a4","DocNo":"1.50em","Version":"1px  2","Code":{},"Extra":[{"Key":"-","Value":"2.9"},{"Key":"x","Value":"a: 1.7976931348623157e308 # 옆\n# 아래"},{"Key":"ttl","Value":".5rem"}]}],"out":[{"doc-no":"1.50em","title":"Fade","version":"1px  2"}]}
+{"id":"80aa4ec17036","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Version":"18 px","Slides":{},"Extra":[{"Key":"tco","Value":"{a: 1}"}]}],"out":[{"version":"18 px"}]}
+{"id":"15b0346bc5bd","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{},"Extra":[{"Key":"x","Value":"1"},{"Key":"y","Value":"1","List":["1"]},{"Key":"r s","Value":"1:\n    - {0000-01-01: {'2001-12-14T23:59Z': {0x_1F: N}} # 안\n, '2001-12-14 21:59:43Z': [],\n      # 끝\n\n      -0: ['2001-12-14   21:59:43', 2004-02-30, nUll,\n        # 줄\n      ]}\n!x k: ~~"},{"Key":"가","Value":"끝 \n끝 \n끝 \n"},{"Key":"true","Value":"nulL"},{"Key":"cod","Value":"1.5"},{"Key":"number-sectoins","Value":"eWVz"}]}],"out":[{}]}
+{"id":"9f9db5d9e804","from":["edge:meta-random"],"args":[{"Present":true,"Title":"1.px","Date":"16:9","TOCDepth":3,"PaperSize":"a4","Organization":" 18　","Extra":[{"Key":"doc--no","Value":"K"},{"Key":"image-paddign","Value":"10PT"}]}],"out":[{"date":"16:9","organization":" 18　","title":"1.px"}]}
+{"id":"d781329f2198","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"글","Extra":[{"Key":"verison","Value":"nan"}]}],"out":[{"theme":"글"}]}
+{"id":"09bc22fa88a9","from":["edge:meta-random"],"args":[{"Present":true,"Author":["plain","plain"],"TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{},"Extra":[{"Key":"x","Value":"a: Yes # 옆\n# 아래"},{"Key":"level","Value":"글"}]}],"out":[{"author":"plain, plain"}]}
+{"id":"78bf0bf03146","from":["edge:meta-random"],"args":[{"Present":true,"Lang":"1.5","TOCDepth":3,"PaperSize":"a4","Classification":"18pt","Extra":[{"Key":"x","Value":"a: 2001-1-1 # 옆\n# 아래"}]}],"out":[{"classification":"18pt","lang":"1.5"}]}
+{"id":"ac1c9675d660","from":["edge:meta-random"],"args":[{"Author":["2026-01-02T03:04:05Z"],"TOCDepth":3,"PaperSize":"a4","Code":{"LineNumbers":false},"Extra":[{"Key":"tco","Value":"push"},{"Key":"_","Value":"2026-01-02T03:04:05Z"}]}],"out":[{"author":"2026-01-02T03:04:05Z","code.line-numbers":"false"}]}
+{"id":"8e24f4ebcc6b","from":["edge:meta-random"],"args":[{"TOCDepth":3,"PaperSize":"a4","Theme":"true","Extra":[{"Key":"image-padgin","Value":"4/3"},{"Key":"x","Value":"a: 2001-12-14t21:59:43.10-05:00 # 옆\n# 아래"},{"Key":"Slides","Value":"18 px"}]}],"out":[{"theme":"true"}]}
+{"id":"380ef79ac062","from":["edge:meta-random"],"args":[{"Present":true,"Title":"17.5","TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{},"Extra":[{"Key":"~","Value":"Fade"}]}],"out":[{"title":"17.5"}]}
+{"id":"8ecda19e4184","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","DocNo":"16:9","Slides":{}}],"out":[{"doc-no":"16:9"}]}
+{"id":"8bbdeb726a06","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{},"Extra":[{"Key":"Toc-Depth","Value":"# 주석\na: 1 # 옆"},{"Key":"clasification","Value":"1"}]}],"out":[{}]}
+{"id":"be18d6ba94ae","from":["edge:meta-random"],"args":[{"Present":true,"Subtitle":"17.5","TOCDepth":3,"PaperSize":"a4","Theme":"-1px","Organization":"1ch 2pc"}],"out":[{"organization":"1ch 2pc","subtitle":"17.5","theme":"-1px"}]}
+{"id":"8295005f22d5","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"none"}],"out":[{"theme":"none"}]}
+{"id":"d633c6b7e832","from":["edge:meta-random"],"args":[{"Present":true,"Author":["0.9"],"Date":"0.6","Lang":"2","TOCDepth":3,"PaperSize":"a4","Code":{},"Extra":[{"Key":"<<","Value":"4/3"},{"Key":"x","Value":"a: 9007199254740993 # 옆\n# 아래"}]}],"out":[{"author":"0.9","date":"0.6","lang":"2"}]}
+{"id":"8fc1b1dec234","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"0","Slides":{},"Code":{},"Extra":[{"Key":"ratio","Value":"eWVz"},{"Key":"x","Value":"1"},{"Key":"y","Value":"1","List":["1"]},{"Key":"~","Value":"a{"},{"Key":"a","Value":"1: *b"}]}],"out":[{"theme":"0"}]}
+{"id":"f76620741e65","from":["edge:meta-random"],"args":[{"Present":true,"Date":"1.px","TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{}}],"out":[{"date":"1.px"}]}
+{"id":"cc3d04a88bdb","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImagePadding":"1px","Slides":{},"Code":{}}],"out":[{"image-padding":"1px"}]}
+{"id":"ce7541586424","from":["edge:meta-random"],"args":[{"Present":true,"Date":"A4","TOCDepth":3,"PaperSize":"a4","Code":{}}],"out":[{"date":"A4"}]}
+{"id":"1e42bbf02c2c","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Version":"Gongmun","Code":{},"Extra":[{"Key":"x","Value":"a: +2001-01-01 # 옆\n# 아래"}]}],"out":[{"version":"Gongmun"}]}
+{"id":"79911b160b75","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Organization":"A4","Slides":{},"Extra":[{"Key":"x","Value":"a: FALSE # 옆\n# 아래"}]}],"out":[{"organization":"A4"}]}
+{"id":"e624895f2cbc","from":["edge:meta-random"],"args":[{"Present":true,"Date":"b5","TOCDepth":3,"PaperSize":"a4"}],"out":[{"date":"b5"}]}
+{"id":"251b8f1d3689","from":["edge:meta-random"],"args":[{"Present":true,"Author":["inf"],"TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"x","Value":"a: 2001-12-14T23:59:59+24:61 # 옆\n# 아래"},{"Key":"x","Value":"a: 3.14.15 # 옆\n# 아래"}]}],"out":[{"author":"inf"}]}
+{"id":"caf2a7b2cc92","from":["edge:meta-random"],"args":[{"Present":true,"Subtitle":"0.59","Author":["yes"],"TOCDepth":3,"PaperSize":"a4","Organization":"6","Code":{},"Extra":[{"Key":"tittle","Value":"17.5"},{"Key":"Toc-Depth","Value":"a"}]}],"out":[{"author":"yes","organization":"6","subtitle":"0.59"}]}
+{"id":"ce6bc6fdcff5","from":["edge:meta-random"],"args":[{"Present":true,"Author":["가\n나\n"],"TOCDepth":3,"PaperSize":"a4","DocNo":"10","Slides":{"FontScale":0.6},"Code":{},"Extra":[{"Key":"x","Value":"a: n # 옆\n# 아래"},{"Key":"image-paddign","Value":"0.59"},{"Key":"toc_depth","Value":"1.50em"}]}],"out":[{"author":"가\n나\n","doc-no":"10","slides.font-scale":"0.6"}]}
+{"id":"d135398a8d89","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"x","Value":"a: 2001-01-001 # 옆\n# 아래"}]}],"out":[{}]}
+{"id":"e45ead2a5970","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"x","Value":"a: OFF # 옆\n# 아래"},{"Key":"image-magrin","Value":"inf"},{"Key":"list_style","Value":"inf"}]}],"out":[{}]}
+{"id":"2f18713a5272","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"title​","Value":" 18　"}]}],"out":[{}]}
+{"id":"ded19d8ff156","from":["edge:meta-random"],"args":[{"Present":true,"Subtitle":"0","TOCDepth":3,"PaperSize":"a4","DocNo":"zoooom","Classification":"0","Slides":{},"Extra":[{"Key":"verison","Value":"6"}]}],"out":[{"classification":"0","doc-no":"zoooom","subtitle":"0"}]}
+{"id":"ef92ac22fbf5","from":["edge:meta-random"],"args":[{"Present":true,"Subtitle":"글","Lang":".nan","TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{"LineNumbers":false},"Extra":[{"Key":"x","Value":"a: n # 옆\n# 아래"}]}],"out":[{"code.line-numbers":"false","lang":".nan","subtitle":"글"}]}
+{"id":"2e271a07d84f","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Code":{},"Extra":[{"Key":"ttl","Value":" 18 pt "},{"Key":"<<","Value":"[{x: 가}]"},{"Key":"image-magrin","Value":"17.5"}]}],"out":[{}]}
+{"id":"bbd43ed6865f","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Organization":"16:9","Extra":[{"Key":"x","Value":"a: 1e # 옆\n# 아래"},{"Key":"_","Value":"[{name: [가]}]"}]}],"out":[{"organization":"16:9"}]}
+{"id":"f9839ca3876c","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Organization":"off","Code":{}}],"out":[{"organization":"off"}]}
+{"id":"0a86d1cd8b2f","from":["edge:meta-random"],"args":[{"TOCDepth":3,"PaperSize":"a4","Version":"true","Extra":[{"Key":"organisation","Value":"가 나"},{"Key":"list_style","Value":"plain, plain","List":["plain","plain"]},{"Key":"x","Value":"a: 20010-01-01 # 옆\n# 아래"}]}],"out":[{"version":"true"}]}
+{"id":"81e13f1e8b18","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"a: 2001-04-31 # 옆\n# 아래"}]}],"out":[{}]}
+{"id":"eba73727f581","from":["edge:meta-random"],"args":[{"Present":true,"Lang":"Fade","TOCDepth":3,"PaperSize":"a4","Organization":"0.9","Slides":{},"Code":{},"Extra":[{"Key":"titel","Value":"17.5"},{"Key":"x","Value":"a: 2001-12-14T23:59:59,5Z # 옆\n# 아래"}]}],"out":[{"lang":"Fade","organization":"0.9"}]}
+{"id":"00a9f0b52800","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{}}],"out":[{}]}
+{"id":"7384b34207e0","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","ImageMargin":"1.50em","Extra":[{"Key":"liststyel","Value":"2026-01-02"}]}],"out":[{"image-margin":"1.50em"}]}
+{"id":"ff414043e1a0","from":["edge:meta-random"],"args":[{"Present":true,"Subtitle":"21:9","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"k","Value":"😀","List":["😀"]},{"Key":"1","Value":".Nan"},{"Key":"x","Value":"a: + # 옆\n# 아래"}]}],"out":[{"subtitle":"21:9"}]}
+{"id":"9f5c8e29700f","from":["edge:meta-random"],"args":[{"Present":true,"Title":"가 나","TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"a: 2001-01-00 # 옆\n# 아래"},{"Key":"xlang","Value":"Fade"},{"Key":"image-paddign","Value":"2026-01-02"}]}],"out":[{"title":"가 나"}]}
+{"id":"7e64dc4787d3","from":["edge:meta-random"],"args":[{"Present":true,"Title":"yes","TOCDepth":3,"PaperSize":"a4","Theme":"a4","Extra":[{"Key":"1","Value":"2026-01-02"}]}],"out":[{"theme":"a4","title":"yes"}]}
+{"id":"7266cbf33f29","from":["edge:meta-random"],"args":[{"Present":true,"Title":"0.9","TOCDepth":3,"PaperSize":"a4","Theme":"18pt","Version":"gaejosik","Extra":[{"Key":"x","Value":"a: 1e-400 # 옆\n# 아래"}]}],"out":[{"theme":"18pt","title":"0.9","version":"gaejosik"}]}
+{"id":"dbcb1c754574","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Classification":"글\n둘","ImageMargin":"0px","Extra":[{"Key":"a b","Value":"18pt"},{"Key":"Slides","Value":"a"},{"Key":"xlang","Value":"글"}]}],"out":[{"classification":"글\n둘","image-margin":"0px"}]}
+{"id":"66d84b0f2bce","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Organization":"1%","Slides":{},"Extra":[{"Key":"level","Value":"1.px"},{"Key":"image-magrin","Value":"K"}]}],"out":[{"organization":"1%"}]}
+{"id":"86922d3c6b04","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","DocNo":".inf","Organization":"1e2px","Extra":[{"Key":"a b","Value":"K"}]}],"out":[{"doc-no":".inf","organization":"1e2px"}]}
+{"id":"9f4b69b10b55","from":["edge:meta-random"],"args":[{"Present":true,"Date":"Fade","Lang":"1 2 3 4 5","TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"liststyel","Value":"plain, gongmun","List":["plain","gongmun"]},{"Key":"slide","Value":"가 나"},{"Key":"x","Value":"a: 2001-01-00 # 옆\n# 아래"}]}],"out":[{"date":"Fade","lang":"1 2 3 4 5"}]}
+{"id":"b0242b5be0a4","from":["edge:meta-random"],"args":[{"Present":true,"Lang":"2026-01-02T03:04:05Z","TOCDepth":3,"PaperSize":"a4","Version":"1.px","Slides":{},"Code":{},"Extra":[{"Key":"x","Value":"a: \"2001-12-14\\t21:59:43\" # 옆\n# 아래"}]}],"out":[{"lang":"2026-01-02T03:04:05Z","version":"1.px"}]}
+{"id":"76799f2dc5d9","from":["edge:meta-random"],"args":[{"Present":true,"Title":"글","TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"verison","Value":"-1"},{"Key":"x","Value":"a: .Inf # 옆\n# 아래"},{"Key":"image-paddign","Value":"zoooom"},{"Key":"a b"}]}],"out":[{"title":"글"}]}
+{"id":"4fba02f15c91","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"a: -.5 # 옆\n# 아래"}]}],"out":[{}]}
+{"id":"0c67c43b6d1b","from":["edge:meta-random"],"args":[{"Present":true,"Subtitle":"2026-01-02","TOCDepth":3,"PaperSize":"a4"}],"out":[{"subtitle":"2026-01-02"}]}
+{"id":"a79966eeb601","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Classification":".nan","Slides":{},"Code":{}}],"out":[{"classification":".nan"}]}
+{"id":"6277e756f5ef","from":["edge:meta-random"],"args":[{"Present":true,"Title":" 18　","TOCDepth":3,"PaperSize":"a4","Code":{},"Extra":[{"Key":"level","Value":"1"},{"Key":"x","Value":"a: NO # 옆\n# 아래"},{"Key":"-","Value":"1, , x","List":["1","","x"]},{"Key":"title ","Value":"16:9"}]}],"out":[{"title":" 18　"}]}
+{"id":"0d0877bcc3b6","from":["edge:meta-random"],"args":[{"Present":true,"Title":"글\n둘","Lang":"10","TOCDepth":3,"PaperSize":"a4","DocNo":"0.6","Code":{},"Extra":[{"Key":"level","Value":"gaejosik, gongmun","List":["gaejosik","gongmun"]}]}],"out":[{"doc-no":"0.6","lang":"10","title":"글\n둘"}]}
+{"id":"c51271070195","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Classification":"6","Slides":{},"Code":{},"Extra":[{"Key":"title​"},{"Key":"x","Value":"a: 9.3e18 # 옆\n# 아래"}]}],"out":[{"classification":"6"}]}
+{"id":"c3d26d7a32b7","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Extra":[{"Key":"x","Value":"a: +0 # 옆\n# 아래"}]}],"out":[{}]}
+{"id":"a2ae748dcb30","from":["edge:meta-random"],"args":[{"Present":true,"Title":"0.59","TOCDepth":3,"PaperSize":"a4","Code":{},"Extra":[{"Key":"tittle","Value":"0.9"},{"Key":"liststyel","Value":"a"}]}],"out":[{"title":"0.59"}]}
+{"id":"2ceb7d540b5e","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{},"Extra":[{"Key":"Toc-Depth","Value":"plain, gongmun","List":["plain","gongmun"]},{"Key":"tco","Value":"0"}]}],"out":[{}]}
+{"id":"04c09a4f4f3c","from":["edge:meta-random"],"args":[{"TOCDepth":3,"PaperSize":"a4","Theme":"a","Organization":"17.5","Extra":[{"Key":"Toc-Depth","Value":"21:9"}]}],"out":[{"organization":"17.5","theme":"a"}]}
+{"id":"cd1660290a84","from":["edge:meta-random"],"args":[{"Present":true,"Date":"-1","TOCDepth":3,"PaperSize":"a4","Slides":{},"Code":{},"Extra":[{"Key":"title​","Value":"eWVz"}]}],"out":[{"date":"-1"}]}
+{"id":"00b218fada68","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"NumberSections":true,"PaperSize":"a4","Version":"1.50em","Code":{},"Extra":[{"Key":"cod","Value":"1e2px"}]}],"out":[{"number-sections":"true","version":"1.50em"}]}
+{"id":"8668bf0b61bf","from":["edge:meta-random"],"args":[{"Present":true,"Date":"true","TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"toc_depth","Value":"gaejosik, gongmun","List":["gaejosik","gongmun"]},{"Key":"x","Value":"a: .iNf # 옆\n# 아래"}]}],"out":[{"date":"true"}]}
+{"id":"4266c8eb4772","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Theme":"0.6","Organization":"21:9","Code":{},"Extra":[{"Key":"toc_depth","Value":"1mm 2cm 3in 4pt"},{"Key":"Slides","Value":".nan"},{"Key":"clasification","Value":"-1"},{"Key":"level","List":[""]}]}],"out":[{"organization":"21:9","theme":"0.6"}]}
+{"id":"e74214719752","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Version":"1px 2px","Code":{},"Extra":[{"Key":"Toc-Depth","Value":"true"}]}],"out":[{"version":"1px 2px"}]}
+{"id":"64bb2f076c61","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Version":"1.5","Extra":[{"Key":"x","Value":"a: 2001-01-32 # 옆\n# 아래"},{"Key":"doc--no","Value":"b5"},{"Key":"xlang","Value":"0.59"}]}],"out":[{"version":"1.5"}]}
+{"id":"1ea6312ed3cd","from":["edge:meta-random"],"args":[{"Present":true,"Date":"1","TOCDepth":3,"PaperSize":"a4","Code":{},"Extra":[{"Key":"verison","Value":"32"},{"Key":"_","Value":"false"},{"Key":"x","Value":"a: 9.3e18 # 옆\n# 아래"}]}],"out":[{"date":"1"}]}
+{"id":"537fec9bc351","from":["edge:meta-random"],"args":[{"Present":true,"Date":"a4","TOCDepth":1,"PaperSize":"a4","Version":"1e1","Extra":[{"Key":"x","Value":"a: False # 옆\n# 아래"}]}],"out":[{"date":"a4","toc-depth":"1","version":"1e1"}]}
+{"id":"93b23f66263c","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Organization":"16:9","Code":{},"Extra":[{"Key":"x","Value":"a: +0 # 옆\n# 아래"},{"Key":"Slides","Value":"[{name: 가}, 나]"}]}],"out":[{"organization":"16:9"}]}
+{"id":"ab99adc0ea3d","from":["edge:meta-random"],"args":[{"Present":true,"TOCDepth":3,"PaperSize":"a4","Slides":{},"Extra":[{"Key":"doc--no","Value":"1px 2px"},{"Key":"image-paddign","Value":"plain, plain","List":["plain","plain"]},{"Key":"x","Value":"a: 1_ # 옆\n# 아래"}]}],"out":[{}]}

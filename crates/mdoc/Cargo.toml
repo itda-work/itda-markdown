@@ -1,0 +1,25 @@
+[package]
+name = "mdoc"
+description = "Itda Markdown 문서를 HTML 로 그린다 (Go 판 mdoc 을 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagram.workspace = true
+goldmark.workspace = true
+highlight = { path = "../highlight" }
+memchr.workspace = true
+regex.workspace = true
+texmath = { path = "../texmath" }
+text-width = { path = "../text-width" }
+yaml.workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true
+serde_json.workspace = true

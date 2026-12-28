@@ -17,6 +17,7 @@ func TestDataIsFresh(t *testing.T) {
 	for path, want := range map[string]string{
 		"../../crates/texmath/src/tables.rs":   xmlTables(),
 		"../../crates/highlight/src/rules.txt": chromaRules(),
+		"../../crates/mdoc/src/tables.rs":      mdocTables(),
 	} {
 		got, err := os.ReadFile(path)
 		if err != nil {

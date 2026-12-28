@@ -4,8 +4,8 @@
     {
       "fn": "diagram.F1",
       "file": "diagram.F1.jsonl",
-      "samples": 19,
-      "bytes": 1482
+      "samples": 36,
+      "bytes": 3207
     },
     {
       "fn": "diagram.ParseFrontmatter",
@@ -62,16 +62,58 @@
       "bytes": 10815
     },
     {
+      "fn": "mdoc.MetaValues",
+      "file": "mdoc.MetaValues.jsonl",
+      "samples": 510,
+      "bytes": 89966
+    },
+    {
+      "fn": "mdoc.NormalizeAliasKey",
+      "file": "mdoc.NormalizeAliasKey.jsonl",
+      "samples": 184,
+      "bytes": 16376
+    },
+    {
+      "fn": "mdoc.NormalizeListStyle",
+      "file": "mdoc.NormalizeListStyle.jsonl",
+      "samples": 12,
+      "bytes": 1419
+    },
+    {
+      "fn": "mdoc.ResolveFrontmatter",
+      "file": "mdoc.ResolveFrontmatter.jsonl",
+      "samples": 2383,
+      "bytes": 986934
+    },
+    {
+      "fn": "mdoc.TidyFolderMetaNode",
+      "file": "mdoc.TidyFolderMetaNode.jsonl",
+      "samples": 127,
+      "bytes": 28053
+    },
+    {
       "fn": "runewidth.StringWidth",
       "file": "runewidth.StringWidth.jsonl",
       "samples": 3959,
       "bytes": 333415
     },
     {
+      "fn": "strconv.FormatFloat",
+      "file": "strconv.FormatFloat.jsonl",
+      "samples": 665,
+      "bytes": 424471
+    },
+    {
       "fn": "uax29.Graphemes",
       "file": "uax29.Graphemes.jsonl",
       "samples": 3959,
       "bytes": 447204
+    },
+    {
+      "fn": "yaml.Unmarshal",
+      "file": "yaml.Unmarshal.jsonl",
+      "samples": 1284,
+      "bytes": 923896
     }
   ]
 }

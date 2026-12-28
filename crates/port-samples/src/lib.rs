@@ -40,22 +40,22 @@ pub fn load(func: &str) -> Vec<Sample> {
 
 fn load_file(set: &str, f: &Value) -> Vec<Sample> {
     let name = f["file"].as_str().expect("file");
-    let list: Vec<Sample> = read(set, name)
-        .lines()
-        .map(|line| {
-            let mut v: Value = serde_json::from_str(line).unwrap_or_else(|e| panic!("{name}: {e}"));
-            let Value::Array(args) = v["args"].take() else { panic!("{name}: args 가 목록이 아님") };
-            Sample {
-                id: v["id"].as_str().expect("id").to_owned(),
-                from: v["from"].as_array().into_iter().flatten().filter_map(|s| s.as_str().map(str::to_owned)).collect(),
-                args,
-                calls: v["calls"].take(),
-                out: v["out"].take(),
-            }
-        })
-        .collect();
+    let list: Vec<Sample> = read(set, name).lines().map(parse_line).collect();
     assert_eq!(Some(list.len() as u64), f["samples"].as_u64(), "{set}/{name}: 표본 수가 manifest.json 과 다름");
     list
+}
+
+/// `.jsonl` 의 한 줄을 읽는다.
+pub fn parse_line(line: &str) -> Sample {
+    let mut v: Value = serde_json::from_str(line).unwrap_or_else(|e| panic!("표본 {line:.80}: {e}"));
+    let Value::Array(args) = v["args"].take() else { panic!("args 가 목록이 아님: {line:.80}") };
+    Sample {
+        id: v["id"].as_str().expect("id").to_owned(),
+        from: v["from"].as_array().into_iter().flatten().filter_map(|s| s.as_str().map(str::to_owned)).collect(),
+        args,
+        calls: v["calls"].take(),
+        out: v["out"].take(),
+    }
 }
 
 /// `float64` 값. `$float` 을 푼다.
@@ -65,6 +65,16 @@ pub fn float(v: &Value) -> f64 {
         Some("+Inf") => f64::INFINITY,
         Some("-Inf") => f64::NEG_INFINITY,
         _ => v.as_f64().unwrap_or_else(|| panic!("수가 아님: {v}")),
+    }
+}
+
+/// 옮긴 함수가 낸 소수를 표본의 꼴로 적는다. 무한대·NaN 은 `$float` 이다.
+pub fn from_float(f: f64) -> Value {
+    match f {
+        _ if f.is_nan() => json!({"$float": "NaN"}),
+        f64::INFINITY => json!({"$float": "+Inf"}),
+        f64::NEG_INFINITY => json!({"$float": "-Inf"}),
+        _ => json!(f),
     }
 }
 
@@ -166,6 +176,9 @@ mod tests {
         assert_eq!(bytes(&from_bytes(b"a\xff")), b"a\xff");
         assert_eq!(text(&from_bytes(b"\xff")), None);
         assert_eq!(bytes(&Value::Null), b"");
+        for f in [0.0, -0.0, 1.5, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert_eq!(float(&from_float(f)).to_bits(), f.to_bits());
+        }
     }
 
     #[test]
