@@ -381,7 +381,7 @@ mod tests {
         let r = render("**\"인용\"**은 ==칠==\n\n:::box\n글 $x$\n:::\n".as_bytes(), &Options::default()).unwrap();
         let html = String::from_utf8(r.html).unwrap();
         assert!(html.contains("<strong>&quot;인용&quot;</strong>은 <mark>칠</mark>"), "{html}");
-        assert!(html.contains(r#"<div class="box">"#) && html.contains("<math"), "{html}");
+        assert!(html.contains(r#"<div class="box" data-line="3">"#) && html.contains("<math"), "{html}");
 
         let deep = format!("{}글\n", "> ".repeat(MAX_NESTING_DEPTH + 1));
         let r = render(deep.as_bytes(), &Options::default()).unwrap();
