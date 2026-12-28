@@ -329,6 +329,49 @@ func niceTicks(lo, hi float64) (tlo, thi, step float64, dec int) {
 	return tlo, thi, step, stepDec(step)
 }
 
+// tickMax 는 한 축의 눈금 수의 상한이다. 보통 축은 스무 칸을 넘지 않는다 — 셈이 어긋나도 그리기가 끝나게 하는 울타리다.
+const tickMax = 1000
+
+// tickSpan 은 축에 폭이 있는지다. 없으면(0·NaN·무한) 좌표를 나눌 수 없다.
+func tickSpan(tlo, thi, step float64) bool {
+	return step > 0 && thi > tlo && !math.IsInf(thi-tlo, 0)
+}
+
+// tickWalk 는 축에 폭이 있고 tlo 부터 step 씩 더해 가는 되풀이가 끝나는지다. 값이 크고 간격이 float64 의 한 칸보다 작으면
+// 더해도 값이 그대로라 끝나지 않는다.
+func tickWalk(tlo, thi, step float64) bool {
+	if !tickSpan(tlo, thi, step) {
+		return false
+	}
+	n := 0
+	for v := tlo; v <= thi+step/2; v += step {
+		if n++; v+step == v || n > tickMax {
+			return false
+		}
+	}
+	return true
+}
+
+// settleTicks 는 ok(tickSpan·tickWalk)가 아닌 눈금만 고친다 — 간격을 그 크기의 값이 나타낼 수 있는 만큼(float64 두 칸 이상)으로
+// 넓힌다. ok 인 눈금은 그대로다: 보통 차트의 좌표는 바뀌지 않는다. 눈금을 옮긴 뒤에도 다시 부른다(값이 커지면 한 칸도 커진다).
+func settleTicks(ok func(tlo, thi, step float64) bool, tlo, thi, step float64, dec int) (float64, float64, float64, int) {
+	if ok(tlo, thi, step) {
+		return tlo, thi, step, dec
+	}
+	top := math.Max(math.Abs(tlo), math.Abs(thi))
+	step = niceUp(math.Max(step*1.0001, 2*(math.Nextafter(top, math.Inf(1))-top)))
+	lo, hi := tlo, thi
+	tlo = math.Floor(lo/step+1e-9) * step
+	thi = math.Ceil(hi/step-1e-9) * step
+	if thi == tlo {
+		thi = tlo + step
+	}
+	if !tickWalk(tlo, thi, step) {
+		return niceTicks(0, 1) // 간격이 0 이 될 만큼 작은 값(1e-323) — 값이 모두 0 인 축과 같게
+	}
+	return tlo, thi, step, stepDec(step)
+}
+
 // stepDec 는 눈금 간격의 소수 자리다(2.5 → 1, 0.25 → 2).
 func stepDec(step float64) int {
 	for d := 0; d < 6; d++ {
@@ -377,14 +420,14 @@ func alignTicks(n, k0 int, lo, hi float64) (tlo, step float64, dec int) {
 		if k0 < n {
 			need = math.Max(need, hi/float64(n-k0))
 		}
-		if step = niceUp(need); step <= 2*free {
+		if step = niceUp(need); step > 0 && step <= 2*free {
 			return -float64(k0) * step, step, stepDec(step)
 		}
 	}
 	step = free
 	for i := 0; i < 40; i++ {
 		tlo = math.Floor(lo/step+1e-9) * step
-		if tlo+float64(n)*step >= hi-step*1e-9 {
+		if thi := tlo + float64(n)*step; thi >= hi-step*1e-9 && thi > tlo { // 폭이 0 이면(값에 견주어 간격이 너무 작다) 넓힌다
 			break
 		}
 		step = niceUp(step * 1.0001) // 다음 간격
@@ -559,6 +602,7 @@ func drawXY(ch *Chart) string {
 		lo, hi = math.Min(lo, 0), math.Max(hi, 0) // 막대·면은 0 에서 자란다. 선도 0 에 가까우면 0 부터
 	}
 	tlo, thi, step, tdec := niceTicks(lo, hi)
+	tlo, thi, step, tdec = settleTicks(tickWalk, tlo, thi, step, tdec)
 	var head svgw
 	hh := header(&head, ch, 0)
 	if ch.ChartType == "bar" && ch.Labels {
@@ -586,6 +630,7 @@ func drawXY(ch *Chart) string {
 		for k := 0; k < 3 && vmin < 0 && (vmin-tlo)/(thi-tlo)*ph < fsVal+4; k++ {
 			tlo -= step
 		}
+		tlo, thi, step, tdec = settleTicks(tickWalk, tlo, thi, step, tdec)
 	}
 	var ticks []string
 	tickW := 0.0
@@ -884,6 +929,7 @@ func drawHBar(ch *Chart) string {
 		lo, hi = math.Min(lo, ch.Ref.Value), math.Max(hi, ch.Ref.Value)
 	}
 	tlo, thi, step, tdec := niceTicks(lo, hi)
+	tlo, thi, step, tdec = settleTicks(tickWalk, tlo, thi, step, tdec)
 	var head svgw
 	hh := header(&head, ch, 0)
 	top := 0.0
