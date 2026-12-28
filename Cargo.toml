@@ -13,6 +13,18 @@ publish = false
 [workspace.lints.rust]
 unsafe_code = "deny"
 
+# QuickJS 의 C 는 최적화하지 않으면 호출마다 스택을 9배쯤 써서, 깊은 수식이 시험에서만 스택 한도에 걸린다
+[profile.dev.package.rquickjs-sys]
+opt-level = 2
+
+# 코드 색칠의 시험은 정규식을 13만 번 넘게 돌린다
+[profile.dev.package.fancy-regex]
+opt-level = 2
+[profile.dev.package.regex-automata]
+opt-level = 2
+[profile.dev.package.regex-syntax]
+opt-level = 2
+
 [workspace.dependencies]
 goldmark = { path = "crates/goldmark" }
 port-samples = { path = "crates/port-samples" }
@@ -23,6 +35,13 @@ base64 = "0.23"
 roxmltree = "0.21"
 # 유니코드 표는 끈다 — 글자 범주는 Go 와 같은 판의 표(crates/diagram/src/unicode)로 바꿔 넣는다
 regex = { version = "1.13", default-features = false, features = ["std", "perf"] }
+# 코드 색칠 규칙의 정규식(앞뒤 보기·역참조)
+fancy-regex = "0.22"
+# Temml 을 돌리는 JS 실행기(QuickJS). C 컴파일러가 있어야 빌드된다
+rquickjs = "0.15"
+# wasm 판에서 페이지의 Temml 을 부른다
+js-sys = "0.3"
+wasm-bindgen = "0.2"
 
 # 병적 입력 시험(crates/goldmark/tests/pathological.rs)은 수십 GB 를 훑는다. 최적화하지 않으면 그것만 수십 초다.
 # 정수 넘침 검사와 debug_assert 는 그대로 켜져 있다

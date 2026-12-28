@@ -1,0 +1,17 @@
+[package]
+name = "highlight"
+description = "코드 블록을 토큰으로 나누고 색 class 를 준다(Go 판이 쓰는 chroma v2 를 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fancy-regex.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

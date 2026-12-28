@@ -74,3 +74,19 @@ goldmark-check:
 goldmark-fuzz seed n dir:
     go run ./porting/goldmarkgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     GOLDMARK_FUZZ_DIR="{{dir}}" cargo test --release -p goldmark --test samples -- --ignored --nocapture
+
+# Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
+rs-data:
+    go run ./porting/rsdata xml crates/texmath/src/tables.rs
+    go run ./porting/rsdata chroma crates/highlight/src/rules.txt
+
+# 코드 색칠의 정답을 다시 만든다(porting/lexers, 1~2분). 프로세스 셋으로 나눠 돌린다
+rs-lexers:
+    mkdir -p build
+    go build -o build/rsdata ./porting/rsdata
+    build/rsdata lex-inputs porting/samples porting/lexers/inputs.jsonl
+    build/rsdata lex-names porting/lexers/inputs.jsonl porting/lexers/names.tsv
+    build/rsdata lex porting/lexers/inputs.jsonl build/tokens.0 0/3 & a=$!; \
+    build/rsdata lex porting/lexers/inputs.jsonl build/tokens.1 1/3 & b=$!; \
+    build/rsdata lex porting/lexers/inputs.jsonl build/tokens.2 2/3 && wait $a && wait $b
+    cat build/tokens.0 build/tokens.1 build/tokens.2 > porting/lexers/tokens.tsv

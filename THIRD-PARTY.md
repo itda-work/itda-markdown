@@ -36,9 +36,38 @@
 | `serde_json` | MIT 또는 Apache-2.0 | 표본 읽기(`crates/port-samples`, `crates/goldmark` 의 시험 — 시험 전용) |
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples`, `crates/goldmark` 의 시험 — 시험 전용) |
 | `roxmltree` | MIT 또는 Apache-2.0 | 그린 SVG 를 XML 로 읽어 보기(`crates/diagram` 의 시험 전용) |
+| `rquickjs` | MIT | Temml 을 돌리는 JS 실행기(`crates/texmath` 네이티브 판). `rquickjs-sys` 가 QuickJS(quickjs-ng, MIT — 크레이트 안 `quickjs/LICENSE`)의 C 소스를 함께 싣고 빌드한다 |
+| `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판) |
+| `fancy-regex` | MIT | 코드 색칠 규칙의 정규식(`crates/highlight`) |
 
-`regex` 가 끌어오는 `regex-automata`·`regex-syntax` 는 MIT 또는 Apache-2.0, `aho-corasick` 은 Unlicense 또는 MIT 다(각 크레이트의
-`Cargo.toml` 에서 확인, 2026-12-28).
+## Rust 크레이트 — 간접 의존
+
+`cargo tree --locked -p <크레이트> -e normal --target <대상>` 로 본 것이다. 사용권은 크레이트가 적은 것이다.
+
+| 끌어오는 것 | 크레이트 | 사용권 |
+|---|---|---|
+| `fancy-regex`·`regex` | `regex-automata`·`regex-syntax` | MIT 또는 Apache-2.0 |
+| `fancy-regex` | `bit-set`·`bit-vec` | MIT 또는 Apache-2.0 |
+| `fancy-regex`·`regex` | `aho-corasick`·`memchr` | Unlicense 또는 MIT — MIT 로 쓴다 |
+| `rquickjs` | `rquickjs-core`·`rquickjs-sys` | MIT |
+| `rquickjs` | `hashbrown`·`allocator-api2`·`equivalent` | MIT 또는 Apache-2.0 |
+| `rquickjs`(`hashbrown` 이 쓴다) | `foldhash` | Zlib |
+| `js-sys`(wasm 판) | `cfg-if`·`futures-util`·`futures-core`·`futures-task`·`pin-project-lite` | MIT 또는 Apache-2.0 |
+| `js-sys`(wasm 판) | `slab` | MIT |
+| `wasm-bindgen`(wasm 판) | `wasm-bindgen-shared` | MIT 또는 Apache-2.0 |
+| `serde_json`(시험 전용) | `itoa`·`serde_core` | MIT 또는 Apache-2.0 |
+| `serde_json`(시험 전용) | `memchr` | Unlicense 또는 MIT — MIT 로 쓴다 |
+| `serde_json`(시험 전용) | `zmij` | MIT |
+
+빌드할 때만 쓰고 배포물에 들어가지 않는 것:
+
+| 크레이트 | 사용권 |
+|---|---|
+| `cc`·`find-msvc-tools`·`shlex`(`rquickjs-sys` 의 C 빌드), `rustversion`·`wasm-bindgen-macro`·`wasm-bindgen-macro-support`·`bumpalo`·`proc-macro2`·`quote`·`syn`(`wasm-bindgen` 의 매크로) | MIT 또는 Apache-2.0 |
+| `unicode-ident`(`wasm-bindgen` 의 매크로) | MIT 또는 Apache-2.0, 그리고 Unicode-3.0 |
+
+`Cargo.lock` 에는 네이티브(macOS·Linux·Windows)와 `wasm32-unknown-unknown` 에서 빌드하지 않는 `tokio`·`relative-path`·`serde`·
+`serde_derive` 도 적힌다.
 
 ## Rust 로 옮겨 적은 남의 코드·표
 
@@ -60,6 +89,8 @@
 | 자원 | 자리 | 사용권 |
 |---|---|---|
 | Temml 0.13.5(`temml.min.js`) | `texmath/temml/` | MIT — `texmath/temml/LICENSE` |
+| chroma v2.23.1 의 렉서 규칙(`porting/rsdata` 가 뽑은 것) | `crates/highlight/src/rules.txt` | MIT — `crates/highlight/LICENSE-chroma.txt` |
+| chroma v2.23.1 의 렉서 견본(`lexers/testdata`) | `porting/lexers/inputs.jsonl` 의 `testdata:` 글(개발용 — 배포물에 없음) | MIT — `crates/highlight/LICENSE-chroma.txt` |
 | Pretendard(regular·semibold·bold woff2) | `web/fonts/` | SIL Open Font License 1.1 — `web/fonts/OFL-Pretendard.txt` |
 | Noto Serif KR(Bold, 한글·라틴 subset woff2 — editorial 테마) | `themes/editorial/assets/` | SIL Open Font License 1.1 — `themes/editorial/assets/OFL-NotoSerifKR.md` |
 | Lucide 아이콘 모양(공유 화면 `share.html` 의 심볼) | `web/share.html` | ISC(일부 MIT — Feather) — `web/LICENSE-Lucide.txt` |

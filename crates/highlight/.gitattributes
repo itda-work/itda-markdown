@@ -1,0 +1,2 @@
+# 규칙은 바이트 그대로 읽는다 — 줄 끝을 바꾸지 않는다
+src/rules.txt -text linguist-generated
