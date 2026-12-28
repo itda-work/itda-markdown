@@ -682,7 +682,7 @@ mdoc/limits_test.go:TestTildeRuns	mdoc.Render	36	16	입력이 큼 15개(가장 �
 mdoc/linesource_test.go:TestLineSource	mdoc.Render	22	22	
 mdoc/linkify_test.go:TestLinkifyGuardSame	mdoc.Render	6	6	
 mdoc/linkify_test.go:TestLinkifyLinear	mdoc.Render	39	0	입력이 큼 39개(가장 큰 것 448004바이트)
-mdoc/liststyle_test.go:TestListMarkerRepoDocs	mdoc.Render	43	7	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 31개
+mdoc/liststyle_test.go:TestListMarkerRepoDocs	mdoc.Render	44	8	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 31개
 mdoc/liststyle_test.go:TestListMarkerWarning	mdoc.Render	34	34	
 mdoc/liststyle_test.go:TestListStyleFrontmatter	mdoc.Render	11	11	
 mdoc/mark_test.go:TestMarkDelimiterLimit	mdoc.Render	2	2	
@@ -702,7 +702,7 @@ mdoc/math_test.go:TestMathRenderTime	-	0	0
 mdoc/math_test.go:TestMathScanTime	mdoc.Render	16	1	입력이 큼 15개(가장 큰 것 512004바이트)
 mdoc/math_test.go:TestMathSyntax	mdoc.Render	43	43	
 mdoc/math_test.go:TestMathTextPercentUnclosed	mdoc.Render	21	21	
-mdoc/mathguide_test.go:TestMathGuide	mdoc.Render	114	114	
+mdoc/mathguide_test.go:TestMathGuide	mdoc.Render	118	118	
 mdoc/mathprop_test.go:TestMathPropLinear	mdoc.Render	184	1	입력이 큼 175개(가장 큰 것 853339바이트); 상한을 넘어 고르지 않음 8개
 mdoc/mathprop_test.go:TestMathPropPandoc	-	0	0	
 mdoc/mathprop_test.go:TestMathPropRawAndWarnings	mdoc.Render	2948	128	상한을 넘어 고르지 않음 2820개
@@ -769,7 +769,7 @@ mdoc/pitfall_test.go:TestPitfallBoundaries	mdoc.Render	30	30
 mdoc/pitfall_test.go:TestPitfallEscapedLiteral	mdoc.Render	2	2	
 mdoc/pitfall_test.go:TestPitfallIssueTables	mdoc.Render	21	21	
 mdoc/pitfall_test.go:TestPitfallMessages	mdoc.Render	2	2	
-mdoc/pitfall_test.go:TestPitfallRepoDocs	mdoc.Render	43	7	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 31개
+mdoc/pitfall_test.go:TestPitfallRepoDocs	mdoc.Render	44	8	입력이 큼 5개(가장 큰 것 115245바이트); 상한을 넘어 고르지 않음 31개
 mdoc/profile_test.go:TestProfileCommonMark	mdoc.Render	652	300	상한을 넘어 고르지 않음 352개
 mdoc/profile_test.go:TestProfileLimits	-	0	0	
 mdoc/refscope_test.go:TestNoteRefScopeBody	mdoc.Render	6	6	
@@ -925,6 +925,7 @@ mdsyntax/mdsyntax_test.go:TestBuildRejectsStrayMarkers	-	0	0
 mdsyntax/mdsyntax_test.go:TestBuildRules	mdsyntax.Topic	1	1	
 mdsyntax/mdsyntax_test.go:TestBundleFresh	-	0	0	
 mdsyntax/mdsyntax_test.go:TestCompletionsFollowGuideTable	-	0	0	
+mdsyntax/mdsyntax_test.go:TestCompletionsLinkedGuides	-	0	0	
 mdsyntax/mdsyntax_test.go:TestTopic	mdsyntax.Hash	1	1	
 mdsyntax/mdsyntax_test.go:TestTopic	mdsyntax.Topic	9	8	상한을 넘어 고르지 않음 1개
 page/actionshead_test.go:TestActionsHeadContrastEveryBuiltinTheme	page.LoadThemes	1	1	
@@ -960,7 +961,7 @@ page/containernames_test.go:TestContainerNamesOncePerThemes	page.LoadThemes	1	1
 page/containernames_test.go:TestKnownNamesNotNearNotes	mdoc.ContainerNames	1	1	
 page/containernames_test.go:TestKnownNamesNotNearNotes	mdoc.Render	442	106	상한을 넘어 고르지 않음 336개
 page/containernames_test.go:TestKnownNamesNotNearNotes	page.LoadThemes	1	1	
-page/containernames_test.go:TestSpecHasNoUnknownContainer	page.CheckOpts	73	48	입력이 큼 3개(가장 큰 것 115265바이트); 상한을 넘어 고르지 않음 22개
+page/containernames_test.go:TestSpecHasNoUnknownContainer	page.CheckOpts	73	65	입력이 큼 3개(가장 큰 것 115265바이트); 상한을 넘어 고르지 않음 5개
 page/containernames_test.go:TestSpecHasNoUnknownContainer	page.LoadThemes	1	1	
 page/containernames_test.go:TestThemeWordsKnownInEveryTheme	mdoc.ContainerNames	1	1	
 page/containernames_test.go:TestThemeWordsKnownInEveryTheme	page.LoadThemes	1	1	
