@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "bba9d3791eccbb34906a65a446cebfe15291363b",
+  "commit": "141a0da6125cd7e4da726b7fbd435c87a1b74a24",
   "go": "go1.27.4",
   "unicode": "17.0.0",
   "deps": {
@@ -315,8 +315,8 @@
       "fn": "mdoc.Render",
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
-      "samples": 4449,
-      "bytes": 5673101
+      "samples": 4456,
+      "bytes": 5690283
     },
     {
       "fn": "mdoc.RenderTOC",

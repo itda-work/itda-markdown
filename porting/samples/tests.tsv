@@ -470,7 +470,9 @@ mdoc/chartscatter_test.go:TestChartScatterTextBounds	mdoc.Render	432	12	상한�
 mdoc/chartscatter_test.go:TestChartScatterValues	mdoc.Render	10	10	
 mdoc/chartscatter_test.go:TestChartScatterWarnings	mdoc.Render	18	16	상한을 넘어 고르지 않음 2개
 mdoc/chartticks_test.go:TestChartSettleTicks	-	0	0	
-mdoc/chartticks_test.go:TestChartTicksEnd	mdoc.Render	23	22	상한을 넘어 고르지 않음 1개
+mdoc/chartticks_test.go:TestChartTicksEnd	mdoc.Render	23	21	상한을 넘어 고르지 않음 2개
+mdoc/chartticks_test.go:TestChartTicksInside	mdoc.Render	8	8	
+mdoc/chartticks_test.go:TestChartTicksNear	-	0	0	
 mdoc/chartticks_test.go:TestChartTicksTiny	-	0	0	
 mdoc/cjk_test.go:TestCJKFlankingTable	-	0	0	
 mdoc/cjk_test.go:TestCommonMarkSpecUnchanged	-	0	0	
