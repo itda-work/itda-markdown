@@ -13,6 +13,11 @@ workspace = true
 [dependencies]
 diagram.workspace = true
 goldmark.workspace = true
+highlight = { path = "../highlight" }
+memchr.workspace = true
+regex.workspace = true
+texmath = { path = "../texmath" }
+text-width = { path = "../text-width" }
 yaml.workspace = true
 
 [dev-dependencies]
