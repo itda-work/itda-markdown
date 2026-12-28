@@ -62,6 +62,36 @@
       "bytes": 10815
     },
     {
+      "fn": "mdoc.MetaValues",
+      "file": "mdoc.MetaValues.jsonl",
+      "samples": 493,
+      "bytes": 85070
+    },
+    {
+      "fn": "mdoc.NormalizeAliasKey",
+      "file": "mdoc.NormalizeAliasKey.jsonl",
+      "samples": 184,
+      "bytes": 16376
+    },
+    {
+      "fn": "mdoc.NormalizeListStyle",
+      "file": "mdoc.NormalizeListStyle.jsonl",
+      "samples": 12,
+      "bytes": 1419
+    },
+    {
+      "fn": "mdoc.ResolveFrontmatter",
+      "file": "mdoc.ResolveFrontmatter.jsonl",
+      "samples": 2383,
+      "bytes": 986934
+    },
+    {
+      "fn": "mdoc.TidyFolderMetaNode",
+      "file": "mdoc.TidyFolderMetaNode.jsonl",
+      "samples": 127,
+      "bytes": 28053
+    },
+    {
       "fn": "runewidth.StringWidth",
       "file": "runewidth.StringWidth.jsonl",
       "samples": 3959,
@@ -72,6 +102,12 @@
       "file": "uax29.Graphemes.jsonl",
       "samples": 3959,
       "bytes": 447204
+    },
+    {
+      "fn": "yaml.Unmarshal",
+      "file": "yaml.Unmarshal.jsonl",
+      "samples": 1284,
+      "bytes": 923896
     }
   ]
 }

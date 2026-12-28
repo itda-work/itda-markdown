@@ -127,8 +127,9 @@ fn yaml_messages() {
         // 문구 없이 실패했을 때의 말이다(Go 의 `fail` 과 같다). 읽개·훑개·파서는 모두 문구를 적고 실패한다.
         "unknown problem parsing YAML content",
     ];
-    let source = include_str!("../src/yaml.rs");
-    // `…_error(` 가운데 정의 넷과, 받은 문구를 넘기는 collection_error 안의 하나는 문구가 없다
+    let source = include_str!("../../yaml/src/lib.rs");
+    // `…_error(` 가운데 정의 넷과, 받은 문구를 넘기는 collection_error 안의 하나·decode_char 를 부른 자리 하나는 문구가 없다.
+    // decode_char 의 문구(UTF-16 과 잘못된 UTF-8)는 그림에서는 닿지 않는다 — `crates/yaml/tests/samples.rs` 의 reader_messages 가 센다
     let calls: Vec<&str> = source.split("_error(").skip(1).collect();
     let mut messages: Vec<&str> = calls
         .iter()
@@ -137,7 +138,7 @@ fn yaml_messages() {
             call.split('"').nth(1)
         })
         .collect();
-    assert_eq!(messages.len() + 5, calls.len(), "문구를 뽑지 못한 _error( 가 있음");
+    assert_eq!(messages.len() + 6, calls.len(), "문구를 뽑지 못한 _error( 가 있음");
     messages.sort_unstable();
     messages.dedup();
     assert!(messages.len() >= 40, "문구가 {}개뿐", messages.len());

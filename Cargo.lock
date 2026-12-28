@@ -67,6 +67,7 @@ dependencies = [
  "port-samples",
  "regex",
  "roxmltree",
+ "yaml",
 ]
 
 [[package]]
@@ -174,7 +175,10 @@ dependencies = [
 name = "mdoc"
 version = "0.1.0"
 dependencies = [
+ "diagram",
  "goldmark",
+ "port-samples",
+ "yaml",
 ]
 
 [[package]]
@@ -436,6 +440,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "yaml"
+version = "0.1.0"
+dependencies = [
+ "port-samples",
 ]
 
 [[package]]

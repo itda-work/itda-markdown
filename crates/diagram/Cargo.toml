@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 regex.workspace = true
+yaml.workspace = true
 
 [dev-dependencies]
 port-samples.workspace = true

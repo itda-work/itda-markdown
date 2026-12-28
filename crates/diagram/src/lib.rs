@@ -23,7 +23,6 @@ mod svg;
 mod text;
 pub mod timeline;
 pub mod unicode;
-mod yaml;
 
 // 통합 시험의 도우미를 모듈 안 시험도 함께 쓴다
 #[cfg(test)]

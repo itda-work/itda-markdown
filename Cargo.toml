@@ -26,8 +26,10 @@ opt-level = 2
 opt-level = 2
 
 [workspace.dependencies]
+diagram = { path = "crates/diagram" }
 goldmark = { path = "crates/goldmark" }
 port-samples = { path = "crates/port-samples" }
+yaml = { path = "crates/yaml" }
 memchr = "2"
 # float_roundtrip: 표본의 가장 짧은 십진수를 Go 와 같은 float64 로 되돌린다
 serde_json = { version = "1", features = ["float_roundtrip"] }

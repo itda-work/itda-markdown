@@ -1,0 +1,16 @@
+[package]
+name = "yaml"
+description = "yaml.v3 v3.0.1(Go) 의 읽개·노드·태그 풀이·쓰개를 옮긴 것 — 오류 문구와 줄 번호까지 같다"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+port-samples.workspace = true

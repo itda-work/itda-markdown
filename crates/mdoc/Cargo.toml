@@ -11,4 +11,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+diagram.workspace = true
 goldmark.workspace = true
+yaml.workspace = true
+
+[dev-dependencies]
+port-samples.workspace = true
