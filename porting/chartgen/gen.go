@@ -307,8 +307,9 @@ func word(r *rand.Rand) string {
 }
 
 // nearValues 는 서로 float64 몇 칸에서 몇천 칸 떨어진 값 n 개다 — 눈금 간격이 한 칸보다 작아지는 자리를 본다.
+// 정수가 아닌 지수의 math.Pow 는 쓰지 않는다 — amd64 와 arm64 의 끝자리가 달라 정답의 입력이 기계마다 갈린다.
 func nearValues(r *rand.Rand, n int) []float64 {
-	base := math.Pow(10, r.Float64()*21-6)
+	base := (1 + 9*r.Float64()) * math.Pow10(r.Intn(21)-6)
 	switch r.Intn(5) {
 	case 0:
 		base = math.Ldexp(1, r.Intn(50))
@@ -316,7 +317,7 @@ func nearValues(r *rand.Rand, n int) []float64 {
 		base = math.Pow10(r.Intn(16))
 	}
 	base = min(base, 1e15)
-	spread := (math.Nextafter(base, math.Inf(1)) - base) * math.Pow(2, r.Float64()*pick(r, 4.0, 8, 12))
+	spread := (math.Nextafter(base, math.Inf(1)) - base) * math.Ldexp(1+r.Float64(), r.Intn(pick(r, 4, 8, 12)))
 	if r.Intn(3) == 0 {
 		base = -base
 	}
