@@ -89,6 +89,11 @@
 | 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License v3. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT | `crates/goldmark/LICENSE-Unicode`, `licenses/go/LICENSE`, `crates/goldmark/LICENSE-goldmark` |
 | Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 | `licenses/go/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
 | Go 1.27.4 표준 라이브러리 `math` 의 `log`·`log10`·`pow`·`sin`·`cos`·`frexp`·`ldexp`·`max`·`min` | `crates/mdoc/src/gomath.rs` | BSD-3-Clause — Copyright 2009(`max`·`min` 은 2010, `sin`·`cos` 는 2011) The Go Authors. `log` 는 FreeBSD msun(Copyright (C) 1993 by Sun Microsystems, Inc.), `sin`·`cos` 는 Cephes(Stephen L. Moshier)에서 온 것이다 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `path`·`path/filepath`(`internal/filepathlite` 포함)의 경로 규칙과 `path_test.go` 의 시험 값 일부 | `crates/page/src/gopath.rs` | BSD-3-Clause — Copyright 2009, 2010, 2024 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `encoding/json`(`jsontext`·`internal/jsonwire` 포함)의 읽기·쓰기 규칙과 오류 문구, `strconv` 의 따옴표 규칙 | `crates/gostd/src/json.rs`, `crates/page/src/themefile.rs` | BSD-3-Clause — Copyright 2009, 2010, 2020, 2023 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `html` 의 `EscapeString` | `crates/gostd/src/html.rs` | BSD-3-Clause — Copyright 2010 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `os` 의 `Root`·`Getwd`·`MkdirAll` 과 장치 이름 규칙(`internal/filepathlite`), `io/fs` 의 `ValidPath`·`WalkDir`·`FileMode` 글 | `crates/page/src/` 의 `osfile.rs`·`osfile/`·`files.rs`·`usertheme.rs` | BSD-3-Clause — Copyright 2009, 2010, 2020, 2024 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
+| Go 1.27.4 표준 라이브러리 `flag` 의 인자 읽기·오류 문구·쓰는 법의 꼴과 `strconv.ParseBool` | `crates/cli/src/flag.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 고쳐서 옮김 | `licenses/go/LICENSE` |
 
 ## 함께 넣은 자원
 
