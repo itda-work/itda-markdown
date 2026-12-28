@@ -24,10 +24,15 @@ var fuzzPieces = []string{
 	"{width=40%}", "{.fit}", "{.left split=1:2}", "{.full .fill}", "{margin=1em padding-x=2mm}", "![](a.png){.fit}", "![left](b.png)", "[![](a.png)](/u)", "![v](https://youtu.be/dQw4w9WgXcQ)",
 	"> [!NOTE]\n> ", "> [!TODO] 할 일\n> ", "[!tip]", "[TOC]", "\n[TOC]\n", "\\newpage", "\n\\newpage\n", "\n. . .\n", "$x^2$", "$", "$$", "\n$$\nx\n$$\n", "\\(", "\\)", "\\[", "\\]",
 	"3~5명", "\n2026. 10. 14. 회의\n", "가. ", "□ ", "https://a.b/c가", "www.a.com", "a@b.co", "**\"인용\"**은", "&amp;", "&#35;", "\"", "'", "\x00", "\xff", "\xed\x95",
+	"\n:::chart{type=bar}\n| 달 | 매출 | 비용 |\n|---|--:|--:|\n| 1월 | 10 | 3.5 |\n| 2월 | 1,200 | -4 |\n\nTable: 월별\n:::\n",
+	"\n:::chart{type=line unit=% axis2=비용 unit2=원 ref=5 ref-label=목표}\n| 달 | 매출 | 비용 |\n|---|---|---|\n| 1월 | 10% | 3원 |\n| 2월 | - | 가 |\n:::\n",
+	"\n:::chart{type=pie table=below}\n| 이름 | 몫 |\n|---|---|\n| 가 | 60 |\n| 나 | 40 |\n:::\n", "\n:::chart{type=scatter}\n| 점 | x | y |\n|---|---|---|\n| 가 | 1 | 2 |\n| 나 | 3 | 5 |\n:::\n",
+	"\n:::chart\n", "\n::: {.chart type=stacked}\n", "{type=hbar labels=off}", "{type=donut}", "{type=area ref=3}", "{type=bubble}", "{type=x color=red}", "\n| 가 | 1 | 2 | 3 |\n", "\n| 나 | 0.0004 | 12% | — |\n",
+	"\n:::kpi\n매출\n: 12억 원\n: ▲ 3%\n\n비용\n: 4억 원\n: ▼ 1%\n:::\n", "\n:::kpi\n| 이름 | 값 | 변화 |\n|:-:|:-:|:-:|\n| 매출 | 12억 | +3% |\n| 비용 | 4억 | -1% |\n:::\n", "\n:::kpi\n", "\n이익\n: 8억 원\n: 전년과 같음\n",
 	"한글", "「글」", "é", "ſ", "\u212a", "\u00a0", "\u3000", "\u200b", "\ufffd", "😀", "👨\u200d👩\u200d👧",
 }
 
-// cmdFuzz 는 고친 글 n 개의 mdoc.Render·mdoc.Parse·mdoc.TableAt 표본을 out 에 적는다. 같은 씨는 같은 글을 낸다. Go 판이 죽은 글은 싣지 않고 센다.
+// cmdFuzz 는 고친 글 n 개의 mdoc.Render·mdoc.Parse·mdoc.TableAt 표본을 out 에 적는다. 머리말과 폴더 기본값도 지어내 단다(fuzzmeta.go). 같은 씨는 같은 글을 낸다. Go 판이 죽은 글은 싣지 않고 센다.
 func cmdFuzz(seed uint64, n int, out string) error {
 	out, err := outsideRepo(out)
 	if err != nil {
@@ -64,15 +69,20 @@ func cmdFuzz(seed uint64, n int, out string) error {
 		}
 	}
 	r := rand.New(rand.NewPCG(seed, 1))
+	meta := rand.New(rand.NewPCG(seed, 2))
 	inputs := make([]input, 0, 2*n)
 	for i := range n {
-		src := fuzzDoc(r, docs)
+		src := fuzzFront(meta, fuzzDoc(r, docs))
 		from := fmt.Sprintf("fuzz:%d/%d", seed, i)
 		in, err := newInput("mdoc.Render", from, src)
 		if err != nil {
 			return err
 		}
-		in.Args = append(in.Args, opts[r.IntN(len(opts))])
+		opt, err := fuzzFolder(meta, opts[r.IntN(len(opts))])
+		if err != nil {
+			return err
+		}
+		in.Args = append(in.Args, opt)
 		inputs = append(inputs, in)
 		if i%8 == 0 { // 문서 모델은 글이 길어 여덟에 하나만
 			in.Fn = "mdoc.Parse"

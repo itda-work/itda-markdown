@@ -7,10 +7,10 @@
 use std::collections::HashSet;
 
 use crate::gotext::cat;
-use crate::later::typo_suggest_in;
 use crate::mdoc::{WARN_SPEAKER_EXPOSED, WARN_UNKNOWN_CONTAINER, Warning};
 use crate::nodes::Container;
 use crate::state::State;
+use crate::typo::typo_suggest_in;
 
 /// 문법의 `:::` 컨테이너 이름이다 — 안내서의 컨테이너 표(spec/markdown.md 6장)와 같은 차례.
 pub const CONTAINER_NAMES: [&str; 20] = [

@@ -1,0 +1,12 @@
+{"id":"ebd342d0dd24","from":["edge:list-style"],"args":[null],"out":["",{"$error":"값이 없음"}]}
+{"id":"bed36337ccc6","from":["edge:list-style"],"args":[[]],"out":["",{"$error":"값이 없음"}]}
+{"id":"f2d6c7d41eab","from":["edge:list-style"],"args":[[""]],"out":["",{"$error":"모르는 값 \"\""}]}
+{"id":"7976f6237637","from":["edge:list-style"],"args":[["gaejosik"]],"out":["gaejosik",null]}
+{"id":"127f658c696f","from":["edge:list-style"],"args":[[" GONGMUN "]],"out":["gongmun",null]}
+{"id":"bb6675c90f61","from":["edge:list-style"],"args":[["plain","plain"]],"out":["plain",null]}
+{"id":"4fb1bd178228","from":["edge:list-style"],"args":[["plain","gongmun"]],"out":["",{"$error":"plain 은 다른 값과 함께 쓰지 않는다"}]}
+{"id":"680565271cc4","from":["edge:list-style"],"args":[["gongmun","gaejosik","gongmun"]],"out":["gaejosik gongmun",null]}
+{"id":"f0233c661bfe","from":["edge:list-style"],"args":[["a\"\\\n\t\u0000\u007f 가😀​󠀁"]],"out":["",{"$error":"모르는 값 \"a\\\"\\\\\\n\\t\\x00\\x7f\\u00a0가😀\\u200b\\U000e0001\""}]}
+{"id":"69d1bf957d58","from":["edge:list-style"],"args":[["gongmun","x"]],"out":["",{"$error":"모르는 값 \"x\""}]}
+{"id":"0e637ac6dca5","from":["edge:list-style"],"args":[["GONKMUN"]],"out":["",{"$error":"모르는 값 \"GONKMUN\""}]}
+{"id":"3b7a66f8f358","from":["edge:list-style"],"args":[["İ"]],"out":["",{"$error":"모르는 값 \"İ\""}]}

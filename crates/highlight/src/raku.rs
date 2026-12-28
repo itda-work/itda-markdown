@@ -10,7 +10,7 @@ use std::sync::{Arc, OnceLock};
 use crate::Error;
 use crate::lexer::{Session, State, dynamic_rule};
 use crate::re::escape;
-use crate::registry::registry;
+use crate::registry::Registry;
 use crate::rules::{self, Def, Rule, StateId};
 use crate::token::{Str, TokenType as T};
 
@@ -517,7 +517,7 @@ fn find_brackets(session: &mut Session, s: &mut State, kind: Find) -> Result<(),
     Ok(())
 }
 
-pub(crate) fn emit(s: &State, e: &Emit, groups: &[Str]) -> Result<Vec<Part>, Error> {
+pub(crate) fn emit(registry: &Registry, s: &State, e: &Emit, groups: &[Str]) -> Result<Vec<Part>, Error> {
     let get = |name: &str| named(s, name);
     let token = |kind, name: &str| Part::Token(kind, named(s, name));
     let lex = |state: &str, text: Str| Ok::<_, Error>(Part::Lex(state_id(s, state)?, text));
@@ -576,7 +576,7 @@ pub(crate) fn emit(s: &State, e: &Emit, groups: &[Str]) -> Result<Vec<Part>, Err
         }
         Emit::PodCode => {
             let config = get("config");
-            let code = match registry().get(pod_lang(&config)) {
+            let code = match registry.get(pod_lang(&config)) {
                 Some(def) => Part::Other(def, get("value")),
                 None => token(T::LiteralStringDoc, "value"),
             };

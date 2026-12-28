@@ -9,10 +9,11 @@ use std::rc::Rc;
 use goldmark::ast::{NodeData, NodeId, NodeKind, Tree};
 use goldmark::parser::Config;
 
+use crate::chart::{Parsed, parse_chart_number};
 use crate::footnote_spans::{SPOT_PROBE, SpotParse, indent_cols, parse_spots};
 use crate::gotext::{count, replace_all, runes, trim_left, trim_space};
-use crate::later::{Meta, parse_frontmatter, split_frontmatter};
 use crate::mdoc::{LineIndex, Options, normalize};
+use crate::meta::{Meta, parse_frontmatter, split_frontmatter};
 use crate::nesting::MAX_NESTING_DEPTH;
 use crate::nodes::container;
 use crate::state::{Pass, Shared};
@@ -175,6 +176,18 @@ pub fn top_block_at(src: &[u8], line: isize) -> Option<TopBlock> {
         }
     }
     None
+}
+
+/// 차트 렌더러가 칸 글 s 를 unit 속성 아래에서 읽는 값이다(렌더러의 `parse_chart_number` 그대로 — 끝의 단위·% 떼기, 쉼표 무시).
+/// 읽지 못하거나 빈 값이면 `None` 이다. 발행기가 unit 속성이 값 읽기를 바꾸는지 미리 보는 데 쓴다.
+///
+/// 차트가 그리는 계열 수·원 차트 조각 수의 상한은 상수 [`CHART_MAX_SERIES`](crate::chart::CHART_MAX_SERIES)·
+/// [`CHART_MAX_SLICES`](crate::chart::CHART_MAX_SLICES) 다.
+pub fn chart_number(s: &[u8], unit: &[u8]) -> Option<f64> {
+    match parse_chart_number(s, unit) {
+        Parsed::Number(n) => Some(n.value),
+        Parsed::Empty | Parsed::Bad => None,
+    }
 }
 
 /// 최상위 블록 하나(자료 표)를 넣을 자리다. `Ok` 는 넣을 줄이다 — 그 줄 머리에 넣는다(줄 수 + 1 이면 문서 끝). `Err` 는 넣지 못할 때

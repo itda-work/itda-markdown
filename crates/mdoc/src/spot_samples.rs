@@ -1,20 +1,18 @@
 //! 자리 찾기를 Go 판과 견준다 — 앱이 이 결과로 사용자의 원문을 고치므로 글의 모든 줄에서 본다.
 //!
-//! 정답은 `porting/samples` 의 표본과, 글마다 모든 줄에서 부른 결과의 지문(`porting/spotgen`)이다. 아직 옮기지 않은 길(머리말)에 닿은
-//! 글은 견주지 않고 센다.
+//! 정답은 `porting/samples` 의 표본과, 글마다 모든 줄에서 부른 결과의 지문(`porting/spotgen`)이다.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use port_samples::{Sample, Value, bytes, diff, from_bytes, json, load};
+use port_samples::{Value, bytes, check, from_bytes, json, load};
 
-use crate::later::take_todo;
 use crate::mdoc::normalize;
 use crate::{
-    InsertSpot, Table, escape_cell, insert_fits_at, insert_spot_at, insert_text, note_slot_at, notes_at, replace_fits_at,
-    tab_block_at, tab_paste_spot, tab_table, top_block_at,
+    InsertSpot, Table, chart_values, escape_cell, insert_fits_at, insert_spot_at, insert_text, note_slot_at, notes_at,
+    replace_fits_at, tab_block_at, tab_paste_spot, tab_table, top_block_at,
 };
 
 // ---- 표본(porting/samples)
@@ -57,44 +55,28 @@ fn spot(s: InsertSpot) -> Value {
     }
 }
 
-/// 표본마다 call 의 결과를 견준다. 결과는 견준 수와 아직인 수다.
-fn check(func: &str, call: impl Fn(&Sample) -> Value) -> (usize, usize) {
-    let (mut same, mut later, mut bad) = (0, 0, Vec::new());
-    for s in load(func) {
-        take_todo();
-        let got = call(&s);
-        if !take_todo().is_empty() {
-            later += 1;
-            continue;
-        }
-        match diff(&s.out, &got) {
-            None => same += 1,
-            Some(d) => bad.push(format!("{} {:?}\n  {d}", s.id, s.from.first())),
-        }
-    }
-    println!("{func}: {same}개 같음, 아직 {later}개");
-    assert!(bad.is_empty(), "{func}: {}개가 다름\n{}", bad.len(), bad[..bad.len().min(10)].join("\n"));
-    (same, later)
-}
-
 #[test]
 fn matches_samples() {
-    let arg = |s: &Sample, i: usize| bytes(&s.args[i]);
-    let mut total = (0, 0);
-    let mut add = |n: (usize, usize)| total = (total.0 + n.0, total.1 + n.1);
-    add(check("mdoc.EscapeCell", |s| {
+    let arg = |s: &port_samples::Sample, i: usize| bytes(&s.args[i]);
+    check("mdoc.EscapeCell", |s| {
         let (out, brs, dropped) = escape_cell(&arg(s, 0));
         json!([out, brs, dropped])
-    }));
-    add(check("mdoc.InsertText", |s| {
+    });
+    check("mdoc.InsertText", |s| {
         let (pos, text, tail) = insert_text(&arg(s, 0), int(&s.args[1]), &arg(s, 2));
         json!([pos, from_bytes(&text), tail])
-    }));
-    add(check("mdoc.InsertSpotAt", |s| spot(insert_spot_at(&arg(s, 0), int(&s.args[1])))));
-    add(check("mdoc.InsertFitsAt", |s| spot(insert_fits_at(&arg(s, 0), int(&s.args[1]), &arg(s, 2)))));
-    add(check("mdoc.ReplaceFitsAt", |s| json!([replace_fits_at(&arg(s, 0), int(&s.args[1]), int(&s.args[2]), &arg(s, 3))])));
-    add(check("mdoc.TabPasteSpot", |s| json!([tab_paste_spot(&arg(s, 0), &arg(s, 1), int(&s.args[2]), int(&s.args[3]))])));
-    add(check("mdoc.NotesAt", |s| {
+    });
+    check("mdoc.InsertSpotAt", |s| spot(insert_spot_at(&arg(s, 0), int(&s.args[1]))));
+    check("mdoc.InsertFitsAt", |s| spot(insert_fits_at(&arg(s, 0), int(&s.args[1]), &arg(s, 2))));
+    check("mdoc.ReplaceFitsAt", |s| json!([replace_fits_at(&arg(s, 0), int(&s.args[1]), int(&s.args[2]), &arg(s, 3))]));
+    check("mdoc.TabPasteSpot", |s| json!([tab_paste_spot(&arg(s, 0), &arg(s, 1), int(&s.args[2]), int(&s.args[3]))]));
+    check("mdoc.ChartValues", |s| {
+        let series = chart_values(&arg(s, 0));
+        let one =
+            |c: &crate::chart::ChartSeries| object(&[("Col", json!(c.col)), ("Values", json!(c.values)), ("Has", json!(c.has))]);
+        json!([series.as_ref().map(|l| l.iter().map(one).collect::<Value>()), series.is_some()])
+    });
+    check("mdoc.NotesAt", |s| {
         let n = notes_at(&arg(s, 0), int(&s.args[1]));
         let ok = n.is_some();
         let n = n.unwrap_or_default();
@@ -106,22 +88,22 @@ fn matches_samples() {
             ("Inner", from_bytes(&n.inner)),
         ];
         json!([object(&cells), ok])
-    }));
-    add(check("mdoc.NoteSlotAt", |s| {
+    });
+    check("mdoc.NoteSlotAt", |s| {
         let n = note_slot_at(&arg(s, 0), int(&s.args[1]));
         let ok = n.is_some();
         let n = n.unwrap_or_default();
         json!([object(&[("Line", json!(n.line)), ("PadBefore", n.pad_before.into()), ("PadAfter", n.pad_after.into())]), ok])
-    }));
-    add(check("mdoc.TabTable", |s| match tab_table(&arg(s, 0)) {
+    });
+    check("mdoc.TabTable", |s| match tab_table(&arg(s, 0)) {
         Ok(t) => json!([table_value(&t), null]),
         Err(e) => json!([{}, { "$error": e.to_string() }]),
-    }));
-    add(check("mdoc.TabBlockAt", |s| match tab_block_at(&arg(s, 0), int(&s.args[1])) {
+    });
+    check("mdoc.TabBlockAt", |s| match tab_block_at(&arg(s, 0), int(&s.args[1])) {
         Some(t) => json!([table_value(&t), true]),
         None => json!([{}, false]),
-    }));
-    add(check("mdoc.TopBlockAt", |s| {
+    });
+    check("mdoc.TopBlockAt", |s| {
         let Some(t) = top_block_at(&arg(s, 0), int(&s.args[1])) else { return json!([{}, false]) };
         let attrs: Vec<Value> = t.chart_attrs.iter().map(|(k, v)| json!([k, from_bytes(v)])).collect();
         let cells = [
@@ -134,8 +116,7 @@ fn matches_samples() {
             ("ChartAttrs", if attrs.is_empty() { Value::Null } else { attrs.into() }),
         ];
         json!([object(&cells), true])
-    }));
-    println!("모두 {}개 같음, 아직 {}개", total.0, total.1);
+    });
 }
 
 // ---- 모든 줄(porting/spotgen)
@@ -190,19 +171,16 @@ fn each<T: Send>(n: usize, threads: usize, f: impl Fn(usize) -> T + Sync) -> Vec
 }
 
 /// 글의 모든 줄과 그 바깥에서 부른 결과다. `porting/spotgen/dump.go` 의 dump 와 같은 글을 낸다. 줄들을 threads 개로 나눠 부른다.
-/// 아직 옮기지 않은 길에 닿으면 `None`.
-fn dump(src: &[u8], threads: usize) -> Option<String> {
+fn dump(src: &[u8], threads: usize) -> String {
     let lf = normalize(src);
     let lines: Vec<&[u8]> = lf.split(|&c| c == b'\n').collect();
     let parts = each(lines.len() + 5, threads, |i| {
-        take_todo();
-        let part = if i == 0 {
+        if i == 0 {
             let (cell, brs, dropped) = escape_cell(src);
             format!("cell {} {brs} {dropped}\n", fnv64(cell.as_bytes()))
         } else {
             dump_line(src, &lines, i as isize - 2)
-        };
-        take_todo().is_empty().then_some(part)
+        }
     });
     parts.into_iter().collect()
 }
@@ -326,16 +304,15 @@ fn cases(big: bool) -> Vec<Case> {
 fn compare(cases: &[Case], by_line: bool, dir: &Path, at_least: usize) {
     let cpus = std::thread::available_parallelism().map_or(1, usize::from);
     let (docs, lines) = if by_line { (1, cpus) } else { (cpus, 1) };
-    let (mut same, mut later, mut dead, mut bad) = (0, 0, 0, Vec::new());
+    let (mut same, mut dead, mut bad) = (0, 0, Vec::new());
     for (c, got) in cases.iter().zip(each(cases.len(), docs, |i| dump(&cases[i].src, lines))) {
         match got {
-            None => later += 1,
-            Some(_) if c.want == "panic" => dead += 1, // Go 가 죽어 정답이 없다 — 여기까지 왔으면 Rust 는 죽지 않았다
-            Some(got) if fnv64(got.as_bytes()) == c.want => same += 1,
-            Some(got) => bad.push((c, got)),
+            _ if c.want == "panic" => dead += 1, // Go 가 죽어 정답이 없다 — 여기까지 왔으면 Rust 는 죽지 않았다
+            got if fnv64(got.as_bytes()) == c.want => same += 1,
+            got => bad.push((c, got)),
         }
     }
-    println!("{}개 가운데 {same}개 같음, 아직(머리말) {later}개, Go 가 죽어 견주지 못한 것 {dead}개", cases.len());
+    println!("{}개 가운데 {same}개 같음, Go 가 죽어 견주지 못한 것 {dead}개", cases.len());
     let mut names = Vec::new();
     for (i, (c, got)) in bad.into_iter().enumerate() {
         std::fs::write(dir.join(format!("bad-{i}.md")), &c.src).unwrap();
@@ -360,14 +337,14 @@ fn bad_dir(name: &str) -> PathBuf {
 
 #[test]
 fn matches_go_on_every_line() {
-    compare(&cases(false), false, &bad_dir("mdoc-spot"), 10_000);
+    compare(&cases(false), false, &bad_dir("mdoc-spot"), 18_000);
 }
 
 /// 줄마다 글 전체를 다시 파싱해 오래 걸리는 큰 글. `just spot-check` 가 부른다.
 #[test]
 #[ignore = "느림 — just spot-check"]
 fn matches_go_on_every_line_of_big_docs() {
-    compare(&cases(true), true, &bad_dir("mdoc-spot-big"), 10);
+    compare(&cases(true), true, &bad_dir("mdoc-spot-big"), 60);
 }
 
 /// 고친 글 견주기. `just spot-fuzz` 가 Go 쪽 정답을 만들고 부른다.

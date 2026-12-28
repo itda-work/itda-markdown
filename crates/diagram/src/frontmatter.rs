@@ -1,6 +1,7 @@
 //! frontmatter(`--- … ---`)와 접근성 문장(accTitle·accDescr) 읽기.
 
-use crate::yaml::{self, Kind};
+use yaml::Kind;
+
 use crate::{Error, MAX_LABEL, decode_label};
 
 /// 원문 맨 앞의 frontmatter.
@@ -66,7 +67,7 @@ pub fn parse_frontmatter(src: &str) -> Result<Frontmatter, Error> {
         if v.kind != Kind::Scalar {
             return Err(Error::new(k.line, "frontmatter 의 title 이 글이 아님"));
         }
-        if v.null {
+        if v.is_null() {
             continue;
         }
         let t = decode_label(&v.value);

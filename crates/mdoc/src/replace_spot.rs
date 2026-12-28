@@ -1,8 +1,8 @@
-//! 「스냅샷 바꾸기」의 범위 판정 — 읽기 전용이다. 렌더 경로·옵션은 바꾸지 않는다(block.rs `insert_spot_at` 과 같은 읽기 파싱).
-//!
-//! 차트의 계열을 읽는 `ChartValues` 는 아직 없다 — 변환 뒤의 트리와 차트 갈래가 있어야 한다.
+//! 「스냅샷 바꾸기」의 범위 판정 — 읽기 전용이다. 렌더 경로·옵션은 바꾸지 않는다(block.rs `insert_spot_at` 과 같은 읽기 파싱,
+//! 차트 값 읽기는 렌더의 변환을 그대로 부른다).
 
-use crate::block::{guarded, top_block_at};
+use crate::block::{Reading, guarded, top_block_at};
+use crate::chart::{Chart, ChartSeries};
 use crate::footnote_spans::parse_spots;
 use crate::gotext::{contains, count};
 use crate::mdoc::LineIndex;
@@ -67,6 +67,18 @@ fn replaced_lines(from: usize, to: usize, n: usize) -> impl Fn(usize) -> Option<
             Some(l - n + (to - from + 1))
         }
     }
+}
+
+/// 원문 src 의 첫 최상위 차트를 렌더와 같은 판정(변환 — 단위·보조 축 unit2·% 추론·그리는 계열)으로 읽은 계열이다. 원·도넛은 첫 계열만
+/// 그리므로 계열이 하나다. 차트로 그리지 않은 블록(표로 남음)은 건너뛰고, 첫 차트가 산점도·버블이면 `None` 이다. 「스냅샷 바꾸기」가 보존한
+/// 차트 속성이 새 값 읽기를 바꾸는지 보려고 쓴다 — 읽기 전용이고 예기치 못한 멈춤(panic)은 `None` 이다.
+pub fn chart_values(src: &[u8]) -> Option<Vec<ChartSeries>> {
+    guarded(None, || {
+        let mut r = Reading::new(src)?;
+        r.pass.transform();
+        let ch: &Chart = r.tops().find_map(|n| r.tree().ext(n))?;
+        ch.scatter.is_none().then(|| ch.series.clone())
+    })
 }
 
 #[cfg(test)]

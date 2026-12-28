@@ -224,6 +224,9 @@ func drawScatter(ch *Chart) string {
 		base := headH - 2
 		// 작은 원은 최대의 4분의 1 이상 2분의 1 이하인 보기 좋은 값(1·2·2.5·5 × 10ⁿ) — 그 값의 자리로 적는다(2.5 를 "3" 으로 반올림하지 않게)
 		q := niceUp(vmax / 4)
+		if math.IsInf(q/vmax, 1) {
+			q = vmax // vmax/4 가 0 이 될 만큼 작다(1e-323) — 반지름이 무한이 되지 않게
+		}
 		qt := fmtVal(q, max(sc.Cols[2].Decimals, stepDec(q)))
 		if sc.Cols[2].Unit == "%" {
 			qt += "%"
@@ -268,6 +271,18 @@ func drawScatter(ch *Chart) string {
 	for k := 0; k < 2; k++ {
 		t[k].lo, t[k].hi, t[k].step, t[k].dec = niceTicks(lo[k], hi[k])
 	}
+	// x 눈금은 칸 수를 세어 돌므로 폭만 있으면 끝난다. y 눈금은 간격을 더해 가며 돈다.
+	// 한 축이라도 고치는 차트는 전에 그려지지 않던 것이다 — 그때는 다른 축도 점을 담게 한다
+	fixed := false
+	settle := func() {
+		ok := [2]bool{tickSpan(t[0].lo, t[0].hi, t[0].step), tickWalk(t[1].lo, t[1].hi, t[1].step)}
+		fixed = fixed || !ok[0] || !ok[1]
+		for k := range t {
+			keep := ok[k] && (!fixed || tickWalk(t[k].lo, t[k].hi, t[k].step) && tickCover(lo[k], hi[k], t[k].lo, t[k].hi, t[k].step))
+			t[k].lo, t[k].hi, t[k].step, t[k].dec = settleTicks(keep, lo[k], hi[k], t[k].lo, t[k].hi, t[k].step, t[k].dec)
+		}
+	}
+	settle()
 	tickText := func(k int, v float64) string {
 		s := fmtNum(v, t[k].dec)
 		if sc.Cols[k].Unit == "%" {
@@ -313,6 +328,7 @@ func drawScatter(ch *Chart) string {
 					*g.at += g.dir * t[g.k].step
 				}
 			}
+			settle()
 			layout()
 		}
 	}

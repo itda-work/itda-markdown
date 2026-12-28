@@ -24,7 +24,7 @@ Go 판이 쓰는 chroma v2.23.1 로 뽑은 결과다. Rust 판의 `crates/highli
 ## 알고 둔 차이
 
 여기서 Go 판은 chroma 의 렉서 그대로다. `mdoc` 은 끝나지 않거나 panic 하는 여덟 언어를 색칠하지 않고, 글자가 원문과 어긋나는 블록도 색 없이 그린다
-(`mdoc/highlight.go`). 이 층은 아직 Rust 로 옮기지 않았다.
+(`mdoc/highlight.go`). 그 층을 옮긴 것은 `crates/mdoc/src/highlight.rs` 이고 정답은 `../codes/` 다.
 
 수식을 그리는 `crates/texmath` 의 것도 여기 함께 적는다.
 

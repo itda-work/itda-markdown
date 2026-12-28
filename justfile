@@ -75,10 +75,33 @@ goldmark-fuzz seed n dir:
     go run ./porting/goldmarkgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     GOLDMARK_FUZZ_DIR="{{dir}}" cargo test --release -p goldmark --test samples -- --ignored --nocapture
 
+# 머리말·폴더 기본값·YAML 을 지어낸 글 n 묶음과 소수 20n 개로 Go 와 Rust 를 견준다. dir 은 저장소 밖의 있는 폴더
+meta-fuzz seed n dir:
+    go run ./porting/edgegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    META_FUZZ_DIR="{{dir}}" cargo test --release -p yaml -p mdoc -p diagram matches_go_on_fuzz -- --ignored --nocapture
+
 # 고친 글 n 개를 만들어 Go 와 Rust 의 mdoc 을 견준다. dir 은 저장소 밖의 폴더
 mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
+
+# 코드 블록과 판서 색칠의 정답을 지금 Go 판으로 다시 만든다(porting/codes/README.md)
+codes:
+    go run ./porting/codegen make
+
+# 되는대로 만든 입력 n 묶음으로 Go 와 Rust 의 코드 블록·판서 색칠을 견준다. dir 은 저장소 밖의 있는 폴더
+code-fuzz seed n dir:
+    go run ./porting/codegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_CODE_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture go_fuzz
+
+# 차트·KPI 의 정답을 지금 Go 판으로 다시 만든다(porting/charts/README.md). porting/samples 가 바뀌어도 다시 만든다
+charts:
+    go run ./porting/chartgen make
+
+# 되는대로 만든 문서 n 개로 Go 와 Rust 의 차트·KPI 를 견준다. dir 은 저장소 밖의 있는 폴더
+chart-fuzz seed n dir:
+    go run ./porting/chartgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_CHART_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib --test charts -- --ignored --nocapture fuzz
 
 # mdoc 의 자리 찾기(InsertSpotAt·NotesAt 등)를 글의 모든 줄에서 부른 정답을 다시 만든다(porting/spotgen/README.md)
 spot-samples:

@@ -17,19 +17,21 @@ use crate::doc::Doc;
 use crate::gotext::{contains, count, replace_all};
 use crate::headings::TocItem;
 use crate::indentclose::Fix;
-use crate::later::{FolderMeta, Meta, parse_frontmatter, split_frontmatter, with_severity};
+use crate::inherit::FolderMeta;
+use crate::meta::{Meta, parse_frontmatter, split_frontmatter};
 use crate::nesting::{EXPOSED_NOTICE, MAX_NESTING_DEPTH, frontmatter_lines, render_raw, withheld_doc, withheld_raw};
 use crate::nodes::{PAGE_BREAK, TOC_NAV, TODOS_NAV, container};
 use crate::render::{EditorCodeBlock, fnv32a};
+use crate::severity::with_severity;
 use crate::speaker::{SpeakerNote, plain_warnings, speaker_like_lines};
 use crate::state::Pass;
 use crate::todos::heading_level;
 
-/// `read_include` 의 꼴. 오류는 까닭을 담은 것(코드 블록 갈래의 `IncludeError`)이거나 아무 오류다.
-pub type ReadInclude = Rc<dyn Fn(&str) -> Result<Vec<u8>, Box<dyn std::error::Error>>>;
+/// `read_include` 의 꼴. 경로는 원문의 바이트라 UTF-8 이 아닐 수 있다. 오류는 까닭을 담은 것(`IncludeError`)이거나 아무 오류다.
+pub type ReadInclude = Rc<dyn Fn(&[u8]) -> Result<Vec<u8>, Box<dyn std::error::Error>>>;
 
-/// `include_href` 의 꼴.
-pub type IncludeHref = Rc<dyn Fn(&str) -> String>;
+/// `include_href` 의 꼴. 경로는 `read_include` 와 같다.
+pub type IncludeHref = Rc<dyn Fn(&[u8]) -> Vec<u8>>;
 
 /// 렌더 동작을 바꾸는 값이다. 기본값이 안전한 기본이다.
 #[derive(Clone, Default)]

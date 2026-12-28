@@ -30,10 +30,10 @@ use crate::attrs::{is_class_rune, parse_attrs};
 use crate::gotext::{
     contains, fields, fields_func, index_byte, is_letter, runes, to_lower, to_string, trim_left, trim_right, trim_space,
 };
-use crate::later::typo_suggest_in;
 use crate::mdoc::{WARN_SPEAKER_EXPOSED, Warning};
 use crate::nodes::{Container, container};
 use crate::state::State;
+use crate::typo::typo_suggest_in;
 
 /// 콜론 묶음으로 시작하는 원문 줄이 무엇을 하려던 줄로 보이는지다.
 #[derive(Clone, Copy, Debug, PartialEq)]

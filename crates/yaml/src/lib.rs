@@ -1,8 +1,18 @@
-//! frontmatter 가 쓰는 만큼의 YAML 읽기 — Go 판이 쓰는 `gopkg.in/yaml.v3` v3.0.1 의 읽개(readerc·scannerc·parserc 와
-//! decode.go 의 노드 만들기)를 차례 그대로 옮긴 것이다. 오류의 줄 번호와 문구까지 같아야 해서 크레이트를 쓰지 않는다.
-//! 원문의 사용권은 `THIRD-PARTY.md` 에 있다. yaml.v3 과 다른 점은 `PORTING.md` 의 「YAML」 에 있다.
+//! frontmatter 가 쓰는 만큼의 YAML — Go 판이 쓰는 `gopkg.in/yaml.v3` v3.0.1 을 차례 그대로 옮긴 것이다. 오류의 줄 번호와
+//! 문구까지 같아야 해서 크레이트를 쓰지 않는다. 원문의 사용권은 `THIRD-PARTY.md` 에, yaml.v3 과 다른 점은 `PORTING.md` 에 있다.
+//!
+//! - 이 파일: 읽개·훑개·파서(readerc·scannerc·parserc)와 노드 만들기(decode.go 의 `parser`)
+//! - `resolve`: 스칼라의 태그 풀이와 참·거짓·정수·소수로 바꾸기(resolve.go, decode.go 의 `scalar`)
+//! - `emit`: 노드를 YAML 글로 쓰기(encode.go 의 `node`, emitterc.go)
+
+mod emit;
+mod resolve;
 
 use std::collections::HashMap;
+
+pub use emit::marshal;
+use resolve::{MERGE, STR, short_tag};
+pub use resolve::{Value, parse_float, resolve};
 
 /// 노드의 종류.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -13,18 +23,46 @@ pub enum Kind {
     Alias,
 }
 
-/// 노드 하나. `value` 는 스칼라의 값, 별칭이면 앵커 이름이다. `line` 은 1부터.
-#[derive(Debug)]
+/// 노드의 꾸밈([`Node::style`]) — 여럿이면 더한다. 0 이면 맨글(plain)이나 블록 묶음이다.
+pub mod style {
+    /// 태그를 글에 적었다.
+    pub const TAGGED: u8 = 1;
+    pub const DOUBLE_QUOTED: u8 = 2;
+    pub const SINGLE_QUOTED: u8 = 4;
+    pub const LITERAL: u8 = 8;
+    pub const FOLDED: u8 = 16;
+    /// `[…]`·`{…}`.
+    pub const FLOW: u8 = 32;
+}
+
+/// 노드 하나.
+#[derive(Clone, Debug)]
 pub struct Node {
     pub kind: Kind,
+    /// [`style`] 의 합.
+    pub style: u8,
+    /// 짧은 꼴의 태그(`!!str`). 별칭이면 비었다. `%` 로 적은 태그는 UTF-8 이 아닐 수 있다.
+    pub tag: Vec<u8>,
+    /// 스칼라의 값. 별칭이면 앵커 이름이다.
     pub value: String,
-    /// 태그가 `!!null` 이다.
-    pub null: bool,
+    /// 이 노드에 붙인 앵커(`&이름`). 없으면 비었다.
+    pub anchor: String,
+    /// 줄(1부터).
     pub line: usize,
+    pub head_comment: String,
+    pub line_comment: String,
+    pub foot_comment: String,
     /// 자식의 차례([`Doc::nodes`]) — 매핑은 키·값·키·값….
     pub children: Vec<usize>,
     /// 별칭이 가리키는 노드.
     pub alias: usize,
+}
+
+impl Node {
+    /// 태그가 `!!null` 인 스칼라다.
+    pub fn is_null(&self) -> bool {
+        self.kind == Kind::Scalar && self.tag == b"!!null"
+    }
 }
 
 /// 첫 문서. 비었으면 `nodes` 가 비고, 아니면 뿌리가 0번이다.
@@ -33,9 +71,24 @@ pub struct Doc {
     pub nodes: Vec<Node>,
 }
 
-/// 첫 문서를 읽는다. 오류는 yaml.v3 의 문구에서 머리의 `yaml: ` 를 뗀 것이다.
-pub fn parse(src: &str) -> Result<Doc, String> {
-    let mut p = Parser::new(if src.is_empty() { "\n" } else { src });
+impl Doc {
+    /// `other` 의 노드를 뒤에 잇고, 그 뿌리의 차례를 돌려준다(비었으면 `None`). 여러 글의 노드를 한 번호로 다루게 한다.
+    pub fn append(&mut self, other: Doc) -> Option<usize> {
+        let base = self.nodes.len();
+        self.nodes.extend(other.nodes.into_iter().map(|mut n| {
+            n.children.iter_mut().for_each(|c| *c += base);
+            n.alias += base;
+            n
+        }));
+        (self.nodes.len() > base).then_some(base)
+    }
+}
+
+/// 첫 문서를 읽는다. UTF-8 이나, BOM 이 있는 UTF-16 이다. 오류는 yaml.v3 의 문구에서 머리의 `yaml: ` 를 뗀 것이다.
+/// 문서 노드는 만들지 않는다 — 문서의 머리·꼬리에 붙은 주석은 버린다.
+pub fn parse(src: impl AsRef<[u8]>) -> Result<Doc, String> {
+    let src = src.as_ref();
+    let mut p = Parser::new(if src.is_empty() { b"\n" } else { src });
     let mut doc = Doc::default();
     p.next()?; // STREAM-START
     if p.next()?.typ == Ev::StreamEnd {
@@ -46,7 +99,20 @@ pub fn parse(src: &str) -> Result<Doc, String> {
     loop {
         let e = p.next()?;
         if matches!(e.typ, Ev::MappingEnd | Ev::SequenceEnd) {
-            open.pop();
+            let Some(i) = open.pop() else { break }; // 여는 이벤트마다 닫는 이벤트가 하나라 비지 않는다
+            let n = &mut doc.nodes[i];
+            n.line_comment = text(e.notes.line);
+            n.foot_comment = text(e.notes.foot);
+            if n.kind == Kind::Mapping
+                && n.style & style::FLOW == 0
+                && !n.foot_comment.is_empty()
+                && let [.., k, _] = n.children[..]
+            {
+                doc.nodes[k].foot_comment = std::mem::take(&mut doc.nodes[i].foot_comment);
+            }
+            if let Some(&up) = open.last() {
+                move_foot(&mut doc.nodes, up);
+            }
         } else {
             let i = doc.nodes.len();
             let kind = match e.typ {
@@ -57,25 +123,50 @@ pub fn parse(src: &str) -> Result<Doc, String> {
             };
             let mut alias = 0;
             let mut value = text(e.value);
+            let mut anchor = String::new();
             if kind == Kind::Alias {
                 let name = e.anchor.unwrap_or_default();
                 let known = anchors.get(&name).copied();
                 value = text(name);
                 alias = known.ok_or_else(|| format!("unknown anchor '{value}' referenced"))?;
             } else if let Some(a) = e.anchor {
-                anchors.insert(a, i);
+                anchors.insert(a.clone(), i);
+                anchor = text(a);
             }
-            let null = kind == Kind::Scalar
-                && match &e.tag[..] {
-                    b"" | b"!" => e.plain && matches!(&value[..], "" | "~" | "null" | "Null" | "NULL"),
-                    t => t == b"!!null" || t == b"tag:yaml.org,2002:null",
-                };
-            doc.nodes.push(Node { kind, value, null, line: (e.line + 1) as usize, children: Vec::new(), alias });
-            if let Some(&up) = open.last() {
+            let mut style = e.style;
+            let tag = match (&e.tag[..], kind) {
+                (b"" | b"!", Kind::Alias) => Vec::new(),
+                (b"" | b"!", Kind::Mapping) => b"!!map".to_vec(),
+                (b"" | b"!", Kind::Sequence) => b"!!seq".to_vec(),
+                (b"" | b"!", Kind::Scalar) if style != 0 => STR.into(),
+                (b"" | b"!", Kind::Scalar) if value == "<<" => MERGE.into(),
+                (b"" | b"!", Kind::Scalar) => resolve::implicit_tag(&value).into(),
+                (t, _) => {
+                    style |= style::TAGGED;
+                    short_tag(t).into_owned()
+                }
+            };
+            doc.nodes.push(Node {
+                kind,
+                style,
+                tag,
+                value,
+                anchor,
+                line: (e.line + 1) as usize,
+                head_comment: text(e.notes.head),
+                line_comment: text(e.notes.line),
+                foot_comment: text(e.notes.foot),
+                children: Vec::new(),
+                alias,
+            });
+            let up = open.last().copied();
+            if let Some(up) = up {
                 doc.nodes[up].children.push(i);
             }
             if matches!(kind, Kind::Mapping | Kind::Sequence) {
                 open.push(i);
+            } else if let Some(up) = up {
+                move_foot(&mut doc.nodes, up);
             }
         }
         if open.is_empty() {
@@ -84,6 +175,27 @@ pub fn parse(src: &str) -> Result<Doc, String> {
     }
     p.next()?; // DOCUMENT-END — 다음 토큰의 오류가 여기서 나온다
     Ok(doc)
+}
+
+/// 매핑 `up` 의 마지막 자식을 다 읽은 뒤, 그 꼬리 주석을 제 임자에게 옮긴다.
+fn move_foot(nodes: &mut [Node], up: usize) {
+    if nodes[up].kind != Kind::Mapping {
+        return;
+    }
+    let block = nodes[up].style & style::FLOW == 0;
+    match nodes[up].children[..] {
+        // 값 — 꼬리 주석은 키가 든다
+        [.., k, v] if nodes[up].children.len().is_multiple_of(2) => {
+            if nodes[k].foot_comment.is_empty() {
+                nodes[k].foot_comment = std::mem::take(&mut nodes[v].foot_comment);
+            }
+        }
+        // 키 — 들여쓰기가 줄었으면 앞 쌍의 꼬리 주석이다
+        [.., prior, _, k] if block && !nodes[k].foot_comment.is_empty() => {
+            nodes[prior].foot_comment = std::mem::take(&mut nodes[k].foot_comment);
+        }
+        _ => {}
+    }
 }
 
 fn text(b: Vec<u8>) -> String {
@@ -132,13 +244,14 @@ struct Token {
     value: Vec<u8>,
     /// 태그의 뒷부분, `%TAG` 의 앞머리.
     suffix: Vec<u8>,
-    plain: bool,
+    /// 스칼라의 꾸밈([`style`]). 맨글은 0.
+    style: u8,
     version: (i64, i64),
 }
 
 impl Token {
     fn new(typ: Tok, start: Mark, end: Mark) -> Token {
-        Token { typ, start, end, value: Vec::new(), suffix: Vec::new(), plain: false, version: (0, 0) }
+        Token { typ, start, end, value: Vec::new(), suffix: Vec::new(), style: 0, version: (0, 0) }
     }
 }
 
@@ -162,13 +275,23 @@ struct Event {
     anchor: Option<Vec<u8>>,
     tag: Vec<u8>,
     value: Vec<u8>,
-    plain: bool,
+    /// 스칼라의 꾸밈이나 [`style::FLOW`].
+    style: u8,
+    notes: Notes,
 }
 
 impl Event {
     fn new(typ: Ev, at: Mark) -> Event {
-        Event { typ, line: at.line, anchor: None, tag: Vec::new(), value: Vec::new(), plain: false }
+        Event { typ, line: at.line, anchor: None, tag: Vec::new(), value: Vec::new(), style: 0, notes: Notes::default() }
     }
+}
+
+/// 이벤트에 붙은 주석 — 위·같은 줄·아래.
+#[derive(Default)]
+struct Notes {
+    head: Vec<u8>,
+    line: Vec<u8>,
+    foot: Vec<u8>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -213,15 +336,24 @@ struct SimpleKey {
     mark: Mark,
 }
 
-/// 주석은 값에 쓰지 않지만, 주석의 자리가 BLOCK-END 토큰의 줄(오류의 줄 번호)을 바꿔서 자리만 지킨다.
+/// 주석 하나. 자리는 BLOCK-END 토큰의 줄(오류의 줄 번호)도 바꾼다.
 #[derive(Default)]
 struct Comment {
     scan: Mark,
     token: Mark,
     start: Mark,
     end: Mark,
-    head: Vec<u8>,
-    line: bool,
+    /// 셋 가운데 하나만 차 있다.
+    notes: Notes,
+}
+
+/// 입력의 부호화. 첫 글자를 읽을 때 BOM 으로 정한다.
+#[derive(Clone, Copy, PartialEq)]
+enum Encoding {
+    Any,
+    Utf8,
+    Utf16Le,
+    Utf16Be,
 }
 
 const RAW: usize = 512; // input_raw_buffer_size
@@ -238,7 +370,7 @@ struct Parser<'a> {
     input: &'a [u8],
     input_pos: usize,
     eof: bool,
-    started: bool,
+    encoding: Encoding,
     raw: Vec<u8>,
     raw_pos: usize,
     buf: Vec<u8>,
@@ -268,7 +400,10 @@ struct Parser<'a> {
     states: Vec<State>,
     marks: Vec<Mark>,
     tag_directives: Vec<(Vec<u8>, Vec<u8>)>,
-    head_comment: Vec<u8>,
+    /// 다음 이벤트에 붙을 주석.
+    notes: Notes,
+    /// `- ` 다음에 바로 열리는 블록 묶음의 머리 주석.
+    stem: Vec<u8>,
 }
 
 /// 글자 n 개를 미리 읽어 둔다. 못 읽으면 그 자리에서 실패한다.
@@ -293,16 +428,16 @@ macro_rules! peek {
 // ---- 읽개(readerc.go)와 글자 판정(yamlprivateh.go)
 
 impl Parser<'_> {
-    fn new(src: &str) -> Parser<'_> {
+    fn new(input: &[u8]) -> Parser<'_> {
         Parser {
             fault: Fault::None,
             problem: "",
             problem_line: 0,
             context_line: 0,
-            input: src.as_bytes(),
+            input,
             input_pos: 0,
             eof: false,
-            started: false,
+            encoding: Encoding::Any,
             raw: Vec::with_capacity(RAW),
             raw_pos: 0,
             buf: vec![0; BUF],
@@ -330,7 +465,8 @@ impl Parser<'_> {
             states: Vec::new(),
             marks: Vec::new(),
             tag_directives: Vec::new(),
-            head_comment: Vec::new(),
+            notes: Notes::default(),
+            stem: Vec::new(),
         }
     }
 
@@ -366,14 +502,18 @@ impl Parser<'_> {
         if self.unread >= length {
             return true;
         }
-        if !self.started {
+        if self.encoding == Encoding::Any {
             while !self.eof && self.raw.len() - self.raw_pos < 3 {
                 self.update_raw();
             }
-            if self.raw[self.raw_pos..].starts_with(b"\xef\xbb\xbf") {
-                self.raw_pos += 3;
-            }
-            self.started = true;
+            let bom;
+            (self.encoding, bom) = match &self.raw[self.raw_pos..] {
+                [0xFF, 0xFE, ..] => (Encoding::Utf16Le, 2),
+                [0xFE, 0xFF, ..] => (Encoding::Utf16Be, 2),
+                [0xEF, 0xBB, 0xBF, ..] => (Encoding::Utf8, 3),
+                _ => (Encoding::Utf8, 0),
+            };
+            self.raw_pos += bom;
         }
         let mut blen = self.blen;
         if self.pos > 0 && self.pos < blen {
@@ -392,25 +532,19 @@ impl Parser<'_> {
             }
             first = false;
             while self.raw_pos != self.raw.len() {
-                let b = self.raw[self.raw_pos];
-                let width = width(b);
-                if width > self.raw.len() - self.raw_pos {
-                    break;
-                }
-                let bytes = &self.raw[self.raw_pos..self.raw_pos + width];
-                let ok = match std::str::from_utf8(bytes).ok().and_then(|s| s.chars().next()) {
-                    Some(c) => matches!(c, '\t' | '\n' | '\r' | ' '..='~' | '\u{85}' | '\u{A0}'..='\u{FFFD}' | '\u{10000}'..),
-                    None => false,
+                let (c, width) = match decode_char(&self.raw[self.raw_pos..], self.encoding, self.eof) {
+                    Ok(Some(c)) => c,
+                    Ok(None) => break,
+                    Err(problem) => return self.reader_error(problem),
                 };
-                if !ok {
+                if !matches!(c, '\t' | '\n' | '\r' | ' '..='~' | '\u{85}' | '\u{A0}'..='\u{FFFD}' | '\u{10000}'..) {
                     return self.reader_error("control characters are not allowed");
                 }
-                for k in 0..width {
-                    let b = self.raw[self.raw_pos + k];
-                    self.put(blen + k, b);
-                }
                 self.raw_pos += width;
-                blen += width;
+                for &b in c.encode_utf8(&mut [0; 4]).as_bytes() {
+                    self.put(blen, b);
+                    blen += 1;
+                }
                 self.unread += 1;
             }
             if self.eof {
@@ -470,13 +604,57 @@ impl Parser<'_> {
     }
 }
 
+/// `raw` 의 첫 글자와 그 바이트 수. 글자가 다 들어오지 않았으면 `None`, `eof` 인데 모자라면 오류다. 검사의 차례가 오류 문구를 정한다.
+fn decode_char(raw: &[u8], encoding: Encoding, eof: bool) -> Result<Option<(char, usize)>, &'static str> {
+    if matches!(encoding, Encoding::Utf16Le | Encoding::Utf16Be) {
+        let unit = |i: usize| {
+            let b = [*raw.get(i)?, *raw.get(i + 1)?];
+            Some(u32::from(if encoding == Encoding::Utf16Le { u16::from_le_bytes(b) } else { u16::from_be_bytes(b) }))
+        };
+        let Some(v) = unit(0) else {
+            return if eof { Err("incomplete UTF-16 character") } else { Ok(None) };
+        };
+        return match char::from_u32(v) {
+            Some(c) => Ok(Some((c, 2))),
+            None if v & 0xFC00 == 0xDC00 => Err("unexpected low surrogate area"),
+            None => match unit(2) {
+                None if eof => Err("incomplete UTF-16 surrogate pair"),
+                None => Ok(None),
+                Some(low) if low & 0xFC00 != 0xDC00 => Err("expected low surrogate area"),
+                Some(low) => Ok(char::from_u32(0x10000 + ((v & 0x3FF) << 10) + (low & 0x3FF)).map(|c| (c, 4))),
+            },
+        };
+    }
+    let first = u32::from(raw[0]);
+    let (width, mut value) = match first {
+        0..0x80 => (1, first),
+        0xC0..0xE0 => (2, first & 0x1F),
+        0xE0..0xF0 => (3, first & 0x0F),
+        0xF0..0xF8 => (4, first & 0x07),
+        _ => return Err("invalid leading UTF-8 octet"),
+    };
+    if width > raw.len() {
+        return if eof { Err("incomplete UTF-8 octet sequence") } else { Ok(None) };
+    }
+    for &b in &raw[1..width] {
+        if b & 0xC0 != 0x80 {
+            return Err("invalid trailing UTF-8 octet");
+        }
+        value = value << 6 | u32::from(b & 0x3F);
+    }
+    if value < [0, 0x80, 0x800, 0x10000][width - 1] {
+        return Err("invalid length of a UTF-8 sequence");
+    }
+    char::from_u32(value).map(|c| Some((c, width))).ok_or("invalid Unicode character")
+}
+
 fn width(b: u8) -> usize {
     match b {
         0..0x80 => 1,
         0xC0..0xE0 => 2,
         0xE0..0xF0 => 3,
         0xF0..0xF8 => 4,
-        _ => 1, // Go 는 0 — UTF-8 인 입력에서는 닿지 않는다
+        _ => 1, // Go 는 0 — 버퍼에는 온전한 글자만 들어가 닿지 않는다
     }
 }
 
@@ -968,14 +1146,13 @@ impl Parser<'_> {
                 && let Some(c) = self.comments.last()
                 && a.typ == Tok::BlockSequenceStart
                 && b.typ == Tok::BlockEntry
-                && c.line
+                && !c.notes.line.is_empty()
                 && !self.is_break(0)
             {
-                // `- # 주석` 다음 줄의 내용에 붙은 머리 주석으로 바꾼다. 줄 주석의 글은 지키지 않으므로 빈 글이 아니라는 것만 적는다
+                // `- # 주석` 다음 줄의 내용에 붙은 머리 주석으로 바꾼다
                 let (mark, i) = (self.mark, self.comments.len() - 1);
                 let c = &mut self.comments[i];
-                c.line = false;
-                c.head = b"#".to_vec();
+                c.notes.head = std::mem::take(&mut c.notes.line);
                 if c.start.line == mark.line - 1 {
                     c.token = mark;
                 }
@@ -1286,7 +1463,8 @@ impl Parser<'_> {
         if chomping == 1 {
             s.append(&mut trailing_breaks);
         }
-        self.insert_token(-1, Token { value: s, ..Token::new(Tok::Scalar, start, end) });
+        let style = if literal { style::LITERAL } else { style::FOLDED };
+        self.insert_token(-1, Token { value: s, style, ..Token::new(Tok::Scalar, start, end) });
         true
     }
 
@@ -1366,7 +1544,8 @@ impl Parser<'_> {
             }
         }
         self.skip();
-        self.insert_token(-1, Token { value: s, ..Token::new(Tok::Scalar, start, self.mark) });
+        let style = if single { style::SINGLE_QUOTED } else { style::DOUBLE_QUOTED };
+        self.insert_token(-1, Token { value: s, style, ..Token::new(Tok::Scalar, start, self.mark) });
         true
     }
 
@@ -1492,7 +1671,7 @@ impl Parser<'_> {
                 break;
             }
         }
-        self.insert_token(-1, Token { value: s, plain: true, ..Token::new(Tok::Scalar, start, end) });
+        self.insert_token(-1, Token { value: s, ..Token::new(Tok::Scalar, start, end) });
         if leading_blanks {
             self.simple_key_allowed = true;
         }
@@ -1540,7 +1719,8 @@ impl Parser<'_> {
                 let mut text = Vec::new();
                 let Some(start) = self.read_comment(self.mark.index + peek, &mut text) else { return false };
                 if !text.is_empty() {
-                    self.comments.push(Comment { token: token_mark, start, line: true, ..Comment::default() });
+                    let notes = Notes { line: text, ..Notes::default() };
+                    self.comments.push(Comment { token: token_mark, start, notes, ..Comment::default() });
                 }
             }
             break;
@@ -1598,11 +1778,10 @@ impl Parser<'_> {
                                 token: token_mark,
                                 start: start_mark,
                                 end: here,
-                                ..Comment::default()
+                                notes: Notes { foot: std::mem::take(&mut text), ..Notes::default() },
                             });
                             scan_mark = here;
                             token_mark = here;
-                            text.clear();
                         }
                     } else if !text.is_empty() && c != 0 {
                         text.push(b'\n');
@@ -1624,11 +1803,10 @@ impl Parser<'_> {
                     token: token_mark,
                     start: start_mark,
                     end: here,
-                    ..Comment::default()
+                    notes: Notes { foot: std::mem::take(&mut text), ..Notes::default() },
                 });
                 scan_mark = here;
                 token_mark = here;
-                text.clear();
             }
             if c != b'#' {
                 break;
@@ -1653,8 +1831,7 @@ impl Parser<'_> {
                 token: start_mark,
                 start: start_mark,
                 end: Mark { index: self.mark.index + peek - 1, line, column },
-                head: text,
-                line: false,
+                notes: Notes { head: text, ..Notes::default() },
             });
         }
         true
@@ -1706,16 +1883,16 @@ impl Parser<'_> {
         while let Some(c) = self.comments.get_mut(self.comments_head)
             && start.index >= c.token.index
         {
-            if !c.head.is_empty() {
-                if typ == Tok::BlockEnd {
-                    break;
-                }
-                if !self.head_comment.is_empty() {
-                    self.head_comment.push(b'\n');
-                }
-                self.head_comment.append(&mut c.head);
+            if !c.notes.head.is_empty() && typ == Tok::BlockEnd {
+                break; // 묶음의 끝에는 머리 주석이 없다 — 다음 토큰에 붙인다
             }
-            *c = Comment::default();
+            let c = std::mem::take(c).notes;
+            for (to, from) in [(&mut self.notes.head, c.head), (&mut self.notes.foot, c.foot), (&mut self.notes.line, c.line)] {
+                if !to.is_empty() && !from.is_empty() {
+                    to.push(b'\n');
+                }
+                to.extend(from);
+            }
             self.comments_head += 1;
         }
         Some((typ, start, end))
@@ -1740,6 +1917,12 @@ impl Parser<'_> {
         None
     }
 
+    /// 지금까지 모인 주석을 이벤트에 붙인다(set_event_comments).
+    fn with_notes(&mut self, e: Event) -> Option<Event> {
+        self.stem.clear();
+        Some(Event { notes: std::mem::take(&mut self.notes), ..e })
+    }
+
     fn pop_state(&mut self) {
         self.state = self.states.pop().unwrap_or(State::End);
     }
@@ -1762,8 +1945,7 @@ impl Parser<'_> {
                 }
                 self.tag_directives.clear();
                 self.state = State::DocumentStart;
-                self.head_comment.clear();
-                Some(Event::new(Ev::DocumentEnd, start))
+                self.with_notes(Event::new(Ev::DocumentEnd, start))
             }
             State::BlockNode => self.node(true, false),
             State::BlockSequenceFirstEntry => self.block_sequence_entry(true),
@@ -1807,10 +1989,10 @@ impl Parser<'_> {
             self.states.push(State::DocumentEnd);
             self.state = State::BlockNode;
             // 빈 줄로 떨어진 앞쪽 머리 주석은 문서의 것이다
-            let h = &self.head_comment;
+            let h = &self.notes.head;
             for i in (1..h.len()).rev() {
                 if h[i] == b'\n' && (i == h.len() - 1 || h[i - 1] == b'\n') {
-                    self.head_comment.drain(..=i);
+                    self.notes.head.drain(..=i);
                     break;
                 }
             }
@@ -1837,7 +2019,7 @@ impl Parser<'_> {
     }
 
     fn empty_scalar(at: Mark) -> Option<Event> {
-        Some(Event { plain: true, ..Event::new(Ev::Scalar, at) })
+        Some(Event::new(Ev::Scalar, at))
     }
 
     fn node(&mut self, block: bool, indentless_sequence: bool) -> Option<Event> {
@@ -1845,9 +2027,8 @@ impl Parser<'_> {
         let mut token_start = start;
         if typ == Tok::Alias {
             self.pop_state();
-            self.head_comment.clear();
             let name = self.skip_token().value;
-            return Some(Event { anchor: Some(name), ..Event::new(Ev::Alias, start) });
+            return self.with_notes(Event { anchor: Some(name), ..Event::new(Ev::Alias, start) });
         }
         let (mut anchor, mut tag) = (None, None);
         // 앵커와 태그는 어느 쪽이 먼저여도 되고 하나씩만이다
@@ -1884,31 +2065,30 @@ impl Parser<'_> {
             }
             Tok::Scalar => {
                 self.pop_state();
-                self.head_comment.clear();
                 let t = self.skip_token();
-                Some(Event { value: t.value, plain: t.plain, ..event(Ev::Scalar) })
+                self.with_notes(Event { value: t.value, style: t.style, ..event(Ev::Scalar) })
             }
             Tok::FlowSequenceStart => {
                 self.state = State::FlowSequenceFirstEntry;
-                self.head_comment.clear();
-                Some(event(Ev::SequenceStart))
+                self.with_notes(Event { style: style::FLOW, ..event(Ev::SequenceStart) })
             }
             Tok::FlowMappingStart => {
                 self.state = State::FlowMappingFirstKey;
-                self.head_comment.clear();
-                Some(event(Ev::MappingStart))
+                self.with_notes(Event { style: style::FLOW, ..event(Ev::MappingStart) })
             }
             Tok::BlockSequenceStart if block => {
                 self.state = State::BlockSequenceFirstEntry;
-                Some(event(Ev::SequenceStart))
+                let notes = Notes { head: std::mem::take(&mut self.stem), ..Notes::default() };
+                Some(Event { notes, ..event(Ev::SequenceStart) })
             }
             Tok::BlockMappingStart if block => {
                 self.state = State::BlockMappingFirstKey;
-                Some(event(Ev::MappingStart))
+                let notes = Notes { head: std::mem::take(&mut self.stem), ..Notes::default() };
+                Some(Event { notes, ..event(Ev::MappingStart) })
             }
             _ if has_properties => {
                 self.pop_state();
-                Some(Event { plain: true, ..event(Ev::Scalar) })
+                Some(event(Ev::Scalar))
             }
             _ => self.parser_error(Some(start), "did not find expected node content", token_start),
         }
@@ -1937,12 +2117,13 @@ impl Parser<'_> {
 
     /// `-` 뒤의 토큰을 본다. 앞 토큰에 붙은 머리 주석은 새 묶음의 것으로 떼어 낸다(split_stem_comment).
     fn after_entry(&mut self) -> Option<(Tok, Mark, Mark)> {
-        let stem = self.head_comment.len();
+        let stem = self.notes.head.len();
         self.skip_token();
         if stem > 0
             && let Some((Tok::BlockSequenceStart | Tok::BlockMappingStart, ..)) = self.peek_token()
         {
-            self.head_comment.drain(..(stem + 1).min(self.head_comment.len()));
+            self.stem = self.notes.head[..stem].to_vec();
+            self.notes.head.drain(..(stem + 1).min(self.notes.head.len()));
         }
         self.peek_token()
     }
@@ -1993,8 +2174,8 @@ impl Parser<'_> {
                 self.block_mapping_part(end, State::BlockMappingValue)
             }
             Tok::BlockEnd => {
-                self.head_comment.clear();
-                self.close(Ev::MappingEnd, start)
+                let e = self.close(Ev::MappingEnd, start)?;
+                self.with_notes(e)
             }
             _ => self.collection_error("did not find expected key", start),
         }
@@ -2037,15 +2218,15 @@ impl Parser<'_> {
             if typ == Tok::Key {
                 self.state = State::FlowSequenceEntryMappingKey;
                 self.skip_token();
-                return Some(Event::new(Ev::MappingStart, start));
+                return Some(Event { style: style::FLOW, ..Event::new(Ev::MappingStart, start) });
             }
             if typ != Tok::FlowSequenceEnd {
                 self.states.push(State::FlowSequenceEntry);
                 return self.node(false, false);
             }
         }
-        self.head_comment.clear();
-        self.close(Ev::SequenceEnd, start)
+        let e = self.close(Ev::SequenceEnd, start)?;
+        self.with_notes(e)
     }
 
     fn flow_sequence_entry_mapping_key(&mut self) -> Option<Event> {
@@ -2101,8 +2282,8 @@ impl Parser<'_> {
                 return self.node(false, false);
             }
         }
-        self.head_comment.clear();
-        self.close(Ev::MappingEnd, start)
+        let e = self.close(Ev::MappingEnd, start)?;
+        self.with_notes(e)
     }
 
     fn flow_mapping_value(&mut self, empty: bool) -> Option<Event> {

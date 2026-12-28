@@ -21,6 +21,7 @@ mod token;
 use std::fmt;
 
 pub use html::to_html;
+pub use registry::go_lower;
 pub use token::{Str, Token, TokenType};
 
 /// 토큰으로 나누지 못한 까닭. Go 판은 같은 자리에서 panic 이 나거나 끝나지 않는다.
@@ -41,9 +42,9 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-/// 언어 하나의 렉서.
+/// 언어 하나의 렉서와, 그것을 꺼낸 등록부.
 #[derive(Clone, Copy)]
-pub struct Lexer(&'static rules::Def);
+pub struct Lexer(&'static rules::Def, &'static registry::Registry);
 
 impl Lexer {
     pub fn name(&self) -> &'static str {
@@ -56,7 +57,7 @@ impl Lexer {
 
     /// 글을 토큰으로 나눈다(`Tokenise(nil, code)` 를 끝까지 돈 것). UTF-8 이 아닌 바이트는 하나마다 U+FFFD 가 된다.
     pub fn tokenise(&self, code: &[u8]) -> Result<Vec<Token>, Error> {
-        lexer::tokenise(self.0, Str::new(&decode(code)))
+        lexer::tokenise(self.1, self.0, Str::new(&decode(code)))
     }
 }
 
@@ -94,24 +95,61 @@ fn decode(code: &[u8]) -> String {
     }
 }
 
+/// 렉서를 찾는 등록부. 한 렉서가 글 안의 다른 언어로 넘어갈 때도 그 렉서를 꺼낸 등록부에서 찾는다.
+///
+/// 이 모듈의 함수([`get`] 등)는 chroma 의 등록부 그대로를 쓴다.
+pub struct Registry(registry::Registry);
+
+impl Registry {
+    /// chroma 의 등록부에서 이름이 `off` 에 든 렉서를 뺀 것. HTTP 렉서는 chroma 와 달리 본문을 잃지 않는다.
+    pub fn without(off: &[&str]) -> Registry {
+        let all = registry::registry().defs.iter().copied();
+        Registry(registry::Registry::new(all.filter(|d| !off.contains(&d.name)).collect(), true))
+    }
+
+    /// 이름·별칭·확장자·파일 이름으로 찾는다(`Get`).
+    pub fn get(&'static self, name: &str) -> Option<Lexer> {
+        self.0.get(name).map(|d| Lexer(d, &self.0))
+    }
+
+    /// 파일 이름으로 찾는다(`Match`).
+    pub fn match_filename(&'static self, name: &str) -> Option<Lexer> {
+        self.0.match_filename(name).map(|d| Lexer(d, &self.0))
+    }
+
+    /// 내용으로 짐작한다(`Analyse`).
+    pub fn analyse(&'static self, text: &str) -> Option<Lexer> {
+        self.0.analyse(text).map(|d| Lexer(d, &self.0))
+    }
+
+    /// 모든 렉서. 등록부의 차례다.
+    pub fn lexers(&'static self) -> impl Iterator<Item = Lexer> {
+        self.0.defs.iter().map(|d| Lexer(d, &self.0))
+    }
+}
+
 /// 이름·별칭·확장자·파일 이름으로 찾는다(`lexers.Get`).
 pub fn get(name: &str) -> Option<Lexer> {
-    registry::registry().get(name).map(Lexer)
+    let r = registry::registry();
+    r.get(name).map(|d| Lexer(d, r))
 }
 
 /// 파일 이름으로 찾는다(`lexers.Match`).
 pub fn match_filename(name: &str) -> Option<Lexer> {
-    registry::registry().match_filename(name).map(Lexer)
+    let r = registry::registry();
+    r.match_filename(name).map(|d| Lexer(d, r))
 }
 
 /// 내용으로 짐작한다(`lexers.Analyse`).
 pub fn analyse(text: &str) -> Option<Lexer> {
-    registry::registry().analyse(text).map(Lexer)
+    let r = registry::registry();
+    r.analyse(text).map(|d| Lexer(d, r))
 }
 
 /// 모든 렉서. 등록부의 차례다.
 pub fn lexers() -> impl Iterator<Item = Lexer> {
-    registry::registry().defs.iter().map(Lexer)
+    let r = registry::registry();
+    r.defs.iter().map(move |d| Lexer(d, r))
 }
 
 /// 모든 이름과 별칭(`lexers.Names(true)`). 글자 차례다.

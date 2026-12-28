@@ -8,8 +8,8 @@ use goldmark::ast::{Alignment, NodeData, NodeId, NodeKind, Tree, Walk, WalkStatu
 use text_width::str_width;
 
 use crate::gotext::{cat, index_byte, replace_all, runes, to_string, trim, trim_left, trim_right, trim_space};
-use crate::later::parse_frontmatter;
 use crate::mdoc::{Options, normalize};
+use crate::meta::parse_frontmatter;
 use crate::nesting::MAX_NESTING_DEPTH;
 use crate::nodes::container;
 use crate::state::{Pass, State};

@@ -10,7 +10,6 @@ use crate::attrs::{Attrs, css_length, parse_attrs};
 use crate::gotext::{cat, clip_runes, equal_fold, fields, index, index_byte, quote, to_lower, to_string, trim_right, trim_space};
 use crate::headings::plain_text;
 use crate::imagebox::{BoxAt, BoxSides, is_box_key};
-use crate::later;
 use crate::mdoc::{WARN_BAD_ATTRIBUTE, WARN_FIGURE_NO_DESC, WARN_RAW_HTML, WARN_REMOTE_IMAGE, WARN_UNSAFE_URL, slide_level};
 use crate::nodes::{
     ALERT, ALERT_HEADING, Alert, Container, FIGURE, FIGURE_CAPTION, Figure, PAGE_BREAK, PAUSE, TABLE_CAPTION, TOC_NAV, TODOS_NAV,
@@ -76,7 +75,7 @@ impl State {
         }
         // 펜스 바로 앞 Deckset 줄 강조 지시어 문단은 펜스에 걸고 지운다. 아래 그림 판정은 지운 문단(부모 없음)을 건너뛴다
         for fc in fences {
-            later::code_hl_directives(tree, fc, &src);
+            self.code_hl_directives(tree, fc);
         }
         for q in quotes {
             self.alert(tree, q);
@@ -107,10 +106,10 @@ impl State {
             table_caption(tree, t, &src);
         }
         for c in charts {
-            later::chart(tree, c); // 표 캡션을 옮긴 뒤 — 캡션이 차트 캡션이 된다
+            self.chart(tree, c); // 표 캡션을 옮긴 뒤 — 캡션이 차트 캡션이 된다
         }
         for c in kpis {
-            later::kpi(tree, c); // 표 캡션을 옮긴 뒤 — 3열 표 꼴은 캡션을 쓰지 않는다
+            self.kpi(tree, c); // 표 캡션을 옮긴 뒤 — 3열 표 꼴은 캡션을 쓰지 않는다
         }
         self.collect_todos(tree, doc, todo_ids); // 알림 판정 뒤, 제목 id 앞 — 할 일 id 를 먼저 정해 제목 id 가 비킨다(todos.rs)
         self.process_headings(tree, &headings, doc);
