@@ -6,6 +6,7 @@ use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 use crate::cat;
+use crate::gopath::{OS, clean};
 
 /// 경로의 바이트. Windows 에서는 UTF-8(짝 없는 서로게이트는 WTF-8)이다.
 pub fn path_bytes(p: &Path) -> &[u8] {
@@ -37,6 +38,37 @@ pub fn reason(e: &io::Error) -> String {
 /// `*fs.PathError` 의 문구.
 pub fn path_error(op: &str, p: &[u8], e: &io::Error) -> Vec<u8> {
     cat![op, " ", p, ": ", reason(e)]
+}
+
+/// `filepath.Abs`. 오류는 문구다.
+#[cfg(not(windows))]
+pub fn abs(p: &Path) -> Result<PathBuf, Vec<u8>> {
+    let b = path_bytes(p);
+    let full = if b.starts_with(b"/") { clean::<OS>(b) } else { crate::gopath::join::<OS>(&getwd()?, b) };
+    Ok(os_path(&full))
+}
+
+/// `filepath.Abs`. Windows 는 운영 체제가 푼다(`GetFullPathName`).
+#[cfg(windows)]
+pub fn abs(p: &Path) -> Result<PathBuf, Vec<u8>> {
+    let full = std::path::absolute(p).map_err(|e| reason(&e))?;
+    Ok(os_path(&clean::<OS>(path_bytes(&full))))
+}
+
+/// `os.Getwd` — `PWD` 가 지금 폴더를 가리키면 그 이름을 그대로 쓴다. 링크를 지나 들어온 폴더의 위 폴더(`_metadata.yml` 을 찾는 자리)는
+/// 그 이름으로 정해진다. Go 가 아주 긴 경로에서 위 폴더를 하나씩 읽어 이름을 잇는 길은 옮기지 않았다.
+#[cfg(not(windows))]
+fn getwd() -> Result<Vec<u8>, Vec<u8>> {
+    #[cfg(unix)]
+    if let Some(pwd) = std::env::var_os("PWD").filter(|d| d.as_encoded_bytes().starts_with(b"/")) {
+        use std::os::unix::fs::MetadataExt;
+        let dot = fs::metadata(".").map_err(|e| path_error("stat", b".", &e))?;
+        if fs::metadata(&pwd).is_ok_and(|d| (d.dev(), d.ino()) == (dot.dev(), dot.ino())) {
+            return Ok(pwd.into_encoded_bytes());
+        }
+    }
+    let dir = std::env::current_dir().map_err(|e| cat!["getwd: ", reason(&e)])?;
+    Ok(path_bytes(&dir).to_vec())
 }
 
 /// 읽기로 열되 FIFO 에서 막히지 않게 한다 — FIFO 를 파일 이름으로 두면 쓰는 쪽이 없을 때 열기가 막힌다. 막지 않고 열어 보통 파일인지 본 뒤
@@ -100,9 +132,11 @@ fn changed() -> io::Error {
 }
 
 impl Root {
-    /// 없는 폴더도 오류다.
+    /// 없는 폴더도 오류다. 먼저 열고 폴더인지는 그 뒤에 본다 — 읽을 권한이 없는 파일은 폴더가 아니어서가 아니라 권한으로 거부된다.
+    /// (Go 는 FIFO 를 주면 여기서 막힌다. 막히지 않고 폴더가 아니라고 답한다.)
     pub fn open(dir: &Path) -> io::Result<Self> {
-        if !fs::metadata(dir)?.is_dir() {
+        let opened = if cfg!(unix) { open(dir)?.metadata()? } else { fs::metadata(dir)? };
+        if !opened.is_dir() {
             return Err(io::Error::other("not a directory"));
         }
         fs::read_dir(dir)?;

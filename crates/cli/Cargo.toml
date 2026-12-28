@@ -1,0 +1,25 @@
+[package]
+name = "cli"
+description = "명령줄 도구 itda-markdown (Go 판 cmd/itda-markdown 을 옮긴 것)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "itda-markdown"
+path = "src/main.rs"
+
+[dependencies]
+gostd.workspace = true
+mdoc = { path = "../mdoc" }
+mdsyntax = { path = "../mdsyntax" }
+page = { path = "../page" }
+web = { path = "../web" }
+
+[dev-dependencies]
+port-samples.workspace = true

@@ -92,6 +92,12 @@ page-fuzz seed n dir:
     "{{dir}}/pagegen" "{{seed}}" "{{n}}" "{{dir}}"
     PAGE_FUZZ_DIR="{{dir}}" cargo test --release -p page --lib -- --ignored --nocapture matches_go_on_fuzz
 
+# 지어낸 인자 n 묶음으로 명령줄 도구의 Go 판과 Rust 판을 나란히 돌려 출력과 끝난 꼴을 견준다. dir 은 저장소 밖의 있는 폴더
+cli-fuzz seed n dir:
+    GSHS_LOGFILE=/dev/null go build -gcflags=all=-d=fmahash=n -o "{{dir}}/cli-go" ./cmd/itda-markdown > "{{dir}}/build.log" 2>&1 || { tail -n 40 "{{dir}}/build.log"; exit 1; }
+    cargo build --release -p cli
+    go run ./porting/clicmp "{{seed}}" "{{n}}" "{{dir}}" "{{dir}}/cli-go" target/release/itda-markdown
+
 # 코드 블록과 판서 색칠의 정답을 지금 Go 판으로 다시 만든다(porting/codes/README.md)
 codes:
     go run ./porting/codegen make

@@ -322,16 +322,7 @@ fn put(b: &mut Vec<u8>, s: &str) {
 /// `open`, 이스케이프한 `text`, `end` 를 차례로 쓴다.
 fn write_el(b: &mut Vec<u8>, open: &str, text: &str, end: &str) {
     put(b, open);
-    for c in text.bytes() {
-        match c {
-            b'&' => put(b, "&amp;"),
-            b'\'' => put(b, "&#39;"),
-            b'<' => put(b, "&lt;"),
-            b'>' => put(b, "&gt;"),
-            b'"' => put(b, "&#34;"),
-            c => b.push(c),
-        }
-    }
+    b.extend(gostd::html::escape(text));
     put(b, end);
 }
 

@@ -38,6 +38,7 @@ pub use foldermeta::{
     FOLDER_META_NAME, MAX_FOLDER_META_BYTES, MAX_FOLDER_META_DEPTH, MetaFileRead, folder_meta_stamp, folder_meta_stop,
     home_dir_for, read_folder_meta, read_meta_file,
 };
+pub use osfile::{abs, os_path, path_error};
 pub use render::{WARN_UNKNOWN_THEME, find_folder_metas, meta_label, pick_theme, render_view, render_view_opts, themed_value};
 pub use theme::{
     Theme, ThemeAsset, ThemeInfo, Themes, load_theme_set, load_themes, theme_file_type, theme_url, valid_theme_name,
