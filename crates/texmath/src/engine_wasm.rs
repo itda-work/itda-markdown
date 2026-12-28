@@ -1,7 +1,7 @@
 //! wasm 판의 엔진(Go 판 `temml_js.go`): 페이지가 올린 `globalThis.temml.renderToString` 을 부른다. Temml 을 내장하지 않는다.
 //!
 //! 네이티브 판과 다른 점: 동기 JS 호출은 끊을 수 없어 수식 하나의 시간 상한이 없고, 예외 뒤에도 같은 전역 Temml 을 계속 부른다.
-//! 지금은 컴파일만 확인했다 — 브라우저에서 돌려 보는 것은 wasm 입구를 옮길 때 한다.
+//! 네이티브 판과 같은 결과인지는 `crates/wasm/tests/node.rs` 가 node 에서 견준다.
 
 use js_sys::{Function, JsString, Reflect};
 use wasm_bindgen::{JsCast, JsValue};
