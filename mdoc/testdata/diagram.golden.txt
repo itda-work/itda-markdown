@@ -16,7 +16,7 @@ toc: h1 #순서도 [] 순서도
   toc: h2 #er-다이어그램 [] ER 다이어그램
   toc: h2 #상태도 [] 상태도
   toc: h2 #클래스도 [] 클래스도
-warning: 117 diagram mermaid 그림을 그리지 않고 원문 그대로 둠: mermaid 의 pie 그림은 아직 그리지 않음(flowchart·graph 만)
+warning: 117 diagram mermaid 그림을 그리지 않고 원문 그대로 둠: mermaid 의 pie 그림은 아직 그리지 않음(흐름도·간트 차트·타임라인·순서도·ER 다이어그램·상태도·클래스도만)
 warning: 124 diagram mermaid 그림: 설정 지시(%%{…}%%)는 쓰지 않음 — 색·글꼴은 테마가 정한다
 warning: 127 diagram mermaid 그림: style 줄은 쓰지 않음 — 색·선은 테마가 정한다
 warning: 128 diagram mermaid 그림: click 줄(링크·스크립트)은 쓰지 않음
