@@ -11,13 +11,14 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-diagram = { path = "../diagram" }
+diagram.workspace = true
 goldmark.workspace = true
 highlight = { path = "../highlight" }
 memchr.workspace = true
 regex.workspace = true
 texmath = { path = "../texmath" }
 text-width = { path = "../text-width" }
+yaml.workspace = true
 
 [dev-dependencies]
 port-samples.workspace = true

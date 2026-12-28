@@ -3,6 +3,7 @@
 //
 //	go run ./porting/edgegen make     표본을 다시 만든다
 //	go run ./porting/edgegen check    지금 Go 판으로 다시 만들어 저장소의 것과 바이트까지 견준다(go test ./... 에도 든다)
+//	go run ./porting/edgegen fuzz <씨> <수> <폴더>    머리말·YAML·소수를 지어내 같은 꼴의 표본을 저장소 밖 폴더에 적는다
 package main
 
 import (
@@ -31,8 +32,11 @@ func main() {
 }
 
 func run(args []string) error {
+	if len(args) == 4 && args[0] == "fuzz" {
+		return fuzz(args[1], args[2], args[3])
+	}
 	if len(args) != 1 || args[0] != "make" && args[0] != "check" {
-		return errors.New("쓰는 법: edgegen make | check")
+		return errors.New("쓰는 법: edgegen make | check | fuzz <씨> <수> <저장소 밖 폴더>")
 	}
 	root, err := repoRoot()
 	if err != nil {
@@ -110,22 +114,33 @@ type set struct {
 	samples []sample
 	seen    map[string]bool
 	errs    []error
+	panics  []string // yaml.v3 이 죽은 입력
 }
 
 // build 는 표본 파일 모두(이름 → 내용)를 만든다.
 func build(root string) (map[string][]byte, error) {
 	s := &set{seen: map[string]bool{}}
 	addYAML(s)
+	addMeta(s)
 	addNumbers(s)
+	addFloats(s)
 	if err := addWraps(s); err != nil {
 		return nil, err
 	}
 	if err := addClusters(s, root); err != nil {
 		return nil, err
 	}
+	if len(s.panics) > 0 {
+		return nil, fmt.Errorf("yaml.v3 이 죽는 입력: %s", strings.Join(s.panics, "\n"))
+	}
 	if err := errors.Join(s.errs...); err != nil {
 		return nil, err
 	}
+	return s.files()
+}
+
+// files 는 표본을 함수마다의 파일(이름 → 내용)과 manifest.json 으로 적는다.
+func (s *set) files() (map[string][]byte, error) {
 	type fnFile struct {
 		Fn      string `json:"fn"`
 		File    string `json:"file"`

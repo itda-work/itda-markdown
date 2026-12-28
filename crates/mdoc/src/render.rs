@@ -10,9 +10,10 @@ use crate::diagramsize::parse_diagram_size;
 use crate::gotext::{cat, runes, to_lower};
 use crate::headings::{TocItem, plain_text};
 use crate::imagebox::{BoxAt, figure_image};
-use crate::later::{self, Meta, parse_code_info};
+use crate::later::{self, parse_code_info};
 use crate::math::{math_div, raw_lines};
 use crate::mdoc::{LineIndex, WARN_BAD_ATTRIBUTE, WARN_DIAGRAM};
+use crate::meta::Meta;
 use crate::nodes::{
     ALERT, ALERT_HEADING, Alert, CONTAINER, FIGURE, FIGURE_CAPTION, Figure, MARK, MATH_BLOCK, MATH_INLINE, PAGE_BREAK, PAUSE,
     TABLE_CAPTION, TOC_NAV, TODOS_NAV, alert_heading, container,

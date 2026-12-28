@@ -2,6 +2,7 @@
 //! 값이고 그릴 때 옮긴다.
 
 use super::{Arrow, Block, Chart, Event, MAX_NUM_DIGITS, Place};
+use crate::float::format_f;
 use crate::math::{max, min};
 use crate::reader::Head;
 use crate::{Error, LINE_H, lines_w, text_w, wrap_label};
@@ -300,7 +301,7 @@ impl Layout {
         let arrow_y = y1 + 8.0;
         let mut num = None;
         if n.shown {
-            let s = n.next.to_string();
+            let s = format_f(n.next);
             if s.len() > MAX_NUM_DIGITS {
                 return Err(Error::new(
                     line,

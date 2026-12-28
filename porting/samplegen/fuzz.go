@@ -27,7 +27,7 @@ var fuzzPieces = []string{
 	"한글", "「글」", "é", "ſ", "\u212a", "\u00a0", "\u3000", "\u200b", "\ufffd", "😀", "👨\u200d👩\u200d👧",
 }
 
-// cmdFuzz 는 고친 글 n 개의 mdoc.Render·mdoc.Parse·mdoc.TableAt 표본을 out 에 적는다. 같은 씨는 같은 글을 낸다. Go 판이 죽은 글은 싣지 않고 센다.
+// cmdFuzz 는 고친 글 n 개의 mdoc.Render·mdoc.Parse·mdoc.TableAt 표본을 out 에 적는다. 머리말과 폴더 기본값도 지어내 단다(fuzzmeta.go). 같은 씨는 같은 글을 낸다. Go 판이 죽은 글은 싣지 않고 센다.
 func cmdFuzz(seed uint64, n int, out string) error {
 	out, err := outsideRepo(out)
 	if err != nil {
@@ -64,15 +64,20 @@ func cmdFuzz(seed uint64, n int, out string) error {
 		}
 	}
 	r := rand.New(rand.NewPCG(seed, 1))
+	meta := rand.New(rand.NewPCG(seed, 2))
 	inputs := make([]input, 0, 2*n)
 	for i := range n {
-		src := fuzzDoc(r, docs)
+		src := fuzzFront(meta, fuzzDoc(r, docs))
 		from := fmt.Sprintf("fuzz:%d/%d", seed, i)
 		in, err := newInput("mdoc.Render", from, src)
 		if err != nil {
 			return err
 		}
-		in.Args = append(in.Args, opts[r.IntN(len(opts))])
+		opt, err := fuzzFolder(meta, opts[r.IntN(len(opts))])
+		if err != nil {
+			return err
+		}
+		in.Args = append(in.Args, opt)
 		inputs = append(inputs, in)
 		if i%8 == 0 { // 문서 모델은 글이 길어 여덟에 하나만
 			in.Fn = "mdoc.Parse"

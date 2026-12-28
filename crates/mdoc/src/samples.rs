@@ -8,11 +8,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use goldmark::ast::{NodeData, NodeId, NodeKind, Tree};
 use port_samples::{Sample, Value, bytes, check, diff, from_bytes, json, load, text};
 
-use crate::later::{FolderMeta, take_todo};
+use crate::later::take_todo;
 use crate::mdoc::{IncludeHref, Options, ReadInclude, RenderResult, Warning, render};
 use crate::nodes::{MATH_BLOCK, MATH_INLINE};
 use crate::table::{Table, format_cell, format_table, table_at, transpose_table, write_table};
-use crate::{CONTAINER_NAMES, Doc, EditorCodeBlock, TocItem, render_toc};
+use crate::{CONTAINER_NAMES, Doc, EditorCodeBlock, FolderMeta, Meta, MetaField, TocItem, render_toc};
 
 /// 0 값 칸을 뺀 구조체다. 빈 목록은 nil 로 적은 것만 뺀다([`list`]).
 fn object(fields: Vec<(&str, Value)>) -> Value {
@@ -49,7 +49,11 @@ fn options(s: &Sample, v: &Value) -> Options {
         if out[1].is_null() { Ok(bytes(&out[0])) } else { Err(out[1]["$error"].to_string().into()) }
     });
     let href: IncludeHref = Rc::new(move |p| text(&href(p)[0]).expect("주소"));
-    let folder = |f: &Value| FolderMeta { rel: text(&f["Rel"]).expect("Rel"), yaml: bytes(&f["YAML"]), ..FolderMeta::default() };
+    let folder = |f: &Value| FolderMeta {
+        rel: text(&f["Rel"]).expect("Rel"),
+        yaml: bytes(&f["YAML"]),
+        err: text(&f["Err"]).expect("Err"),
+    };
     Options {
         allow_remote_images: flag("AllowRemoteImages"),
         local_image_prefix: text(&v["LocalImagePrefix"]).expect("LocalImagePrefix"),
@@ -98,12 +102,52 @@ fn editor_block(b: &EditorCodeBlock) -> Value {
     ])
 }
 
-/// 머리말이 든 표본은 「아직」 이라 `Meta` 는 늘 기본값이다.
+fn meta(m: &Meta) -> Value {
+    let field = |f: &MetaField| object(vec![("Key", json!(f.key)), ("Value", json!(f.value)), ("List", json!(f.list))]);
+    let mut v = object(vec![
+        ("Present", json!(m.present)),
+        ("Title", json!(m.title)),
+        ("Subtitle", json!(m.subtitle)),
+        ("Author", list(&m.author, |a| json!(a))),
+        ("Date", json!(m.date)),
+        ("Lang", json!(m.lang)),
+        ("TOC", json!(m.toc)),
+        ("TOCDepth", json!(m.toc_depth)),
+        ("NumberSections", json!(m.number_sections)),
+        ("PaperSize", json!(m.paper_size)),
+        ("Theme", json!(m.theme)),
+        ("Cover", json!(m.cover)),
+        ("DocNo", json!(m.doc_no)),
+        ("Version", json!(m.version)),
+        ("Classification", json!(m.classification)),
+        ("Organization", json!(m.organization)),
+        ("ListStyle", json!(m.list_style)),
+        ("ImageMargin", json!(m.image_margin)),
+        ("ImagePadding", json!(m.image_padding)),
+        ("Extra", list(&m.extra, field)),
+    ]);
+    // 정한 묶음은 하위 키가 모두 비어도 nil 이 아니다
+    if let Some(s) = &m.slides {
+        v["Slides"] = object(vec![
+            ("Ratio", json!(s.ratio)),
+            ("Level", json!(s.level)),
+            ("Transition", json!(s.transition)),
+            ("Incremental", json!(s.incremental)),
+            ("FontScale", json!(s.font_scale)),
+            ("TextSize", json!(s.text_size)),
+        ]);
+    }
+    if let Some(c) = &m.code {
+        v["Code"] = c.line_numbers.map_or(json!({}), |b| json!({ "LineNumbers": b }));
+    }
+    v
+}
+
 fn result(r: &RenderResult) -> Value {
     let note = |n: &crate::SpeakerNote| object(vec![("Line", json!(n.line)), ("HTML", from_bytes(&n.html))]);
     object(vec![
         ("EditorTokens", list(&r.editor_tokens, editor_block)),
-        ("Meta", object(vec![("TOCDepth", json!(r.meta.toc_depth)), ("PaperSize", json!(r.meta.paper_size))])),
+        ("Meta", meta(&r.meta)),
         ("HTML", from_bytes(&r.html)),
         ("Speaker", r.speaker.as_ref().map_or(Value::Null, |s| s.iter().map(note).collect())),
         ("SpeakerLines", list(&r.speaker_lines, |l| json!(l))),
@@ -175,7 +219,8 @@ fn render_samples() {
 fn samples_in_dir() {
     let dir = std::path::PathBuf::from(std::env::var("MDOC_SAMPLES_DIR").expect("MDOC_SAMPLES_DIR"));
     type Call = fn(&Sample) -> Value;
-    for (func, call) in [("mdoc.Render", call_render as Call), ("mdoc.Parse", call_parse), ("mdoc.TableAt", call_table_at)] {
+    let calls: [(&str, Call); 3] = [("mdoc.Render", call_render), ("mdoc.Parse", call_parse), ("mdoc.TableAt", call_table_at)];
+    for (func, call) in calls {
         let lines = std::fs::read_to_string(dir.join(format!("{func}.jsonl"))).unwrap();
         let all: Vec<Sample> = lines.lines().map(port_samples::parse_line).collect();
         check_ready(func, &all, call);

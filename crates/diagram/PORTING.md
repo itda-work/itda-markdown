@@ -97,11 +97,5 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 
 ## YAML
 
-`src/yaml.rs` 는 yaml.v3 v3.0.1 의 읽개·훑개·파서와 노드 만들기를 옮긴 것이다. 그림의 frontmatter 가 쓰는 만큼만 있다.
-
-- 오류 문구는 저마다 `porting/edges` 의 표본에 한 번은 나온다(`tests/samples.rs` 의 `yaml_messages` 가 센다). 입력으로 닿지 않는 문구와 까닭은
-  그 시험의 `UNREACHED` 에 있다.
-- 첫 문서의 노드(종류·값·`!!null` 인지·줄·자식·별칭)만 만든다. 구조체·지도로 풀기, 수·날짜·불 태그 풀이, 병합 키(`<<`), 쓰기는 없다.
-- 주석은 버린다. 다만 주석의 자리가 오류의 줄 번호를 바꾸므로 읽는 차례는 그대로다.
-- 입력은 UTF-8 이다. UTF-16 과 잘못된 UTF-8 을 읽는 갈래는 없다(그림은 frontmatter 를 읽기 전에 UTF-8 로 바꾼다).
-- Go 가 읽기 버퍼 밖을 봐서 panic 할 수 있는 입력에서는 panic 하지 않고 0 바이트로 본다. 그런 입력은 찾지 못했다(미검증).
+그림의 frontmatter 는 `crates/yaml` 로 읽는다. yaml.v3 과 다른 점은 그 `PORTING.md` 에 있다. 오류 문구가 저마다 `porting/edges` 의 표본에 한 번은
+나오는지는 `tests/samples.rs` 의 `yaml_messages` 가 센다. 입력으로 닿지 않는 문구와 까닭은 그 시험의 `UNREACHED` 에 있다.
