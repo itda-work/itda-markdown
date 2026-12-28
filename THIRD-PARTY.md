@@ -27,6 +27,13 @@
 
 시험에서만 쓰는 모듈(`go list -m all` 의 나머지 — goldmark 의 `testutil` 이 끌어오는 것 등)은 배포물에 들어가지 않는다.
 
+## Rust 크레이트 — 직접 의존(`Cargo.toml` 의 `workspace.dependencies`)
+
+| 크레이트 | 사용권 | 쓰는 곳 |
+|---|---|---|
+| `serde_json` | MIT 또는 Apache-2.0 | 표본 읽기(`crates/port-samples` — 시험 전용) |
+| `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples` — 시험 전용) |
+
 ## 함께 넣은 자원
 
 | 자원 | 자리 | 사용권 |

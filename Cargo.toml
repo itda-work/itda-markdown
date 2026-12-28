@@ -1,0 +1,20 @@
+# 렌더러의 Rust 판. Go 판과 나란히 두었다가 옮기기가 끝나면 Go 판을 지운다(AGENTS.md 「Rust 로 옮기는 동안」).
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.dependencies]
+port-samples = { path = "crates/port-samples" }
+# float_roundtrip: 표본의 가장 짧은 십진수를 Go 와 같은 float64 로 되돌린다
+serde_json = { version = "1", features = ["float_roundtrip"] }
+base64 = "0.23"

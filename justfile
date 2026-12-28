@@ -44,3 +44,14 @@ wasm:
 # 띄워 보기: python3 -m http.server -d build/web/viewer 8000 → http://localhost:8000/
 web:
     scripts/build-web.sh
+
+# ---- Rust 판(crates/)
+
+# 서식·린트
+rs-check:
+    cargo fmt --check
+    cargo clippy --all-targets -- -D warnings
+
+# 시험
+rs-test:
+    cargo test
