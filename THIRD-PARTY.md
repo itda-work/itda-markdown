@@ -35,12 +35,15 @@
 | `base64` | MIT 또는 Apache-2.0 | 표본의 UTF-8 아닌 글(`crates/port-samples` — 시험 전용) |
 | `rquickjs` | MIT | Temml 을 돌리는 JS 실행기(`crates/texmath` 네이티브 판). `rquickjs-sys` 가 QuickJS(quickjs-ng, MIT — 크레이트 안 `quickjs/LICENSE`)의 C 소스를 함께 싣고 빌드한다 |
 | `js-sys` · `wasm-bindgen` | MIT 또는 Apache-2.0 | 페이지의 Temml 부르기(`crates/texmath` wasm 판) |
+| `fancy-regex` | MIT | 코드 색칠 규칙의 정규식(`crates/highlight`). `regex-automata`·`regex-syntax`·`bit-set`·`bit-vec`(MIT 또는 Apache-2.0)와 `aho-corasick`·`memchr`(Unlicense 또는 MIT — MIT 로 쓴다)를 끌어온다 |
 
 ## 함께 넣은 자원
 
 | 자원 | 자리 | 사용권 |
 |---|---|---|
 | Temml 0.13.5(`temml.min.js`) | `texmath/temml/` | MIT — `texmath/temml/LICENSE` |
+| chroma v2.23.1 의 렉서 규칙(`porting/rsdata` 가 뽑은 것) | `crates/highlight/src/rules.txt` | MIT — `crates/highlight/LICENSE-chroma.txt` |
+| chroma v2.23.1 의 렉서 견본(`lexers/testdata`) | `porting/lexers/inputs.jsonl` 의 `testdata:` 글(개발용 — 배포물에 없음) | MIT — `crates/highlight/LICENSE-chroma.txt` |
 | Pretendard(regular·semibold·bold woff2) | `web/fonts/` | SIL Open Font License 1.1 — `web/fonts/OFL-Pretendard.txt` |
 | Noto Serif KR(Bold, 한글·라틴 subset woff2 — editorial 테마) | `themes/editorial/assets/` | SIL Open Font License 1.1 — `themes/editorial/assets/OFL-NotoSerifKR.md` |
 | Lucide 아이콘 모양(공유 화면 `share.html` 의 심볼) | `web/share.html` | ISC(일부 MIT — Feather) — `web/LICENSE-Lucide.txt` |

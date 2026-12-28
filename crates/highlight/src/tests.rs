@@ -1,0 +1,131 @@
+use crate::re::Regex;
+use crate::registry::registry;
+use crate::rules::Flags;
+use crate::*;
+
+/// 규칙의 정규식을 모두 컴파일한다. Go 판은 렉서를 처음 쓸 때 모두 컴파일한다.
+#[test]
+fn compile_all_rules() {
+    let defs = &registry().defs;
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let failed = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|scope| {
+        for _ in 0..3 {
+            scope.spawn(|| {
+                while let Some(def) = defs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    for state in &def.rules().unwrap().states {
+                        for rule in state.rules.iter().flatten() {
+                            if let Err(e) = rule.regex.check() {
+                                failed.lock().unwrap().push(format!("{} {}: {e}", def.name, state.name));
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+    let failed = failed.into_inner().unwrap();
+    assert!(failed.is_empty(), "{}개\n{}", failed.len(), failed.join("\n"));
+}
+
+/// 코드에서 이름으로 부르는 종류가 규칙 파일의 표와 같다.
+#[test]
+fn token_types() {
+    for (name, kind) in token::NAMED {
+        assert_eq!(TokenType::from_name(name), Some(*kind), "{name}");
+    }
+}
+
+/// 파일 이름 하나에 맞는 렉서가 12개를 넘지 않는다. 넘으면 Go 의 정렬이 차례를 지키지 않아 `best` 가 달라질 수 있다.
+#[test]
+fn few_candidates() {
+    for def in &registry().defs {
+        for pattern in def.filenames.iter().chain(&def.alias_filenames) {
+            let name = pattern.replace('*', "a");
+            assert!(registry().candidate_count(&name) <= 12, "{name}");
+        }
+    }
+}
+
+/// `text` 의 처음에서 맞은 묶음들.
+fn groups(pattern: &str, flags: Flags, text: &str) -> Option<Vec<String>> {
+    let exact = re::has_odd_word(text);
+    let spans = Regex::new(pattern, flags).match_at(text, 0, exact).unwrap()?;
+    Some(spans.iter().map(|s| s.map_or(String::new(), |(a, b)| text[a..b].to_owned())).collect())
+}
+
+/// fancy-regex 와 뜻이 갈리는 자리. 기대값은 regexp2 v1.11.5 가 낸 것이다.
+#[test]
+fn dotnet_meaning() {
+    let none = Flags::default();
+    let ignore_case = Flags { ignore_case: true, ..none };
+    let single_line = Flags { not_multiline: true, ..none };
+    for (pattern, flags, text, want) in [
+        // 부정 부류 뒤의 부류는 보지 않는다
+        (r"[^\W\d]+", none, "a1", Some(&["a1"][..])),
+        (r"[^\d\W]+", none, "a1", Some(&["a"])),
+        (r"[\w\W]", none, "-", Some(&["-"])),
+        // 부류 안의 글자
+        (r"[[a]+", none, "[a", Some(&["[a"])),
+        (r"[a&&b]+", none, "&a", Some(&["&a"])),
+        (r"[a-z-[b]]+", none, "acb", Some(&["ac"])),
+        (r"\<a", none, "<a", Some(&["<a"])),
+        (r"a{,3}", none, "a{,3}", Some(&["a{,3}"])),
+        // 낱말 글자
+        (r"\w+", none, "aⅧ", Some(&["a"])),
+        (r"a\b", none, "aⓐ", Some(&["a"])),
+        (r"가\b", none, "가나", None),
+        // 대소문자
+        (r"i", ignore_case, "İ", Some(&["İ"])),
+        (r"[a-z]", ignore_case, "\u{212a}", Some(&["\u{212a}"])),
+        (r"s", ignore_case, "ſ", None),
+        (r"[a-z]", ignore_case, "ſ", None),
+        (r"(?i)a(?-i)b", none, "Ab", Some(&["Ab"])),
+        (r"(?i)a(?-i)b", none, "AB", None),
+        // 줄 끝
+        (r"a$", single_line, "a\n", Some(&["a"])),
+        (r"a$", single_line, "a\nb", None),
+        (r"a$", none, "a\nb", Some(&["a"])),
+        (r"a\z", none, "a\n", None),
+        // 이름 없는 묶음이 먼저다
+        (r"(?<x>a)(b)", none, "ab", Some(&["ab", "b", "a"])),
+        // 빈칸을 무시하는 꼴
+        ("(?x) a \\  b # c(\n c", none, "a bc", Some(&["a bc"])),
+        // 되풀이가 붙은 앞보기, 빈 바퀴에서 끝나는 되풀이
+        (r"a(?=c)?b", none, "ab", Some(&["ab"])),
+        (r"/(?:(?:x)*|.)*/", none, "/a/b/", Some(&["/a/"])),
+    ] {
+        let want = want.map(|w| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>());
+        assert_eq!(groups(pattern, flags, text), want, "{pattern} {text:?}");
+    }
+}
+
+/// Go 판이 끝나지 않거나 panic 을 내는 글. 모두 오류로 끝난다.
+#[test]
+fn endless_and_panic_are_errors() {
+    for (lang, code) in [("jungle", "a {"), ("jsonata", "/* a"), ("raku", "=begin pod\na\n"), ("yang", "/* a /* b */ */")] {
+        assert!(get(lang).unwrap().tokenise(code.as_bytes()).is_err(), "{lang} {code:?}");
+    }
+}
+
+/// 되짚기가 지수로 늘어나는 글도 끝난다.
+#[test]
+fn backtracking_is_bounded() {
+    let text = "a".repeat(40);
+    assert_eq!(groups(r"(?:(a+)+\1)+b", Flags::default(), &text), None);
+}
+
+/// 깊이 겹친 글에서 스택이 넘치지 않는다.
+#[test]
+fn deep_nesting() {
+    let code = "$(".repeat(20_000);
+    let tokens = get("bash").unwrap().tokenise(code.as_bytes()).unwrap();
+    assert_eq!(tokens.iter().map(|t| t.text.len()).sum::<usize>(), code.len());
+}
+
+/// UTF-8 이 아닌 바이트는 하나마다 U+FFFD 다(Go 의 `[]rune(s)`).
+#[test]
+fn invalid_utf8() {
+    let tokens = get("go").unwrap().tokenise(b"\"\xed\xa0\x80\xff\"").unwrap();
+    assert_eq!(tokens[0].text.as_str(), "\"\u{fffd}\u{fffd}\u{fffd}\u{fffd}\"");
+}

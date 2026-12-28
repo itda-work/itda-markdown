@@ -1,32 +1,93 @@
 // rsdata 는 Rust 판(crates/)이 쓰는 표·규칙과 견줄 결과를 Go 판에서 뽑아 적는다. 손으로 고치지 않는 파일만 적는다.
 //
 //	go run ./porting/rsdata xml <적을 파일>    # encoding/xml 의 HTMLEntity 와 이름 글자 범위
+//	go run ./porting/rsdata chroma <적을 파일> # chroma 의 렉서 규칙
+//	go run ./porting/rsdata lex-inputs <porting/samples> <적을 파일>       # 토큰을 견줄 글을 모은다
+//	go run ./porting/rsdata lex <글 파일> <적을 파일> [k/n]                 # 렉서마다 글마다 토큰의 지문
+//	go run ./porting/rsdata lex-own <글 파일> <적을 파일>                   # 글마다 제 렉서로 나눈 토큰의 지문
+//	go run ./porting/rsdata lex-names <글 파일> <적을 파일>                 # 이름·파일 이름·내용으로 찾은 렉서와 HTML 의 지문
+//	go run ./porting/rsdata lex-one<글 파일> <렉서> <글 번호>              # 토큰을 모두 화면에
 package main
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 )
 
 func main() {
-	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "쓰는 법: rsdata xml <적을 파일>")
-		os.Exit(2)
-	}
-	var err error
-	switch os.Args[1] {
-	case "xml":
-		err = os.WriteFile(os.Args[2], []byte(xmlTables()), 0o644)
-	default:
-		err = fmt.Errorf("모르는 명령 %q", os.Args[1])
-	}
-	if err != nil {
+	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "rsdata:", err)
 		os.Exit(1)
 	}
+}
+
+func run(args []string) error {
+	cmd := ""
+	if len(args) > 0 {
+		cmd, args = args[0], args[1:]
+	}
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	if arg(0) == "" {
+		return fmt.Errorf("쓰는 법: rsdata xml|chroma|lex-inputs|lex|lex-own|lex-names|lex-one …(porting/rsdata/main.go 의 머리 글)")
+	}
+	write := func(path, s string) error { return os.WriteFile(path, []byte(s), 0o644) }
+	switch cmd {
+	case "xml":
+		return write(arg(0), xmlTables())
+	case "chroma":
+		return write(arg(0), chromaRules())
+	case "lex-inputs":
+		inputs, err := lexInputs(arg(0))
+		if err != nil {
+			return err
+		}
+		var b strings.Builder
+		enc := json.NewEncoder(&b)
+		enc.SetEscapeHTML(false)
+		for _, in := range inputs {
+			if err := enc.Encode(in); err != nil {
+				return err
+			}
+		}
+		return write(arg(1), b.String())
+	case "lex", "lex-own", "lex-names", "lex-one":
+		inputs, err := readInputs(arg(0))
+		if err != nil {
+			return err
+		}
+		s := ""
+		switch cmd {
+		case "lex":
+			s, err = lexHashes(inputs, arg(2))
+		case "lex-own":
+			s = lexOwn(inputs)
+		case "lex-names":
+			s, err = lexNames(inputs)
+		}
+		if err != nil {
+			return err
+		}
+		if cmd != "lex-one" {
+			return write(arg(1), s)
+		}
+		i, err := strconv.Atoi(arg(2))
+		if err != nil {
+			return err
+		}
+		fmt.Println(lexOne(inputs, arg(1), i))
+		return nil
+	}
+	return fmt.Errorf("모르는 명령 %q", cmd)
 }
 
 // xmlTables 는 encoding/xml 의 표를 Rust 소스로 적는다. 이름 글자의 표는 밖에 보이지 않아, 글자마다 디코더에 넣어 받는지 본다.
