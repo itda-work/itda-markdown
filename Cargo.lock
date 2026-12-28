@@ -216,6 +216,7 @@ version = "0.1.0"
 dependencies = [
  "diagram",
  "gostd",
+ "js-sys",
  "mdoc",
  "mdsyntax",
  "port-samples",

@@ -19,5 +19,9 @@ regex.workspace = true
 themes = { path = "../themes" }
 web = { path = "../web" }
 
+# 표준 라이브러리의 시계가 없는 곳에서 렌더 시각을 읽는다(src/render.rs)
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys.workspace = true
+
 [dev-dependencies]
 port-samples.workspace = true

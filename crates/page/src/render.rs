@@ -2,7 +2,6 @@
 
 use std::path::Path;
 use std::sync::Arc;
-use std::time::SystemTime;
 
 use mdoc::gotext::quote;
 use mdoc::metavalues::resolve_frontmatter;
@@ -10,7 +9,7 @@ use mdoc::severity::severity_of;
 use mdoc::{FolderMeta, Options, WARN_REMOTE_IMAGE, Warning, render};
 
 use crate::cat;
-use crate::foldermeta::{self, nanos};
+use crate::foldermeta;
 use crate::gopath::{OS, base, ext};
 use crate::osfile::path_bytes;
 use crate::theme::{Theme, Themes};
@@ -52,7 +51,7 @@ pub fn render_view_opts(
         path: path_bytes(path).to_vec(),
         themes: ts.list(),
         remote_allowed: opts.allow_remote_images,
-        version: nanos(SystemTime::now()),
+        version: now(),
         theme_rev: ts.rev,
         file_name,
         ..View::default()
@@ -105,6 +104,18 @@ pub fn render_view_opts(
     (v.speaker, v.speaker_lines) = (r.speaker.unwrap_or_default(), r.speaker_lines);
     v.folder_meta = r.folder_meta;
     v
+}
+
+/// 지금 시각(1970 년부터의 나노초).
+#[cfg(not(target_family = "wasm"))]
+fn now() -> i64 {
+    foldermeta::nanos(std::time::SystemTime::now())
+}
+
+/// 표준 라이브러리의 시계는 `wasm32-unknown-unknown` 에서 panic 한다 — 페이지의 `Date.now()`(밀리초)로 읽는다.
+#[cfg(target_family = "wasm")]
+fn now() -> i64 {
+    js_sys::Date::now() as i64 * 1_000_000
 }
 
 /// 합친 theme 값이 폴더 파일에서 왔으면 그 파일의 문서 기준 상대 경로다. 적용된 폴더 파일이 없으면(`applied` 가 비면) 문서가 정한 것이라 빈 글이다.
