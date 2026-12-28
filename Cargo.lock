@@ -231,6 +231,7 @@ dependencies = [
  "port-samples",
  "regex",
  "serde_json",
+ "testkit",
  "texmath",
  "text-width",
  "yaml",
