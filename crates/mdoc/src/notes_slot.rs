@@ -59,7 +59,7 @@ fn slot(r: &Reading, line: isize) -> Option<NoteSlot> {
         let mut next = i + 1;
         let mut caption_end = 0;
         if tree.kind(t) == NodeKind::TABLE {
-            caption_end = r.table_lines(t).caption_end; // 캡션 문단은 다음 형제다 — 표와 한 블록으로 본다
+            caption_end = r.table(t).caption_end; // 캡션 문단은 다음 형제다 — 표와 한 블록으로 본다
             while tops.get(next).is_some_and(|t| t.1 <= caption_end) {
                 next += 1;
             }

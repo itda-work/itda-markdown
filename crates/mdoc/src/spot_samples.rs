@@ -13,8 +13,8 @@ use port_samples::{Sample, Value, bytes, diff, from_bytes, json, load};
 use crate::later::take_todo;
 use crate::mdoc::normalize;
 use crate::{
-    InsertSpot, escape_cell, insert_fits_at, insert_spot_at, insert_text, note_slot_at, notes_at, replace_fits_at,
-    tab_paste_spot, top_block_at,
+    InsertSpot, Table, escape_cell, insert_fits_at, insert_spot_at, insert_text, note_slot_at, notes_at, replace_fits_at,
+    tab_block_at, tab_paste_spot, tab_table, top_block_at,
 };
 
 // ---- 표본(porting/samples)
@@ -29,6 +29,27 @@ fn object(cells: &[(&str, Value)]) -> Value {
     Value::Object(cells.iter().filter(|(_, v)| !zero(v)).map(|(k, v)| ((*k).to_owned(), v.clone())).collect())
 }
 
+/// 읽은 표의 목록은 비어도 nil 이 아니다.
+fn table_value(t: &Table) -> Value {
+    let row = |r: &Vec<Vec<u8>>| r.iter().map(|c| from_bytes(c)).collect::<Value>();
+    object(&[
+        ("Start", json!(t.start)),
+        ("End", json!(t.end)),
+        ("Header", row(&t.header)),
+        ("Align", json!(t.align)),
+        ("Rows", t.rows.iter().map(row).collect()),
+        ("Caption", from_bytes(&t.caption)),
+        ("CaptionPrefix", from_bytes(&t.caption_prefix)),
+        ("CaptionStart", json!(t.caption_start)),
+        ("CaptionEnd", json!(t.caption_end)),
+        ("InChart", t.in_chart.into()),
+        ("HeadPrefix", from_bytes(&t.head_prefix)),
+        ("Prefix", from_bytes(&t.prefix)),
+        ("Notes", json!(t.notes)),
+        ("Tabs", t.tabs.into()),
+    ])
+}
+
 fn spot(s: InsertSpot) -> Value {
     match s {
         Ok(line) => json!([{ "Line": line }, true]),
@@ -36,17 +57,16 @@ fn spot(s: InsertSpot) -> Value {
     }
 }
 
-/// 표본마다 call 의 결과를 견준다. fix 는 아직 없는 칸을 표본에서 뺀다. 결과는 견준 수와 아직인 수다.
-fn check(func: &str, fix: impl Fn(&mut Value), call: impl Fn(&Sample) -> Value) -> (usize, usize) {
+/// 표본마다 call 의 결과를 견준다. 결과는 견준 수와 아직인 수다.
+fn check(func: &str, call: impl Fn(&Sample) -> Value) -> (usize, usize) {
     let (mut same, mut later, mut bad) = (0, 0, Vec::new());
-    for mut s in load(func) {
+    for s in load(func) {
         take_todo();
         let got = call(&s);
         if !take_todo().is_empty() {
             later += 1;
             continue;
         }
-        fix(&mut s.out);
         match diff(&s.out, &got) {
             None => same += 1,
             Some(d) => bad.push(format!("{} {:?}\n  {d}", s.id, s.from.first())),
@@ -60,24 +80,21 @@ fn check(func: &str, fix: impl Fn(&mut Value), call: impl Fn(&Sample) -> Value) 
 #[test]
 fn matches_samples() {
     let arg = |s: &Sample, i: usize| bytes(&s.args[i]);
-    let none = |_: &mut Value| {};
     let mut total = (0, 0);
     let mut add = |n: (usize, usize)| total = (total.0 + n.0, total.1 + n.1);
-    add(check("mdoc.EscapeCell", none, |s| {
+    add(check("mdoc.EscapeCell", |s| {
         let (out, brs, dropped) = escape_cell(&arg(s, 0));
         json!([out, brs, dropped])
     }));
-    add(check("mdoc.InsertText", none, |s| {
+    add(check("mdoc.InsertText", |s| {
         let (pos, text, tail) = insert_text(&arg(s, 0), int(&s.args[1]), &arg(s, 2));
         json!([pos, from_bytes(&text), tail])
     }));
-    add(check("mdoc.InsertSpotAt", none, |s| spot(insert_spot_at(&arg(s, 0), int(&s.args[1])))));
-    add(check("mdoc.InsertFitsAt", none, |s| spot(insert_fits_at(&arg(s, 0), int(&s.args[1]), &arg(s, 2)))));
-    add(check("mdoc.ReplaceFitsAt", none, |s| {
-        json!([replace_fits_at(&arg(s, 0), int(&s.args[1]), int(&s.args[2]), &arg(s, 3))])
-    }));
-    add(check("mdoc.TabPasteSpot", none, |s| json!([tab_paste_spot(&arg(s, 0), &arg(s, 1), int(&s.args[2]), int(&s.args[3]))])));
-    add(check("mdoc.NotesAt", none, |s| {
+    add(check("mdoc.InsertSpotAt", |s| spot(insert_spot_at(&arg(s, 0), int(&s.args[1])))));
+    add(check("mdoc.InsertFitsAt", |s| spot(insert_fits_at(&arg(s, 0), int(&s.args[1]), &arg(s, 2)))));
+    add(check("mdoc.ReplaceFitsAt", |s| json!([replace_fits_at(&arg(s, 0), int(&s.args[1]), int(&s.args[2]), &arg(s, 3))])));
+    add(check("mdoc.TabPasteSpot", |s| json!([tab_paste_spot(&arg(s, 0), &arg(s, 1), int(&s.args[2]), int(&s.args[3]))])));
+    add(check("mdoc.NotesAt", |s| {
         let n = notes_at(&arg(s, 0), int(&s.args[1]));
         let ok = n.is_some();
         let n = n.unwrap_or_default();
@@ -90,17 +107,21 @@ fn matches_samples() {
         ];
         json!([object(&cells), ok])
     }));
-    add(check("mdoc.NoteSlotAt", none, |s| {
+    add(check("mdoc.NoteSlotAt", |s| {
         let n = note_slot_at(&arg(s, 0), int(&s.args[1]));
         let ok = n.is_some();
         let n = n.unwrap_or_default();
         json!([object(&[("Line", json!(n.line)), ("PadBefore", n.pad_before.into()), ("PadAfter", n.pad_after.into())]), ok])
     }));
-    // 표의 글(Table)은 table.rs 가 온 뒤에 견준다
-    let without_table = |out: &mut Value| {
-        out[0].as_object_mut().expect("객체").remove("Table");
-    };
-    add(check("mdoc.TopBlockAt", without_table, |s| {
+    add(check("mdoc.TabTable", |s| match tab_table(&arg(s, 0)) {
+        Ok(t) => json!([table_value(&t), null]),
+        Err(e) => json!([{}, { "$error": e.to_string() }]),
+    }));
+    add(check("mdoc.TabBlockAt", |s| match tab_block_at(&arg(s, 0), int(&s.args[1])) {
+        Some(t) => json!([table_value(&t), true]),
+        None => json!([{}, false]),
+    }));
+    add(check("mdoc.TopBlockAt", |s| {
         let Some(t) = top_block_at(&arg(s, 0), int(&s.args[1])) else { return json!([{}, false]) };
         let attrs: Vec<Value> = t.chart_attrs.iter().map(|(k, v)| json!([k, from_bytes(v)])).collect();
         let cells = [
@@ -108,7 +129,8 @@ fn matches_samples() {
             ("Start", json!(t.start)),
             ("End", json!(t.end)),
             ("Closed", t.closed.into()),
-            ("HasTable", t.has_table.into()),
+            ("HasTable", t.table.is_some().into()),
+            ("Table", t.table.as_ref().map_or(Value::Null, table_value)),
             ("ChartAttrs", if attrs.is_empty() { Value::Null } else { attrs.into() }),
         ];
         json!([object(&cells), true])
@@ -127,59 +149,113 @@ fn fnv64(s: &[u8]) -> String {
     format!("{h:016x}")
 }
 
-/// 글의 모든 줄과 그 바깥에서 부른 결과다. `porting/spotgen/dump.go` 의 dump 와 같은 글을 낸다.
-fn dump(src: &[u8]) -> String {
+/// 표의 줄 범위와 글의 지문이다.
+fn table_text(t: Option<&Table>) -> String {
+    let Some(t) = t else { return "-".to_owned() };
+    let mut b = Vec::new();
+    let mut add = |cells: Vec<&[u8]>| {
+        b.extend(cells.join(&b'\0'));
+        b.push(1);
+    };
+    add(t.align.iter().map(String::as_bytes).collect());
+    add(t.notes.iter().map(String::as_bytes).collect());
+    add(vec![&t.caption, &t.caption_prefix, &t.head_prefix, &t.prefix]);
+    for r in std::iter::once(&t.header).chain(&t.rows) {
+        add(r.iter().map(Vec::as_slice).collect());
+    }
+    format!("{}-{},{}-{},{},{},{}", t.start, t.end, t.caption_start, t.caption_end, t.in_chart, t.tabs, fnv64(&b))
+}
+
+fn tab_text(lines: &[&[u8]]) -> String {
+    tab_table(&lines.join(&b'\n')).map_or_else(|_| "-".to_owned(), |t| table_text(Some(&t)))
+}
+
+/// 0..n 을 threads 개로 나눠 부른 결과다(차례대로).
+fn each<T: Send>(n: usize, threads: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    let next = AtomicUsize::new(0);
+    let work = || {
+        let mine = || Some(next.fetch_add(1, Ordering::Relaxed)).filter(|&i| i < n);
+        std::iter::from_fn(mine).map(|i| (i, f(i))).collect::<Vec<_>>()
+    };
+    let mut all: Vec<(usize, T)> = if threads < 2 {
+        work()
+    } else {
+        std::thread::scope(|s| {
+            let all: Vec<_> = (0..threads).map(|_| s.spawn(work)).collect();
+            all.into_iter().flat_map(|t| t.join().expect("죽은 글이 있음")).collect()
+        })
+    };
+    all.sort_unstable_by_key(|r| r.0);
+    all.into_iter().map(|r| r.1).collect()
+}
+
+/// 글의 모든 줄과 그 바깥에서 부른 결과다. `porting/spotgen/dump.go` 의 dump 와 같은 글을 낸다. 줄들을 threads 개로 나눠 부른다.
+/// 아직 옮기지 않은 길에 닿으면 `None`.
+fn dump(src: &[u8], threads: usize) -> Option<String> {
+    let lf = normalize(src);
+    let lines: Vec<&[u8]> = lf.split(|&c| c == b'\n').collect();
+    let parts = each(lines.len() + 5, threads, |i| {
+        take_todo();
+        let part = if i == 0 {
+            let (cell, brs, dropped) = escape_cell(src);
+            format!("cell {} {brs} {dropped}\n", fnv64(cell.as_bytes()))
+        } else {
+            dump_line(src, &lines, i as isize - 2)
+        };
+        take_todo().is_empty().then_some(part)
+    });
+    parts.into_iter().collect()
+}
+
+fn dump_line(src: &[u8], lines: &[&[u8]], l: isize) -> String {
     let mut b = String::new();
     macro_rules! p {
         ($($arg:tt)*) => { writeln!(b, $($arg)*).unwrap() };
     }
-    let lf = normalize(src);
-    let lines: Vec<&[u8]> = lf.split(|&c| c == b'\n').collect();
-    let count = lines.len() as isize;
     let (table, chart) = (TABLE_BLOCK.as_bytes(), CHART_BLOCK.as_bytes());
-
-    let (cell, brs, dropped) = escape_cell(src);
-    p!("cell {} {brs} {dropped}", fnv64(cell.as_bytes()));
-    for l in -1..=count + 2 {
-        if let Some(t) = top_block_at(src, l) {
-            let attrs: Vec<u8> = t.chart_attrs.iter().flat_map(|(k, v)| [k.as_bytes(), b"=", v, b"\0"].concat()).collect();
-            p!("top {l} {} {}-{} {} {} {}", t.kind, t.start, t.end, t.closed, t.has_table, fnv64(&attrs));
-        }
-        if let Some(n) = notes_at(src, l) {
-            p!("notes {l} {}-{} {}-{} {}", n.open, n.close, n.inner_start, n.inner_end, fnv64(&n.inner));
-        }
-        if let Some(s) = note_slot_at(src, l) {
-            p!("slot {l} {} {} {}", s.line, s.pad_before, s.pad_after);
-        }
-        for (what, s) in [
-            ("insert", insert_spot_at(src, l)),
-            ("fits-table", insert_fits_at(src, l, table)),
-            ("fits-chart", insert_fits_at(src, l, chart)),
-        ] {
-            match s {
-                Ok(line) => p!("{what} {l} {line}"),
-                Err(kind) => p!("{what} {l} {kind:?}"),
-            }
-        }
-        let (pos, text, tail) = insert_text(src, l, table);
-        p!("text {l} {pos} {} {tail}", fnv64(&text));
-
-        let to = top_block_at(src, l + 1).map_or(0, |t| t.end as isize).max(l + 1);
-        let bare = table.strip_suffix(b"\n").unwrap();
-        let replace = |to, block| replace_fits_at(src, l, to, block);
-        p!("replace {l}-{to} {} {} {}", replace(to, bare), replace(to, chart), replace(to + 1, bare));
-
-        if l < 1 || l >= count {
-            p!("paste {l} {}", tab_paste_spot(src, b"a\tb\nc", l, l + 1));
-            continue;
-        }
-        let (one, two) = (lines[l as usize - 1], lines[l as usize]);
-        let paste = |head: &[u8], tail: &[u8]| {
-            let last = if tail.is_empty() { l } else { l + 1 };
-            tab_paste_spot(src, &[head, b"\n", tail].concat(), l, last)
-        };
-        p!("paste {l} {} {} {}", paste(one, two), paste(one, b""), paste(&one[one.len() / 2..], &two[..two.len() / 2]));
+    if let Some(t) = top_block_at(src, l) {
+        let attrs: Vec<u8> = t.chart_attrs.iter().flat_map(|(k, v)| [k.as_bytes(), b"=", v, b"\0"].concat()).collect();
+        p!("top {l} {} {}-{} {} {} {}", t.kind, t.start, t.end, t.closed, table_text(t.table.as_ref()), fnv64(&attrs));
     }
+    if let Some(t) = tab_block_at(src, l) {
+        p!("tabs {l} {}", table_text(Some(&t)));
+    }
+    if let Some(n) = notes_at(src, l) {
+        p!("notes {l} {}-{} {}-{} {}", n.open, n.close, n.inner_start, n.inner_end, fnv64(&n.inner));
+    }
+    if let Some(s) = note_slot_at(src, l) {
+        p!("slot {l} {} {} {}", s.line, s.pad_before, s.pad_after);
+    }
+    for (what, s) in [
+        ("insert", insert_spot_at(src, l)),
+        ("fits-table", insert_fits_at(src, l, table)),
+        ("fits-chart", insert_fits_at(src, l, chart)),
+    ] {
+        match s {
+            Ok(line) => p!("{what} {l} {line}"),
+            Err(kind) => p!("{what} {l} {kind:?}"),
+        }
+    }
+    let (pos, text, tail) = insert_text(src, l, table);
+    p!("text {l} {pos} {} {tail}", fnv64(&text));
+
+    let to = top_block_at(src, l + 1).map_or(0, |t| t.end as isize).max(l + 1);
+    let bare = table.strip_suffix(b"\n").unwrap();
+    let replace = |to, block| replace_fits_at(src, l, to, block);
+    p!("replace {l}-{to} {} {} {}", replace(to, bare), replace(to, chart), replace(to + 1, bare));
+
+    if l < 1 || l >= lines.len() as isize {
+        p!("paste {l} {}", tab_paste_spot(src, b"a\tb\nc", l, l + 1));
+        return b;
+    }
+    let rest = &lines[l as usize - 1..];
+    let (one, two) = (rest[0], rest[1]);
+    p!("tsv {l} {} {}", tab_text(&rest[..2]), tab_text(&rest[..rest.len().min(4)]));
+    let paste = |head: &[u8], tail: &[u8]| {
+        let last = if tail.is_empty() { l } else { l + 1 };
+        tab_paste_spot(src, &[head, b"\n", tail].concat(), l, last)
+    };
+    p!("paste {l} {} {} {}", paste(one, two), paste(one, b""), paste(&one[one.len() / 2..], &two[..two.len() / 2]));
     b
 }
 
@@ -245,35 +321,19 @@ fn cases(big: bool) -> Vec<Case> {
     out
 }
 
-/// 글들을 CPU 수만큼 나눠 견준다. 다른 글과 두 판의 결과를 볼 수 있게 dir 에 적는다. at_least 는 견줬어야 하는 글의 수다.
-fn compare(cases: &[Case], dir: &Path, at_least: usize) {
-    let next = AtomicUsize::new(0);
-    let work = || {
-        let (mut same, mut later, mut dead, mut bad) = (0, 0, 0, Vec::new());
-        while let Some(c) = cases.get(next.fetch_add(1, Ordering::Relaxed)) {
-            take_todo();
-            let got = dump(&c.src);
-            if !take_todo().is_empty() {
-                later += 1;
-            } else if c.want == "panic" {
-                dead += 1; // Go 가 죽어 정답이 없다 — 여기까지 왔으면 Rust 는 죽지 않았다
-            } else if fnv64(got.as_bytes()) == c.want {
-                same += 1;
-            } else {
-                bad.push((c, got));
-            }
-        }
-        (same, later, dead, bad)
-    };
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
-    let results: Vec<_> = std::thread::scope(|s| {
-        let all: Vec<_> = (0..threads).map(|_| s.spawn(work)).collect();
-        all.into_iter().map(|t| t.join().expect("죽은 글이 있음")).collect()
-    });
+/// 글들을 CPU 수만큼 나눠 견준다 — by_line 이면 글을 하나씩, 그 줄들을 나눈다. 다른 글과 Rust 의 결과를 dir 에 적는다. at_least 는
+/// 견줬어야 하는 글의 수다.
+fn compare(cases: &[Case], by_line: bool, dir: &Path, at_least: usize) {
+    let cpus = std::thread::available_parallelism().map_or(1, usize::from);
+    let (docs, lines) = if by_line { (1, cpus) } else { (cpus, 1) };
     let (mut same, mut later, mut dead, mut bad) = (0, 0, 0, Vec::new());
-    for r in results {
-        (same, later, dead) = (same + r.0, later + r.1, dead + r.2);
-        bad.extend(r.3);
+    for (c, got) in cases.iter().zip(each(cases.len(), docs, |i| dump(&cases[i].src, lines))) {
+        match got {
+            None => later += 1,
+            Some(_) if c.want == "panic" => dead += 1, // Go 가 죽어 정답이 없다 — 여기까지 왔으면 Rust 는 죽지 않았다
+            Some(got) if fnv64(got.as_bytes()) == c.want => same += 1,
+            Some(got) => bad.push((c, got)),
+        }
     }
     println!("{}개 가운데 {same}개 같음, 아직(머리말) {later}개, Go 가 죽어 견주지 못한 것 {dead}개", cases.len());
     let mut names = Vec::new();
@@ -300,14 +360,14 @@ fn bad_dir(name: &str) -> PathBuf {
 
 #[test]
 fn matches_go_on_every_line() {
-    compare(&cases(false), &bad_dir("mdoc-spot"), 10_000);
+    compare(&cases(false), false, &bad_dir("mdoc-spot"), 10_000);
 }
 
 /// 줄마다 글 전체를 다시 파싱해 오래 걸리는 큰 글. `just spot-check` 가 부른다.
 #[test]
 #[ignore = "느림 — just spot-check"]
 fn matches_go_on_every_line_of_big_docs() {
-    compare(&cases(true), &bad_dir("mdoc-spot-big"), 10);
+    compare(&cases(true), true, &bad_dir("mdoc-spot-big"), 10);
 }
 
 /// 고친 글 견주기. `just spot-fuzz` 가 Go 쪽 정답을 만들고 부른다.
@@ -325,5 +385,5 @@ fn matches_go_on_fuzz() {
         rest = tail;
         list.push(Case { name: format!("fuzz {i}"), src: src.to_vec(), want: want.to_owned() });
     }
-    compare(&list, &dir, list.len() / 2);
+    compare(&list, false, &dir, list.len() / 2);
 }

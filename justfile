@@ -80,6 +80,20 @@ mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
 
+# mdoc 의 자리 찾기(InsertSpotAt·NotesAt 등)를 글의 모든 줄에서 부른 정답을 다시 만든다(porting/spotgen/README.md)
+spot-samples:
+    go run ./porting/spotgen make
+
+# 큰 글까지 두 판의 자리 찾기를 그 정답과 견준다
+spot-check:
+    go run ./porting/spotgen check all
+    cargo test --release -p mdoc --lib -- --include-ignored --nocapture matches_go_on_every_line
+
+# 고친 글 n 개를 만들어 Go 와 Rust 의 자리 찾기를 견준다. dir 은 저장소 밖의 있는 폴더
+spot-fuzz seed n dir:
+    go run ./porting/spotgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    SPOT_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture matches_go_on_fuzz
+
 # Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
 rs-data:
     go run ./porting/rsdata xml crates/texmath/src/tables.rs

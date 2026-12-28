@@ -16,6 +16,7 @@ use crate::mdoc::{LineIndex, Options, normalize};
 use crate::nesting::MAX_NESTING_DEPTH;
 use crate::nodes::container;
 use crate::state::{Pass, Shared};
+use crate::table::Table;
 
 /// 원문을 렌더와 같은 파서로 읽기만 한 것이다(변환 전 트리).
 pub(crate) struct Reading {
@@ -73,44 +74,10 @@ impl Reading {
         self.frontmatter_end().is_some_and(|end| l <= end)
     }
 
-    /// 표 t 의 줄 범위다.
-    pub fn table_lines(&self, t: NodeId) -> TableLines {
-        let tree = self.tree();
-        let mut out = TableLines::default();
-        for r in tree.children(t) {
-            let line = self.lines.line(tree.pos(r));
-            match tree.kind(r) {
-                NodeKind::TABLE_HEADER => (out.start, out.end) = (line, line + 1), // 구분 행까지
-                NodeKind::TABLE_ROW => out.end = line,
-                _ => {}
-            }
-        }
-        // 캡션: 다음 형제 문단의 첫 줄이 Table: · : 로 시작하면
-        if let Some(p) = tree.next_sibling(t).filter(|&p| tree.kind(p) == NodeKind::PARAGRAPH)
-            && let [first, ..] = tree[p].lines.as_slice()
-            && is_caption(&first.value(&self.body))
-        {
-            out.caption_end = self.lines.line(tree[p].lines[tree[p].lines.len() - 1].start);
-        }
-        out
+    /// 표 노드 t 를 읽는다.
+    pub fn table(&self, t: NodeId) -> Table {
+        self.pass.st.borrow().read_table(self.tree(), t)
     }
-}
-
-/// 표가 차지한 줄이다.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub(crate) struct TableLines {
-    /// 머리 행 줄
-    pub start: usize,
-    /// 마지막 표 줄(본문 행이 없으면 구분 행)
-    pub end: usize,
-    /// 캡션 문단의 끝 줄. 없으면 0
-    pub caption_end: usize,
-}
-
-/// `^[ \t]*(?:Table:|table:|:)`
-fn is_caption(b: &[u8]) -> bool {
-    let b = trim_left(b, b" \t");
-    [&b"Table:"[..], b"table:", b":"].iter().any(|p| b.starts_with(p))
 }
 
 /// 읽기 전용 판정이 예기치 못하게 멈추면(panic) fallback 이다 — 앱이 부르므로 넣지 않는 쪽으로 끝낸다.
@@ -157,9 +124,8 @@ pub struct TopBlock {
     pub start: usize,
     pub end: usize,
     pub closed: bool,
-    /// 표가 있는지다 — 표는 늘 참이고, 차트는 안에 표가 있을 때만(첫 표 — 렌더가 그리는 표와 같다) 참이다. Go 판이 함께 싣는 표의
-    /// 글(`Table`)은 table.rs 가 오면 이 칸을 대신한다.
-    pub has_table: bool,
+    /// 표는 늘 있고, 차트는 안에 표가 있을 때만(첫 표 — 렌더가 그리는 표와 같다) 있다.
+    pub table: Option<Table>,
     /// 차트 여는 줄의 key=value 속성(적힌 순서, 키는 소문자)
     pub chart_attrs: Vec<(String, Vec<u8>)>,
 }
@@ -177,14 +143,14 @@ pub fn top_block_at(src: &[u8], line: isize) -> Option<TopBlock> {
     let r = Reading::new(src)?;
     let line = r.in_range(line)?;
     let tree = r.tree();
-    let block = |kind, start, end| TopBlock { kind, start, end, closed: true, has_table: false, chart_attrs: Vec::new() };
+    let block = |kind, start, end| TopBlock { kind, start, end, closed: true, table: None, chart_attrs: Vec::new() };
     for n in r.tops() {
         let node = &tree[n];
         if tree.kind(n) == NodeKind::TABLE {
-            let t = r.table_lines(n);
+            let t = r.table(n);
             let end = t.end.max(t.caption_end);
             if (t.start..=end).contains(&line) {
-                return Some(TopBlock { has_table: true, ..block("table", t.start, end) });
+                return Some(TopBlock { table: Some(t.clone()), ..block("table", t.start, end) });
             }
         } else if let NodeData::HtmlBlock(h) = &node.data {
             let (Some(first), Some(last)) = (node.lines.first(), node.lines.last()) else { continue };
@@ -202,7 +168,7 @@ pub fn top_block_at(src: &[u8], line: isize) -> Option<TopBlock> {
             }
             return Some(TopBlock {
                 closed: c.closed && c.end_line > 0,
-                has_table: tree.children(n).any(|k| tree.kind(k) == NodeKind::TABLE),
+                table: tree.children(n).find(|&k| tree.kind(k) == NodeKind::TABLE).map(|t| r.table(t)),
                 chart_attrs: c.attrs.data.clone(),
                 ..block("chart", start, c.end_line)
             });
@@ -305,7 +271,7 @@ impl SpotParse {
             let Some(n) = t.n else { return (t.end, next) };
             let mut caption_end = 0;
             if self.r.tree().kind(n) == NodeKind::TABLE {
-                caption_end = self.r.table_lines(n).caption_end; // 캡션 문단은 다음 형제다 — 표와 한 블록으로 본다
+                caption_end = self.r.table(n).caption_end; // 캡션 문단은 다음 형제다 — 표와 한 블록으로 본다
                 while tops.get(next).is_some_and(|t| t.start <= caption_end) {
                     next += 1;
                 }

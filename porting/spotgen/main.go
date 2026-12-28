@@ -57,7 +57,11 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		_, err = os.Stdout.WriteString(dump(src))
+		s, ok := dump(src, runtime.GOMAXPROCS(0))
+		if !ok {
+			return fmt.Errorf("Go 판이 죽는 글이다")
+		}
+		_, err = os.Stdout.WriteString(s)
 		return err
 	case len(args) == 4 && args[0] == "fuzz":
 		seed, err := strconv.ParseUint(args[1], 10, 64)
@@ -137,17 +141,20 @@ func variants(src string) []string {
 // rows 는 글마다 한 줄 — 이름, 변형마다의 지문, 표본에 없는 글이면 그 글(base64). all 이 거짓이면 큰 글의 지문은 비운다.
 func rows(in []input, all bool) []string {
 	ret := make([]string, len(in))
-	each(len(in), func(i int) {
+	cpus := runtime.GOMAXPROCS(0)
+	big := make([]string, len(in)) // 큰 글은 하나씩, 그 줄들을 나눠 부른다
+	for i := range in {
+		if all && isHeavy(in[i].src) {
+			big[i] = hash(in[i].src, cpus)
+		}
+	}
+	each(len(in), cpus, func(i int) {
 		f := []string{in[i].name}
 		if isHeavy(in[i].src) {
-			h := ""
-			if all {
-				h = hash(in[i].src)
-			}
-			f = append(f, h, "-", "-", "-")
+			f = append(f, big[i], "-", "-", "-")
 		} else {
 			for _, v := range variants(in[i].src) {
-				f = append(f, hash(v))
+				f = append(f, hash(v, 1))
 			}
 		}
 		if strings.HasPrefix(in[i].name, "edge:") {
@@ -158,11 +165,11 @@ func rows(in []input, all bool) []string {
 	return ret
 }
 
-// each 는 0..n 을 CPU 수만큼 나눠 부른다.
-func each(n int, f func(int)) {
+// each 는 0..n 을 workers 개로 나눠 부른다.
+func each(n, workers int, f func(int)) {
 	next := make(chan int)
 	var wg sync.WaitGroup
-	for range runtime.GOMAXPROCS(0) {
+	for range workers {
 		wg.Go(func() {
 			for i := range next {
 				f(i)
@@ -247,7 +254,7 @@ func fuzz(seed uint64, n int, dir string) error {
 		docs[i] = string(b)
 	}
 	hashes := make([]string, n)
-	each(n, func(i int) { hashes[i] = hash(docs[i]) })
+	each(n, runtime.GOMAXPROCS(0), func(i int) { hashes[i] = hash(docs[i], 1) })
 	var bin []byte
 	for _, d := range docs {
 		bin = binary.LittleEndian.AppendUint32(bin, uint32(len(d)))
