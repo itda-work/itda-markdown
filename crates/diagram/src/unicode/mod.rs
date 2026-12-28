@@ -43,6 +43,29 @@ pub fn is_noncharacter(c: char) -> bool {
     (0xFDD0..=0xFDEF).contains(&r) || r & 0xFFFE == 0xFFFE
 }
 
+/// Go `strconv.Quote`(`%q`).
+pub fn go_quote(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' | '\\' => out.extend(['\\', c]),
+            c if inside(c, &tables::PRINT) => out.push(c),
+            '\x07' => out.push_str("\\a"),
+            '\x08' => out.push_str("\\b"),
+            '\x0C' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\x0B' => out.push_str("\\v"),
+            '\0'..=' ' | '\x7F' => out.push_str(&format!("\\x{:02x}", c as u32)),
+            '\u{80}'..='\u{FFFF}' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            _ => out.push_str(&format!("\\U{:08x}", c as u32)),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// 정규식 문자 클래스 안에 넣을 범위 글 — `L` 이나 `N`.
 pub(crate) fn class(name: char) -> String {
     let t: &[(u32, u32)] = if name == 'L' { &tables::LETTER } else { &tables::NUMBER };
@@ -110,6 +133,14 @@ mod tests {
         assert!(is_number('Ⅷ') && !is_digit('Ⅷ') && is_digit('٣') && is_number('½'));
         assert!(is_format('\u{200B}') && is_format('\u{AD}') && !is_format('a'));
         assert!(is_noncharacter('\u{FDD0}') && is_noncharacter('\u{10FFFF}') && !is_noncharacter('\u{FFFD}'));
+    }
+
+    #[test]
+    fn quotes() {
+        assert_eq!(
+            go_quote("a\"\\\n\t\x01\x7f 가\u{85}\u{ad}\u{E000}\u{10FFFF}é😀"),
+            r#""a\"\\\n\t\x01\x7f 가\u0085\u00ad\ue000\U0010ffffé😀""#
+        );
     }
 
     #[test]

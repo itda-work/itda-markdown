@@ -71,6 +71,11 @@ fn classdiag_render() {
 }
 
 #[test]
+fn gantt_render() {
+    check_render("diagram/gantt.Render", gantt::render);
+}
+
+#[test]
 fn timeline_render() {
     check_render("diagram/timeline.Render", timeline::render);
 }

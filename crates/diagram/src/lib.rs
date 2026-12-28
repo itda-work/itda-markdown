@@ -8,6 +8,7 @@ mod entity;
 pub mod er;
 pub mod flowchart;
 mod frontmatter;
+pub mod gantt;
 pub mod layered;
 mod lex;
 mod math;

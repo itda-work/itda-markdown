@@ -10,6 +10,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -18,24 +19,27 @@ func main() {
 	var b strings.Builder
 	fmt.Fprintf(&b, "//! 만든 파일 — 고치지 않는다. Go unicode 꾸러미(Unicode %s)에서 gen/unicode.go 가 적었다.\n\n", unicode.Version)
 	fmt.Fprintf(&b, "/// 표의 유니코드 판.\npub const VERSION: &str = %q;\n", unicode.Version)
+	in := func(tab ...*unicode.RangeTable) func(rune) bool {
+		return func(r rune) bool { return unicode.In(r, tab...) }
+	}
 	for _, t := range []struct {
 		name, doc string
-		tab       []*unicode.RangeTable
+		in        func(rune) bool
 	}{
-		{"LETTER", "범주 L", []*unicode.RangeTable{unicode.L}},
-		{"NUMBER", "범주 N", []*unicode.RangeTable{unicode.N}},
-		{"DIGIT", "범주 Nd", []*unicode.RangeTable{unicode.Nd}},
-		{"FORMAT", "범주 Cf", []*unicode.RangeTable{unicode.Cf}},
-		{"WIDE_SCRIPTS", "문자 체계 Hangul·Han·Hiragana·Katakana",
-			[]*unicode.RangeTable{unicode.Hangul, unicode.Han, unicode.Hiragana, unicode.Katakana}},
+		{"LETTER", "범주 L", in(unicode.L)},
+		{"NUMBER", "범주 N", in(unicode.N)},
+		{"DIGIT", "범주 Nd", in(unicode.Nd)},
+		{"FORMAT", "범주 Cf", in(unicode.Cf)},
+		{"WIDE_SCRIPTS", "문자 체계 Hangul·Han·Hiragana·Katakana", in(unicode.Hangul, unicode.Han, unicode.Hiragana, unicode.Katakana)},
+		{"PRINT", "`strconv.IsPrint` 가 참인 글자", strconv.IsPrint},
 	} {
 		var rows []string
 		for r := rune(0); r <= unicode.MaxRune; r++ {
-			if !unicode.In(r, t.tab...) {
+			if !t.in(r) {
 				continue
 			}
 			e := r
-			for e < unicode.MaxRune && unicode.In(e+1, t.tab...) {
+			for e < unicode.MaxRune && t.in(e+1) {
 				e++
 			}
 			rows = append(rows, fmt.Sprintf("    (0x%04X, 0x%04X),\n", r, e))
