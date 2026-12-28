@@ -255,6 +255,7 @@ func edgeDocs() []string {
 		table("type=pie", "a | b | c", many[1:9]...), table("type=pie", "a | b | c", many[1:10]...),
 		table("type=donut", "a | b | c", many[:1]...), table("type=donut", "a | b", "x | 1"),
 		table("type=bubble", "a | b | c | d", "p | 1 | 2 | 0", "q | 1 | 2 | 0.00001", "r | 1 | 2 | 1000"),
+		table("type=bubble", "a | b | c | d", "p | 1 | 2 | 0."+strings.Repeat("0", 323)+"5"), // 크기 5e-324 — 범례의 반지름이 +Inf 로 나간다
 		table("type=bar", "a|1|2|3|4|5|6|7|8|9", "x|1|2|3|4|5|6|7|8|9"),
 		table("type=bar line=9", "a|1|2|3|4|5|6|7|8|9", "x|1|2|3|4|5|6|7|8|9"),
 		table("type=stacked", "a | b | c", many[:24]...), table("type=stacked", "a | b | c", many[:25]...),
@@ -453,6 +454,10 @@ func funcs(c *cases, r *rand.Rand, n int) {
 	for _, v := range []float64{0, math.Copysign(0, -1), 1, -3, 999, 1000, -1000, 1234.5, 1e6, 1e15, -1e15, 0.5, 1.5, 2.5, -0.5, 0.05, 0.125, 0.375, 0.004, 0.0004, -0.00004, 1e-7, 5e-7, 999.9999, 0.000001, 1e-300,
 		-0.001, 0.00049, 1234.6} {
 		value(v)
+	}
+	for _, v := range []float64{math.Inf(1), math.Inf(-1), math.NaN()} { // 문서에서는 나오지 않는다
+		one("fmtNum", mdoc.ChartgenFmtNum(v, 3), v, 3)
+		one("fmtVal", mdoc.ChartgenFmtVal(v, 3), v, 3)
 	}
 	for e := -20; e <= 16; e++ { // floor(log10(10^k)) 의 어긋남
 		v := math.Pow10(e)

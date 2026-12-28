@@ -200,7 +200,8 @@ fn zero_text(s: &str) -> bool {
 }
 
 pub fn fmt_num(v: f64, dec: usize) -> String {
-    let s = format!("{:.dec$}", v.abs());
+    // Go 의 FormatFloat 는 무한대를 +Inf 로 적고, 그 글자도 아래의 쉼표·부호를 거친다
+    let s = if v.is_infinite() { "+Inf".to_owned() } else { format!("{:.dec$}", v.abs()) };
     let (int, frac) = s.split_once('.').unwrap_or((&s, ""));
     let mut out = String::new();
     for (i, c) in int.char_indices() {

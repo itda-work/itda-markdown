@@ -1,7 +1,8 @@
 //! Go `math` 와 비트까지 같은 셈. 운영 체제의 `log10`·`pow`·`sin` 은 마지막 자리가 달라, 눈금 간격(`floor(log10(x))`)과
 //! 반올림한 좌표가 갈릴 수 있다. Go 1.27.4 의 `log.go`·`log10.go`·`pow.go`·`sin.go`·`frexp.go`·`ldexp.go`·`dim.go` 에서 옮겼다.
 //!
-//! Go 에서 옮긴 부분: Copyright 2009 The Go Authors(BSD-3-Clause, `licenses/go/LICENSE`).
+//! Go 에서 옮긴 부분(BSD-3-Clause, `licenses/go/LICENSE`): Copyright 2009 The Go Authors(`log.go`·`log10.go`·`pow.go`·`frexp.go`·`ldexp.go`),
+//! Copyright 2010 The Go Authors(`dim.go`), Copyright 2011 The Go Authors(`sin.go`).
 //! `log` 는 FreeBSD msun 의 `e_log.c` 가 뿌리다:
 //!
 //! > Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
