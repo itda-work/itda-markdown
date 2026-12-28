@@ -9,7 +9,7 @@ import (
 const floatFn = "strconv.FormatFloat"
 
 // floatPrecs 는 정한 자릿수로 적는 자리('f' 꼴)에서 견주는 자릿수다. mdoc 은 0~6 을 쓴다.
-var floatPrecs = []int{0, 1, 2, 3, 6}
+var floatPrecs = []int{0, 1, 2, 3, 4, 5, 6}
 
 // float 의 답은 가장 짧은 'f'·'g' 꼴과, floatPrecs 의 자릿수마다의 'f' 꼴이다.
 func (s *set) float(from string, f float64) {

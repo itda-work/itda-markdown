@@ -101,7 +101,7 @@
       "fn": "strconv.FormatFloat",
       "file": "strconv.FormatFloat.jsonl",
       "samples": 665,
-      "bytes": 343817
+      "bytes": 424471
     },
     {
       "fn": "uax29.Graphemes",

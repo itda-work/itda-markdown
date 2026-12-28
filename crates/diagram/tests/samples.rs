@@ -107,7 +107,7 @@ fn floats(s: &Sample) -> Value {
     let f = float(&s.args[0]);
     let mut out = vec![format_f(f), format_g(f)];
     // 무한대를 적는 글은 Rust 와 달라 부르는 쪽이 가린다
-    out.extend([0, 1, 2, 3, 6].map(|p| if f.is_infinite() { format_f(f) } else { format!("{f:.p$}") }));
+    out.extend([0, 1, 2, 3, 4, 5, 6].map(|p| if f.is_infinite() { format_f(f) } else { format!("{f:.p$}") }));
     json!(out)
 }
 

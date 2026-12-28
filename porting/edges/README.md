@@ -35,7 +35,7 @@
 
 `yaml.Unmarshal` 의 답은 첫 문서의 노드 목록(종류·꾸밈·태그·값·앵커·줄·주석·자식, 스칼라는 `Decode` 의 결과까지)과 `Marshal` 로 다시 쓴 글이다.
 `mdoc.TidyFolderMetaNode` 는 노드 대신 글로 적는다 — 받은 글의 뿌리 매핑을 정리해 다시 쓴 글이다.
-`strconv.FormatFloat` 의 답은 가장 짧은 `'f'`·`'g'` 꼴과, 소수 0·1·2·3·6 자리의 `'f'` 꼴이다.
+`strconv.FormatFloat` 의 답은 가장 짧은 `'f'`·`'g'` 꼴과, 소수 0~6 자리의 `'f'` 꼴이다.
 더 많은 글과 소수로 견주려면 `just meta-fuzz <씨> <수> <저장소 밖 폴더>`.
 
 `uax29.Graphemes` 는 `graphemes.FromString` 이 낸 묶음의 목록이고, `runewidth.StringWidth` 는 `Condition{EastAsianWidth: false}` 의 답이다.
