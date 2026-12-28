@@ -24,6 +24,11 @@ var fuzzPieces = []string{
 	"{width=40%}", "{.fit}", "{.left split=1:2}", "{.full .fill}", "{margin=1em padding-x=2mm}", "![](a.png){.fit}", "![left](b.png)", "[![](a.png)](/u)", "![v](https://youtu.be/dQw4w9WgXcQ)",
 	"> [!NOTE]\n> ", "> [!TODO] 할 일\n> ", "[!tip]", "[TOC]", "\n[TOC]\n", "\\newpage", "\n\\newpage\n", "\n. . .\n", "$x^2$", "$", "$$", "\n$$\nx\n$$\n", "\\(", "\\)", "\\[", "\\]",
 	"3~5명", "\n2026. 10. 14. 회의\n", "가. ", "□ ", "https://a.b/c가", "www.a.com", "a@b.co", "**\"인용\"**은", "&amp;", "&#35;", "\"", "'", "\x00", "\xff", "\xed\x95",
+	"\n:::chart{type=bar}\n| 달 | 매출 | 비용 |\n|---|--:|--:|\n| 1월 | 10 | 3.5 |\n| 2월 | 1,200 | -4 |\n\nTable: 월별\n:::\n",
+	"\n:::chart{type=line unit=% axis2=비용 unit2=원 ref=5 ref-label=목표}\n| 달 | 매출 | 비용 |\n|---|---|---|\n| 1월 | 10% | 3원 |\n| 2월 | - | 가 |\n:::\n",
+	"\n:::chart{type=pie table=below}\n| 이름 | 몫 |\n|---|---|\n| 가 | 60 |\n| 나 | 40 |\n:::\n", "\n:::chart{type=scatter}\n| 점 | x | y |\n|---|---|---|\n| 가 | 1 | 2 |\n| 나 | 3 | 5 |\n:::\n",
+	"\n:::chart\n", "\n::: {.chart type=stacked}\n", "{type=hbar labels=off}", "{type=donut}", "{type=area ref=3}", "{type=bubble}", "{type=x color=red}", "\n| 가 | 1 | 2 | 3 |\n", "\n| 나 | 0.0004 | 12% | — |\n",
+	"\n:::kpi\n매출\n: 12억 원\n: ▲ 3%\n\n비용\n: 4억 원\n: ▼ 1%\n:::\n", "\n:::kpi\n| 이름 | 값 | 변화 |\n|:-:|:-:|:-:|\n| 매출 | 12억 | +3% |\n| 비용 | 4억 | -1% |\n:::\n", "\n:::kpi\n", "\n이익\n: 8억 원\n: 전년과 같음\n",
 	"한글", "「글」", "é", "ſ", "\u212a", "\u00a0", "\u3000", "\u200b", "\ufffd", "😀", "👨\u200d👩\u200d👧",
 }
 

@@ -9,7 +9,7 @@ use port_samples::{Value, bytes, json};
 use regex::bytes::Regex;
 
 use crate::osfile::{os_path, path_bytes};
-use crate::samples::{big_stack, todo};
+use crate::samples::big_stack;
 use crate::*;
 
 fn b64(v: &Value) -> Vec<u8> {
@@ -159,10 +159,6 @@ fn compare(dir: &Path) {
             }
             "meta" => meta(&a, &ts),
             "create" => create(&a, &ts),
-            "view" if !todo(&a[0]).is_empty() => {
-                *counts.entry("view(아직)".into()).or_default() += 1;
-                continue;
-            }
             "view" => view(&a, &ts),
             _ => panic!("모르는 갈래 {kind}"),
         };

@@ -1,13 +1,13 @@
-//! `porting/samples` 의 `page.*` 표본과 견준다. mdoc 이 아직 옮기지 않은 길(차트·KPI·코드 블록)에 닿은 표본은 「아직」 으로 까닭별로 세고, 그
-//! 표본도 본문에서 나오지 않는 칸은 견준다.
+//! `porting/samples` 의 `page.*` 표본과 견준다.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, LazyLock, atomic};
 
 use mdoc::{EditorCodeBlock, FolderMeta, IncludeHref, Options, ReadInclude, TocItem, Warning};
-use port_samples::{Sample, Value, bytes, check, diff, from_bytes, json, load, text};
+use port_samples::{Sample, Value, bytes, check, from_bytes, json, text};
 use regex::bytes::Regex;
 
 use crate::*;
@@ -199,9 +199,9 @@ fn options(s: &Sample, v: &Value) -> (Options, Option<Vec<FolderMeta>>) {
     let names = |a: &Vec<Value>| a.iter().map(|n| text(n).expect("이름")).collect();
     let answer = |name: &str| {
         let calls = s.calls[name].as_array().cloned().unwrap_or_default();
-        move |arg: &str| {
-            let call = calls.iter().find(|c| c["in"][0] == arg);
-            call.unwrap_or_else(|| panic!("표본에 없는 콜백 인자: {arg}"))["out"].clone()
+        move |arg: &[u8]| {
+            let call = calls.iter().find(|c| bytes(&c["in"][0]) == arg);
+            call.unwrap_or_else(|| panic!("표본에 없는 콜백 인자: {}", String::from_utf8_lossy(arg)))["out"].clone()
         }
     };
     let read = answer("ReadInclude");
@@ -210,7 +210,7 @@ fn options(s: &Sample, v: &Value) -> (Options, Option<Vec<FolderMeta>>) {
         let out = read(p);
         if out[1].is_null() { Ok(bytes(&out[0])) } else { Err(out[1]["$error"].to_string().into()) }
     });
-    let href: IncludeHref = Rc::new(move |p| text(&href(p)[0]).expect("주소"));
+    let href: IncludeHref = Rc::new(move |p| bytes(&href(p)[0]));
     let folder = |f: &Value| FolderMeta {
         rel: text(&f["Rel"]).expect("Rel"),
         yaml: bytes(&f["YAML"]),
@@ -229,40 +229,6 @@ fn options(s: &Sample, v: &Value) -> (Options, Option<Vec<FolderMeta>>) {
         include_href: v["IncludeHref"].is_object().then_some(href),
     };
     (opts, v["FolderMeta"].as_array().map(|a| a.iter().map(folder).collect()))
-}
-
-/// 원문이 닿는, mdoc 이 아직 옮기지 않은 길. 넉넉하게 본다(닿지 않는데 닿는다고 셀 수 있다) — 그런 표본은 「이미 같은 것」 으로 센다.
-pub(crate) fn todo(src: &[u8]) -> Vec<&'static str> {
-    let src = String::from_utf8_lossy(src);
-    let mut out = Vec::new();
-    let mut open: Option<String> = None;
-    for line in src.lines() {
-        let l = line.trim_start_matches([' ', '\t', '>']);
-        let l = l.trim_start_matches("- ");
-        let ticks = l.len() - l.trim_start_matches(['`', '~']).len();
-        if ticks >= 3 {
-            match &open {
-                Some(f) if l.trim_end().len() == ticks && ticks >= f.len() => open = None,
-                Some(_) => {}
-                None => {
-                    open = Some(l[..ticks].to_owned());
-                    let lang = l[ticks..].trim();
-                    if !matches!(lang, "" | "mermaid" | "math" | "text" | "txt") {
-                        out.push("코드 블록 낱말·색칠");
-                    }
-                }
-            }
-        }
-        if l.starts_with(":::") {
-            let name = l.trim_start_matches([':', ' ']);
-            out.extend(name.starts_with("chart").then_some("차트"));
-            out.extend(name.starts_with("kpi").then_some("KPI"));
-        }
-        out.extend(l.to_lowercase().contains("[.code-highlight:").then_some("코드 줄 강조 지시어"));
-    }
-    out.sort_unstable();
-    out.dedup();
-    out
 }
 
 fn toc(t: &TocItem) -> Value {
@@ -387,42 +353,13 @@ fn check_result(r: &CheckResult) -> Value {
 
 /// 재료마다 한 번만 불러온다.
 #[derive(Default)]
-struct Loaded(BTreeMap<String, Arc<Themes>>);
+struct Loaded(RefCell<BTreeMap<String, Arc<Themes>>>);
 
 impl Loaded {
-    fn get(&mut self, spec: &Value) -> Option<Arc<Themes>> {
+    fn get(&self, spec: &Value) -> Option<Arc<Themes>> {
         let load = || Arc::new(load_spec(spec).expect("표본의 테마"));
-        (!spec.is_null()).then(|| self.0.entry(spec.to_string()).or_insert_with(load).clone())
+        (!spec.is_null()).then(|| self.0.borrow_mut().entry(spec.to_string()).or_insert_with(load).clone())
     }
-}
-
-/// 「아직」 인 표본은 본문에서 나오는 칸(`body`)을 뺀 나머지를 견준다.
-fn check_ready(func: &str, body: &[&str], mut call: impl FnMut(&Sample) -> Value) {
-    let all = load(func);
-    let mut bad = Vec::new();
-    // 까닭 → (수, 그 가운데 본문까지 이미 같은 것)
-    let mut later: BTreeMap<Vec<&str>, (usize, usize)> = BTreeMap::new();
-    for s in &all {
-        let mut got = call(s);
-        let mut want = s.out.clone();
-        let why = todo(&bytes(&s.args[0]));
-        if !why.is_empty() {
-            let n = later.entry(why).or_default();
-            n.0 += 1;
-            n.1 += usize::from(diff(&want, &got).is_none());
-            for v in [&mut want, &mut got] {
-                for k in body {
-                    _ = v[0].as_object_mut().and_then(|o| o.remove(*k));
-                }
-            }
-        }
-        if let Some(d) = diff(&want, &got) {
-            bad.push(format!("{} {:?}\n  {d}", s.id, s.from.first()));
-        }
-    }
-    let n: usize = later.values().map(|n| n.0).sum();
-    println!("{func}: {}개 가운데 모두 견준 것 {}개. 아직(수, 그 가운데 이미 같은 것): {later:?}", all.len(), all.len() - n);
-    assert!(bad.is_empty(), "{func}: {}개 가운데 {}개가 다름\n{}", all.len(), bad.len(), bad[..bad.len().min(12)].join("\n"));
 }
 
 /// 깊이 겹친 블록은 최적화하지 않은 빌드에서 시험 스레드의 기본 스택을 넘는다.
@@ -435,8 +372,8 @@ pub(crate) fn big_stack(f: impl FnOnce() + Send) {
 #[test]
 fn render_view_opts_samples() {
     big_stack(|| {
-        let mut themes = Loaded::default();
-        check_ready("page.RenderViewOpts", &["HTML", "EditorTokens", "Warnings", "RemoteImages", "Speaker"], |s| {
+        let themes = Loaded::default();
+        check("page.RenderViewOpts", |s| {
             let ts = themes.get(&s.args[2]).expect("테마");
             let (opts, folder) = options(s, &s.args[4]);
             let path = text(&s.args[1]).unwrap();
@@ -449,8 +386,8 @@ fn render_view_opts_samples() {
 #[test]
 fn check_opts_samples() {
     big_stack(|| {
-        let mut themes = Loaded::default();
-        check_ready("page.CheckOpts", &["Warnings"], |s| {
+        let themes = Loaded::default();
+        check("page.CheckOpts", |s| {
             let ts = themes.get(&s.args[2]);
             let (opts, folder) = options(s, &s.args[3]);
             let path = text(&s.args[1]).unwrap();

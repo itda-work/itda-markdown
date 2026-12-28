@@ -1,18 +1,30 @@
 //! goldmark 기본 렌더러 위에 덮어 쓰는 부분이다.
 //! 보안에 걸리는 노드(raw HTML·링크·이미지·제목 속성·코드 언어)는 모두 여기서 그린다.
 
+use std::borrow::Cow;
+
 use goldmark::ast::{ExtKind, NodeData, NodeId, NodeKind, Tree, WalkStatus};
 use goldmark::html::{AttributeFilter, GLOBAL_ATTRIBUTES, render_attributes};
 use goldmark::renderer::{Error, NodeRenderer, RenderContext};
+use goldmark::text::lines_value;
 use goldmark::util::{escape_html, resolve_entity_names, resolve_numeric_references, unescape_punctuations, url_escape};
+use highlight::Token;
 
+use crate::chart::CHART;
+use crate::codecols::parse_code_cols;
+use crate::codesrc::{is_drawn, src_error_box};
+use crate::codetitle::parse_code_info;
 use crate::diagramsize::parse_diagram_size;
 use crate::gotext::{cat, runes, to_lower};
 use crate::headings::{TocItem, plain_text};
+use crate::highlight::{
+    MAX_HIGHLIGHT_BLOCK_BYTES, MAX_HIGHLIGHT_BLOCK_LINES, MAX_HIGHLIGHT_DOC_BYTES, editor_token_kind, highlight_language,
+    highlight_lexers, highlight_tokens,
+};
 use crate::imagebox::{BoxAt, figure_image};
-use crate::later::{self, parse_code_info};
+use crate::kpi::{KPI_ITEM, KPI_LIST};
 use crate::math::{math_div, raw_lines};
-use crate::mdoc::{LineIndex, WARN_BAD_ATTRIBUTE, WARN_DIAGRAM};
+use crate::mdoc::{LineIndex, WARN_BAD_ATTRIBUTE, WARN_CODE_SRC_IGNORED, WARN_DIAGRAM};
 use crate::meta::Meta;
 use crate::nodes::{
     ALERT, ALERT_HEADING, Alert, CONTAINER, FIGURE, FIGURE_CAPTION, Figure, MARK, MATH_BLOCK, MATH_INLINE, PAGE_BREAK, PAUSE,
@@ -34,7 +46,7 @@ pub(crate) struct HtmlRenderer {
 
 impl HtmlRenderer {
     pub fn new(st: Shared) -> Self {
-        let ext: [(&ExtKind, Func); 12] = [
+        let ext: [(&ExtKind, Func); 15] = [
             (&CONTAINER, Self::container),
             (&ALERT, Self::alert),
             (&ALERT_HEADING, Self::alert_heading),
@@ -47,6 +59,9 @@ impl HtmlRenderer {
             (&PAUSE, |r, n, entering, cx| r.empty_div("pause", n, entering, cx)),
             (&MATH_INLINE, Self::math_inline),
             (&MATH_BLOCK, Self::math_block),
+            (&CHART, Self::chart),
+            (&KPI_LIST, Self::kpi_list),
+            (&KPI_ITEM, Self::kpi_item),
         ];
         let mut funcs: Vec<(NodeKind, Func)> = vec![
             (NodeKind::HEADING, Self::heading),
@@ -61,7 +76,6 @@ impl HtmlRenderer {
             (MARK.kind(), Self::mark),
         ];
         funcs.extend(ext.map(|(k, f)| (k.kind(), f)));
-        // 차트·KPI 갈래의 노드(Chart·KPIList·KPIItem)도 여기에 더한다
         funcs.sort_by_key(|(k, _)| *k);
         Self { st, funcs }
     }
@@ -236,8 +250,8 @@ impl HtmlRenderer {
     fn code_block(&self, n: NodeId, entering: bool, cx: &mut RenderContext<'_>) -> WalkStatus {
         let mut st = self.st.borrow_mut();
         if !entering {
-            // 그림·수식으로 그린 블록은 들어갈 때 끝냈다
-            if !st.math_done.contains(&n) && !st.diagram_done.contains(&n) {
+            // 그림·수식·오류 칸으로 그린 블록은 들어갈 때 끝냈다
+            if !st.math_done.contains(&n) && !st.diagram_done.contains(&n) && !st.src_box.contains(&n) {
                 cx.push("</code></pre>\n");
             }
             return WalkStatus::Continue;
@@ -245,17 +259,26 @@ impl HtmlRenderer {
         let fence = matches!(cx.tree[n].data, NodeData::FencedCodeBlock { .. });
         let raw_info = fence_info(cx.tree, n, cx.source);
         let line = st.lines.line(cx.tree.pos(n));
-        let info = parse_code_info(&raw_info); // 언어 낱말과 나머지 표기
+        let mut info = parse_code_info(&raw_info); // 언어 낱말과 파일명 등 나머지 표기(codetitle.rs)
+        let block_index = st.editor_tokens.len();
         if fence {
             // 그림·수식·강조 상한과 무관하게 파서가 받아들인 모든 펜스를 기록한다.
             let close = st.fence_closes.get(&n).copied().unwrap_or_default();
             let block = editor_code_location(cx.tree, n, cx.source, &st.lines, close);
             st.editor_tokens.push(block);
         }
+        // 그림·수식은 src 를 쓰지 않는다 — 블록 안 글로 그리고(그리지 못해 코드로 남아도 블록 안 글) 경고한다
+        if is_drawn(&info) && info.src.take().is_some() {
+            st.warn(line, WARN_CODE_SRC_IGNORED, cat![info.lang, " 블록은 src 를 쓰지 않음 — 블록 안 글로 그림"]);
+            if std::mem::take(&mut info.title_from_src) {
+                info.title.clear();
+            }
+        }
         if fence && info.lang == b"math" {
             // ```math 는 GitHub 처럼 블록 수식이다. 그리지 못하면 보통의 코드 블록으로 둔다(원문이 보인다)
             if let Some(out) = st.math(&raw_lines(cx.tree, n, cx.source), true, line) {
                 st.math_done.insert(n);
+                st.code_mark_ignored(cx.tree, n, &info); // 그림이 된 수식은 글자 강조를 쓰지 않는다
                 math_div(cx, n, &out);
                 st.math_out.insert(n, out);
                 return WalkStatus::SkipChildren;
@@ -265,6 +288,7 @@ impl HtmlRenderer {
             // ```mermaid 는 그림이다(diagram.rs). 그리지 못하면 보통의 코드 블록으로 둔다(원문이 보인다)
             if let Some(out) = st.diagram(cx.tree, n, cx.source) {
                 st.diagram_done.insert(n);
+                st.code_mark_ignored(cx.tree, n, &info);
                 cx.push(r#"<figure class="diagram""#);
                 data_attrs(cx, n);
                 // 그림 자리: 펜스 줄 ratio·width·height — 그림이 성공했을 때만 값과 경고를 낸다(diagramsize.rs)
@@ -277,31 +301,83 @@ impl HtmlRenderer {
                 return WalkStatus::SkipChildren;
             }
         }
-        // 언어가 없으면 파일 이름으로 짐작한다(코드 블록 갈래의 몫)
-        let lang = clean_lang(&info.lang);
+        // src= 블록(codesrc.rs): 파일 내용을 코드 글자로 쓴다. 불러오지 못하면 그 자리에 오류 칸을 그린다(조용히 빠지지 않는다)
+        let cs = info.src.as_ref().map(|src| st.code_source(cx.tree, n, src));
+        if let Some(cs) = &cs
+            && let Some((msg, code)) = &cs.err
+        {
+            st.src_box.insert(n);
+            src_error_box(cx, n, &cs.src, msg, code);
+            return WalkStatus::SkipChildren;
+        }
+        // 언어가 없으면 src 파일 이름·파일명 띠의 확장자·이름으로 짐작한다. 짐작한 언어도 아래 강조 허용 목록·상한을 그대로 통과한다.
+        let mut lang = clean_lang(&info.lang);
+        if lang.is_empty() {
+            lang = info.guess_lang();
+        }
+        let n_lines = cs.as_ref().map_or(cx.tree[n].lines.len(), |cs| cs.n);
+        let text = match &cs {
+            Some(cs) => Cow::Borrowed(&cs.text[..]),
+            None => Cow::Owned(lines_value(&cx.tree[n].lines, cx.source)),
+        };
         cx.push("<pre");
         data_attrs(cx, n);
+        if !info.title.is_empty() {
+            attr(cx.out, "data-title", &info.title); // 머리 띠 파일명 — 화면(base.css ::before)이 그리는 표식이다
+        }
+        if let Some(cs) = &cs {
+            cs.attrs(cx.out); // 내려받기 표시(data-src-*) — 화면이 원본 바이트를 되살린다
+        }
         if fence {
+            // 단 나누기: 펜스 줄 cols=2|3 — 화면(codelines.js·base.css)이 N단으로 흘린다(codecols.rs)
+            let (cols, cols_warn) = parse_code_cols(&raw_info);
+            if cols != 0 {
+                attr(cx.out, "data-cols", cols.to_string());
+            }
             // 코드 배율: 펜스 줄 scale=0.55~1.5 — 화면(pager.js)이 그 블록의 --code-scale 을 건다(slidescale.rs)
-            let (scale, warn) = parse_code_scale(&raw_info);
+            let (scale, scale_warn) = parse_code_scale(&raw_info);
             if let Some(v) = scale {
                 attr(cx.out, "data-scale", v);
             }
-            if let Some(msg) = warn {
+            for msg in cols_warn.into_iter().chain(scale_warn) {
                 st.warn(line, WARN_BAD_ATTRIBUTE, msg);
             }
+        }
+        if info.fit {
+            attr(cx.out, "data-fit", "on");
+        }
+        if info.no_number {
+            attr(cx.out, "data-ln", "off"); // 이 블록만 줄 번호 끄기(codenonumber.rs)
+        }
+        let hl = st.code_hl(cx.tree, n, &info, n_lines);
+        if !hl.is_empty() {
+            attr(cx.out, "data-hl", &hl); // 줄 강조(codehl.rs)
+        }
+        let dim = st.code_dim(cx.tree, n, &info, n_lines, &hl);
+        if !dim.is_empty() {
+            attr(cx.out, "data-dim", dim); // 줄 흐리기(codedim.rs)
+        }
+        let marks = st.code_marks(cx.tree, n, &info, &text);
+        if !marks.is_empty() {
+            attr(cx.out, "data-mark", marks); // 글자 강조(codemark.rs)
         }
         cx.push("><code");
         if !lang.is_empty() {
             attr(cx.out, "class", format!("language-{lang}"));
         }
         cx.push(">");
-        if fence {
-            later::highlight(&lang);
-        }
-        for i in 0..cx.tree[n].lines.len() {
-            let seg = cx.tree[n].lines[i];
-            cx.out.extend_from_slice(&escape_html(&seg.value(cx.source)));
+        let tokens = if fence { st.highlight_code(&lang, &text, n_lines) } else { None };
+        match tokens {
+            Some(tokens) => {
+                // 편집기 색 토큰은 원문 펜스 안 글자에 대응한다 — 불러온 글자(src)는 원문에 없으므로 주지 않는다
+                if cs.is_none()
+                    && let Some(mapped) = editor_raw_tokens(cx.tree, n, cx.source, &st.lines, &tokens)
+                {
+                    st.editor_tokens[block_index].tokens = mapped;
+                }
+                cx.push(highlight::to_html(&tokens, "hl-"));
+            }
+            None => cx.push(escape_html(&text)),
         }
         WalkStatus::Continue
     }
@@ -564,6 +640,26 @@ impl HtmlRenderer {
     }
 }
 
+impl State {
+    /// 코드 글자를 색칠할 토큰이다. 모르는 언어·상한(블록 줄 수·바이트, 문서 바이트 합)을 넘은 블록·렉서가 실패한 블록이면 `None` — 색 없이
+    /// 그린다. 색칠이 실패해도 렉서가 한 일은 문서 상한에 센다.
+    fn highlight_code(&mut self, lang: &str, text: &[u8], lines: usize) -> Option<Vec<Token>> {
+        if matches!(lang, "" | "math" | "mermaid")
+            || lang.len() > 64
+            || !highlight_language(&highlight::go_lower(lang))
+            || lines > MAX_HIGHLIGHT_BLOCK_LINES
+            || self.highlight_bytes >= MAX_HIGHLIGHT_DOC_BYTES
+            || text.len() > MAX_HIGHLIGHT_BLOCK_BYTES
+            || text.len() > MAX_HIGHLIGHT_DOC_BYTES - self.highlight_bytes
+        {
+            return None;
+        }
+        let lexer = highlight_lexers().get(lang)?;
+        self.highlight_bytes += text.len();
+        highlight_tokens(lexer, text)
+    }
+}
+
 /// 자식 가운데 그 종류가 있는지다.
 pub(crate) fn has_child(tree: &Tree, n: NodeId, kind: NodeKind) -> bool {
     tree.children(n).any(|c| tree.kind(c) == kind)
@@ -673,4 +769,61 @@ fn editor_code_location(tree: &Tree, fc: NodeId, src: &[u8], starts: &LineIndex,
     let stop = if block.end < starts.count() { starts.start(block.end + 1) } else { src.len() };
     block.hash = fnv32a(&src[starts.start(line)..stop]);
     block
+}
+
+/// goldmark 의 가상 코드 글자를 편집기 원문 글자에 대응시킨다. 일부만 소비된 탭의 가상 공백은 원문 탭 한 글자에 대응하고 글 끝의 가상
+/// 개행은 버린다. 대응이 불분명하면 `None` — 색 토큰을 주지 않아 표시층이 기본 코드색으로 그리게 한다.
+fn editor_raw_tokens(tree: &Tree, fc: NodeId, src: &[u8], starts: &LineIndex, tokens: &[Token]) -> Option<Vec<EditorCodeToken>> {
+    let utf16 = |s: &[u8]| -> usize { runes(s).map(|(_, c, _)| c.len_utf16()).sum() };
+    // UTF-16 글자마다의 종류
+    let mut kinds = Vec::new();
+    for t in tokens {
+        kinds.resize(kinds.len() + utf16(t.text.as_bytes()), editor_token_kind(t.kind));
+    }
+    let mut mapped: Vec<(Option<&str>, usize)> = Vec::new();
+    let mut add = |kind| match mapped.last_mut() {
+        Some((k, n)) if *k == kind => *n += 1,
+        _ => mapped.push((kind, 1)),
+    };
+    let mut at = 0;
+    for seg in &tree[fc].lines {
+        let virtual_len = utf16(&seg.value(src));
+        let line = starts.line(seg.start);
+        if at + virtual_len > kinds.len() || line < 1 {
+            return None;
+        }
+        let end = starts.next(line).unwrap_or(src.len());
+        let (from, stop, padding) = (seg.start as usize, seg.stop as usize, seg.padding as usize);
+        let mut start = from;
+        if padding > 0 {
+            if start <= starts.start(line) || src[start - 1] != b'\t' || padding > virtual_len {
+                return None;
+            }
+            start -= 1;
+            add(kinds[at]);
+        }
+        // 조각은 보통 원문 줄 끝까지다. 다르면 원문 나머지에 토큰을 안전하게 대응할 수 없다.
+        let at_eof = seg.force_newline && stop == src.len();
+        if stop > end || start > stop || stop != end && !at_eof {
+            return None;
+        }
+        let (mut vpos, vend) = (at + padding, at + virtual_len);
+        for (_, c, _) in runes(&src[from..stop]) {
+            let next = vpos + c.len_utf16();
+            if next > vend {
+                return None;
+            }
+            kinds[vpos..next].iter().for_each(|&k| add(k));
+            vpos = next;
+        }
+        if vpos != vend && !(seg.force_newline && vpos + 1 == vend && end == src.len()) {
+            return None;
+        }
+        at = vend;
+    }
+    let token = |(kind, length): (Option<&str>, usize)| EditorCodeToken {
+        kind: kind.map_or_else(String::new, |k| format!("hl-{k}")),
+        length,
+    };
+    (at == kinds.len()).then(|| mapped.into_iter().map(token).collect())
 }

@@ -27,7 +27,7 @@
 - 새 문법·기능을 넣지 않는다. Go 판은 버그만 고친다.
 - Go 판과 같게 옮긴 다음 고친다. 옮기면서 고치지 않는다.
 - Go 판을 고치면 커밋한 뒤 `just samples <커밋>` 으로 표본을 다시 만들고 바뀐 표본을 본다. 잊으면 `TestSamples`(`porting/samplegen`)가 실패한다. 견주기만 하려면 `just samples-check`.
-- `porting/samples/` 가 바뀌면 이어서 `just goldmark-samples` 로 `porting/goldmarkgen/samples.tsv` 도 다시 만든다. 잊으면 `porting/goldmarkgen` 의 `TestSamples` 와 `just rs-test` 가 실패한다. 견주기만 하려면 `just goldmark-check`. 경계 표본(`porting/edges`)은 `just edges`, 코드 색칠의 정답(`porting/lexers`)은 `just rs-lexers` 로 다시 만든다(낡으면 `go test ./porting/...` 가 실패한다).
+- `porting/samples/` 가 바뀌면 이어서 `just goldmark-samples` 로 `porting/goldmarkgen/samples.tsv` 도 다시 만든다. 잊으면 `porting/goldmarkgen` 의 `TestSamples` 와 `just rs-test` 가 실패한다. 견주기만 하려면 `just goldmark-check`. 경계 표본(`porting/edges`)은 `just edges`, 코드 색칠의 정답(`porting/lexers`)은 `just rs-lexers`, 자리 찾기의 정답(`porting/spotgen`)은 `just spot-samples` 로 다시 만든다(낡으면 `go test ./porting/...` 가 실패한다).
 - Rust 판은 `crates/` 에 둔다. 표본은 `crates/port-samples` 의 `check` 로 견준다. 검증은 `just rs-check`·`just rs-test`. 의존 크레이트는 관대한 라이선스(MIT·Apache-2.0·BSD 계열·Zlib)만 쓰고 `THIRD-PARTY.md` 에 적는다. 소수 계산에 `mul_add` 를 쓰지 않는다.
 - 저장소 밖 문서는 `just samples-dir <문서 폴더> <저장소 밖 폴더>` 로 기록한다. 그 결과를 저장소에 넣지 않는다.
 

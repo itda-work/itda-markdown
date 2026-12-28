@@ -27,11 +27,11 @@ use crate::speaker::{SpeakerNote, plain_warnings, speaker_like_lines};
 use crate::state::Pass;
 use crate::todos::heading_level;
 
-/// `read_include` 의 꼴. 오류는 까닭을 담은 것(코드 블록 갈래의 `IncludeError`)이거나 아무 오류다.
-pub type ReadInclude = Rc<dyn Fn(&str) -> Result<Vec<u8>, Box<dyn std::error::Error>>>;
+/// `read_include` 의 꼴. 경로는 원문의 바이트라 UTF-8 이 아닐 수 있다. 오류는 까닭을 담은 것(`IncludeError`)이거나 아무 오류다.
+pub type ReadInclude = Rc<dyn Fn(&[u8]) -> Result<Vec<u8>, Box<dyn std::error::Error>>>;
 
-/// `include_href` 의 꼴.
-pub type IncludeHref = Rc<dyn Fn(&str) -> String>;
+/// `include_href` 의 꼴. 경로는 `read_include` 와 같다.
+pub type IncludeHref = Rc<dyn Fn(&[u8]) -> Vec<u8>>;
 
 /// 렌더 동작을 바꾸는 값이다. 기본값이 안전한 기본이다.
 #[derive(Clone, Default)]
@@ -372,8 +372,37 @@ pub(crate) fn unique<T, K: std::hash::Hash + Eq>(v: impl IntoIterator<Item = T>,
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// 이 파일의 `WARN_*` 상수 값이다.
+    pub(crate) fn warn_codes() -> Vec<&'static str> {
+        let consts = include_str!("mdoc.rs").lines().filter_map(|l| l.strip_prefix("pub const WARN_"));
+        consts.map(|l| l.split('"').nth(1).unwrap()).collect()
+    }
+
+    /// 경고 코드와 `spec/markdown.md` 의 표가 같다. unknown-theme 은 호스트 앱이 테마를 고르며 더한다.
+    #[test]
+    fn warn_codes_match_guide() {
+        let guide = include_str!("../../../spec/markdown.md");
+        let table = guide.split("<!-- warn-codes:begin -->").nth(1).unwrap().split("<!-- warn-codes:end -->").next().unwrap();
+        let mut want: Vec<_> = table.lines().filter_map(|l| l.strip_prefix("| `")?.split('`').next()).collect();
+        let mut got = warn_codes();
+        got.push("unknown-theme");
+        got.sort_unstable();
+        want.sort_unstable();
+        assert_eq!(got, want);
+    }
+
+    /// `spec/profile.md` 의 상한 표와 상수가 같다.
+    #[test]
+    fn limits_match_profile() {
+        let guide = include_str!("../../../spec/profile.md");
+        let table =
+            guide.split("<!-- profile-limits:begin -->").nth(1).unwrap().split("<!-- profile-limits:end -->").next().unwrap();
+        let got: Vec<usize> = table.lines().filter_map(|l| l.split('|').nth(2)?.trim().parse().ok()).collect();
+        assert_eq!(got, [MAX_NESTING_DEPTH, crate::cjk::MAX_DELIMITERS_PER_BLOCK, crate::linkclose::MAX_LINK_CLOSERS_PER_BLOCK]);
+    }
 
     /// 파서 확장·중첩 상한·발표자 노트의 두 번 파싱이 이어져 돈다.
     #[test]

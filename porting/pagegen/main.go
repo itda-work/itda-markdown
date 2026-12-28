@@ -701,6 +701,70 @@ var docPieces = []string{
 	":::moda\n글\n:::\n", ":::kicker\n글\n:::\n", ":::dialog\n글\n:::\n", ":::box\n    글\n    :::\n", "```\n코드\n```\n", "- 가\n  - 나\n", "<script>x</script>\n", "글[^1]\n\n[^1]: 각주\n", "\x00\xff\n", "> [!TODO] 할 일\n> 글\n", "| a | b |\n|--|--|\n| 1 | 2 |\n",
 }
 
+var words = []string{"매출", "이익 <b>", "1분기", "긴 이름의 항목 & 값", "\"M%\"", "漢字", "😀", "\xff", "\u2028", "", "S1", "S2"}
+
+func (g *gen) num() string {
+	if g.one(12) {
+		return g.pick("", "-", "—", "n/a", "12%", "3억", "−2.5", "1,234.5", "1e9")
+	}
+	return strconv.FormatFloat((g.r.Float64()*1.3-0.3)*float64(g.r.IntN(5000)), 'f', g.r.IntN(4), 64)
+}
+
+// chart 는 표 하나를 담은 :::chart 다. 차트 하나하나는 chartgen 이 보고, 여기서는 View·검사 JSON 에 실린 꼴을 본다.
+func (g *gen) chart() string {
+	typ := g.pick("bar", "hbar", "stacked", "line", "area", "pie", "donut", "scatter", "bubble", "nope")
+	cols := 1 + g.r.IntN(4)
+	var b strings.Builder
+	b.WriteString(":::chart{type=" + typ + g.pick("", "", " unit=%", " unit=\"억 원\"", " ref=100 ref-label=목표", " axis2=S2 unit2=건", " line=S2", " labels=off", " table=below", " color=red") + "}\n| " + g.pick(words...) + " |")
+	for k := range cols {
+		fmt.Fprintf(&b, " %s |", g.pick(fmt.Sprintf("S%d", k+1), fmt.Sprintf("S%d", k+1), g.pick(words...)))
+	}
+	b.WriteString("\n|--|" + strings.Repeat("--:|", cols) + "\n")
+	for range g.r.IntN(14) {
+		b.WriteString("| " + g.pick(words...) + " |")
+		for range cols {
+			b.WriteString(" " + g.num() + " |")
+		}
+		b.WriteString("\n")
+	}
+	return b.String() + g.pick("", "\nTable: 캡션 <&>\n", "\n: 캡션\n") + g.pick(":::\n", ":::\n", ":::\n", "")
+}
+
+func (g *gen) kpi() string {
+	var b strings.Builder
+	b.WriteString(":::kpi\n")
+	if g.one(2) {
+		b.WriteString("| 이름 | 값 | 변화 |\n|--|--|--|\n")
+	}
+	for range g.r.IntN(5) {
+		name, val, aux := g.pick(words...), g.num(), g.pick("▲ ", "▼ ", "+", "−", "")+g.num()
+		b.WriteString(g.pick("| "+name+" | "+val+" | "+aux+" |\n", name+"\n: "+val+"\n: "+aux+"\n\n"))
+	}
+	return b.String() + ":::\n"
+}
+
+var codeLines = []string{
+	"func f(a int) { return a<b && \"글\" }", "def f(x): # 주석 <b>", "    return 'a' + \"&amp;\"", "/* 열린 주석", "*/", "a: [1, 2.5e3, \"x\"]", "$ ls -la | grep 'x' > out", "<div class=\"a\">글</div>", "<script>var a = `${b}`;</script>",
+	"SELECT * FROM a WHERE b = 'c';", "{\"키\": null, \"값\": [true]}", "", "\t탭\t글", "😀 \u2028", "\xff\xfe", "GET / HTTP/1.1", "- 뺀 줄", "+ 더한 줄", "```", "\"\"\"", "graph TD; A-->B;",
+}
+
+// code 는 울타리 코드 블록이다 — 언어·낱말·줄 강조 지시어·목록과 인용 안.
+func (g *gen) code() string {
+	info := g.pick("go", "python", "js", "yaml", "html", "sh", "json", "sql", "diff", "http", "text", "mermaid", "math", "없는말", "", "GO") +
+		g.pick("", "", "", " {1,3-5}", " title=\"a <b>.go\"", " title=a.py {2}", " mark=\"글\" mark=a", " dim=1-2", " nonumber fit", " cols=2 scale=0.8", " src=a.py", " {9-1} foo=\"")
+	lines := []string{"```" + info}
+	for range g.r.IntN(9) {
+		lines = append(lines, g.pick(codeLines...))
+	}
+	if !g.one(10) {
+		lines = append(lines, "```")
+	}
+	first := g.pick("", "", "", "", "> ", "- ")
+	rest := strings.ReplaceAll(first, "-", " ")
+	s := first + strings.Join(lines, "\n"+rest) + "\n"
+	return g.pick("", "", "", "[.code-highlight: 1]\n\n", "[.code-highlight: 2-3, 1]\n", "[.code-highlight: all]\n\n") + s
+}
+
 func (g *gen) view() {
 	var b strings.Builder
 	if g.one(4) {
@@ -713,9 +777,16 @@ func (g *gen) view() {
 		b.WriteString("---\n\n")
 	}
 	for range g.r.IntN(7) {
-		if g.one(4) {
+		switch g.r.IntN(10) {
+		case 0, 1:
 			b.WriteString(g.docs[g.r.IntN(len(g.docs))])
-		} else {
+		case 2:
+			b.WriteString(g.mutate(g.chart(), docPieces))
+		case 3:
+			b.WriteString(g.mutate(g.kpi(), docPieces))
+		case 4, 5:
+			b.WriteString(g.mutate(g.code(), docPieces))
+		default:
 			b.WriteString(g.pick(docPieces...))
 		}
 		b.WriteString("\n")

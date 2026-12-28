@@ -1,6 +1,5 @@
-//! `porting/samples` 의 표본과 견준다. 아직 옮기지 않은 길(later.rs)에 닿은 표본은 「아직」 으로 까닭별로 따로 센다.
+//! `porting/samples` 의 표본과 견준다.
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -8,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use goldmark::ast::{NodeData, NodeId, NodeKind, Tree};
 use port_samples::{Sample, Value, bytes, check, diff, from_bytes, json, load, text};
 
-use crate::later::take_todo;
+use crate::codecases::include_error;
 use crate::mdoc::{IncludeHref, Options, ReadInclude, RenderResult, Warning, render};
 use crate::nodes::{MATH_BLOCK, MATH_INLINE};
 use crate::table::{Table, format_cell, format_table, table_at, transpose_table, write_table};
@@ -37,7 +36,8 @@ fn options(s: &Sample, v: &Value) -> Options {
     // 콜백은 받은 값이 같은 칸의 결과를 돌려준다
     let answer = |name: &str| {
         let calls = s.calls[name].as_array().cloned().unwrap_or_default();
-        move |arg: &str| {
+        move |arg: &[u8]| {
+            let arg = from_bytes(arg);
             let call = calls.iter().find(|c| c["in"][0] == arg);
             call.unwrap_or_else(|| panic!("표본에 없는 콜백 인자: {arg}"))["out"].clone()
         }
@@ -46,9 +46,9 @@ fn options(s: &Sample, v: &Value) -> Options {
     let href = answer("IncludeHref");
     let read: ReadInclude = Rc::new(move |p| {
         let out = read(p);
-        if out[1].is_null() { Ok(bytes(&out[0])) } else { Err(out[1]["$error"].to_string().into()) }
+        if out[1].is_null() { Ok(bytes(&out[0])) } else { Err(include_error(&out[1])) }
     });
-    let href: IncludeHref = Rc::new(move |p| text(&href(p)[0]).expect("주소"));
+    let href: IncludeHref = Rc::new(move |p| bytes(&href(p)[0]));
     let folder = |f: &Value| FolderMeta {
         rel: text(&f["Rel"]).expect("Rel"),
         yaml: bytes(&f["YAML"]),
@@ -159,46 +159,27 @@ fn result(r: &RenderResult) -> Value {
     ])
 }
 
-/// 표본을 모두 돌려 「아직」 이 아닌 것이 모두 같은지 본다. 아직인 것은 까닭별로 세어 적는다.
-fn check_ready(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
+/// 표본을 스레드 넷으로 나눠 모두 견준다.
+fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
     let next = AtomicUsize::new(0);
-    // 한 스레드의 몫: 다른 것과, 「아직」 의 까닭마다의 (수, 그 가운데 이미 같은 것). 까닭이 빈 것은 견준 것이다
-    type Later = BTreeMap<BTreeSet<&'static str>, (usize, usize)>;
     let run = || {
-        let (mut bad, mut counts) = (Vec::new(), Later::new());
+        let mut bad = Vec::new();
         while let Some(s) = all.get(next.fetch_add(1, Ordering::Relaxed)) {
-            take_todo();
             let d = match catch_unwind(AssertUnwindSafe(|| call(s))) {
                 Ok(got) => diff(&s.out, &got),
                 Err(_) => Some("panic".to_owned()),
             };
-            let why = take_todo();
-            let n = counts.entry(why.clone()).or_default();
-            n.0 += 1;
-            n.1 += usize::from(d.is_none());
-            if let Some(d) = d.filter(|d| why.is_empty() || d == "panic") {
-                bad.push(format!("{} {:?}\n  {d}", s.id, s.from.first()));
-            }
+            bad.extend(d.map(|d| format!("{} {:?}\n  {d}", s.id, s.from.first())));
         }
-        (bad, counts)
+        bad
     };
-    let (mut bad, mut counts) = (Vec::new(), Later::new());
-    std::thread::scope(|scope| {
+    let bad: Vec<String> = std::thread::scope(|scope| {
         // 깊이 겹친 블록은 최적화하지 않은 빌드에서 시험 스레드의 기본 스택을 넘는다
         let spawn = |_| std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, run).unwrap();
-        for t in (0..4).map(spawn).collect::<Vec<_>>() {
-            let (b, c) = t.join().unwrap();
-            bad.extend(b);
-            for (why, (n, same)) in c {
-                let sum = counts.entry(why).or_default();
-                (sum.0, sum.1) = (sum.0 + n, sum.1 + same);
-            }
-        }
+        (0..4).map(spawn).collect::<Vec<_>>().into_iter().flat_map(|t| t.join().unwrap()).collect()
     });
-    let ready = counts.remove(&BTreeSet::new()).unwrap_or_default().0;
-    println!("{func}: {}개 가운데 견준 것 {ready}개, 다른 것 {}개. 아직(수, 그 가운데 이미 같은 것):", all.len(), bad.len());
-    counts.iter().for_each(|(why, n)| println!("  {why:?} {n:?}"));
-    assert!(bad.is_empty(), "{func}: {ready}개 가운데 {}개가 다름\n{}", bad.len(), bad[..bad.len().min(12)].join("\n"));
+    println!("{func}: 견준 것 {}개, 다른 것 {}개", all.len(), bad.len());
+    assert!(bad.is_empty(), "{func}: {}개 가운데 {}개가 다름\n{}", all.len(), bad.len(), bad[..bad.len().min(12)].join("\n"));
 }
 
 fn call_render(s: &Sample) -> Value {
@@ -210,7 +191,7 @@ fn call_render(s: &Sample) -> Value {
 
 #[test]
 fn render_samples() {
-    check_ready("mdoc.Render", &load("mdoc.Render"), call_render);
+    check_all("mdoc.Render", &load("mdoc.Render"), call_render);
 }
 
 /// 저장소 밖 폴더의 표본(`samplegen make -out`·`samplegen fuzz`)과 견준다. `just mdoc-fuzz` 가 Go 쪽 정답을 만들고 부른다.
@@ -223,7 +204,7 @@ fn samples_in_dir() {
     for (func, call) in calls {
         let lines = std::fs::read_to_string(dir.join(format!("{func}.jsonl"))).unwrap();
         let all: Vec<Sample> = lines.lines().map(port_samples::parse_line).collect();
-        check_ready(func, &all, call);
+        check_all(func, &all, call);
     }
 }
 
@@ -264,6 +245,16 @@ fn node(d: &Doc, tree: &Tree, n: NodeId) -> Value {
             kept.push(("Math", math()));
             let pic = d.diagram(n).map(|p| object(vec![("SVG", json!(p.svg)), ("Caption", json!(p.caption))]));
             kept.push(("Diagram", pic));
+            let source = d.code_source(n).map(|s| {
+                object(vec![
+                    ("Src", from_bytes(&s.src)),
+                    ("Name", from_bytes(&s.name)),
+                    ("Text", from_bytes(&s.text)),
+                    ("Err", from_bytes(&s.err)),
+                    ("Code", json!(s.code)),
+                ])
+            });
+            kept.push(("CodeSource", source));
             o.push(("CodeText", from_bytes(&d.code_text(n))));
         }
         NodeData::Text(_) | NodeData::String { .. } => o.push(("Text", from_bytes(&d.text(n)))),
@@ -297,7 +288,7 @@ fn call_parse(s: &Sample) -> Value {
 
 #[test]
 fn parse_samples() {
-    check_ready("mdoc.Parse", &load("mdoc.Parse"), call_parse);
+    check_all("mdoc.Parse", &load("mdoc.Parse"), call_parse);
 }
 
 fn toc_items(v: &Value) -> Vec<TocItem> {
@@ -374,7 +365,7 @@ fn call_table_at(s: &Sample) -> Value {
 
 #[test]
 fn table_at_samples() {
-    check_ready("mdoc.TableAt", &load("mdoc.TableAt"), call_table_at);
+    check_all("mdoc.TableAt", &load("mdoc.TableAt"), call_table_at);
 }
 
 #[test]
