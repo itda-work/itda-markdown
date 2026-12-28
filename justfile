@@ -75,6 +75,11 @@ goldmark-fuzz seed n dir:
     go run ./porting/goldmarkgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     GOLDMARK_FUZZ_DIR="{{dir}}" cargo test --release -p goldmark --test samples -- --ignored --nocapture
 
+# 고친 글 n 개를 만들어 Go 와 Rust 의 mdoc 을 견준다. dir 은 저장소 밖의 폴더
+mdoc-fuzz seed n dir:
+    go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
+
 # Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
 rs-data:
     go run ./porting/rsdata xml crates/texmath/src/tables.rs

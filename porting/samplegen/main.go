@@ -3,6 +3,7 @@
 //	samplegen make [-commit SHA] [-out DIR] [-max N] [-bytes N]   시험·파일의 입력을 거둬 표본을 만든다
 //	samplegen check [DIR]                                         표본의 입력으로 지금 Go 판을 다시 불러 견준다
 //	samplegen dir IN OUT                                          폴더 IN 의 .md 를 같은 형식으로 OUT(저장소 밖)에 적는다
+//	samplegen fuzz SEED N OUT                                     표본의 글을 임의로 고친 글 N 개의 mdoc 표본을 OUT(저장소 밖)에 적는다
 //
 // 형식은 porting/samples/README.md 에 있다.
 package main
@@ -17,6 +18,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/itda-work/itda-markdown/mdoc"
@@ -39,7 +41,7 @@ func main() {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("하위 명령이 없음(make · check · dir)")
+		return errors.New("하위 명령이 없음(make · check · dir · fuzz)")
 	}
 	if fused() {
 		// 상대 경로 인자가 그대로 통하게 절대 경로로 바꿔 넘긴다(다시 띄운 것은 저장소 뿌리에서 돈다)
@@ -80,6 +82,19 @@ func run(args []string) error {
 			return errors.New("dir 은 읽을 폴더와 저장소 밖의 적을 폴더를 받는다")
 		}
 		return makeDir(args[1], args[2])
+	case "fuzz":
+		if len(args) != 4 {
+			return errors.New("fuzz 는 씨·개수·저장소 밖의 적을 폴더를 받는다")
+		}
+		seed, err := strconv.ParseUint(args[1], 10, 64)
+		if err != nil {
+			return err
+		}
+		n, err := strconv.Atoi(args[2])
+		if err != nil {
+			return err
+		}
+		return cmdFuzz(seed, n, args[3])
 	}
 	return fmt.Errorf("모르는 하위 명령 %q", args[0])
 }
@@ -89,6 +104,9 @@ func absArgs(args []string) ([]string, error) {
 	out := slices.Clone(args)
 	for i := 1; i < len(out); i++ {
 		p, prefix := out[i], ""
+		if args[0] == "fuzz" && i < 3 {
+			continue
+		}
 		if args[0] == "make" {
 			if before, after, ok := strings.Cut(p, "="); ok && strings.TrimLeft(before, "-") == "out" {
 				p, prefix = after, before+"="
