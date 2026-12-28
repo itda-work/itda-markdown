@@ -66,6 +66,11 @@ fn state_render() {
 }
 
 #[test]
+fn classdiag_render() {
+    check_render("diagram/classdiag.Render", classdiag::render);
+}
+
+#[test]
 fn timeline_render() {
     check_render("diagram/timeline.Render", timeline::render);
 }
