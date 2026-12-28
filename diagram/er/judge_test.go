@@ -964,8 +964,10 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 	rng := rand.New(rand.NewSource(4094))
 	accepted, rejected := 0, 0
 	count := map[string]int{}
+	answer, done := judgeAnswers(t)
 	for round := 0; round < 12000; round++ {
 		src := jDoc(rng)
+		answer(src)
 		want, badLine := jJudge(src)
 		if strings.Contains(src, "%%{") {
 			if want != nil {
@@ -1018,6 +1020,7 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 			count["ignored"]++
 		}
 	}
+	done()
 	t.Logf("받음 %d · 거부 %d · %v", accepted, rejected, count)
 	if accepted < 1500 || rejected < 1500 {
 		t.Errorf("판수가 한쪽으로 쏠림: 받음 %d · 거부 %d", accepted, rejected)

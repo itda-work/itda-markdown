@@ -630,7 +630,19 @@ fn c1_controls() {
     }
 }
 
-/// TestPreprocessBoundary(흐름도·간트) — 원본의 줄 전체 전처리와 라벨 글만의 전처리가 갈리는 줄.
+/// TestC1ObserveTable — `spec/diagrams-design.md` 의 관찰 표에 행을 더하거나 빼면 [`c1_controls`] 의 갈래도 같이 바꿔야 한다.
+#[test]
+fn c1_table() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../spec/diagrams-design.md");
+    let spec = std::fs::read_to_string(path).unwrap();
+    let table = spec.split_once("<!-- c1-observe:begin -->").unwrap().1.split_once("<!-- c1-observe:end -->").unwrap().0;
+    let ids: Vec<_> = table.lines().filter_map(|l| l.strip_prefix("| `C1-")?.split_once("` |")).map(|(id, _)| id).collect();
+    let want =
+        ["라벨", "라벨-NEL", "캡션-이스케이프", "캡션-이스케이프-NEL", "캡션-날글자", "캡션-날글자-NEL", "접근성", "접근성-NEL"];
+    assert_eq!(ids, want);
+}
+
+/// TestPreprocessBoundary(흐름도·간트) —원본의 줄 전체 전처리와 라벨 글만의 전처리가 갈리는 줄.
 #[test]
 fn preprocess_boundary() {
     let [flow, .., gantt] = &KINDS;

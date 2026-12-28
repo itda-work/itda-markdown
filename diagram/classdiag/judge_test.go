@@ -1809,8 +1809,10 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 	// seen 은 받은 판에 나온 경계의 수다 — 생성기가 그 꼴을 받는 판에서 실제로 다루는지 본다.
 	seen := map[string]int{}
 	strSeen := map[string]int{} // 링크·콜백·cssClass 줄의 따옴표 경계(받음·거부 모두) — 생성기가 내는지만 본다
+	answer, done := judgeAnswers(t)
 	for k := 0; k < rounds; k++ {
 		src := jDoc(rng)
+		answer(src)
 		jm, jl := jJudge(src)
 		c, issues, err := Parse(src)
 		for _, ln := range strings.Split(src, "\n") {
@@ -1938,6 +1940,7 @@ func TestJudgeBoundaryProperties(t *testing.T) {
 			t.Errorf("생성기가 링크·콜백 줄의 %s 경계를 %d 번만 냈다", name, strSeen[name])
 		}
 	}
+	done()
 	t.Logf("따옴표 경계 %v", strSeen)
 	t.Logf("경계 %v", seen)
 	t.Logf("판 %d — 받음 %d, 거부 %d(~ 가 든 줄에서 거부 %d)", rounds, acc, rej, genRej)

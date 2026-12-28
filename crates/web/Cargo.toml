@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dev-dependencies]
+diagram.workspace = true
 testkit.workspace = true
 
 [lints]
