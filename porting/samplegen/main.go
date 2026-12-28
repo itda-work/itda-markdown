@@ -4,6 +4,10 @@
 //	samplegen check [DIR]                                         표본의 입력으로 지금 Go 판을 다시 불러 견준다
 //	samplegen dir IN OUT                                          폴더 IN 의 .md 를 같은 형식으로 OUT(저장소 밖)에 적는다
 //	samplegen fuzz SEED N OUT                                     표본의 글을 임의로 고친 글 N 개의 mdoc 표본을 OUT(저장소 밖)에 적는다
+//	samplegen large SEED N OUT                                    저장소의 문서를 이어 붙인 큰 글(64KB~1MB) N 개의 mdoc 표본을 OUT 에 적는다
+//	samplegen large-plain SEED N OUT                              같은 것을 차트·KPI·코드 언어를 지운 글로 적는다(갈래를 합치는 동안만)
+//	samplegen plain FROM IN OUT                                   폴더 IN 에서 온 곳에 FROM 이 든 표본의 글을 그렇게 지워 OUT 에 다시 적는다
+//	samplegen bench FILE SEC                                      mdoc.Render 의 첫 시간과 가장 짧은 시간(ns). Rust 쪽은 crates/mdoc/examples/measure.rs
 //
 // 형식은 porting/samples/README.md 에 있다.
 package main
@@ -82,9 +86,19 @@ func run(args []string) error {
 			return errors.New("dir 은 읽을 폴더와 저장소 밖의 적을 폴더를 받는다")
 		}
 		return makeDir(args[1], args[2])
-	case "fuzz":
+	case "bench":
+		if len(args) != 3 {
+			return errors.New("bench 는 파일과 초를 받는다")
+		}
+		return cmdBench(args[1], args[2])
+	case "plain":
 		if len(args) != 4 {
-			return errors.New("fuzz 는 씨·개수·저장소 밖의 적을 폴더를 받는다")
+			return errors.New("plain 은 온 곳의 글자·표본 폴더·저장소 밖의 적을 폴더를 받는다")
+		}
+		return cmdPlain(args[2], args[1], args[3])
+	case "fuzz", "large", "large-plain":
+		if len(args) != 4 {
+			return fmt.Errorf("%s 는 씨·개수·저장소 밖의 적을 폴더를 받는다", args[0])
 		}
 		seed, err := strconv.ParseUint(args[1], 10, 64)
 		if err != nil {
@@ -93,6 +107,9 @@ func run(args []string) error {
 		n, err := strconv.Atoi(args[2])
 		if err != nil {
 			return err
+		}
+		if args[0] != "fuzz" {
+			return cmdLarge(seed, n, args[3], args[0] == "large-plain")
 		}
 		return cmdFuzz(seed, n, args[3])
 	}
@@ -104,7 +121,7 @@ func absArgs(args []string) ([]string, error) {
 	out := slices.Clone(args)
 	for i := 1; i < len(out); i++ {
 		p, prefix := out[i], ""
-		if args[0] == "fuzz" && i < 3 {
+		if slices.Contains([]string{"fuzz", "large", "large-plain"}, args[0]) && i < 3 || args[0] == "plain" && i < 2 || args[0] == "bench" && i == 2 {
 			continue
 		}
 		if args[0] == "make" {
@@ -291,7 +308,11 @@ func cmdMake(args []string) error {
 	out := fl.String("out", "", "적을 폴더(비면 저장소의 "+samplesDir+")")
 	maxPer := fl.Int("max", 300, "시험·함수마다 남길 표본 수")
 	maxBytes := fl.Int("bytes", 50_000, "시험·함수마다 남길 표본의 바이트 합")
+	maxArgs := fl.Int("args", rec.MaxArgs, "거둘 입력 하나의 바이트 상한")
 	if err := fl.Parse(args); err != nil {
+		return err
+	}
+	if err := os.Setenv(rec.EnvArgs, strconv.Itoa(*maxArgs)); err != nil { // 시험은 이 환경을 물려받는다
 		return err
 	}
 	root, err := repoRoot()

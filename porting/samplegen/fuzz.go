@@ -91,9 +91,14 @@ func cmdFuzz(seed uint64, n int, out string) error {
 			inputs = append(inputs, in)
 		}
 	}
+	return writeInputs(inputs, out)
+}
+
+// writeInputs 는 입력마다 Go 판을 불러 표본을 out 에 적는다. Go 판이 죽은 글은 싣지 않고 센다.
+func writeInputs(inputs []input, out string) error {
 	lines := make([][]byte, len(inputs))
 	dead := make([]error, len(inputs))
-	err = each(len(inputs), func(r *replayer, i int) error {
+	err := each(len(inputs), func(r *replayer, i int) error {
 		in := inputs[i]
 		_, res, err := r.call(in.Fn, in.Args, in.Calls)
 		if err != nil {

@@ -22,6 +22,13 @@ just samples-dir 문서폴더 결과폴더   # 저장소 밖 문서를 같은 �
 
 `mdoc.Render` 표본의 입력을 임의로 자르고 섞은 글로 Go 판과 `crates/mdoc` 을 견주려면 `just mdoc-fuzz <씨> <개수> <저장소 밖 폴더>`.
 
+저장소의 표본은 입력을 64KB 까지만 담는다. 그보다 큰 글은 저장소 밖에 만들어 `MDOC_SAMPLES_DIR=<폴더> cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir` 로 견준다.
+
+- 시험의 큰 입력: `go run ./porting/samplegen make -out <폴더> -max 400 -bytes 3000000000 -args 4000000` (1.5GB 를 넘게 적는다)
+- 저장소의 문서를 이어 붙인 64KB~1MB 의 글: `go run ./porting/samplegen large <씨> <개수> <폴더>`
+
+렌더 시간은 `go run ./porting/samplegen bench <파일> <초>` 와 `cargo run --release -p mdoc --example measure -- bench <파일> <초>` 로 재고, 상한까지 겹친 글이 쓰는 스택은 같은 예제의 `stack` 으로 잰다.
+
 ## 표본 한 줄
 
 ```json

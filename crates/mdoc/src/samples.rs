@@ -184,8 +184,8 @@ fn check_ready(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
     };
     let (mut bad, mut counts) = (Vec::new(), Later::new());
     std::thread::scope(|scope| {
-        // 깊이 겹친 블록은 최적화하지 않은 빌드에서 시험 스레드의 기본 스택을 넘는다
-        let spawn = |_| std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, run).unwrap();
+        // 스택은 wasm 의 기본 크기만 준다 — 상한까지 겹친 글도 여기에 들어야 한다(examples/measure.rs 로 잰다)
+        let spawn = |_| std::thread::Builder::new().stack_size(1 << 20).spawn_scoped(scope, run).unwrap();
         for t in (0..4).map(spawn).collect::<Vec<_>>() {
             let (b, c) = t.join().unwrap();
             bad.extend(b);
@@ -221,7 +221,11 @@ fn samples_in_dir() {
     type Call = fn(&Sample) -> Value;
     let calls: [(&str, Call); 3] = [("mdoc.Render", call_render), ("mdoc.Parse", call_parse), ("mdoc.TableAt", call_table_at)];
     for (func, call) in calls {
-        let lines = std::fs::read_to_string(dir.join(format!("{func}.jsonl"))).unwrap();
+        let path = dir.join(format!("{func}.jsonl"));
+        if func != "mdoc.Render" && !path.exists() {
+            continue; // `samplegen plain` 은 Render 만 적는다
+        }
+        let lines = std::fs::read_to_string(path).unwrap();
         let all: Vec<Sample> = lines.lines().map(port_samples::parse_line).collect();
         check_ready(func, &all, call);
     }
