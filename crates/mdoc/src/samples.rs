@@ -174,9 +174,8 @@ fn render_samples() {
 #[ignore = "MDOC_SAMPLES_DIR 가 필요"]
 fn samples_in_dir() {
     let dir = std::path::PathBuf::from(std::env::var("MDOC_SAMPLES_DIR").expect("MDOC_SAMPLES_DIR"));
-    let calls: [(&str, fn(&Sample) -> Value); 3] =
-        [("mdoc.Render", call_render), ("mdoc.Parse", call_parse), ("mdoc.TableAt", call_table_at)];
-    for (func, call) in calls {
+    type Call = fn(&Sample) -> Value;
+    for (func, call) in [("mdoc.Render", call_render as Call), ("mdoc.Parse", call_parse), ("mdoc.TableAt", call_table_at)] {
         let lines = std::fs::read_to_string(dir.join(format!("{func}.jsonl"))).unwrap();
         let all: Vec<Sample> = lines.lines().map(port_samples::parse_line).collect();
         check_ready(func, &all, call);

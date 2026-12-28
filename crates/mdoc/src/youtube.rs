@@ -143,6 +143,57 @@ mod tests {
     use super::*;
 
     #[test]
+    fn addresses() {
+        const ID: &str = "9Luu4itC-Zs";
+        for (dest, start) in [
+            ("https://www.youtube.com/watch?v=ID", 0),
+            ("https://youtube.com/watch?v=ID&list=PL1&index=2", 0),
+            ("http://m.youtube.com/watch?v=ID", 0),
+            ("https://WWW.YouTube.com/watch?v=ID", 0),
+            ("https://youtu.be/ID", 0),
+            ("https://youtu.be/ID?si=abc&t=90", 90),
+            ("https://www.youtube.com/shorts/ID", 0),
+            ("https://www.youtube.com/embed/ID?start=75", 75),
+            ("https://www.youtube.com/watch?v=ID&t=1m30s", 90),
+            ("https://www.youtube.com/watch?v=ID&t=1h2m3s", 3723),
+            ("https://www.youtube.com/watch?v=ID&t=45s", 45),
+            ("https://www.youtube.com/watch?v=ID&t=abc", 0), // 시작 시각만 버린다
+            ("https://www.youtube.com/watch?v=ID&t=999999", 0), // 하루 넘음
+            ("https://www.youtube.com/watch?v=ID&amp;t=10", 10), // 엔티티는 푼다
+            ("https://www.youtube.com/watch/?v=ID", 0),      // 끝 / 는 같은 경로
+        ] {
+            let v = parse_youtube(dest.replace("ID", ID).as_bytes()).unwrap_or_else(|| panic!("{dest}"));
+            assert_eq!((v.id.as_str(), v.start), (ID, start), "{dest}");
+        }
+        for dest in [
+            "https://youtube.com.evil.example/watch?v=ID",
+            "https://notyoutube.com/watch?v=ID",
+            "https://evil.example/youtube.com/watch?v=ID",
+            "https://youtube.com@evil.example/watch?v=ID",
+            "https://user@www.youtube.com/watch?v=ID",
+            "https://www.youtube.com:8443/watch?v=ID",
+            "javascript:alert(1)//youtube.com/watch?v=ID",
+            "javascript://www.youtube.com/watch?v=ID",
+            "ftp://www.youtube.com/watch?v=ID",
+            "//www.youtube.com/watch?v=ID",
+            "https://www.youtube.com/watch?v=short",
+            "https://www.youtube.com/watch?v=IDx",
+            "https://www.youtube.com/watch?v=9Luu4itC%22Zs",
+            "https://www.youtube.com/watch?v=9Luu4itC<Zs",
+            "https://www.youtube.com/watch",
+            "https://www.youtube.com/channel/ID",
+            "https://www.youtube.com/shorts/ID/x",
+            "https://youtu.be/",
+            "https://youtu.be/ID/more",
+            "https://www.youtube-nocookie.com/embed/ID",
+            "https://i.ytimg.com/vi/ID/hqdefault.jpg",
+            "youtube.com/watch?v=ID",
+        ] {
+            assert!(parse_youtube(dest.replace("ID", ID).as_bytes()).is_none(), "{dest}");
+        }
+    }
+
+    #[test]
     fn seconds() {
         for (t, want) in [
             ("90", 90),

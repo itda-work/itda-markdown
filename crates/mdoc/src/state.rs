@@ -184,6 +184,12 @@ impl Pass {
     }
 }
 
+/// 모듈의 단위 시험이 쓰는 빈 상태다.
+#[cfg(test)]
+pub(crate) fn test_state(src: &[u8]) -> Shared {
+    Rc::new(RefCell::new(State::new(src.into(), Rc::default(), Rc::default())))
+}
+
 struct Mdoc(Shared);
 
 impl Extender for Mdoc {

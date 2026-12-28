@@ -171,6 +171,49 @@ mod tests {
         }
     }
 
+    /// 편집기의 토큰 찾기와 함께 쓰는 표(`mdoc/testdata/attr-tokens.json`)가 이 파서와 맞는다.
+    #[test]
+    fn token_table() {
+        let cases: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../../../mdoc/testdata/attr-tokens.json")).unwrap();
+        assert!(cases.len() >= 40, "표가 너무 짧다: {}", cases.len());
+        for c in &cases {
+            let field = |k: &str| c[k].as_str().unwrap_or_default();
+            let (src, text, key) = (field("in"), field("text"), field("key").to_lowercase());
+            let parse = |tail: &str| parse_attrs(format!("{src}{tail}").as_bytes());
+            let last = |a: &Attrs| a.data.last().cloned().unwrap_or_default();
+            let pair = |k: &str, v: &str| (k.to_owned(), v.as_bytes().to_vec());
+            match field("kind") {
+                "boundary" => {
+                    let (a, b) = (parse("").unwrap(), parse("zz=1").unwrap());
+                    assert_eq!((b.data.len(), last(&b)), (a.data.len() + 1, pair("zz", "1")), "{c}");
+                }
+                "name" => {
+                    assert!(src.ends_with(text), "{c}");
+                    assert_eq!(last(&parse("=1").unwrap()), pair(&text.to_lowercase(), "1"), "{c}");
+                }
+                "value" => {
+                    assert_eq!(last(&parse("").unwrap()), pair(&key, text), "{c}");
+                    assert_eq!(last(&parse("z").unwrap()), pair(&key, &format!("{text}z")), "{c}");
+                }
+                "qvalue" => {
+                    assert!(parse("").is_err(), "{c}");
+                    assert_eq!(last(&parse(field("q")).unwrap()), pair(&key, text), "{c}");
+                }
+                "closed" => assert!(parse("").is_ok() && parse("x").is_err(), "{c}"),
+                "id" => assert_eq!(parse("x").unwrap().id, format!("{text}x"), "{c}"),
+                "class" => assert_eq!(parse("x").unwrap().classes.last(), Some(&format!("{text}x")), "{c}"),
+                "flag" => assert!(parse("").unwrap().unnumbered && parse("x").is_err(), "{c}"),
+                "invalid" => {
+                    for tail in ["", "=1", "\"", "'", "x"] {
+                        assert!(parse(tail).is_err(), "{c} + {tail:?}");
+                    }
+                }
+                kind => panic!("모르는 kind {kind}"),
+            }
+        }
+    }
+
     #[test]
     fn broken_bytes_end_a_name() {
         assert!(parse_attrs(b"#a\xff").is_err() && parse_attrs(b".\xff").is_err());

@@ -166,3 +166,102 @@ pub(crate) fn withheld_raw(meta: &Meta, mut warns: Vec<Warning>, over_line: usiz
     warns.push(Warning::new(over_line, WARN_TOO_COMPLEX, msg));
     withheld_doc(meta, WITHHELD_NOTICE, warns)
 }
+
+#[cfg(test)]
+mod tests {
+    use goldmark::ast::{Walk, WalkStatus};
+
+    use super::*;
+    use crate::mdoc::{Options, parse_limit};
+    use crate::state::Pass;
+
+    /// 상한 없이 파싱한 트리의 가장 깊은 겹 수다. 각주 정의는 닫히며 문서 끝으로 옮겨져 이 방법으로 재지 못하므로 원문에 넣지 않는다.
+    fn real_depth(src: &str) -> usize {
+        let p = Pass::parse(src.as_bytes().into(), &Default::default(), &Default::default(), usize::MAX).unwrap();
+        let (tree, mut walk, mut depth) = (&p.cx.tree, Walk::new(p.doc), 0);
+        while let Some((n, entering)) = walk.next(tree, WalkStatus::Continue) {
+            if entering {
+                depth = depth.max(nesting_depth(tree, n));
+            }
+        }
+        depth
+    }
+
+    /// 판정이 실제 깊이와 같고, 상한 안의 문서는 상한 없는 렌더와 같다. 안전 모드인지를 돌려준다.
+    fn decision(src: &str) -> bool {
+        let opts = Options::default();
+        let got = parse_limit(src.as_bytes(), &opts, MAX_NESTING_DEPTH).unwrap().result;
+        let raw = got.html.starts_with(b"<pre class=\"raw-source\"");
+        assert_eq!(raw, real_depth(src) > MAX_NESTING_DEPTH, "{src:?}");
+        if raw {
+            assert_eq!(got.warnings.last().unwrap().code, WARN_TOO_COMPLEX);
+        } else {
+            let free = parse_limit(src.as_bytes(), &opts, usize::MAX).unwrap().result;
+            assert!(got.html == free.html && got.warnings == free.warnings && got.toc == free.toc, "{src:?}");
+        }
+        raw
+    }
+
+    /// 얕은 문서는 되풀이해도, 같은 문서의 어느 꼴이어도 보통 렌더다.
+    #[test]
+    fn syntax_variants() {
+        for unit in [
+            "> :::note\n> 안내\n>:::\n>\n",
+            ">:::note\n>안내\n>:::\n>\n",
+            ">\t:::note\n>\t안내\n>\t:::\n>\n",
+            "-\t:::note\n\t안내\n\t:::\n\n",
+            "1.\t:::note\n\t안내\n\t:::\n\n",
+            "- :::note\n  안내\n  :::\n\n",
+            "> :::note\n> 안내\n> :::\n>\n",
+            "> - :::tip\n>   안내\n>   :::\n",
+            "  :::note\n  안내\n:::\n\n",
+            "- a\n\n\t:::note\n\t```\n\t:::\n\t```\n\t:::\n\n",
+            "용어\n: :::note\n  안내\n  :::\n\n",
+            "1. 단계\n\n   :::note\n   안내\n\n   ```sh\n   x\n   ```\n   :::\n",
+        ] {
+            for n in [64, 65, 200] {
+                assert!(!decision(&unit.repeat(n)), "{unit:?} ×{n}");
+            }
+        }
+    }
+
+    /// 조각을 아무렇게나 이은 문서. 열에 하나는 상한 언저리의 깊은 조각을 섞는다.
+    #[test]
+    fn random_docs() {
+        #[rustfmt::skip]
+        const ATOMS: &[&str] = &[
+            "글 ", "- 항목\n", "1. 번호\n", "> 인용\n", "\n", ":::box\n", ":::\n", ":::note\n안\n:::\n", "| a | b |\n|---|---|\n| 1 | 2 |\n",
+            "## 제목\n", "    들여쓴 코드\n", "[링크](#a) ", "$x^2$ ", "$$\n", "```\n", "<div>\n", "</div>\n", "용어\n: 설명\n",
+            "  - 안 항목\n", "> > 두 겹\n", "- [ ] 할 일\n", "* 별\n", "+ 더하기\n", "2) 괄호\n", "---\n", "[TOC]\n", "\\\n",
+            "*", "**", "_", "x~", "x~~", "x`", "> ", "- ", "1. ", "#", "## ", "\n\n", "    ", "| ", "[", "]", "!", "\\", "$", "{", "}", "&", "=", " ", "가",
+        ];
+        let mut seed = 126_u64;
+        let mut rnd = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let (docs, mut raw) = (if cfg!(debug_assertions) { 2000 } else { 10_000 }, 0);
+        for i in 0..docs {
+            let mut src = String::new();
+            for _ in 0..=rnd(40) {
+                if i % 10 == 9 && rnd(8) == 0 {
+                    let n = MAX_NESTING_DEPTH - 2 + rnd(5);
+                    src += &match rnd(4) {
+                        0 => "> ".repeat(n) + "x\n",
+                        1 => ":::box\n".repeat(n),
+                        2 => "1. ".repeat(n) + "x\n",
+                        _ => "> - ".repeat(MAX_NESTING_DEPTH / 2 - 1 + rnd(3)) + "x\n",
+                    };
+                } else {
+                    src += ATOMS[rnd(ATOMS.len())];
+                }
+            }
+            let is_raw = decision(&src);
+            assert!(i % 10 == 9 || !is_raw, "깊은 조각 없는 문서가 안전 모드 {src:?}");
+            raw += usize::from(is_raw);
+        }
+        assert!(raw >= docs / 100, "상한을 넘는 문서가 너무 적음: {raw}");
+    }
+}
