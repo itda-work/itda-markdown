@@ -331,7 +331,7 @@ fn speaker_linear() {
         doubling(unit, &sizes(), &speaker_on(), Duration::from_secs(1), |n| unit.repeat(n / unit.len() + 1));
     }
     // 두 노트가 함께 쓰는 각주 안의 경고·코드는 한 번만 센다
-    let src = ":::speaker\n글[^a]\n:::\n\n:::speaker\n글[^a]\n\n[^a]: 각주 $\\zzz$\n\n    ```\n    x\n    ```\n:::\n";
+    let src = ":::speaker\n글[^a]\n:::\n\n:::speaker\n글[^a]\n\n[^a]: 각주 $\\zzz$\n\n    ```go\n    x\n    ```\n:::\n";
     let r = render_with(src, &speaker_on());
     assert_eq!((r.codes(), r.warnings[0].0, r.tokens), (vec![WARN_MATH], 8, 1));
 }
@@ -393,7 +393,7 @@ fn speaker_never_leaks_silently() {
     const INNERS: &[&str] = &[
         "S\n", "S\n\nS\n", "- S\n\n  S\n", ":::box\nS\n:::\nS\n", "가\n:::box\nS\n:::\nS\n", "가\n:::notes\nS\n:::\nS\n",
         "- 가\n:::box\nS\n:::\n\nS\n", "가\n:::box 제목\nS\n:::\nS\n", "- 가\n\n  :::box\n  S\n\nS\n:::\nS\n", "```\n:::\nS\n```\nS\n",
-        "S\n```\nS\n```\nS\n", "가\n    :::box\n:::\nS\n", "<div>\n:::box\nS\n:::\nS\n", "    :::box\n    S\n    :::\nS\n", "S\n    :::\nS\n",
+        "S\n```sh\nS\n```\nS\n", "가\n    :::box\n:::\nS\n", "<div>\n:::box\nS\n:::\nS\n", "    :::box\n    S\n    :::\nS\n", "S\n    :::\nS\n",
     ];
     const CLOSES: &[&str] = &[":::\n", "", "    :::\n", ":::\u{200b}\n"];
     const FRAMES: &[(&str, &str)] = &[("", ""), ("- ", "  "), ("> ", "> "), ("1. ", "  "), ("- ", "")];
@@ -421,7 +421,7 @@ fn speaker_never_leaks_silently() {
             src += line;
             src.push('\n');
         }
-        src += if before == "```\nx\n" { "\n```\nx\n```\n" } else { "\n끝\n" };
+        src += if before == "```\nx\n" { "\n```sh\nx\n```\n" } else { "\n끝\n" };
         let r = render_with(&src, &speaker_on());
         let (leak, warned) = (r.html.contains(MARK), r.codes().contains(&WARN_SPEAKER_EXPOSED));
         assert!(!leak || warned, "노트 글이 경고 없이 나감\n{src}\n{}", r.html);
