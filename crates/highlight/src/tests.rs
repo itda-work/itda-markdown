@@ -100,11 +100,53 @@ fn dotnet_meaning() {
     }
 }
 
+/// 정규식 대신 쓰는 `in_open_tag` 가 그 정규식과 같다. 규칙에 그 꼴이 남아 있는지도 본다 — chroma 가 규칙을 고치면 여기서
+/// 드러난다.
+#[test]
+fn open_tag_is_the_same() {
+    let svelte = registry().get("Svelte").unwrap().rules().unwrap();
+    let guarded = |r: &std::sync::Arc<rules::Rule>| r.regex.guarded();
+    assert!(svelte.states.iter().flat_map(|s| s.rules.iter().flatten()).any(guarded));
+
+    let parts = ["<", "script", "style", ">", "/", " ", "\n", "s", "scr", "{", "{", "a", "가", "\u{a0}"];
+    let behind = fancy_regex::Regex::new(&format!("(?s)\\G{}\\{{", re::OPEN_TAG)).unwrap();
+    let mut seed = 1u64;
+    let mut inside = 0;
+    for _ in 0..3000 {
+        let mut text = String::new();
+        for _ in 0..12 {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            text.push_str(parts[(seed >> 33) as usize % parts.len()]);
+        }
+        for (at, _) in text.match_indices('{') {
+            let got = re::in_open_tag(&text, at);
+            let want = behind.find_from_pos(&text, at).unwrap().is_none();
+            assert_eq!(got, want, "{text:?} {at}");
+            inside += usize::from(got);
+        }
+    }
+    assert!(inside > 100, "안에 있는 자리가 {inside}개뿐");
+}
+
 /// Go 판이 끝나지 않거나 panic 을 내는 글. 모두 오류로 끝난다.
 #[test]
 fn endless_and_panic_are_errors() {
-    for (lang, code) in [("jungle", "a {"), ("jsonata", "/* a"), ("raku", "=begin pod\na\n"), ("yang", "/* a /* b */ */")] {
+    for (lang, code) in
+        [("jungle", "a {"), ("jsonata", "/* a"), ("squidconf", "::T"), ("raku", "=begin pod\na\n"), ("yang", "/* a /* b */ */")]
+    {
         assert!(get(lang).unwrap().tokenise(code.as_bytes()).is_err(), "{lang} {code:?}");
+    }
+}
+
+/// 앞의 raku 글이 뒤의 raku 글을 바꾸지 않는다. Go 판은 바꾼다 — 알고 둔 차이다(`porting/lexers/README.md`).
+#[test]
+fn raku_does_not_leak() {
+    let raku = get("raku").unwrap();
+    for _ in 0..2 {
+        let tokens = raku.tokenise(b"=begin c\n=end c>").unwrap();
+        let last = tokens.last().unwrap();
+        assert_eq!((last.kind.name(), last.text.as_str()), ("Operator", ">"));
+        raku.tokenise(b"=begin t\n=end te\ns<+<R-$:").unwrap();
     }
 }
 

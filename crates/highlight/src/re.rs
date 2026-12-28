@@ -16,7 +16,7 @@
 
 use std::sync::OnceLock;
 
-use fancy_regex::{Regex as Fancy, RegexBuilder};
+use fancy_regex::{Expr, Regex as Fancy, RegexBuilder};
 
 use crate::registry::go_lower_char;
 use crate::rules::Flags;
@@ -27,11 +27,19 @@ const BACKTRACK_LIMIT: usize = 1_000_000;
 /// regexp2 의 `\w`
 const WORD: &str = "\\p{L}\\p{Mn}\\p{Nd}\\p{Pc}\\x{200c}\\x{200d}";
 
+/// Svelte 규칙의 뒤보기. 정규식 대신 [`in_open_tag`] 로 본다. fancy-regex 는 이것을 볼 때마다 글의 처음까지 가며 앞의 태그를
+/// 모두 다시 맞춰 보지만, regexp2 는 가장 가까운 `</script>` 에서 멈춘다.
+pub(crate) const OPEN_TAG: &str = r"(?<!<\s*(?:script|style)(?:(?!(?:script|style)\s*>).)*?)";
+
 pub(crate) struct Regex {
     pattern: String,
+    /// [`OPEN_TAG`] 로 시작하던 것. `pattern` 에는 그 뒤만 있다
+    not_in_open_tag: bool,
     flags: Flags,
     /// 정해진 자리에서만 맞는가
     anchored: bool,
+    /// 맞으려면 그 자리에 있어야 하는 글자([`first_char`])
+    first: OnceLock<Option<char>>,
     /// `\w`·`\b` 를 fancy-regex 의 것으로 둔 것
     plain: OnceLock<Result<Compiled, String>>,
     /// `\w`·`\b` 를 regexp2 의 글자로 풀어 쓴 것. 느려서 [`has_odd_word`] 인 글에만 쓴다
@@ -60,7 +68,17 @@ pub(crate) fn has_odd_word(text: &str) -> bool {
 impl Regex {
     /// 정해진 자리에서만 맞는 정규식. 처음 쓸 때 컴파일한다.
     pub fn new(pattern: &str, flags: Flags) -> Regex {
-        Regex { pattern: pattern.to_owned(), flags, anchored: true, plain: OnceLock::new(), exact: OnceLock::new() }
+        // in_open_tag 는 그 자리의 글자가 `{` 이고 `.` 이 줄바꿈에도 맞을 때만 뜻이 같다
+        let rest = pattern.strip_prefix(OPEN_TAG).filter(|r| r.starts_with('{') && flags.dot_all && !flags.ignore_case);
+        Regex {
+            pattern: rest.unwrap_or(pattern).to_owned(),
+            not_in_open_tag: rest.is_some(),
+            flags,
+            anchored: true,
+            first: OnceLock::new(),
+            plain: OnceLock::new(),
+            exact: OnceLock::new(),
+        }
     }
 
     /// 어디서든 맞는 정규식(언어 짐작용).
@@ -74,7 +92,8 @@ impl Regex {
         slot.get_or_init(|| self.compile(exact)).as_ref().map_err(Clone::clone)
     }
 
-    fn compile(&self, exact: bool) -> Result<Compiled, String> {
+    /// fancy-regex 의 정규식과 여는 차례의 묶음 이름.
+    fn translate(&self, exact: bool) -> Result<(String, Vec<Option<String>>), String> {
         let on = Modes {
             ignore_case: self.flags.ignore_case,
             multiline: !self.flags.not_multiline,
@@ -83,16 +102,38 @@ impl Regex {
         };
         let mut t = Translator { r: Reader { s: &self.pattern, at: 0 }, out: String::new(), names: Vec::new(), exact };
         t.translate(on)?;
-        let text = format!("{}{}(?:{})", if self.anchored { "\\G" } else { "" }, on.inline(), t.out);
+        Ok((format!("{}{}(?:{})", if self.anchored { "\\G" } else { "" }, on.inline(), t.out), t.names))
+    }
+
+    fn compile(&self, exact: bool) -> Result<Compiled, String> {
+        let (text, names) = self.translate(exact)?;
         let inner = RegexBuilder::new(&text).backtrack_limit(BACKTRACK_LIMIT).build().map_err(|e| format!("{e}: {text}"))?;
         let mut groups = vec![(None, 0)];
-        groups.extend(t.names.iter().enumerate().filter(|(_, n)| n.is_none()).map(|(i, _)| (None, i + 1)));
-        groups.extend(t.names.iter().enumerate().filter(|(_, n)| n.is_some()).map(|(i, n)| (n.clone(), i + 1)));
+        groups.extend(names.iter().enumerate().filter(|(_, n)| n.is_none()).map(|(i, _)| (None, i + 1)));
+        groups.extend(names.iter().enumerate().filter(|(_, n)| n.is_some()).map(|(i, n)| (n.clone(), i + 1)));
         Ok(Compiled { inner, groups })
+    }
+
+    /// 첫 글자만 보고 맞지 않는다고 할 수 있는가. 그러면 컴파일하지도 돌리지도 않는다.
+    ///
+    /// regexp2 도 이렇게 거른다(`getPrefix`). 거르지 않으면 `(?<!<.*?)\{` 처럼 뒤보기로 시작하는 규칙이 `{` 가 아닌
+    /// 자리마다 앞의 글을 모두 훑어, 걸리는 시간이 글 길이의 제곱으로 는다.
+    fn cannot_start(&self, rest: &str) -> bool {
+        let first = self.first.get_or_init(|| {
+            let (text, _) = self.translate(false).ok()?;
+            match first_char(&Expr::parse_tree(&text).ok()?.expr) {
+                First::Char(c) => Some(c),
+                First::Empty | First::Unknown => None,
+            }
+        });
+        first.is_some_and(|c| !rest.starts_with(c))
     }
 
     /// `at` 에서 시작하는 맞음. 되짚기 상한에 닿으면 맞지 않은 것이다. `exact` 는 글 전체의 [`has_odd_word`].
     pub fn match_at(&self, text: &str, at: usize, exact: bool) -> Result<Option<Spans>, String> {
+        if self.cannot_start(&text[at..]) || (self.not_in_open_tag && in_open_tag(text, at)) {
+            return Ok(None);
+        }
         let c = self.compiled(exact)?;
         let Ok(Some(caps)) = c.inner.captures_from_pos(text, at) else { return Ok(None) };
         if caps.get(0).is_none_or(|m| m.start() != at) {
@@ -114,10 +155,50 @@ impl Regex {
         }
     }
 
+    #[cfg(test)]
+    pub fn guarded(&self) -> bool {
+        self.not_in_open_tag
+    }
+
     /// 두 꼴 모두 컴파일되는지 본다.
     #[cfg(test)]
     pub fn check(&self) -> Result<(), String> {
         self.compile(false).and(self.compile(true)).map(|_| ())
+    }
+}
+
+/// `{` 가 있는 자리 `at` 의 앞에 `<script`·`<style` 이 있고, 그 뒤에 `script>`·`style>` 이 없는가([`OPEN_TAG`] 의 안쪽).
+pub(crate) fn in_open_tag(text: &str, at: usize) -> bool {
+    for (start, _) in text[..at].rmatch_indices('s') {
+        let Some(word) = ["script", "style"].into_iter().find(|w| text[start..at].starts_with(w)) else { continue };
+        if text[..start].trim_end().ends_with('<') {
+            return true;
+        }
+        if text[start + word.len()..].trim_start().starts_with('>') {
+            return false;
+        }
+    }
+    false
+}
+
+/// 맞은 글이 무엇으로 시작하는가.
+enum First {
+    /// 언제나 이 글자
+    Char(char),
+    /// 길이가 없다. 다음 것이 정한다
+    Empty,
+    Unknown,
+}
+
+fn first_char(e: &Expr) -> First {
+    match e {
+        Expr::Empty | Expr::Assertion(_) | Expr::LookAround(..) | Expr::ContinueFromPreviousMatchEnd => First::Empty,
+        Expr::Literal { val, casei: false } => val.chars().next().map_or(First::Empty, First::Char),
+        Expr::Concat(list) => list.iter().map(first_char).find(|f| !matches!(f, First::Empty)).unwrap_or(First::Empty),
+        Expr::Group(e) => first_char(e),
+        Expr::AtomicGroup(e) => first_char(e),
+        Expr::Repeat { child, lo: 1.., .. } => first_char(child),
+        _ => First::Unknown,
     }
 }
 

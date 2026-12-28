@@ -450,3 +450,9 @@
 {"name":"made:raku-hangul","lang":"raku","text":"say q{가 \\} 나} ~ '다'; #`(라 (마) 바) say «사 아»;\nmy $자 = 1;\n"}
 {"name":"made:yaml","lang":"yaml","text":"a: &b\n  - c: 'd'\n    e: |\n      f\n      g\n  - *b\n\"h\": !!int 3 # i\n? j\n: k\n---\n...\n"}
 {"name":"made:backtrack","lang":"","text":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!\n(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+(a+\n\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"\n"}
+{"name":"made:phtml-self","lang":"phtml","text":"<p><?php echo \"a {$b} c\"; ?></p>\n"}
+{"name":"made:phtml-self-name","lang":"phtml","text":"<p><?php echo \"a {${b}} c {$d[\"e\"]} {$f->g()}\"; ?></p>\n"}
+{"name":"made:md-phtml","lang":"markdown","text":"```phtml\n<?php echo \"{$a}\"; ?>\n```\n"}
+{"name":"made:rst-phtml","lang":"rst","text":".. code-block:: phtml\n\n    <?php echo \"{$a}\"; ?>\n\n"}
+{"name":"made:haxe-stack","lang":"haxe","text":"( #if b { #else 1 \n"}
+{"name":"made:haxe-stack-deep","lang":"haxe","text":"function f() { var x = ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( #if a 1 #else ) "}

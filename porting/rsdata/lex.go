@@ -136,6 +136,14 @@ var madeInputs = []lexInput{
 	{"made:raku-hangul", "raku", "say q{가 \\} 나} ~ '다'; #`(라 (마) 바) say «사 아»;\nmy $자 = 1;\n"},
 	{"made:yaml", "yaml", "a: &b\n  - c: 'd'\n    e: |\n      f\n      g\n  - *b\n\"h\": !!int 3 # i\n? j\n: k\n---\n...\n"},
 	{"made:backtrack", "", strings.Repeat("a", 60) + "!\n" + strings.Repeat("(a+", 20) + "\n" + strings.Repeat("\\", 41) + "\"\n"},
+	// 포장이 있는 렉서(PHTML)가 제 규칙으로 되돌아가는 글. 다른 렉서를 거쳐서도 닿는다
+	{"made:phtml-self", "phtml", "<p><?php echo \"a {$b} c\"; ?></p>\n"},
+	{"made:phtml-self-name", "phtml", "<p><?php echo \"a {${b}} c {$d[\"e\"]} {$f->g()}\"; ?></p>\n"},
+	{"made:md-phtml", "markdown", "```phtml\n<?php echo \"{$a}\"; ?>\n```\n"},
+	{"made:rst-phtml", "rst", ".. code-block:: phtml\n\n    <?php echo \"{$a}\"; ?>\n\n"},
+	// 적어 둔 상태 더미가 덮어써지는지가 Go 슬라이스의 용량에 달린 글. 뒤의 것은 용량이 256 을 넘어 느는 법이 바뀐 다음이다
+	{"made:haxe-stack", "haxe", "( #if b { #else 1 \n"},
+	{"made:haxe-stack-deep", "haxe", "function f() { var x = " + strings.Repeat("( ", 195) + "#if a 1 #else ) "},
 }
 
 // cut 은 글자 가운데를 자르지 않고 n 바이트 안으로 줄인다.
@@ -182,7 +190,8 @@ type savedRules struct {
 
 var rakuSaved *savedRules
 
-// restoreRules 는 raku 렉서가 돌면서 바꿔 끼운 규칙을 처음 것으로 되돌린다. 되돌리지 않으면 앞 글이 뒤 글의 결과를 바꾼다.
+// restoreRules 는 raku 렉서가 돌면서 바꿔 끼운 규칙을 처음 것으로 되돌린다. 되돌리지 않으면 앞 글이 뒤 글의 결과를 바꿀 수
+// 있다(TestRakuLeak).
 func restoreRules() {
 	if rakuSaved == nil {
 		l := lexers.Get("raku").(*chroma.RegexLexer)

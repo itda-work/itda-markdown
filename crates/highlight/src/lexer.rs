@@ -55,17 +55,16 @@ impl Stack {
 }
 
 /// 렉서를 돌리는 옵션(chroma `TokeniseOptions`).
-#[derive(Clone)]
+/// 시작 상태는 여기 두지 않는다: 상태 번호는 그 렉서의 규칙에서만 뜻이 있는데, 옵션은 바탕 렉서로도 넘어간다.
+#[derive(Clone, Copy)]
 pub(crate) struct Options {
-    /// `None` 이면 root
-    pub state: Option<StateId>,
     pub nested: bool,
     pub ensure_lf: bool,
 }
 
 impl Options {
-    pub const DEFAULT: Options = Options { state: None, nested: false, ensure_lf: true };
-    pub const NESTED: Options = Options { state: None, nested: true, ensure_lf: false };
+    pub const DEFAULT: Options = Options { nested: false, ensure_lf: true };
+    pub const NESTED: Options = Options { nested: true, ensure_lf: false };
 }
 
 /// 렉서 하나가 글 하나를 나누는 중의 상태.
@@ -93,7 +92,10 @@ pub(crate) struct State {
 enum Work {
     Lex(Box<State>),
     Token(T, Str),
+    /// 포장까지 모두 거쳐 root 에서 시작한다
     Begin(&'static Def, Options, Str),
+    /// 같은 렉서의 안쪽 규칙만 이 상태에서 시작한다. 포장은 바깥에서 한 번만 한다(chroma 의 `LexerState.Lexer` 는 포장 안쪽이다)
+    BeginSelf(&'static Def, StateId, Str),
     /// 바탕 렉서로 나눌 `Other` 를 모은다
     DelegateRoot {
         from: usize,
@@ -142,6 +144,7 @@ pub(crate) fn tokenise(def: &'static Def, text: Str) -> Result<Vec<Token>, Error
             }
             Work::Lex(state) => s.lex(state)?,
             Work::Begin(def, options, text) => s.begin(def, options, text)?,
+            Work::BeginSelf(def, state, text) => s.begin_rules(def, Some(state), Options::NESTED, text)?,
             Work::DelegateRoot { from, options, text } => s.delegate_root(from, options, text)?,
             Work::DelegateMerge { from, insertions } => {
                 let root = coalesce(s.out.split_off(from));
@@ -202,11 +205,16 @@ impl Session {
         match def.kind {
             Kind::Plain => {}
             Kind::Html => {
-                self.work.push(Work::DelegateRoot { from, options: options.clone(), text: text.clone() });
+                self.work.push(Work::DelegateRoot { from, options, text: text.clone() });
             }
             Kind::Remap => self.work.push(Work::Remap { from, def }),
             Kind::Http => self.work.push(Work::Http { from }),
         }
+        self.begin_rules(def, None, options, text)
+    }
+
+    /// 포장 없이 `def` 의 규칙만 돌린다. `state` 가 없으면 root 에서 시작한다.
+    fn begin_rules(&mut self, def: &'static Def, state: Option<StateId>, options: Options, text: Str) -> Result<(), Error> {
         let rules = def.rules().map_err(Error::new)?;
         let mut text = if options.ensure_lf { ensure_lf(text) } else { text };
         let mut end = text.len();
@@ -214,7 +222,7 @@ impl Session {
             text = Str::new(&format!("{}\n", text.as_str()));
             end = text.len() - 1;
         }
-        let start = match options.state {
+        let start = match state {
             Some(state) => state,
             None => rules.id("root").ok_or_else(|| Error::new("no \"root\" state"))?,
         };
@@ -243,7 +251,7 @@ impl Session {
             && let Some(top) = s.stack.top()
         {
             s.state = top;
-            let state = &s.rules.states[top];
+            let state = s.rules.states.get(top).ok_or_else(|| Error::new(format!("{} 에 없는 상태 {top}", s.def.name)))?;
             let Some(rules) = &state.rules else {
                 return Err(Error::new(format!("unknown state {}", state.name)));
             };
@@ -367,7 +375,7 @@ impl Session {
                 out.push(Work::Begin(def, Options::NESTED, groups[0].clone()));
             }
             Emit::UsingSelf(state) => {
-                out.push(Work::Begin(s.def, Options { state: Some(*state), ..Options::NESTED }, groups[0].clone()));
+                out.push(Work::BeginSelf(s.def, *state, groups[0].clone()));
             }
             Emit::UsingByGroup { name, code, emits } => {
                 if emits.len() != groups.len() - 1 {
@@ -414,10 +422,7 @@ impl Session {
                 for part in raku::emit(s, e, groups)? {
                     match part {
                         raku::Part::Token(kind, text) => out.push(Work::Token(kind, text)),
-                        raku::Part::Lex(state, text) => {
-                            let options = Options { state: Some(state), ..Options::NESTED };
-                            out.push(Work::Begin(s.def, options, text));
-                        }
+                        raku::Part::Lex(state, text) => out.push(Work::BeginSelf(s.def, state, text)),
                         raku::Part::Other(def, text) => out.push(Work::Begin(def, Options::DEFAULT, text)),
                     }
                 }
