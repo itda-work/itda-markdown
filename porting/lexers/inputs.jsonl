@@ -480,8 +480,6 @@
 {"name":"sample:30366e4caed4886a#0","lang":"text","text":""}
 {"name":"sample:4593ec9a0d2702aa#0","lang":"text","text":"## 펜스 {line=9}\r\n"}
 {"name":"sample:792c705e65d2e416#0","lang":"text","text":"## 펜스 {line=9}\n"}
-{"name":"sample:19bc0164bf68344d#0","lang":"markdown","text":"영업이익률은 $m = \\frac{\\text{영업이익}}{\\text{매출}} \\times 100\\%$ 다.\n\n$$\nx = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\n$$\n"}
-{"name":"sample:19bc0164bf68344d#1","lang":"markdown","text":"| 지표 | 식 |\n|:--|:--|\n| 영업이익률 | $\\frac{P}{R} \\times 100$ |\n| 절댓값 | $\\lvert x \\| y \\rvert$ |\n"}
 {"name":"sample:531f82d07c2c40d4#0","lang":"sh","text":"x := 1\nx := 1\nx := 1\n- - 목록 모양\n"}
 {"name":"sample:531f82d07c2c40d4#1","lang":"sh","text":"<!--\n> > > 인용 모양\n"}
 {"name":"sample:531f82d07c2c40d4#2","lang":"markdown","text":"- - 목록 모양\n:::note\n예시\n:::\n:::note\n예시\n:::\n- - 목록 모양\n> > > 인용 모양\n"}
