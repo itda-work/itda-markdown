@@ -5,6 +5,7 @@
 #![allow(dead_code)]
 
 mod attrs;
+mod block;
 mod cjk;
 mod cjk_ranges;
 mod container;
@@ -13,6 +14,7 @@ mod diagram;
 mod diagramsize;
 mod doc;
 mod fence;
+mod footnote_spans;
 mod gotext;
 mod headings;
 mod imagebox;
@@ -25,19 +27,26 @@ mod mathscan;
 mod mdoc;
 mod nesting;
 mod nodes;
+mod notes_at;
+mod notes_slot;
 mod pitfall;
 mod refscope;
 mod render;
+mod replace_spot;
 mod slidescale;
 mod speaker;
 mod speakerexposed;
+#[cfg(test)]
+mod spot_samples;
 mod state;
 mod tables;
+mod tabtable;
 mod todos;
 mod transform;
 mod urls;
 mod youtube;
 
+pub use block::{InsertSpot, TopBlock, escape_cell, insert_fits_at, insert_spot_at, insert_text, top_block_at};
 pub use containernames::CONTAINER_NAMES;
 pub use doc::{CodeInfo, DiagramPic, Doc, HeadingInfo, ImageInfo, ImageKind};
 pub use headings::TocItem;
@@ -45,5 +54,9 @@ pub use indentclose::Fix;
 pub use later::{CodeMeta, FolderMeta, Meta, MetaField, SlidesMeta};
 pub use mdoc::*;
 pub use nesting::{EXPOSED_NOTICE, MAX_NESTING_DEPTH, WITHHELD_NOTICE};
+pub use notes_at::{Notes, notes_at};
+pub use notes_slot::{NoteSlot, note_slot_at};
 pub use render::{EditorCodeBlock, EditorCodeLine, EditorCodeToken, render_toc};
+pub use replace_spot::replace_fits_at;
 pub use speaker::{MAX_SPEAKER_BYTES_PER_DOC, SpeakerNote};
+pub use tabtable::tab_paste_spot;

@@ -9,7 +9,7 @@ use std::rc::Rc;
 
 use goldmark::ast::NodeId;
 use goldmark::extension::{CellAlignMethod, DefinitionList, Footnote, Strikethrough, Table, TaskList};
-use goldmark::parser::Context;
+use goldmark::parser::{Config, Context};
 use goldmark::renderer::Error;
 use goldmark::{Builder, Extender, Markdown};
 
@@ -164,10 +164,21 @@ pub(crate) struct Pass {
 impl Pass {
     /// body 를 파싱한다. 블록 중첩이 limit 을 넘으면 그 겹을 연 줄(1부터)을 돌려준다(nesting.rs).
     pub fn parse(body: Rc<[u8]>, meta: &Rc<Meta>, opts: &Rc<Options>, limit: usize) -> Result<Pass, usize> {
+        Self::parse_with(body, meta, opts, limit, |_, _| {})
+    }
+
+    /// wrap 이 다 끼운 파서 구성을 마지막으로 고치는 [`Pass::parse`] 다 — 읽기 전용 파싱에 관찰기를 붙인다(footnote_spans.rs).
+    pub fn parse_with(
+        body: Rc<[u8]>,
+        meta: &Rc<Meta>,
+        opts: &Rc<Options>,
+        limit: usize,
+        wrap: impl FnOnce(&mut Config, &Shared),
+    ) -> Result<Pass, usize> {
         let mut state = State::new(body, meta.clone(), opts.clone());
         state.nesting_limit = limit;
         let st = Rc::new(RefCell::new(state));
-        let md = markdown(&st);
+        let md = markdown(&st, wrap);
         let (cx, doc) = crate::nesting::parse_guarded(&md, &st)?;
         Ok(Pass { st, md, cx, doc })
     }
@@ -210,7 +221,7 @@ impl Extender for Mdoc {
 }
 
 /// goldmark 인스턴스는 렌더마다 만든다 — 파서·렌더러가 이 상태를 쥐어야 해서다.
-fn markdown(st: &Shared) -> Markdown {
+fn markdown(st: &Shared, wrap: impl FnOnce(&mut Config, &Shared)) -> Markdown {
     let prefix = st.clone();
     let footnote = Footnote { id_prefix: Some(Rc::new(move |_, _| prefix.borrow().footnote_prefix.clone())) };
     let mut b = Markdown::builder()
@@ -224,5 +235,6 @@ fn markdown(st: &Shared) -> Markdown {
     wrap_fence_closer(&mut b.parser, st);
     // 확장이 넣은 것까지 블록 파서에 중첩 상한을 건다(nesting.rs)
     wrap_nesting_gates(&mut b.parser, st);
+    wrap(&mut b.parser, st);
     b.build()
 }
