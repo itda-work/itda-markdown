@@ -44,3 +44,29 @@ wasm:
 # 띄워 보기: python3 -m http.server -d build/web/viewer 8000 → http://localhost:8000/
 web:
     scripts/build-web.sh
+
+# ---- Rust 판(crates/)
+
+# 서식·린트
+rs-check:
+    cargo fmt --check
+    cargo clippy --all-targets -- -D warnings
+
+# 시험
+rs-test:
+    cargo test
+
+# crates/goldmark 의 정답(Go goldmark 의 지문)·시험 자료·글자 표를 다시 만든다(porting/goldmarkgen/README.md)
+goldmark-samples:
+    go run ./porting/goldmarkgen tables
+    go run ./porting/goldmarkgen testdata
+    go run ./porting/goldmarkgen make
+
+# 지금 Go goldmark 의 결과를 그 정답과 견준다
+goldmark-check:
+    go run ./porting/goldmarkgen check
+
+# 고친 글 n 개를 만들어 Go 와 Rust 의 goldmark 를 견준다. dir 은 저장소 밖의 있는 폴더
+goldmark-fuzz seed n dir:
+    go run ./porting/goldmarkgen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    GOLDMARK_FUZZ_DIR="{{dir}}" cargo test --release -p goldmark --test samples -- --ignored --nocapture
