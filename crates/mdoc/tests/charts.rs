@@ -101,7 +101,11 @@ fn kpi_out(args: &[Value]) -> Value {
 }
 
 fn number_out(args: &[Value]) -> Value {
-    match parse_chart_number(&bytes(&args[0]), &bytes(&args[1])) {
+    let got = parse_chart_number(&bytes(&args[0]), &bytes(&args[1]));
+    // Go 의 `ChartNumber` 는 표본이 없다. 같은 함수의 값과 ok 이므로 여기서 함께 본다
+    let number = if let Parsed::Number(n) = got { Some(n.value.to_bits()) } else { None };
+    assert_eq!(mdoc::chart_number(&bytes(&args[0]), &bytes(&args[1])).map(f64::to_bits), number, "{args:?}");
+    match got {
         Parsed::Number(n) => json!([n.value, n.decimals, n.percent, true, false]),
         Parsed::Empty => json!([0, 0, false, false, true]),
         Parsed::Bad => json!([0, 0, false, false, false]),

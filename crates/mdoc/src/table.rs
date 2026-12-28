@@ -199,16 +199,16 @@ pub fn format_cell(s: &[u8]) -> Vec<u8> {
 
 /// 표 쓰기 예산 — [`write_table`] 이 쓰기 전에 센다. 가장 긴 칸 폭으로 모든 행을 채우므로 칸 하나가 길고 행이 많으면
 /// 맞춘 출력이 입력보다 훨씬 커진다. 시험이 작게 바꾼다.
-struct Limits {
+pub(crate) struct Limits {
     /// 열 수 × (본문 행 + 머리 행)
-    cells: usize,
+    pub cells: usize,
     /// 칸·캡션·접두 글 바이트 합
     input: usize,
     /// 쓴 표 원문 바이트(문서 창의 문서 상한과 같다)
     output: usize,
 }
 
-const LIMITS: Limits = Limits { cells: 200_000, input: 8 << 20, output: 8 << 20 };
+pub(crate) const LIMITS: Limits = Limits { cells: 200_000, input: 8 << 20, output: 8 << 20 };
 
 /// 표가 예산을 넘어 쓰지 못할 때다.
 #[derive(Clone, Copy, Debug, PartialEq)]
