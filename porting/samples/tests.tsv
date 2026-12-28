@@ -224,7 +224,7 @@ diagram/gantt/gantt_test.go:TestMilestone	diagram.DirectiveProblem	2	2
 diagram/gantt/gantt_test.go:TestMilestone	diagram.EncodeEntities	1	1	
 diagram/gantt/gantt_test.go:TestMilestone	diagram.Label	1	1	
 diagram/gantt/gantt_test.go:TestParseIgnored	diagram/gantt.Render	7	7	
-diagram/gantt/gantt_test.go:TestParseStatements	diagram/gantt.Render	38	29	상한을 넘어 고르지 않음 9개
+diagram/gantt/gantt_test.go:TestParseStatements	diagram/gantt.Render	38	38	상한을 걸지 않음
 diagram/gantt/gantt_test.go:TestParseUnsupported	diagram/gantt.Render	30	30	
 diagram/gantt/gantt_test.go:TestReviewR1	diagram.AccLine	4	4	
 diagram/gantt/gantt_test.go:TestReviewR1	diagram.DirectiveProblem	5	5	
@@ -304,11 +304,11 @@ diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.WrapLabel	396	60	
 diagram/sequence/sequence_test.go:TestLayoutProperties	diagram.XMLProblem	431	60	상한을 넘어 고르지 않음 371개
 diagram/sequence/sequence_test.go:TestLayoutProperties	diagram/sequence.Render	87	5	상한을 넘어 고르지 않음 82개
 diagram/sequence/sequence_test.go:TestLimits	diagram/sequence.Render	14	10	상한을 넘어 고르지 않음 4개
-diagram/sequence/sequence_test.go:TestParseStatements	diagram.DirectiveProblem	9	9	
-diagram/sequence/sequence_test.go:TestParseStatements	diagram.EncodeEntities	9	9	
-diagram/sequence/sequence_test.go:TestParseStatements	diagram.Label	12	12	
-diagram/sequence/sequence_test.go:TestParseStatements	diagram.XMLProblem	23	23	
-diagram/sequence/sequence_test.go:TestParseStatements	diagram/sequence.Render	109	37	상한을 넘어 고르지 않음 72개
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.DirectiveProblem	9	9	상한을 걸지 않음
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.EncodeEntities	9	9	상한을 걸지 않음
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.Label	12	12	상한을 걸지 않음
+diagram/sequence/sequence_test.go:TestParseStatements	diagram.XMLProblem	23	23	상한을 걸지 않음
+diagram/sequence/sequence_test.go:TestParseStatements	diagram/sequence.Render	109	109	상한을 걸지 않음
 diagram/sequence/sequence_test.go:TestReviewR1	diagram.DirectiveProblem	13	13	
 diagram/sequence/sequence_test.go:TestReviewR1	diagram.EncodeEntities	13	13	
 diagram/sequence/sequence_test.go:TestReviewR1	diagram.Label	9	9	
@@ -402,7 +402,7 @@ diagram/timeline/timeline_test.go:TestHashBoundaryProperties	diagram/timeline.Re
 diagram/timeline/timeline_test.go:TestLayoutProperties	diagram.TextW	301	60	상한을 넘어 고르지 않음 241개
 diagram/timeline/timeline_test.go:TestLayoutProperties	diagram/timeline.Render	85	3	상한을 넘어 고르지 않음 82개
 diagram/timeline/timeline_test.go:TestLimits	diagram/timeline.Render	12	8	상한을 넘어 고르지 않음 4개
-diagram/timeline/timeline_test.go:TestParseStatements	diagram/timeline.Render	60	46	상한을 넘어 고르지 않음 14개
+diagram/timeline/timeline_test.go:TestParseStatements	diagram/timeline.Render	60	60	상한을 걸지 않음
 diagram/timeline/timeline_test.go:TestReviewR1	diagram.AccLine	2	2	
 diagram/timeline/timeline_test.go:TestReviewR1	diagram.DirectiveProblem	7	7	
 diagram/timeline/timeline_test.go:TestReviewR1	diagram.EncodeEntities	7	7	
@@ -426,17 +426,17 @@ mdoc/attrs_tokens_test.go:TestAttrTokenTable	-	0	0
 mdoc/block_test.go:TestEscapeCell	mdoc.EscapeCell	14	14	
 mdoc/block_test.go:TestInsertSpotAt	mdoc.InsertSpotAt	29	29	
 mdoc/block_test.go:TestTopBlockAt	mdoc.TopBlockAt	24	24	
-mdoc/chart_test.go:FuzzChart	mdoc.Render	92	20	상한을 넘어 고르지 않음 72개
+mdoc/chart_test.go:FuzzChart	mdoc.Render	92	92	상한을 걸지 않음
 mdoc/chart_test.go:TestChartHBarNegativeLabels	mdoc.Render	17	17	
 mdoc/chart_test.go:TestChartNumbers	-	0	0	
 mdoc/chart_test.go:TestChartOptions	mdoc.Render	5	5	
-mdoc/chart_test.go:TestChartSecurity	mdoc.Render	68	24	상한을 넘어 고르지 않음 44개
+mdoc/chart_test.go:TestChartSecurity	mdoc.Render	68	68	상한을 걸지 않음
 mdoc/chart_test.go:TestChartTypes	mdoc.Render	10	10	
 mdoc/chart_test.go:TestChartWarnings	mdoc.Render	11	11	
 mdoc/chartaxis2_test.go:TestChartAlignTicks	-	0	0	
 mdoc/chartaxis2_test.go:TestChartAxis2	mdoc.Render	10	10	
 mdoc/chartaxis2_test.go:TestChartAxis2Geometry	mdoc.Render	240	2	상한을 넘어 고르지 않음 238개
-mdoc/chartaxis2_test.go:TestChartAxis2Header	mdoc.Render	32	12	상한을 넘어 고르지 않음 20개
+mdoc/chartaxis2_test.go:TestChartAxis2Header	mdoc.Render	32	32	상한을 걸지 않음
 mdoc/chartaxis2_test.go:TestChartAxis2Line	mdoc.Render	1	1	
 mdoc/chartaxis2_test.go:TestChartAxis2Rejects	mdoc.Render	16	16	
 mdoc/chartaxis2_test.go:TestChartAxis2Warnings	mdoc.Render	5	5	
@@ -444,11 +444,11 @@ mdoc/chartaxis2_test.go:TestChartAxis2Zero	mdoc.Render	5	5
 mdoc/chartaxis2_test.go:TestChartPrecision	mdoc.Render	3	3	
 mdoc/chartaxis2_test.go:TestChartPrecisionDonutTotal	mdoc.Render	2	2	
 mdoc/chartaxis2_test.go:TestChartUnitMix	mdoc.Render	9	9	
-mdoc/chartcombo_test.go:TestChartBarNegativeLabelRoom	mdoc.Render	20	19	상한을 넘어 고르지 않음 1개
-mdoc/chartcombo_test.go:TestChartCombo	mdoc.Render	13	12	상한을 넘어 고르지 않음 1개
+mdoc/chartcombo_test.go:TestChartBarNegativeLabelRoom	mdoc.Render	20	20	상한을 걸지 않음
+mdoc/chartcombo_test.go:TestChartCombo	mdoc.Render	13	13	상한을 걸지 않음
 mdoc/chartcombo_test.go:TestChartComboGeometry	mdoc.Render	120	4	상한을 넘어 고르지 않음 116개
 mdoc/chartcombo_test.go:TestChartComboLabels	mdoc.Render	5	5	
-mdoc/chartcombo_test.go:TestChartComboLineLabelBounds	mdoc.Render	21	9	상한을 넘어 고르지 않음 12개
+mdoc/chartcombo_test.go:TestChartComboLineLabelBounds	mdoc.Render	21	21	상한을 걸지 않음
 mdoc/chartcombo_test.go:TestChartComboNames	mdoc.Render	4	4	
 mdoc/chartcombo_test.go:TestChartComboRejects	mdoc.Render	17	17	
 mdoc/chartcombo_test.go:TestChartComboValues	mdoc.Render	5	5	
@@ -458,7 +458,7 @@ mdoc/chartguide_test.go:TestChartGuideLimits	-	0	0
 mdoc/chartguide_test.go:TestChartGuideLinks	-	0	0	
 mdoc/chartguide_test.go:TestChartGuideTypes	-	0	0	
 mdoc/chartref_test.go:TestChartGeometryBounds	mdoc.Render	240	8	상한을 넘어 고르지 않음 232개
-mdoc/chartref_test.go:TestChartRef	mdoc.Render	25	14	상한을 넘어 고르지 않음 11개
+mdoc/chartref_test.go:TestChartRef	mdoc.Render	25	25	상한을 걸지 않음
 mdoc/chartref_test.go:TestChartRefLabelClearOfValues	mdoc.Render	96	7	상한을 넘어 고르지 않음 89개
 mdoc/chartref_test.go:TestChartRefWarnings	mdoc.Render	7	7	
 mdoc/chartref_test.go:TestChartUnknownTypeKeepsTable	mdoc.Render	4	4	
@@ -468,9 +468,9 @@ mdoc/chartscatter_test.go:TestChartScatterGeometry	mdoc.Render	64	3	상한을 �
 mdoc/chartscatter_test.go:TestChartScatterLabels	mdoc.Render	2	2	
 mdoc/chartscatter_test.go:TestChartScatterTextBounds	mdoc.Render	432	12	상한을 넘어 고르지 않음 420개
 mdoc/chartscatter_test.go:TestChartScatterValues	mdoc.Render	10	10	
-mdoc/chartscatter_test.go:TestChartScatterWarnings	mdoc.Render	18	16	상한을 넘어 고르지 않음 2개
+mdoc/chartscatter_test.go:TestChartScatterWarnings	mdoc.Render	18	18	상한을 걸지 않음
 mdoc/chartticks_test.go:TestChartSettleTicks	-	0	0	
-mdoc/chartticks_test.go:TestChartTicksEnd	mdoc.Render	23	21	상한을 넘어 고르지 않음 2개
+mdoc/chartticks_test.go:TestChartTicksEnd	mdoc.Render	23	23	상한을 걸지 않음
 mdoc/chartticks_test.go:TestChartTicksInside	mdoc.Render	8	8	
 mdoc/chartticks_test.go:TestChartTicksNear	-	0	0	
 mdoc/chartticks_test.go:TestChartTicksTiny	-	0	0	
@@ -531,7 +531,7 @@ mdoc/diagram_test.go:TestDiagramPerDoc	mdoc.Render	3	1	입력이 큼 1개(가장
 mdoc/diagram_test.go:TestDiagramRenderTime	-	0	0	
 mdoc/diagram_test.go:TestDiagramSafe	mdoc.Render	1	1	
 mdoc/diagram_test.go:TestDiagramTextAndCache	mdoc.Render	4	4	
-mdoc/diagram_test.go:TestDiagramWarnLines	mdoc.Render	29	17	상한을 넘어 고르지 않음 12개
+mdoc/diagram_test.go:TestDiagramWarnLines	mdoc.Render	29	29	상한을 걸지 않음
 mdoc/diagramguide_test.go:TestClassGuide	mdoc.Render	169	56	상한을 넘어 고르지 않음 113개
 mdoc/diagramguide_test.go:TestDiagramGuide	mdoc.Render	91	46	상한을 넘어 고르지 않음 45개
 mdoc/diagramguide_test.go:TestERGuide	mdoc.Render	93	51	상한을 넘어 고르지 않음 42개
@@ -558,7 +558,7 @@ mdoc/figuredesc_test.go:TestFigureNoDescChart	mdoc.Render	3	3
 mdoc/figuredesc_test.go:TestFigureNoDescImage	mdoc.Render	22	22	
 mdoc/figuredesc_test.go:TestFigureNoDescImageHTMLSame	mdoc.Render	2	2	
 mdoc/figuredesc_test.go:TestFigureNoDescImageNotes	mdoc.Render	2	2	
-mdoc/figuredesc_test.go:TestFigureNoDescMermaid	mdoc.Render	35	31	상한을 넘어 고르지 않음 4개
+mdoc/figuredesc_test.go:TestFigureNoDescMermaid	mdoc.Render	35	35	상한을 걸지 않음
 mdoc/figuredesc_test.go:TestFigureNoDescMermaidTitleOnly	mdoc.Render	1	1	
 mdoc/figuredesc_test.go:TestFigureNoDescNestedImage	mdoc.Render	4	4	
 mdoc/figuredesc_test.go:TestFigureNoDescNotDrawn	mdoc.Render	1	1	
@@ -605,7 +605,7 @@ mdoc/highlightguard_test.go:TestHighlightGuardKeepsDocument	mdoc.Render	6	6
 mdoc/highlightguard_test.go:TestHighlightGuardKeepsDocument	mdoc.WbFormat	4	0	입력만으로 부르면 시험 안의 결과와 다름 4개
 mdoc/highlightguard_test.go:TestHighlightLexersShortText	-	0	0	
 mdoc/highlightguard_test.go:TestHighlightOffList	-	0	0	
-mdoc/highlightguard_test.go:TestHighlightOffNested	mdoc.Render	79	55	상한을 넘어 고르지 않음 24개
+mdoc/highlightguard_test.go:TestHighlightOffNested	mdoc.Render	79	79	상한을 걸지 않음
 mdoc/highlightguard_test.go:TestHighlightOffRakuTwice	mdoc.Render	2	2	
 mdoc/highlightguard_test.go:TestHighlightOffRendersLikeUnknown	mdoc.Render	49	49	
 mdoc/highlightguard_test.go:TestHighlightOffRendersLikeUnknown	mdoc.WbFormat	38	38	
@@ -617,8 +617,8 @@ mdoc/highlighthttp_test.go:TestHTTPBodyPositions	mdoc.Render	2	2
 mdoc/highlighthttp_test.go:TestHTTPBodyPositions	mdoc.WbFormat	1	1	
 mdoc/highlighthttp_test.go:TestHTTPLexerRegistered	-	0	0	
 mdoc/highlighttext_test.go:TestHighlightKeepsNestedText	mdoc.Render	6	6	
-mdoc/highlighttext_test.go:TestHighlightKeepsText	mdoc.Render	51	39	상한을 넘어 고르지 않음 12개
-mdoc/highlighttext_test.go:TestHighlightKeepsText	mdoc.WbFormat	34	34	
+mdoc/highlighttext_test.go:TestHighlightKeepsText	mdoc.Render	51	51	상한을 걸지 않음
+mdoc/highlighttext_test.go:TestHighlightKeepsText	mdoc.WbFormat	34	34	상한을 걸지 않음
 mdoc/highlighttext_test.go:TestHighlightTextEdges	mdoc.Render	10	10	
 mdoc/highlighttext_test.go:TestHighlightTextEdges	mdoc.WbFormat	6	6	
 mdoc/highlighttext_test.go:TestHighlightTokensText	-	0	0	
@@ -710,8 +710,8 @@ mdoc/mathprop_test.go:TestMathReviewRepros	mdoc.Render	15	15
 mdoc/mdoc_test.go:TestShow	-	0	0	
 mdoc/nesting_test.go:TestIsCloseLine	-	0	0	
 mdoc/nesting_test.go:TestNestingAbortIsolation	mdoc.Render	2	2	
-mdoc/nesting_test.go:TestNestingBoundary	mdoc.Render	36	13	상한을 넘어 고르지 않음 23개
-mdoc/nesting_test.go:TestNestingBoundary	mdoc.SeverityOf	1	1	
+mdoc/nesting_test.go:TestNestingBoundary	mdoc.Render	36	36	상한을 걸지 않음
+mdoc/nesting_test.go:TestNestingBoundary	mdoc.SeverityOf	1	1	상한을 걸지 않음
 mdoc/nesting_test.go:TestNestingCommonMarkUnchanged	mdoc.Render	652	300	상한을 넘어 고르지 않음 352개
 mdoc/nesting_test.go:TestNestingCommonMarkUnchanged	mdoc.SeverityOf	3	3	
 mdoc/nesting_test.go:TestNestingGoldmarkContract	-	0	0	
@@ -736,13 +736,13 @@ mdoc/nesting_test.go:TestNestingSyntaxVariants	texmath.Render	22	22
 mdoc/nestingcmp_test.go:TestNestingPhantomFamily	mdoc.Render	2000	8	상한을 넘어 고르지 않음 1992개
 mdoc/nestingcmp_test.go:TestNestingPhantomFamily	mdoc.SeverityOf	3	3	
 mdoc/nestingcmp_test.go:TestNestingPhantomFamily	texmath.Render	12	12	
-mdoc/nestingcmp_test.go:TestNestingPhantomReopen	mdoc.Render	40	7	상한을 넘어 고르지 않음 33개
+mdoc/nestingcmp_test.go:TestNestingPhantomReopen	mdoc.Render	40	40	상한을 걸지 않음
 mdoc/nestingcmp_test.go:TestNestingRefusedLineFamily	mdoc.Render	2495	27	상한을 넘어 고르지 않음 2468개
 mdoc/nestingcmp_test.go:TestNestingRefusedLineFamily	mdoc.SeverityOf	3	3	
 mdoc/nestingcmp_test.go:TestNestingRestUnchanged	mdoc.Render	400	11	상한을 넘어 고르지 않음 389개
 mdoc/nestingcmp_test.go:TestNestingRestUnchanged	mdoc.SeverityOf	1	1	
 mdoc/nestingcmp_test.go:TestNestingRestUnchanged	texmath.Render	1	1	
-mdoc/nestingcmp_test.go:TestNestingReviewCases	mdoc.Render	16	10	상한을 넘어 고르지 않음 6개
+mdoc/nestingcmp_test.go:TestNestingReviewCases	mdoc.Render	16	16	상한을 걸지 않음
 mdoc/nomath_test.go:TestNoMathEscapes	mdoc.Render	5	5	
 mdoc/nomath_test.go:TestNoMathGoldenAndDoc	mdoc.Parse	7	4	상한을 넘어 고르지 않음 3개
 mdoc/nomath_test.go:TestNoMathNeverRenders	mdoc.Render	28	28	
@@ -790,9 +790,9 @@ mdoc/schema_test.go:TestSchemaTopLevelHasNoAliases	-	0	0
 mdoc/schema_test.go:TestSchemaValuesParse	mdoc.MetaValues	14	14	
 mdoc/schema_test.go:TestSchemaValuesParse	mdoc.Render	14	14	
 mdoc/schema_test.go:TestWarningKeyNotSerialized	mdoc.Render	1	1	
-mdoc/security_test.go:FuzzRender	mdoc.Render	193	74	상한을 넘어 고르지 않음 119개
+mdoc/security_test.go:FuzzRender	mdoc.Render	193	193	상한을 걸지 않음
 mdoc/security_test.go:TestDroppedHTMLIsWarned	mdoc.Render	1	1	
-mdoc/security_test.go:TestSecurity	mdoc.Render	218	68	상한을 넘어 고르지 않음 150개
+mdoc/security_test.go:TestSecurity	mdoc.Render	218	218	상한을 걸지 않음
 mdoc/severity_test.go:TestEntryGuideSeverities	-	0	0	
 mdoc/severity_test.go:TestSeverityOf	mdoc.SeverityOf	45	45	
 mdoc/severity_test.go:TestWarningsCarrySeverity	mdoc.ContainerNames	1	1	
@@ -810,9 +810,9 @@ mdoc/slides_test.go:TestSlidesTextSize	mdoc.Render	14	14
 mdoc/slides_test.go:TestSlidesTransitionWarning	mdoc.Render	7	7	
 mdoc/slidescale_test.go:TestCodeScaleFit	mdoc.Render	14	14	
 mdoc/slidescale_test.go:TestSlideHeadingScale	mdoc.Render	15	15	
-mdoc/speaker_test.go:FuzzSpeaker	mdoc.Parse	161	32	상한을 넘어 고르지 않음 129개
-mdoc/speaker_test.go:FuzzSpeaker	mdoc.Render	520	80	상한을 넘어 고르지 않음 440개
-mdoc/speaker_test.go:TestSpeakerBlankInvariant	mdoc.Render	254	84	상한을 넘어 고르지 않음 170개
+mdoc/speaker_test.go:FuzzSpeaker	mdoc.Parse	161	161	상한을 걸지 않음
+mdoc/speaker_test.go:FuzzSpeaker	mdoc.Render	520	520	상한을 걸지 않음
+mdoc/speaker_test.go:TestSpeakerBlankInvariant	mdoc.Render	254	254	상한을 걸지 않음
 mdoc/speaker_test.go:TestSpeakerBytesPerDoc	mdoc.Render	3	0	입력이 큼 2개(가장 큰 것 106266바이트); 상한을 넘어 고르지 않음 1개
 mdoc/speaker_test.go:TestSpeakerDoc	mdoc.Parse	36	36	
 mdoc/speaker_test.go:TestSpeakerEditorTokens	mdoc.Render	3	3	
@@ -826,14 +826,14 @@ mdoc/speaker_test.go:TestSpeakerWarnings	mdoc.Render	3	3
 mdoc/speaker_test.go:TestSpeakerWithheldRaw	mdoc.Parse	36	36	
 mdoc/speaker_test.go:TestSpeakerWithheldRaw	mdoc.Render	1	1	
 mdoc/speakerexposed_test.go:TestSpeakerAttrDropped	mdoc.Render	2	2	
-mdoc/speakerexposed_test.go:TestSpeakerExposed	mdoc.Render	336	59	상한을 넘어 고르지 않음 277개
+mdoc/speakerexposed_test.go:TestSpeakerExposed	mdoc.Render	336	336	상한을 걸지 않음
 mdoc/speakerexposed_test.go:TestSpeakerExposedWithheld	mdoc.Parse	3	3	
 mdoc/speakerexposed_test.go:TestSpeakerLinear	mdoc.Render	17	1	입력이 큼 16개(가장 큰 것 618704바이트)
 mdoc/speakerexposed_test.go:TestSpeakerNeverLeaksSilently	mdoc.Render	499192	65	상한을 넘어 고르지 않음 499127개
 mdoc/speakerexposed_test.go:TestSpeakerOpenLineText	mdoc.ContainerNames	1	1	
 mdoc/speakerexposed_test.go:TestSpeakerOpenLineText	mdoc.Render	27	27	
-mdoc/speakerexposed_test.go:TestSpeakerTypo	mdoc.ContainerNames	1	1	
-mdoc/speakerexposed_test.go:TestSpeakerTypo	mdoc.Render	162	70	상한을 넘어 고르지 않음 92개
+mdoc/speakerexposed_test.go:TestSpeakerTypo	mdoc.ContainerNames	1	1	상한을 걸지 않음
+mdoc/speakerexposed_test.go:TestSpeakerTypo	mdoc.Render	162	162	상한을 걸지 않음
 mdoc/syntax_test.go:TestAlertHeading	mdoc.Parse	1	1	
 mdoc/syntax_test.go:TestAlertHeading	mdoc.Render	19	19	
 mdoc/syntax_test.go:TestAlerts	mdoc.Render	12	12	

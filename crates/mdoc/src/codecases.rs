@@ -475,7 +475,7 @@ fn render_samples() {
     println!("문서 {docs}개, 표본의 블록 {seen}개, $$ 수식 {formulas}개, 이 층에만 블록이 있는 문서 {fewer:?}");
     assert!(bad.is_empty(), "{}개가 다름\n{}", bad.len(), bad[..bad.len().min(12)].join("\n"));
     assert_eq!(formulas, 8);
-    let want = [("그리지 않은 발표자 노트", 8), ("발표자 노트의 글", 9), ("원문 보류", 10)];
+    let want = [("그리지 않은 발표자 노트", 18), ("발표자 노트의 글", 14), ("원문 보류", 31)];
     assert_eq!(fewer.into_iter().collect::<Vec<_>>(), want);
     assert!(docs > 1000 && seen > 900, "문서 {docs} 블록 {seen}");
 }

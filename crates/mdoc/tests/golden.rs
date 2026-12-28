@@ -282,8 +282,8 @@ fn safe_check_finds_bad_html() {
     assert_safe("", r#"<p class="a">a &lt;b&gt;<br><a href="https://a.example/?a=1&amp;b">c</a><img src="a.png" alt="x"></p>"#);
 }
 
-/// 갖가지 꼬인 글의 결과도 안전하다(Go 의 `FuzzRender` — 그 씨와 보안 시험의 글은 `mdoc.Render` 표본에 있고, 찾아낸 글은
-/// `mdoc/testdata/fuzz` 에 있다).
+/// 갖가지 꼬인 글의 결과도 안전하다(Go 의 `FuzzRender`·`TestSecurity`). 두 시험의 입력은 `mdoc.Render` 표본에 모두 있어야 한다
+/// (`porting/samplegen` 의 `fullTests`) — 수가 줄면 실패한다. 퍼징이 찾아낸 글은 `mdoc/testdata/fuzz` 의 원본도 읽는다.
 #[test]
 fn odd_inputs_are_safe() {
     let mut srcs: Vec<(String, Vec<u8>)> = files("mdoc/testdata/fuzz/FuzzRender", "")
@@ -295,7 +295,12 @@ fn odd_inputs_are_safe() {
         })
         .collect();
     assert!(!srcs.is_empty());
-    srcs.extend(port_samples::load("mdoc.Render").iter().map(|s| (s.id.clone(), port_samples::bytes(&s.args[0]))));
+    let samples = port_samples::load("mdoc.Render");
+    for (test, n) in [("FuzzRender", 193), ("TestSecurity", 218)] {
+        let from = format!("mdoc/security_test.go:{test}");
+        assert_eq!(samples.iter().filter(|s| s.from.contains(&from)).count(), n, "{test} 의 입력 가운데 표본에 있는 것");
+    }
+    srcs.extend(samples.iter().map(|s| (s.id.clone(), port_samples::bytes(&s.args[0]))));
     for (id, src) in srcs {
         let r = render(&src, &Options::default()).unwrap();
         assert_safe(&id, &String::from_utf8_lossy(&r.html));
@@ -327,7 +332,9 @@ fn go_unquote(s: &str) -> Vec<u8> {
 /// 문서 모델의 결과는 렌더의 결과와 같다(Go 의 `TestParseResultMatchesRender`).
 #[test]
 fn parse_result_matches_render() {
-    for (path, src) in docs("mdoc/testdata") {
+    let docs = docs("mdoc/testdata");
+    assert!(!docs.is_empty());
+    for (path, src) in docs {
         let d = Doc::parse(src.as_bytes(), &Options::default()).unwrap();
         assert_same(&path, &format!("{:#?}", draw(&src)), &format!("{:#?}", d.result));
         assert!(d.root().is_some(), "{path}");
