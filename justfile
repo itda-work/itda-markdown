@@ -79,6 +79,7 @@ goldmark-fuzz seed n dir:
 rs-data:
     go run ./porting/rsdata xml crates/texmath/src/tables.rs
     go run ./porting/rsdata chroma crates/highlight/src/rules.txt
+    go run ./porting/rsdata mdoc crates/mdoc/src/tables.rs
 
 # 코드 색칠의 정답을 다시 만든다(porting/lexers, 1~2분). 프로세스 셋으로 나눠 돌린다
 rs-lexers:
