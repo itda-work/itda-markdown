@@ -3,7 +3,7 @@
 //! 비공개 함수까지 부르므로 크레이트 안에 둔다. 문서 변환(`transform`)을 거치지 않고 「파싱 → 펜스마다 지시어 걸기 → 코드 블록을 문서 차례로
 //! 그리기」 만 돌린다 — Go 쪽 정답도 같은 차례로 만들었다(`porting/codegen/mdoc_rec.go.txt` `CodegenBlocks`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::rc::Rc;
 use std::sync::LazyLock;
@@ -227,9 +227,11 @@ fn check_cases(path: &std::path::Path) -> HashMap<String, usize> {
         *count.entry(func.to_owned()).or_default() += 1;
         let args = v["args"].as_array().expect("args");
         let got = call(func, args);
-        if v["out"] == json!(["panic"]) {
-            // Go 판이 panic 하는 글: 언어 자리에 유니코드 공백뿐인 판서 md 의 펜스(wbformat.rs `wb_markdown`). 여기서는 언어가 없다
-            assert!(func == "wb" && args[0] == "md", "{}번째 줄: {line}", i + 1);
+        if v["out"][0] == "panic" {
+            // Go 판이 panic 하는 글: 언어 자리에 유니코드 공백뿐인 판서 md 의 펜스(wbformat.rs `wb_markdown`). 여기서는 언어가 없다.
+            // 까닭이 다른 panic 은 넘기지 않는다
+            let known = v["out"][1] == "runtime error: index out of range [0] with length 0";
+            assert!(known && func == "wb" && args[0] == "md", "{}번째 줄: {line}", i + 1);
             *count.entry("panic".to_owned()).or_default() += 1;
             continue;
         }
@@ -380,11 +382,28 @@ fn is_code_warning(code: &str, msg: &str) -> bool {
     !msg.starts_with("발표자 노트 안") && (code.starts_with("code-") || code == "bad-attribute" && msg.starts_with("코드 "))
 }
 
+/// 표본의 본문에 없는 블록 `left` 가 이 층에만 있는 까닭이다. 알려진 까닭이 아니면 `None`.
+fn why_only_here(s: &Sample, html: &[u8], left: &[String]) -> Option<&'static str> {
+    let notes: Vec<u8> = s.out[0]["Speaker"].as_array().into_iter().flatten().flat_map(|n| bytes(&n["HTML"])).collect();
+    let withheld = br#"class="raw-withheld""#;
+    let in_notes = code_html(&notes);
+    if [html, &notes].iter().any(|h| crate::gotext::contains(h, withheld)) {
+        Some("원문 보류")
+    } else if left.iter().all(|b| in_notes.contains(b)) {
+        Some("발표자 노트의 글")
+    } else if s.args[1]["Speaker"] != true && crate::gotext::contains(&bytes(&s.args[0]), "speaker") {
+        Some("그리지 않은 발표자 노트")
+    } else {
+        None
+    }
+}
+
 /// `mdoc.Render` 표본의 본문 코드 블록 HTML·색 토큰·경고가 이 층이 낸 것과 같다. 표본에 있는 것은 모두 이 층의 결과에 있어야 하고, 이
-/// 층에만 있는 것은 변환이 문서에서 뺀 블록이다(노트 등) — 그런 문서의 수를 따로 센다. 발표자 노트의 글(`Speaker`)은 보지 않는다.
+/// 층에만 있는 것은 변환이 문서에서 뺀 블록이다(노트) — 그런 문서의 수를 까닭별로 못 박는다. 발표자 노트의 글(`Speaker`)은 보지 않는다.
 #[test]
 fn render_samples() {
-    let (mut docs, mut seen, mut fewer) = (0, 0, Vec::new());
+    let (mut docs, mut seen, mut formulas) = (0, 0, 0);
+    let mut fewer: BTreeMap<&str, usize> = BTreeMap::new();
     let mut bad = Vec::new();
     for s in load("mdoc.Render") {
         let out = &s.out[0];
@@ -393,7 +412,8 @@ fn render_samples() {
             continue; // 중첩 상한을 넘은 문서 — 코드 블록이 없다
         }
         let want = code_html(&html);
-        let Some((mut warns, blocks)) = blocks(&sample_body(&bytes(&s.args[0])), sample_options(&s)) else { continue };
+        let body = sample_body(&bytes(&s.args[0]));
+        let Some((mut warns, blocks)) = blocks(&body, sample_options(&s)) else { continue };
         if want.is_empty() && blocks.is_empty() {
             continue;
         }
@@ -404,14 +424,18 @@ fn render_samples() {
         for w in &want {
             match got.iter().position(|g| g == w) {
                 Some(i) => drop(got.remove(i)),
-                // $$ 블록 수식은 코드 블록이 아니다
-                None if w.starts_with(r#"<pre><code class="language-math">"#) => {}
+                // $$ 블록 수식은 코드 블록이 아니다. 구분자까지 글로 남으므로 글만 남는 ```math 블록과 갈린다
+                None if w.starts_with(r#"<pre><code class="language-math">$$"#) => formulas += 1,
                 None => fail(format!("없는 블록\n  표본 {w:?}\n  남은 결과 {got:?}")),
             }
         }
         if !got.is_empty() {
-            fewer.push(format!("{} {:?} {}", s.id, s.from.first(), got.len()));
+            match why_only_here(&s, &html, &got) {
+                Some(why) => *fewer.entry(why).or_default() += 1,
+                None => fail(format!("표본에 없는 블록 {got:?}")),
+            }
         }
+        let dropped = !got.is_empty();
         let tokens: HashMap<u64, &Value> = out["EditorTokens"]
             .as_array()
             .into_iter()
@@ -428,17 +452,30 @@ fn render_samples() {
             }
         }
         warns.extend(blocks.into_iter().flat_map(|b| b.warns));
-        let got: HashSet<(u64, String)> =
-            warns.iter().map(|w| (w.line as u64, format!("{} {}", w.code, String::from_utf8_lossy(&w.message)))).collect();
+        // 겹친 경고까지 센다. 변환이 뺀 블록이 있는 문서만 이 층의 경고가 더 많을 수 있다
+        let mut more: BTreeMap<(u64, String), isize> = BTreeMap::new();
+        for w in &warns {
+            let msg = String::from_utf8_lossy(&w.message);
+            if is_code_warning(w.code, &msg) {
+                *more.entry((w.line as u64, format!("{} {msg}", w.code))).or_default() += 1;
+            }
+        }
         for w in out["Warnings"].as_array().into_iter().flatten() {
             let (code, msg) =
                 (w["Code"].as_str().unwrap_or_default(), String::from_utf8_lossy(&bytes(&w["Message"])).into_owned());
-            if is_code_warning(code, &msg) && !got.contains(&(w["Line"].as_u64().unwrap_or(0), format!("{code} {msg}"))) {
-                fail(format!("없는 경고 {w}\n  결과 {got:?}"));
+            if is_code_warning(code, &msg) {
+                *more.entry((w["Line"].as_u64().unwrap_or(0), format!("{code} {msg}"))).or_default() -= 1;
             }
         }
+        more.retain(|_, n| *n < 0 || *n > 0 && !dropped);
+        if !more.is_empty() {
+            fail(format!("경고의 수가 다름(결과 − 표본) {more:?}"));
+        }
     }
-    println!("문서 {docs}개, 표본의 블록 {seen}개, 이 층에만 블록이 있는 문서 {}개\n{}", fewer.len(), fewer.join("\n"));
+    println!("문서 {docs}개, 표본의 블록 {seen}개, $$ 수식 {formulas}개, 이 층에만 블록이 있는 문서 {fewer:?}");
     assert!(bad.is_empty(), "{}개가 다름\n{}", bad.len(), bad[..bad.len().min(12)].join("\n"));
+    assert_eq!(formulas, 8);
+    let want = [("그리지 않은 발표자 노트", 8), ("발표자 노트의 글", 9), ("원문 보류", 10)];
+    assert_eq!(fewer.into_iter().collect::<Vec<_>>(), want);
     assert!(docs > 1000 && seen > 900, "문서 {docs} 블록 {seen}");
 }

@@ -6,7 +6,7 @@
 - 견주기: Rust 쪽은 `crates/mdoc/src/codecases.rs`.
 - 되는대로 만든 입력으로 견주기: `just code-fuzz <씨> <묶음 수> <저장소 밖 폴더>`.
 
-한 줄이 하나다: `{"fn":…,"args":[…],"out":[…]}`. 값을 적는 꼴은 `../samples/README.md` 와 같다. 정한 길이를 넘는 결과는 `{"len":바이트 수,"fnv":FNV-1a 64 지문}` 으로 줄인다. Go 판이 panic 하는 입력의 결과는 `["panic"]` 이다.
+한 줄이 하나다: `{"fn":…,"args":[…],"out":[…]}`. 값을 적는 꼴은 `../samples/README.md` 와 같다. 정한 길이를 넘는 결과는 `{"len":바이트 수,"fnv":FNV-1a 64 지문}` 으로 줄인다. Go 판이 panic 하는 입력의 결과는 `["panic", 까닭]` 이다.
 
 | `fn` | 입력 | 결과 |
 |---|---|---|

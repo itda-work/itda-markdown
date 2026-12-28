@@ -26,7 +26,7 @@ use crate::gotext::{cat, contains, count, replace_all, to_lower, trim_space};
 use crate::mdoc::{
     Options, WARN_CODE_SRC_EOL, WARN_CODE_SRC_EXT, WARN_CODE_SRC_HIDDEN, WARN_CODE_SRC_IGNORED, WARN_CODE_SRC_LINK,
     WARN_CODE_SRC_MISSING, WARN_CODE_SRC_NOT_ALLOWED, WARN_CODE_SRC_NOT_UTF8, WARN_CODE_SRC_OUTSIDE, WARN_CODE_SRC_TOO_LARGE,
-    WARN_CODE_SRC_UNCHECKED, WARN_CODE_SRC_UNCOMMITTED, normalize,
+    WARN_CODE_SRC_UNCHECKED, WARN_CODE_SRC_UNCOMMITTED, normalize, unique,
 };
 use crate::meta::parse_frontmatter;
 use crate::nesting::MAX_NESTING_DEPTH;
@@ -468,8 +468,7 @@ pub fn code_src_paths(src: &[u8]) -> Vec<Vec<u8>> {
             continue;
         }
         let info = parse_code_info(&fence_info(tree, n, &body));
-        let path = info.src.as_ref().filter(|_| !is_drawn(&info)).and_then(|s| check_include_path(s).ok());
-        out.extend(path.filter(|p| !out.contains(p)));
+        out.extend(info.src.as_ref().filter(|_| !is_drawn(&info)).and_then(|s| check_include_path(s).ok()));
     }
-    out
+    unique(out, Vec::clone)
 }

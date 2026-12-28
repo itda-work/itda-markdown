@@ -67,12 +67,16 @@ fn grows_too_fast(ds: &[f64], slack: f64) -> bool {
 }
 
 fn doubling(name: &str, sizes: &[usize], opts: &Options, limit: Duration, make: impl Fn(usize) -> String) {
+    doubling_of(name, sizes, limit, make, |src| drop(render(src, opts).unwrap()));
+}
+
+fn doubling_of(name: &str, sizes: &[usize], limit: Duration, make: impl Fn(usize) -> String, run: impl Fn(&[u8])) {
     let srcs: Vec<String> = sizes.iter().map(|&n| make(n)).collect();
     let mut ds = vec![f64::INFINITY; sizes.len()];
     for _ in 0..6 {
         for (d, src) in ds.iter_mut().zip(&srcs) {
             let t = Instant::now();
-            render(src.as_bytes(), opts).unwrap();
+            run(src.as_bytes());
             *d = d.min(t.elapsed().as_secs_f64());
         }
         if !grows_too_fast(&ds, 0.005) && (DEBUG || ds.iter().all(|&d| d <= limit.as_secs_f64())) {
@@ -134,6 +138,34 @@ fn quote_depth_limit() {
 fn heading_ids_linear() {
     let _one = alone();
     linear_units(600, &["# 제목\n"]);
+}
+
+/// 서로 다른 src 경로가 많아도 겹침 검사가 제곱이 되지 않는다. 이차면 경로가 많을 때만 드러나 크기를 크게 잡는다.
+#[test]
+fn code_src_paths_linear() {
+    let _one = alone();
+    let make = |n: usize| (0..n / 24).map(|i| format!("```src=d/f{i}.py\n```\n")).collect::<String>();
+    let sizes = [1, 2, 4, 8].map(|k| k * if DEBUG { 128_000 } else { 256_000 });
+    doubling_of("src 경로", &sizes, Duration::from_millis(1000), make, |src| {
+        assert_eq!(code_src_paths(src).len(), src.iter().filter(|&&b| b == b'=').count());
+    });
+}
+
+/// 판서의 모르는 언어 펜스는 등록부를 훑지 않는다 — 펜스 수천 개를 넣어도 아는 언어만큼 걸린다.
+#[test]
+fn wb_unknown_languages() {
+    let _one = alone();
+    let time = |lang: &str| {
+        let src = format!("```{lang}\nx\n```\n").repeat(if DEBUG { 500 } else { 3000 });
+        let once = || {
+            let t = Instant::now();
+            wb_format("md", b"", src.as_bytes()).unwrap();
+            t.elapsed().as_secs_f64()
+        };
+        (0..6).map(|_| once()).fold(f64::INFINITY, f64::min)
+    };
+    let (known, unknown) = (time("json"), time("mermaid"));
+    assert!(unknown < 3.0 * known + 0.005, "아는 언어 {known}초, 모르는 언어 {unknown}초");
 }
 
 #[test]

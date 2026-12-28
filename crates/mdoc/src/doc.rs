@@ -212,8 +212,11 @@ impl Doc {
         let Some((tree, _)) = self.root().filter(|(t, _)| t.kind(n) == NodeKind::FENCED_CODE_BLOCK) else {
             return CodeInfo::default();
         };
-        let info = parse_code_info(&fence_info(tree, n, &self.body));
+        let mut info = parse_code_info(&fence_info(tree, n, &self.body));
         let cs = self.code_source(n);
+        if cs.is_none() && info.title_from_src {
+            info.title.clear(); // src 를 쓰지 않은 블록(mermaid·수식)은 src 이름을 파일명으로 쓰지 않는다
+        }
         let mut lang = clean_lang(&info.lang);
         if lang.is_empty() {
             lang = info.guess_lang();
@@ -221,9 +224,7 @@ impl Doc {
         if cs.as_ref().is_some_and(|cs| !cs.err.is_empty()) {
             lang.clear(); // 불러오지 못한 블록의 글은 오류 문구다 — 강조하지 않는다
         }
-        // src 를 쓰지 않은 블록(mermaid·수식)은 src 이름을 파일명으로 쓰지 않는다
-        let title = if cs.is_none() && info.title_from_src { String::new() } else { info.title };
-        CodeInfo { lang, title }
+        CodeInfo { lang, title: info.title }
     }
 
     /// 펜스 코드 블록이 src 로 불러온 블록이면 그 결과다(아니면 `None` — mermaid·수식의 src 는 쓰지 않으므로 아니다).

@@ -277,7 +277,11 @@ fn wb_markdown(b: &[u8], kinds: &mut [Kind]) {
                 let lang = to_lower(fields(&info).first().unwrap_or(&&b""[..]));
                 let lang = std::str::from_utf8(&lang).unwrap_or_default();
                 let contiguous = lines.windows(2).all(|w| w[1].start == w[0].stop);
-                if let Some(lx) = highlight_lexers().get(lang).filter(|_| highlight_language(lang) && contiguous) {
+                // 모르는 이름을 `get` 에 넘기면 모든 렉서의 파일 이름 꼴까지 훑는다 — 표를 먼저 본다
+                if contiguous
+                    && highlight_language(lang)
+                    && let Some(lx) = highlight_lexers().get(lang)
+                {
                     wb_tokens(lx, &b[from..to], &mut kinds[from..to]);
                 }
             }
