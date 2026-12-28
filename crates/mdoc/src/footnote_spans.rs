@@ -376,6 +376,68 @@ mod tests {
         assert_eq!(spot_string("0\n    - \n00\n-\n", 5), "B B B L 5");
     }
 
+    /// 모든 커서에서, 각주 정의 안이면 받지 않고, 받으면 실제로 넣은 표가 최상위이며 기존 글의 구조가 그대로다(Go 시험의 `checkInsert`).
+    /// 받은 커서의 수를 돌려준다.
+    fn check_insert(src: &str) -> usize {
+        // 자리 판정이 넣어 보는 글(`SPOT_PROBE`)과 다른 실제 세 층
+        const BLOCK: &[u8] =
+            "<!-- itda-data {\"v\":1,\"dataset\":\"s\"} -->\n| 지점 | 매출(원) |\n| :-- | --: |\n| 강남 | 100 |\n\n\
+            Table: 지점 매출 · 판1 기준\n"
+                .as_bytes();
+        let p = parse_spots(src.as_bytes()).unwrap();
+        let before = p.outline(Some).unwrap();
+        let norm = &p.r.src;
+        let mut taken = 0;
+        for line in 1..=p.r.lines.count() {
+            let Ok(at) = insert_spot_at(src.as_bytes(), line as isize) else { continue };
+            taken += 1;
+            let inside = p.spans.iter().any(|s| (s.start..=s.end).contains(&line));
+            assert!(!inside, "각주 정의 안 커서 {line} 를 받음 → {at}\n{src:?}");
+            let (pos, text, _) = insert_text(norm, at as isize, BLOCK);
+            let out = [&norm[..pos], &text, &norm[pos..]].concat();
+            let lead = text.iter().take_while(|&&c| c == b'\n').count();
+            let table = count(&norm[..pos], "\n") + lead + 2; // 기록 주석 다음 줄
+            let shown = String::from_utf8_lossy(&out);
+            let top = top_block_at(&out, table as isize).map(|t| (t.kind, t.start));
+            assert_eq!(top, Some(("table", table)), "커서 {line} → 줄 {at}: 넣은 표가 최상위가 아님\n{shown:?}");
+            let after = parse_spots(&out).unwrap().outline(inserted_lines(norm, pos, &text));
+            assert_eq!(after.as_ref(), Some(&before), "커서 {line} → 줄 {at}: 기존 글이 바뀜\n{shown:?}");
+        }
+        taken
+    }
+
+    /// 각주 정의의 꼴·감싼 컨테이너·참조·중복·빈 줄·앞뒤·끝 줄바꿈의 모든 조합 960 문서(Go 의 `TestInsertSpotFootnoteCombos`).
+    /// 끝 줄바꿈 유무로 판정이 달라지지 않는다.
+    #[test]
+    fn footnote_combos() {
+        let wraps: [fn(&str) -> String; 4] = [
+            str::to_owned,
+            |s| format!("> {}", s.replace('\n', "\n> ")),
+            |s| format!("- {}", s.replace('\n', "\n  ")),
+            |s| format!(":::columns\n{s}\n:::"),
+        ];
+        let (mut docs, mut taken) = (0, 0);
+        for def in ["[^a]: 글", "[^a]:\n    - 하나\n    - 둘", "[^a]: 하나\n\n    둘", "[^a]:", "[^a]: 하나\n게으른 줄"]
+        {
+            for def in wraps.map(|wrap| wrap(def)) {
+                for (reference, twice, blanks, first) in
+                    (0..24).map(|k| (["본문", "본문[^a]"][k % 2], k / 2 % 2 == 1, k / 4 % 3 + 1, k / 12 == 1))
+                {
+                    let sep = "\n".repeat(blanks + 1);
+                    let defs = if twice { format!("{def}{sep}문단{sep}{def}") } else { def.clone() };
+                    let doc = if first { format!("{defs}{sep}{reference}") } else { format!("{reference}{sep}{defs}") };
+                    let n = count(doc.as_bytes(), "\n") + 1;
+                    let with_eol = format!("{doc}\n");
+                    taken += check_insert(&doc) + check_insert(&with_eol);
+                    assert_eq!(spot_string(&doc, n), spot_string(&with_eol, n), "끝 줄바꿈 유무로 판정이 다름\n{doc:?}");
+                    docs += 2;
+                }
+            }
+        }
+        assert_eq!(docs, 960);
+        assert!(taken > 2000, "받은 커서가 {taken}개뿐");
+    }
+
     /// 관찰이 끝나지 않았으면 구간을 믿지 않고 거부한다. 중첩 상한을 넘은 문서도 같다.
     #[test]
     fn incomplete_watch() {

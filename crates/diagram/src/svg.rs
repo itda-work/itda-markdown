@@ -192,6 +192,21 @@ mod tests {
         assert_eq!(w.finish(), "<g a=\"&lt;\"><b></b>&amp;</g>");
     }
 
+    /// flowchart_test.go TestXMLChars — 잘못된 UTF-8 은 원문을 받을 때(`to_valid`) 묶음 하나가 U+FFFD 하나가 된다.
+    #[test]
+    fn xml_char_table() {
+        for (s, want) in [
+            ("보통 글 ABC 😀 \u{10FFFF}".as_bytes(), "보통 글 ABC 😀 \u{10FFFF}"),
+            ("탭\t줄\n복귀\r".as_bytes(), "탭\t줄\n복귀\r"),
+            (b"\x01\x08\x0b\x1f\x7f", "\u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD}\x7f"),
+            ("\u{FFFE}\u{FFFF}\u{FFFD}".as_bytes(), "\u{FFFD}\u{FFFD}\u{FFFD}"),
+            (&["잘못된".as_bytes(), b"\xff", "바이트".as_bytes()].concat(), "잘못된\u{FFFD}바이트"),
+            (b"\xed\xa0\x80", "\u{FFFD}"),
+        ] {
+            assert_eq!(xml_chars(&crate::unicode::to_valid(s)), want, "{s:?}");
+        }
+    }
+
     #[test]
     fn numbers() {
         for (v, s) in [(0.0, "0"), (-0.04, "0"), (0.05, "0.1"), (-0.25, "-0.3"), (12.0, "12"), (1e21, "1000000000000000000000")] {

@@ -470,3 +470,51 @@ impl Excludes {
         self.any && (self.weekdays[t.weekday()] || !self.dates.is_empty() && self.dates.contains(&format.format(t)))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::Rng;
+
+    /// gantt_test.go TestTickLadder 의 무작위 범위 — 사다리의 모든 칸에서 눈금은 범위 안의 간격 경계에서 앞으로만 나아가고, 많아야
+    /// [`MAX_TICKS`]+1 개다.
+    #[test]
+    fn random_ticks() {
+        let mut rng = Rng(409);
+        for _ in 0..300 {
+            let mut n = |max: usize| rng.below(max) as i64;
+            let lo = Time::new(2000 + n(50), 1 + n(12), 1 + n(28), n(24), n(60));
+            let hi = lo.add(n(80 * 365 * 24 * 60) * MINUTE + n(60) * SECOND);
+            for step in ladder(true, true) {
+                let ticks = step.ticks(lo, hi).unwrap();
+                assert!(ticks.len() <= MAX_TICKS + 1, "{step}: {} 개", ticks.len());
+                assert!(ticks.iter().all(|&t| lo <= t && t <= hi), "{step} {lo:?}..{hi:?}: 범위 밖");
+                assert!(ticks.windows(2).all(|w| w[0] < w[1]), "{step} {lo:?}..{hi:?}: 앞으로 가지 않음");
+                assert!(ticks.first().is_none_or(|&t| step.floor(t) == t), "{step} {lo:?}: 첫 눈금이 간격 경계가 아님");
+                // 첫 눈금 앞에 빠뜨린 경계가 없다
+                assert!(step.next(step.floor(lo)).unwrap() > hi || !ticks.is_empty(), "{step} {lo:?}..{hi:?}: 눈금이 없음");
+            }
+        }
+    }
+
+    /// gantt_test.go TestReviewR1 — 나아가지 않는 간격은 오류이고, 너무 많은 눈금은 상한 바로 뒤에서 멈춘다. Go 시험은 넘쳐서 뒤로 가는 큰 수를
+    /// 준다. 여기 시각은 128비트라 그 가운데 날 간격은 넘치지 않고 나아가므로 뒤로 가는 수를 바로 준다. 년·달의 큰 수(`1 << 62`)는 여기서도
+    /// 넘쳐 개발 빌드에서 panic 하므로 넣지 않는다. 문서로는 닿지 않는다 — [`Step`] 은 [`Step::parse`](1000 이하)와 [`ladder`] 만 만든다.
+    #[test]
+    fn stuck_or_many_ticks() {
+        let from = Time::new(2026, 1, 1, 0, 0);
+        for unit in [TickUnit::Day, TickUnit::Week, TickUnit::Month, TickUnit::Year] {
+            let got = Step { unit, n: -1 }.ticks(from, from.add_date(1, 0, 0));
+            assert!(got.is_err_and(|e| e.contains("앞으로 나아가지 않음")));
+        }
+        let minutes = Step { unit: TickUnit::Minute, n: 1 };
+        assert_eq!(minutes.ticks(from, from.add_date(MAX_YEARS, 0, 0)).unwrap().len(), MAX_TICKS + 1);
+    }
+
+    /// gantt_test.go TestReviewR1 — axisFormat 의 지시자 밖 글자는 그대로 남는다.
+    #[test]
+    fn axis_text() {
+        let f = AxisFormat::new("주 %e일 · %H시").unwrap();
+        assert_eq!(f.format(Time::new(2026, 1, 1, 9, 0)), "주 1일 · 09시");
+    }
+}

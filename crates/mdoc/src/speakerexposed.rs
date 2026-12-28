@@ -473,3 +473,16 @@ impl State {
         (uses, odd)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 문법의 컨테이너 이름 가운데 speaker 를 뜻한 것으로 읽는 것은 speaker 하나다 — 이름을 새로 넣어 그 이름의 문서가 노트를 드러낸 것으로
+    /// 읽히면 실패한다(Go 의 `TestGrammarNamesNotNearSpeaker`).
+    #[test]
+    fn grammar_names_are_not_near_speaker() {
+        let near: Vec<_> = crate::CONTAINER_NAMES.iter().filter(|n| speaker_word(n.as_bytes())).collect();
+        assert_eq!(near, [&"speaker"]);
+    }
+}

@@ -9,6 +9,37 @@ use std::path::{Path, PathBuf};
 pub use node::{Node, node};
 pub use regex::Regex;
 
+/// 씨를 고정한 난수(xorshift64*). Go 시험의 난수와는 다르다 — 같은 생성기를 옮겨도 나오는 글은 Go 시험의 것이 아니다.
+pub struct Rng(pub u64);
+
+impl Rng {
+    pub fn below(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        (self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 33) as usize % n
+    }
+
+    pub fn pick<'a, T: ?Sized>(&mut self, of: &[&'a T]) -> &'a T {
+        of[self.below(of.len())]
+    }
+
+    /// n 번에 한 번쯤 참.
+    pub fn one_in(&mut self, n: usize) -> bool {
+        self.below(n) == 0
+    }
+
+    /// `of` 에서 아무렇게나 고른 조각 `n` 개를 이은 글.
+    pub fn join(&mut self, of: &[&str], n: usize) -> String {
+        (0..n).map(|_| self.pick(of)).collect()
+    }
+}
+
+/// 지어내는 글의 수 — 릴리스 빌드(`just rs-props`)는 Go 시험과 같은 `full` 개, 개발 빌드는 `dev` 개.
+pub const fn cases(dev: usize, full: usize) -> usize {
+    if cfg!(debug_assertions) { dev } else { full }
+}
+
 /// 저장소 안의 파일.
 pub fn repo(p: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(p)

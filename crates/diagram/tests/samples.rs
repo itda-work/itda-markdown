@@ -51,6 +51,22 @@ fn check_render(func: &str, render: fn(&[u8]) -> Result<Diagram, Error>) {
     });
 }
 
+/// 무작위 흐름도 300개(`porting/corpus`)를 그린 결과의 지문이 Go 판과 같다(flowchart_test.go TestCorpusHash).
+#[test]
+fn corpus() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../porting/corpus/flowchart.jsonl")).unwrap();
+    let fnv = |s: &str| s.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, c| (h ^ u64::from(c)).wrapping_mul(0x100_0000_01b3));
+    let mut n = 0;
+    for line in text.lines() {
+        let v: Value = line.parse().unwrap();
+        let src = v["src"].as_str().unwrap();
+        let svg = flowchart::render(src.as_bytes()).unwrap().svg;
+        assert_eq!(v["svg"], format!("{:016x}", fnv(&svg)), "{n}번째 그림이 다름\n{src}");
+        n += 1;
+    }
+    assert_eq!(n, 300);
+}
+
 #[test]
 fn flowchart_render() {
     check_render("diagram/flowchart.Render", flowchart::render);

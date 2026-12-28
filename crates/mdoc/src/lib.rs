@@ -42,6 +42,8 @@ mod mdoc;
 pub mod meta;
 pub mod metavalues;
 mod nesting;
+#[cfg(test)]
+mod nesting_test;
 mod nodes;
 mod notes_at;
 mod notes_slot;
@@ -65,6 +67,8 @@ mod table;
 mod tables;
 mod tablewords;
 mod tabtable;
+#[cfg(test)]
+mod textprop_test;
 mod todos;
 mod transform;
 pub mod typo;

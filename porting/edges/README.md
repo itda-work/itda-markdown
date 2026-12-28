@@ -19,6 +19,7 @@
 | 〃 | `edge:yaml-buffer`·`yaml-key`·`yaml-depth` | 읽기 버퍼의 끝, 단순 키의 길이, 겹침의 상한 |
 | 〃 | `edge:yaml-random` | 위의 조각을 고정한 씨로 이은 것 |
 | 그림 일곱 종류의 `Render` | `edge:wrap:자리` | 줄바꿈 너비마다, 한 줄에 드는 가장 넓은 라벨과 넘치는 가장 좁은 라벨(너비 차이 1 미만) |
+| 〃(흐름도 빼고) | `edge:read:시험` | 그림 시험 가운데 읽개만 부르는 것의 원문(`porting/samples` 는 `Render` 를 부른 입력만 거둔다) |
 | `diagram.WrapLabel`·`diagram.F1` | `edge:wrap-number`·`edge:number` | NaN·무한대·음의 0·반올림의 경계 |
 | `strconv.FormatFloat` | `edge:float-tie` | 가장 짧은 십진수 둘의 한가운데에 있는 수와 그 이웃(`diagram.F1`·`mdoc.MetaValues` 의 `edge:number` 에도 든다) |
 | 〃 | `edge:float`·`float-pow2`·`float-random` | 반올림과 지수 꼴의 경계, 2의 거듭제곱, 고정한 씨로 고른 수 |

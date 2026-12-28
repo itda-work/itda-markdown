@@ -15,7 +15,7 @@ import (
 	"github.com/itda-work/itda-markdown/diagram"
 )
 
-// JudgeAnswers 는 판정기 시험(TestJudgeBoundaryProperties)이 만든 원문에서 경계마다 몇 개씩 골라, 읽개의 답을 porting/judge 의
+// JudgeAnswers 는 판정기 시험(TestJudgeBoundaryProperties)이 만든 원문에서 경계마다 몇 개씩 고르고 AddReads 의 원문을 더해, 읽개의 답을 porting/judge 의
 // 정답과 견준다. Rust 읽개도 그 정답과 견준다(crates/diagram/src/judge.rs) — Rust 에는 판정기가 없다.
 // 환경 변수 ITDA_JUDGE_ANSWERS 가 make 면 정답을 다시 적고, 있는 폴더면 고르지 않은 원문까지 모두 그 폴더에 적는다.
 type JudgeAnswers struct {
@@ -95,6 +95,33 @@ func (a *JudgeAnswers) Add(t *testing.T, src, value, caption string, issues []di
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(ans); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// AddReads 는 읽개만 부르는 시험의 원문(porting/edgegen/reads.go)을 고르지 않고 모두 넣는다. 원문은 경계 표본에서 읽는다 — 그 시험이
+// 보는 값 가운데 SVG 에 드러나지 않는 것은 이 답이 붙든다.
+func (a *JudgeAnswers) AddReads(t *testing.T, answer func(src string)) {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("..", "..", "porting", "edges", "diagram-"+a.kind+".Render.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, n := a.all, 0
+	a.all = true
+	for line := range strings.Lines(string(b)) {
+		var s struct{ From, Args []string }
+		if !strings.Contains(line, `"from":["edge:read:`) {
+			continue
+		}
+		if err := json.Unmarshal([]byte(line), &s); err != nil {
+			t.Fatal(err)
+		}
+		answer(s.Args[0])
+		n++
+	}
+	a.all = all
+	if n == 0 {
+		t.Fatalf("%s: 읽개만 부르는 시험의 원문이 경계 표본에 없음", a.kind)
 	}
 }
 

@@ -1888,3 +1888,28 @@
 {"src":"sequenceDiagram\nparticipant P0\n_x->>  accTitle   10:30 회의\nP0->>P0: 닫기","line":3,"msg":"메시지의 참여자 이름 _x->>  accTitle   10 를 읽지 못 함 — 이름은 글자·숫자·_ 만(공백·기호는 participant … as 별명에)"}
 {"src":"sequenceDiagram\nparticipant P0\nacc\u2029Descr  {\t   }\nP0->>P0: 닫기","line":3,"msg":"ASCII 밖 공백·서식 문자(U+2029)가 있음 — 이 판은 그 줄을 그리지 않는다(일반 빈칸으로 바꿔 쓴다)"}
 {"src":"sequenceDiagram\nparticipant P0\nendpoint\t--xA  :\t\nP0->>P0: 닫기","value":" P0\"P0\" endpoint\"endpoint\" A\"A\" | | endpoint--xA\"\" P0-fP0\"닫기\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nX->>Y: 가\nY->>Z: 나","value":" X\"X\" Y\"Y\" Z\"Z\" | | X-fY\"가\" Y-fZ\"나\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nparticipant A as 앨리스\nparticipant A\nA->>A: x","value":" A\"앨리스\" | | A-fA\"x\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nparticipant A\nparticipant A as 밥\nA->>A: x","value":" A\"밥\" | | A-fA\"x\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nparticipant AlS as Alice Smith\nAlS->>B: x","value":" AlS\"Alice Smith\" B\"B\" | | AlS-fB\"x\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nparticipant A\nbox one\nparticipant A\nparticipant B\nend\nA->>B: x","value":" A\"A\"@0 B\"B\"@0 | \"one\" | A-fB\"x\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nbox 가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\nparticipant A\nend\nA->>A: x","value":" A\"A\"@0 | \"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\" | A-fA\"x\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nbox transparent Team\nparticipant A\nend\nA->>A: x","value":" A\"A\"@0 | \"Team\" | A-fA\"x\" | \"\" acc=/","issues":[{"Line":2,"Msg":"box 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nbox NotAColor Team\nparticipant A\nend\nA->>A: x","value":" A\"A\"@0 | \"NotAColor Team\" | A-fA\"x\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nautonumber 9999 33\nA->>A: x\nA->>A: y\nA->>A: z","value":" A\"A\" | | 번호 9999 33 A-fA\"x\" A-fA\"y\" A-fA\"z\" | \"\" acc=/"}
+{"src":"sequenceDiagram\nbox red-team Title\nparticipant A\nend","line":2,"msg":"box 머리 red-team Title 의 색 경계를 확신할 수 없음 — 색 이름 또는 rgb/rgba/hsl/hsla(…) 꼴 뒤에 빈칸을 두고 이름을 쓴다(색은 테마가 정한다)"}
+{"src":"sequenceDiagram\nparticipant A\naccTitle: description; A-xB: phantom","value":" A\"A\" | | | \"\" acc=description; A-xB: phantom/"}
+{"src":"sequenceDiagram\nparticipant A\naccDescr: 설명; activate B; # 메모","value":" A\"A\" | | | \"\" acc=/설명; activate B; # 메모"}
+{"src":"sequenceDiagram\naccDescr { 설명 }\nA->>B: x","value":" A\"A\" B\"B\" | | A-fB\"x\" | \"\" acc=/설명"}
+{"src":"sequenceDiagram\naccDescr {\n설명\n}  \nA->>B: x","value":" A\"A\" B\"B\" | | A-fB\"x\" | \"\" acc=/설명"}
+{"src":"sequenceDiagram\nparticipant A\nbreaK check\nA->>A: ok\nend","value":" A\"A\" | | break\"check\"{ A-fA\"ok\" } | \"\" acc=/"}
+{"src":"sequenceDiagram\nbox Canvas Team\nparticipant A\nend","value":" A\"A\"@0 | \"Team\" | | \"\" acc=/","issues":[{"Line":2,"Msg":"box 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nbox ButtonText Team\nparticipant A\nend","value":" A\"A\"@0 | \"Team\" | | \"\" acc=/","issues":[{"Line":2,"Msg":"box 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nbox canvastext Team\nparticipant A\nend","value":" A\"A\"@0 | \"Team\" | | \"\" acc=/","issues":[{"Line":2,"Msg":"box 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nbox ThreeDFace Team\nparticipant A\nend","value":" A\"A\"@0 | \"Team\" | | \"\" acc=/","issues":[{"Line":2,"Msg":"box 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nbox Team A\nparticipant A\nend","value":" A\"A\"@0 | \"Team A\" | | \"\" acc=/"}
+{"src":"sequenceDiagram\nrect Canvas\nA->>A: x\nend","value":" A\"A\" | | rect\"\"{ A-fA\"x\" } | \"\" acc=/","issues":[{"Line":2,"Msg":"rect 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nrect AccentColor\nA->>A: x\nend","value":" A\"A\" | | rect\"\"{ A-fA\"x\" } | \"\" acc=/","issues":[{"Line":2,"Msg":"rect 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nrect WindowText\nA->>A: x\nend","value":" A\"A\" | | rect\"\"{ A-fA\"x\" } | \"\" acc=/","issues":[{"Line":2,"Msg":"rect 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\nrect revert-layer\nA->>A: x\nend","value":" A\"A\" | | rect\"\"{ A-fA\"x\" } | \"\" acc=/","issues":[{"Line":2,"Msg":"rect 의 색은 쓰지 않음 — 색은 테마가 정한다"}]}
+{"src":"sequenceDiagram\naccDescr {\n앞\n}\naccDescr {  }\nA->>A: x","value":" A\"A\" | | A-fA\"x\" | \"\" acc=/앞"}

@@ -9,7 +9,7 @@ import (
 // judgeAnswers 는 판정기 시험의 원문을 정답(porting/judge/classdiag.jsonl)과 견줄 함수와 마칠 함수다.
 func judgeAnswers(t *testing.T) (answer func(string), done func()) {
 	a := policytest.NewJudgeAnswers("classdiag")
-	return func(src string) {
+	answer = func(src string) {
 		c, issues, err := Parse(src)
 		if err != nil {
 			a.Add(t, src, "", "", nil, err)
@@ -24,5 +24,9 @@ func judgeAnswers(t *testing.T) (answer func(string), done func()) {
 			}
 		}
 		a.Add(t, src, summary(c), c.FMCaption, issues, nil)
-	}, func() { a.Done(t) }
+	}
+	return answer, func() {
+		a.AddReads(t, answer)
+		a.Done(t)
+	}
 }

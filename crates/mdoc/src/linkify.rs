@@ -6,8 +6,8 @@
 //! 같은 줄 안의 뒤 자리에서 읽어도 이메일의 뒷부분(@·도메인)은 같으므로 결과가 같다. 그래서 줄 하나에서 이메일이 되지 않았으면
 //! 그 줄의 [시작, 끝) 을 기억하고, 그 안의 뒤 자리에서 불리면 다시 읽지 않고 넘긴다. URL 접두사(http:·https:·ftp:·www.)로
 //! 시작하는 자리는 URL 만 따로 본다 — 원래 파서에 넘기는 것과 같은 정규식으로 맞으면 원래 파서에 넘기고(링크가 된다),
-//! 맞지 않으면 원래 파서도 이어서 이메일을 읽다 같은 자리에서 실패하므로 넘긴다. 결과는 원래 파서와 같아야 한다 — 무작위 글로
-//! 둘을 견주는 시험은 Go 에만 있고(`TestLinkifyGuardSame`), 여기서는 표본의 글만 Go 의 결과와 견준다.
+//! 맞지 않으면 원래 파서도 이어서 이메일을 읽다 같은 자리에서 실패하므로 넘긴다. 결과는 원래 파서와 같아야 한다 — 아래 시험이
+//! 무작위 글로 둘을 견준다(Go 의 `TestLinkifyGuardSame`).
 
 use std::cell::Cell;
 
@@ -81,5 +81,64 @@ impl InlineParser for LinkifyGuard {
             }
         }
         n
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use goldmark::extension::Linkify;
+    use goldmark::{Builder, Extender, Markdown};
+    use testkit::Rng;
+
+    use super::*;
+
+    struct Guarded;
+
+    impl Extender for Guarded {
+        fn extend(&self, b: &mut Builder) {
+            b.parser.add_inline_parser(LinkifyGuard::default(), 999);
+        }
+    }
+
+    /// 덮개를 씌운 파서의 결과가 원래 파서와 같다 — 이메일·URL·문장부호를 섞은 무작위 글 2만 개. 조각은 Go 의 `TestLinkifyGuardSame` 과
+    /// 같고 난수는 다르다(씨는 고정). 덮개는 문서 하나에 쓰는 것이라 글마다 새로 만든다.
+    #[test]
+    fn same_as_unguarded() {
+        #[rustfmt::skip]
+        const ATOMS: &[&str] = &[
+            "a", "b", "1", "_", "*", "~", "(", ")", "-", ".", "@", " ", "x.com", "example.org", "http://e.com/a", "www.e.com", "https:", "ftp://f.io",
+            "!", "+", "%", "\n", "[", "](u)", "가", "www.", "www.1", "http://", "ftp:", "http://1", ".c", ":", "/", "#", "?", "=", "`", "\\", "\t", "|",
+        ];
+        let plain = Markdown::builder().with(&Linkify::default()).build();
+        let same = |src: &str| {
+            let want = plain.convert(src.as_bytes()).unwrap();
+            let got = Markdown::builder().with(&Guarded).build().convert(src.as_bytes()).unwrap();
+            assert_eq!(String::from_utf8_lossy(&got), String::from_utf8_lossy(&want), "{src:?}");
+            want.windows(3).any(|w| w == b"<a ")
+        };
+        let mut rng = Rng(116);
+        let mut links = 0;
+        for _ in 0..20_000 {
+            let n = 1 + rng.below(24);
+            links += usize::from(same(&rng.join(ATOMS, n)));
+        }
+        assert!(links > 2000, "링크가 있는 글이 {links}개뿐");
+        // 긴 줄 뒤의 이메일, 문장부호로 시작하는 줄 안의 이메일, URL. 렌더도 같은 링크를 낸다
+        for (src, href) in [
+            ("a_b_c_d_x@example.com 끝", "mailto:"),
+            ("_-a_b@x.com", "mailto:"),
+            ("a_b_c www.e.com/x", "http"),
+            ("a_b_http://e.com", "http"),
+            ("(a_b@c.org)", "mailto:"),
+            ("~~a_b@c.org~~", "mailto:"),
+        ] {
+            assert!(same(src), "{src:?}");
+            let html = String::from_utf8(crate::render(src.as_bytes(), &Default::default()).unwrap().html).unwrap();
+            let want = String::from_utf8(plain.convert(src.as_bytes()).unwrap()).unwrap();
+            for kind in ["mailto:", "http"] {
+                let has = |html: &str| html.contains(&format!("href=\"{kind}"));
+                assert_eq!((has(&html), has(&want)), (kind == href, kind == href), "{src:?} {kind}");
+            }
+        }
     }
 }
