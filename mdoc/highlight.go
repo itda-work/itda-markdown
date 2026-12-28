@@ -69,11 +69,15 @@ func (l httpBodyLexer) Tokenise(options *chroma.TokeniseOptions, text string) (c
 	}, nil
 }
 
-// highlightTokens 는 text 를 렉서 lx 로 나눈다. 렉서가 panic 하거나 제자리걸음을 하면 false 다 — 부르는 쪽은 색 없이 그린다.
+// highlightTokens 는 text 를 렉서 lx 로 나눈다. 토큰 글자를 이은 것이 text 와 다르거나(chroma 에는 글자를 빼거나 더하는 렉서가 있다)
+// 렉서가 panic 하거나 제자리걸음을 하면 false 다 — 부르는 쪽은 색 없이 그린다.
 //
-// 제자리걸음은 시계가 아니라 나온 토큰으로 가린다: 빈 토큰이 글자 수 + 1024 개보다 많이 잇달아 나오거나, 토큰 글자의 합이
-// 원문의 16배 + 1024 바이트를 넘는다. 렉서가 토큰을 내지 않고 안에서 도는 것(PHP·Svelte 처럼 두 렉서를 겹친 렉서가 안쪽 렉서를
-// 미리 끝까지 돌리는 것 포함)과 정규식이 오래 걸리는 것은 여기서 끊지 못한다.
+// 봐주는 차이는 chroma 가 설정대로 하는 둘뿐이다(regexp.go Tokenise): CRLF·CR 을 LF 로 바꾸는 것(EnsureLF), 줄바꿈으로 끝나지 않는
+// 글의 끝에 줄바꿈 하나를 더하는 것(EnsureNL).
+//
+// 제자리걸음은 시계가 아니라 나온 토큰으로 가린다: 글자 있는 토큰을 되풀이하면 원문과 어긋나고, 빈 토큰은 글자 수 + 1024 개보다 많이
+// 잇달아 나오면 끊는다. 렉서가 토큰을 내지 않고 안에서 도는 것(PHP·Svelte 처럼 두 렉서를 겹친 렉서가 안쪽 렉서를 미리 끝까지 돌리는 것
+// 포함)과 정규식이 오래 걸리는 것은 여기서 끊지 못한다.
 func highlightTokens(lx chroma.Lexer, text string) (tokens []chroma.Token, ok bool) {
 	defer func() {
 		if recover() != nil {
@@ -84,19 +88,27 @@ func highlightTokens(lx chroma.Lexer, text string) (tokens []chroma.Token, ok bo
 	if err != nil {
 		return nil, false
 	}
-	maxEmpty, maxBytes := utf8.RuneCountInString(text)+1024, 16*len(text)+1024
-	empty, size := 0, 0
+	rest := strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n") // 아직 토큰으로 나오지 않은 글자
+	added := ""                                                                    // 렉서가 더해도 되는 끝 줄바꿈
+	if !strings.HasSuffix(rest, "\n") {
+		added = "\n"
+		rest += added
+	}
+	maxEmpty, empty := utf8.RuneCountInString(text)+1024, 0
 	for t := next(); t != chroma.EOF; t = next() {
 		if t.Value == "" {
 			empty++
 		} else {
 			empty = 0
 		}
-		size += len(t.Value)
-		if empty > maxEmpty || size > maxBytes {
+		var match bool
+		if rest, match = strings.CutPrefix(rest, t.Value); !match || empty > maxEmpty {
 			return nil, false
 		}
 		tokens = append(tokens, t)
+	}
+	if rest != "" && rest != added {
+		return nil, false
 	}
 	return tokens, true
 }

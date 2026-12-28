@@ -173,9 +173,9 @@ func TestHighlightTokensGuard(t *testing.T) {
 	}
 	// 끊는 기준 바로 안쪽은 그대로 둔다: 빈 토큰 글자 수 + 1024 개
 	empties := func(n int) chroma.Lexer {
-		return fixedLexer{append(make([]chroma.Token, 0, n+1), repeatToken(chroma.Token{Type: chroma.Name}, n)...)}
+		return fixedLexer{append(repeatToken(chroma.Token{Type: chroma.Name}, n), chroma.Token{Type: chroma.Name, Value: "가나다"})}
 	}
-	if tokens, ok := highlightTokens(empties(1024+3), "가나다"); !ok || len(tokens) != 1024+3 {
+	if tokens, ok := highlightTokens(empties(1024+3), "가나다"); !ok || len(tokens) != 1024+4 {
 		t.Errorf("기준 안쪽을 끊었다: %v %d", ok, len(tokens))
 	}
 	if _, ok := highlightTokens(empties(1024+4), "가나다"); ok {

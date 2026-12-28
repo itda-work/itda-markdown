@@ -271,6 +271,7 @@ func (r *htmlRenderer) codeBlock(w util.BufWriter, src []byte, node ast.Node, en
 			}
 			if code.Len() <= maxHighlightBlockBytes && code.Len() <= maxHighlightDocBytes-r.st.highlightBytes {
 				if lexer := highlightLexers.Get(lang); lexer != nil {
+					r.st.highlightBytes += code.Len() // 색칠이 실패해도 렉서가 한 일은 문서 상한에 센다
 					if tokens, ok := highlightTokens(lexer, code.String()); ok {
 						var out bytes.Buffer
 						formatter := chromahtml.New(chromahtml.WithClasses(true), chromahtml.ClassPrefix("hl-"), chromahtml.PreventSurroundingPre(true))
@@ -281,7 +282,6 @@ func (r *htmlRenderer) codeBlock(w util.BufWriter, src []byte, node ast.Node, en
 									r.st.editorTokens[blockIndex].Tokens = mapped
 								}
 							}
-							r.st.highlightBytes += code.Len()
 							_, _ = io.Copy(w, &out)
 							return ast.WalkContinue, nil
 						}
