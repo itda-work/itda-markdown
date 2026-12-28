@@ -385,6 +385,98 @@
 {"name":"sample:d60f5b22c8eef495#0","lang":"sh","text":"echo '<script>&'\n"}
 {"name":"sample:d86e4c54e6c8c0ec#0","lang":"diff","text":"+<script>&\n"}
 {"name":"sample:e101f93b3cd79fe1#0","lang":"py","text":"print(\"<script>&\")\n"}
+{"name":"sample:23c3bcf4f55c552d#0","lang":"go","text":"var a = 1\n"}
+{"name":"sample:00e2498c25ad8d5b#0","lang":"squidconf","text":"::T\n"}
+{"name":"sample:0364941111299e04#0","lang":"sp","text":"가 f() {\n"}
+{"name":"sample:2cc35a1e56f87859#0","lang":"sml","text":"exception\n"}
+{"name":"sample:422de5f6bbe4df72#0","lang":"squid.conf","text":"::T\n"}
+{"name":"sample:431d2c3f40871b60#0","lang":"squid","text":"::T\n"}
+{"name":"sample:65c90c82caae0568#0","lang":"jungle","text":"a {\n"}
+{"name":"sample:6d1af73247e13963#0","lang":"perl6","text":"=begin pod\n"}
+{"name":"sample:72e9815a3ee3c446#0","lang":"JUNGLE","text":"a {\n"}
+{"name":"sample:88b6d74dd00bc15a#0","lang":"go","text":"package a\n"}
+{"name":"sample:9baff84d8cace5e7#0","lang":"JSONata","text":"/* a\n"}
+{"name":"sample:3d9fd3012238e2ec#0","lang":"raku","text":"say q[a];\n#`( x )\n"}
+{"name":"sample:3d9fd3012238e2ec#1","lang":"raku","text":"my $x = q:to/E/;\n b\n E\n"}
+{"name":"sample:0d79d05c38fd0f58#0","lang":"squidconf","text":"::T\na b <c>\n"}
+{"name":"sample:0f1fc80e45ccea88#0","lang":"perl6","text":"=begin pod\na b <c>\n"}
+{"name":"sample:17dfc3847e2ca0af#0","lang":"squid.conf","text":"::T\na b <c>\n"}
+{"name":"sample:292398fe910bcc41#0","lang":"squid","text":"::T\na b <c>\n"}
+{"name":"sample:2c0aef1e6c004dd7#0","lang":"yang","text":"/* a /* b */ */\na b <c>\n"}
+{"name":"sample:2f689a5f55f5e81b#0","lang":"JSONata","text":"/* a\na b <c>\n"}
+{"name":"sample:37b55a19f6e58ded#0","lang":"jungle","text":"a {\na b <c>\n"}
+{"name":"sample:57c1e1bfa80ac4ce#0","lang":"jsonata","text":"/* a\na b <c>\n"}
+{"name":"sample:5d7a9922639ff863#0","lang":"psl","text":"#WARN\na b <c>\n"}
+{"name":"sample:72330135732b2d03#0","lang":"SourcePawn","text":"가 f() {\na b <c>\n"}
+{"name":"sample:95553e5364165cc2#0","lang":"pl6","text":"=begin pod\na b <c>\n"}
+{"name":"sample:b3ecc7de5c4c5011#0","lang":"raku","text":"=begin pod\na b <c>\n"}
+{"name":"sample:c32f0479b1c746d6#0","lang":"sp","text":"가 f() {\na b <c>\n"}
+{"name":"sample:d3daa8a3bc4cfbbe#0","lang":"JUNGLE","text":"a {\na b <c>\n"}
+{"name":"sample:d85dbbc98d8ef8be#0","lang":"sml","text":"exception\na b <c>\n"}
+{"name":"sample:0448dd9a2a193568#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/problem+json\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:0ce6fee9349d9868#0","lang":"http","text":"그냥 글\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:0fdffcda635d2cb4#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: +\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:124ac927d776bd55#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/x-squidconf\n\n::T\n"}
+{"name":"sample:166895ac40d60bb8#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: message/http\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:20b1322f588a39fa#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/x-standardml\n\nexception\n"}
+{"name":"sample:2cd3629fe1ad33d6#0","lang":"http","text":"HTTP/1.1 200 OK\ncontent-type: application/json\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:2f5355029e438c7d#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:3269d4871cf73136#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/atom+xml\n\n<a b=\"c\">\n  가\n</a>\n"}
+{"name":"sample:4dbd519e21835792#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\n\n"}
+{"name":"sample:696d503209d176c6#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: ;\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:6f319458dfc65485#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/x-psl\n\n#WARN\n"}
+{"name":"sample:76c9db2d782b7d4a#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:96bae37b04c8abad#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/x-raku\n\n=begin pod\n"}
+{"name":"sample:9cfe73239934cfd3#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\n"}
+{"name":"sample:a66f53c8f64623bc#0","lang":"http","text":"POST /a HTTP/1.1\nHost: example.com\nContent-Type: application/json\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:c7e56cbfc12cb31d#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/x-jungle\n\na {\n"}
+{"name":"sample:cb78b9e00a9dd3af#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: a+b\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:cc5cf16cf5660443#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/html\n\n<p>가</p>\n<script>var a = 1</script>\n"}
+{"name":"sample:dbcf3d6661e916f8#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\nX-A: b\n  이어짐\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:dbd152e143807006#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/yang\n\n/* a /* b */ */\n"}
+{"name":"sample:e702c6347805a0c1#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\n\n\n{\"a\": 1}\n\n\n{\"b\": 2}\n"}
+{"name":"sample:ee4bbd7210a4f57a#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: text/x-sourcepawn\n\n가 f() {\n"}
+{"name":"sample:efabde739a3efb0b#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/x-no-such\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:fe3f622e05c91846#0","lang":"http","text":"HTTP/1.1 200 OK\nHost: a\n\n{\"a\": [1,\n  true]}\n"}
+{"name":"sample:382f049bb5791d25#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"a\": 1}\n"}
+{"name":"sample:4eeba6f2fef9597b#0","lang":"http","text":"HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"가😀\": 1,\n \"b\": 2}\n"}
+{"name":"sample:c93169cc125e98c5#0","lang":"c3","text":"import std::collections::{List, Map, Set};\n"}
+{"name":"sample:ca18b5ab3f509183#0","lang":"c3","text":"int a;\n"}
+{"name":"sample:0630598fcfd3755d#0","lang":"xorg.conf","text":"Section \"A\"\nEndSection\n"}
+{"name":"sample:06e3077dda95ede4#0","lang":"crystal","text":"a % b\n"}
+{"name":"sample:0df8246389ed9d5a#0","lang":"ruby","text":"y = a % b # 가 😀\n"}
+{"name":"sample:1eb328a2d175e250#0","lang":"dts","text":"a {\n\tstatus ;\n\tb;\n};\n"}
+{"name":"sample:21a7d0328811a04f#0","lang":"caddyfile","text":"{\n"}
+{"name":"sample:23becd0a676ab8db#0","lang":"caddyfile","text":"  {\n\tdebug\n}\n"}
+{"name":"sample:2a9917066d96da49#0","lang":"odin","text":"#+feature dynamic-lit\npackage a\n"}
+{"name":"sample:32bc77d61a47d936#0","lang":"c3","text":"import std::io;\nfn void main() {}\n"}
+{"name":"sample:330671aa01f775bf#0","lang":"caddyfile","text":"{\n\tdebug\n}\n"}
+{"name":"sample:35a2f6ca5a2155a6#0","lang":"odin","text":"#+build linux,darwin,windows\npackage a\n"}
+{"name":"sample:39f0919bfa7836eb#0","lang":"xorg.conf","text":"Section \"A\"\nSubSection \"B\"\nEndSubSection\nEndSection\n"}
+{"name":"sample:440cfe03bfd7b9bb#0","lang":"caddyfile","text":"\n{\n\tdebug\n}\n"}
+{"name":"sample:5d4976e8bd161b58#0","lang":"rgbasm","text":"ld a, 1\n"}
+{"name":"sample:649fbdefa0f71730#0","lang":"dts","text":"a {\n\tb;\n};\n"}
+{"name":"sample:6aeebf30a289574b#0","lang":"cql","text":"SELECT a FROM b;\n"}
+{"name":"sample:6b67cd03479d0d86#0","lang":"devicetree","text":"&uart0 {\n\tstatus = \"okay\";\n};\n"}
+{"name":"sample:71401de078bda21c#0","lang":"odin","text":"#+build linux, darwin, windows\npackage a\n"}
+{"name":"sample:740a0bfd0a567524#0","lang":"sed","text":"/usr/d\n"}
+{"name":"sample:799bded36fd45f1b#0","lang":"svelte","text":"<script lang=\"ts\">let a = 1 </script>\n"}
+{"name":"sample:866b0096b9b80a50#0","lang":"cql","text":"CREATE FUNCTION f(a int) RETURNS int LANGUAGE javascript AS $$ return a; $$;\n"}
+{"name":"sample:8e9e0d0492b02271#0","lang":"caddyfile","text":"example.com {\n\troot * /a\n}\n"}
+{"name":"sample:a98d5d0a5fb473e7#0","lang":"devicetree","text":"a {\n\tstatus = <&b>;\n};\n"}
+{"name":"sample:abea9728136bfc16#0","lang":"rgbasm","text":"pusho a, b, c\n"}
+{"name":"sample:af5d51be463d3f2f#0","lang":"svelte","text":"<script lang=\"ts\">let a = {}</script>\n"}
+{"name":"sample:b010e17e16486a1a#0","lang":"crystal","text":"%  a\n"}
+{"name":"sample:ba1aedb7b6d0ea67#0","lang":"rgbasm","text":"opt b.X, g.oOX, p1\n"}
+{"name":"sample:baa26c17cd897716#0","lang":"sed","text":"\\|/usr|d\n"}
+{"name":"sample:c20be6b979faa1a3#0","lang":"ruby","text":"y = %  a\n"}
+{"name":"sample:35e31ca4878828ab#0","lang":"go","text":"// 가 😀 é\nvar a = \"나\"\n"}
+{"name":"sample:54937da808b3aa5c#0","lang":"json","text":""}
+{"name":"sample:5e66f644a7cdbfdf#0","lang":"http","text":""}
+{"name":"sample:69b0788ec7f9dacc#0","lang":"go","text":""}
+{"name":"sample:715d7b6b1d2e7dd5#0","lang":"c3","text":""}
+{"name":"sample:7c0416ab9a042c63#0","lang":"go","text":"// 가 😀 é\r\nvar a = \"나\"\r\n"}
+{"name":"sample:de408c447d46ab5f#0","lang":"php","text":""}
 {"name":"sample:30366e4caed4886a#0","lang":"text","text":""}
 {"name":"sample:4593ec9a0d2702aa#0","lang":"text","text":"## 펜스 {line=9}\r\n"}
 {"name":"sample:792c705e65d2e416#0","lang":"text","text":"## 펜스 {line=9}\n"}

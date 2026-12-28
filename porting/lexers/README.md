@@ -23,12 +23,15 @@ Go 판이 쓰는 chroma v2.23.1 로 뽑은 결과다. Rust 판의 `crates/highli
 
 ## 알고 둔 차이
 
+여기서 Go 판은 chroma 의 렉서 그대로다. `mdoc` 은 끝나지 않거나 panic 하는 여덟 언어를 색칠하지 않고, 글자가 원문과 어긋나는 블록도 색 없이 그린다
+(`mdoc/highlight.go`). 이 층은 아직 Rust 로 옮기지 않았다.
+
 수식을 그리는 `crates/texmath` 의 것도 여기 함께 적는다.
 
 | 자리 | Go 판 | Rust 판 |
 |---|---|---|
-| Jungle `a {`, JSONata `/* a`, SquidConf `::T` | 끝나지 않는다 | 오류 |
-| Raku 의 닫지 않은 `=begin pod`, YANG 의 겹친 주석 `/* a /* b */ */`, SourcePawn 의 `가 f() {⏎}⏎` | panic | 오류 |
+| Jungle `a {`, JSONata `/* a`, SquidConf `::T`, Standard ML `exception` | 끝나지 않는다 | 오류 |
+| Raku 의 닫지 않은 `=begin pod`, YANG 의 겹친 주석 `/* a /* b */ */`, SourcePawn 의 `가 f() {⏎}⏎`, PSL 의 `#WARN` | panic | 오류 |
 | 유니코드 17.0 에 더해진 글자(한자 확장 J 등)와 `ʕ`(U+0295, `\p{Ll}` 만) | Go 1.27 의 표(17.0)를 쓴다 | regex-syntax 0.8.12 의 표(16.0)를 쓴다. 이 글자가 `\w`·`\d`·`\p{…}` 에 드는지가 다르다 |
 | 앞의 raku 글 | 뒤의 raku 글의 색을 바꿀 수 있다 | 부를 때마다 처음 규칙에서 시작한다 |
 | 규칙 하나가 오래 걸릴 때 | 250ms 에서 끊고 맞지 않은 것으로 본다 | 되짚기 100만 번에서 끊고 맞지 않은 것으로 본다 |
