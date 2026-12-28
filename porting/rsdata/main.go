@@ -2,6 +2,7 @@
 //
 //	go run ./porting/rsdata xml <적을 파일>    # encoding/xml 의 HTMLEntity 와 이름 글자 범위
 //	go run ./porting/rsdata chroma <적을 파일> # chroma 의 렉서 규칙
+//	go run ./porting/rsdata mdoc <적을 파일>   # 유니코드 범주와 ; 없는 엔티티 이름
 //	go run ./porting/rsdata lex-inputs <porting/samples> <적을 파일>       # 토큰을 견줄 글을 모은다
 //	go run ./porting/rsdata lex <글 파일> <적을 파일> [k/n]                 # 렉서마다 글마다 토큰의 지문
 //	go run ./porting/rsdata lex-own <글 파일> <적을 파일>                   # 글마다 제 렉서로 나눈 토큰의 지문
@@ -38,7 +39,7 @@ func run(args []string) error {
 		return ""
 	}
 	if arg(0) == "" {
-		return fmt.Errorf("쓰는 법: rsdata xml|chroma|lex-inputs|lex|lex-own|lex-names|lex-one …(porting/rsdata/main.go 의 머리 글)")
+		return fmt.Errorf("쓰는 법: rsdata xml|chroma|mdoc|lex-inputs|lex|lex-own|lex-names|lex-one …(porting/rsdata/main.go 의 머리 글)")
 	}
 	write := func(path, s string) error { return os.WriteFile(path, []byte(s), 0o644) }
 	switch cmd {
@@ -46,6 +47,8 @@ func run(args []string) error {
 		return write(arg(0), xmlTables())
 	case "chroma":
 		return write(arg(0), chromaRules())
+	case "mdoc":
+		return write(arg(0), mdocTables())
 	case "lex-inputs":
 		inputs, err := lexInputs(arg(0))
 		if err != nil {
