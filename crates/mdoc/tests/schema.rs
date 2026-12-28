@@ -4,13 +4,12 @@ mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use common::{Rendered, fm, front, render, render_fm};
-use mdoc::meta::Meta;
+use common::{Rendered, fm, front, msg, render, render_fm};
 use mdoc::metavalues::{meta_values, resolve_frontmatter};
 use mdoc::schema::{FRONTMATTER_SCHEMA, MetaKey, schema_names};
 use mdoc::severity::{SEVERITY_ERROR, SEVERITY_INFO, SEVERITY_WARNING, severity_of};
-use mdoc::shared::{WARN_FRONTMATTER_TYPO, WARN_FRONTMATTER_VALUE, Warning};
 use mdoc::typo::osa_distance;
+use mdoc::{Meta, WARN_FRONTMATTER_TYPO, WARN_FRONTMATTER_VALUE, Warning};
 
 /// `meta.rs` 의 함수 `name` 안 `match key {` 의 갈래에 적힌 글자들. 서식(rustfmt)이 갈래를 `match` 보다 한 단 들여 쓰는 것에 기댄다.
 fn arm_keys(name: &str) -> BTreeSet<&'static str> {
@@ -168,11 +167,8 @@ fn typos(r: &Rendered) -> Vec<&Warning> {
 fn typo_top_level_slide() {
     let r = front("title: 발표\nslide: true");
     let want = Warning {
-        line: 3,
-        code: WARN_FRONTMATTER_TYPO,
-        message: "frontmatter slide 는 모르는 키 — slides 의 오타?".to_owned(),
         key: "slide".to_owned(),
-        ..Warning::default()
+        ..Warning::new(3, WARN_FRONTMATTER_TYPO, "frontmatter slide 는 모르는 키 — slides 의 오타?")
     };
     assert_eq!(r.warnings, [want]);
     assert_eq!(r.field("slide").value, "true");
@@ -215,7 +211,7 @@ fn typo_top_level_table() {
         ("true", ""),
     ] {
         let r = front(&format!("{key}: x"));
-        let got: Vec<_> = typos(&r).iter().map(|w| (w.line, &w.key[..], w.message.clone())).collect();
+        let got: Vec<_> = typos(&r).iter().map(|w| (w.line, &w.key[..], msg(w).to_owned())).collect();
         if want.is_empty() {
             assert!(got.is_empty(), "{key}: {got:?}");
         } else {
@@ -252,13 +248,8 @@ fn typo_group_hint() {
         ("code:\n  linenumber: false", "code.linenumber", "line-numbers — line-numbers 의 오타?".to_owned()),
         ("code:\n  wrap: true", "code.wrap", "line-numbers".to_owned()),
     ] {
-        let want = Warning {
-            line: 3,
-            code: WARN_FRONTMATTER_VALUE,
-            message: format!("frontmatter {key} 는 모르는 키라 무시함({known})"),
-            key: key.to_owned(),
-            ..Warning::default()
-        };
+        let message = format!("frontmatter {key} 는 모르는 키라 무시함({known})");
+        let want = Warning { key: key.to_owned(), ..Warning::new(3, WARN_FRONTMATTER_VALUE, message) };
         assert_eq!(front(text).warnings, [want]);
     }
 }
@@ -268,14 +259,14 @@ fn typo_group_hint() {
 fn typo_from_folder() {
     let r = render_fm("---\ntitle: a\n---\n\n# a\n", &[fm("../_metadata.yml", "theme: mono\nslide: true\n")]);
     assert_eq!(r.field("slide").value, "true");
-    let got: Vec<_> = typos(&r).iter().map(|w| (w.line, &w.key[..], &w.message[..])).collect();
+    let got: Vec<_> = typos(&r).iter().map(|w| (w.line, &w.key[..], msg(w))).collect();
     assert_eq!(got, [(0, "slide", "../_metadata.yml 2줄: frontmatter slide 는 모르는 키 — slides 의 오타?")]);
     // 묶음 안 오타
     let r = render_fm("---\nslides: true\n---\n\n# a\n", &[fm("_metadata.yml", "slides:\n  ratoi: \"4:3\"\n")]);
     assert!(r.warnings.iter().any(|w| w.line == 0
         && w.code == WARN_FRONTMATTER_VALUE
-        && w.message.starts_with("_metadata.yml 2줄: frontmatter slides.ratoi ")
-        && w.message.ends_with(" — ratio 의 오타?)")));
+        && msg(w).starts_with("_metadata.yml 2줄: frontmatter slides.ratoi ")
+        && msg(w).ends_with(" — ratio 의 오타?)")));
     // 문서가 같은 키로 덮으면 문서 줄의 경고 하나다
     let r = render_fm("---\nslide: false\n---\n\n# a\n", &[fm("_metadata.yml", "slide: true\n")]);
     assert_eq!(typos(&r).iter().map(|w| w.line).collect::<Vec<_>>(), [2]);

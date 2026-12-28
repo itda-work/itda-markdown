@@ -6,16 +6,15 @@ use std::collections::{BTreeMap, HashSet};
 use diagram::unicode::lower_eq;
 use yaml::{Doc, Kind, Node, marshal, parse_float};
 
+use crate::imagebox::{IMAGE_BOX_WANT, norm_box_shorthand};
 use crate::inherit::{
     FolderMeta, MetaSrc, folder_has_group_map, folder_slides_unused, folder_warn_prefix, is_known_group, mapping_index,
     merge_folder_into, merge_folder_meta, pairs, tidy_meta_node, unregister_src,
 };
 use crate::liststyle::{LIST_STYLE_WANT, parse_list_style};
+use crate::mdoc::{WARN_FRONTMATTER_INVALID, WARN_FRONTMATTER_TYPO, WARN_FRONTMATTER_VALUE, Warning};
 use crate::metavalues::{FrontmatterKey, node_value_text, schema_knows};
 use crate::schema::{FRONTMATTER_SCHEMA, normalize_alias};
-use crate::shared::{
-    IMAGE_BOX_WANT, WARN_FRONTMATTER_INVALID, WARN_FRONTMATTER_TYPO, WARN_FRONTMATTER_VALUE, Warning, norm_box_shorthand,
-};
 use crate::typo::{typo_hint, typo_suggest};
 
 /// 머리말. 아는 키는 필드로, 모르는 키는 `extra` 에 순서대로 둔다. 값은 글자 그대로다 — HTML 로 해석하지 않는다. 화면에 낼 때는 받는 쪽이
@@ -162,9 +161,7 @@ pub(crate) fn frontmatter_core<'a>(src: &'a [u8], folder: &[FolderMeta]) -> Fron
 
     let mut doc_raw = None; // 문서 머리말 매핑 노드(블록이 없으면 없음) — 정리 전 원본
     if let Some((yaml_src, end)) = split_frontmatter(src) {
-        let mut give_up = |message| {
-            out.warnings.push(Warning { line: 1, code: WARN_FRONTMATTER_INVALID, message, ..Warning::default() });
-        };
+        let mut give_up = |message: String| out.warnings.push(Warning::new(1, WARN_FRONTMATTER_INVALID, message));
         match yaml::parse(yaml_src) {
             Ok(doc) => doc_raw = y.append(doc), // 빈 블록(--- 다음 바로 ---)은 정보 없는 머리말이다
             Err(e) => {
@@ -337,7 +334,7 @@ impl Warns<'_> {
             Some(p) => (0, p + &message),
             None => (at.line + 1, message),
         };
-        self.list.push(Warning { line, code, message, key, ..Warning::default() });
+        self.list.push(Warning { key, ..Warning::new(line, code, message) });
     }
 
     /// 틀린 값. `group` 이 있으면 그 묶음의 하위 키다.

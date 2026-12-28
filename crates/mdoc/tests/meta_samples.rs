@@ -1,13 +1,11 @@
 //! 머리말의 표본 — `porting/samples`(시험·문서에서 거둔 것)와 `porting/edges`(경계를 겨눈 것)를 Go 판의 답과 견준다.
 
-use mdoc::inherit::FolderMeta;
 use mdoc::liststyle::normalize_list_style;
-use mdoc::meta::{CodeMeta, Meta, MetaField, SlidesMeta};
 use mdoc::metavalues::{meta_values, normalize_alias_key, resolve_frontmatter, tidy_folder_meta_node};
 use mdoc::schema::FRONTMATTER_SCHEMA;
 use mdoc::severity::severity_of;
-use mdoc::shared::Warning;
-use port_samples::{Sample, Value, bytes, check, diff, float, json, text};
+use mdoc::{CodeMeta, FolderMeta, Meta, MetaField, SlidesMeta, Warning};
+use port_samples::{Sample, Value, bytes, check, diff, float, from_bytes, json, text};
 
 /// 0 값인 칸을 뺀다(표본의 꼴). 빈 목록은 Go 에서 nil 이 아닌 것이라 남긴다.
 fn object(fields: Vec<(&str, Value)>) -> Value {
@@ -112,7 +110,7 @@ fn warning(w: &Warning) -> Value {
     object(vec![
         ("Line", json!(w.line)),
         ("Code", json!(w.code)),
-        ("Message", json!(w.message)),
+        ("Message", from_bytes(&w.message)),
         ("Severity", json!(w.severity)),
         ("Key", json!(w.key)),
     ])

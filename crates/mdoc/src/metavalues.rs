@@ -6,10 +6,10 @@ use diagram::float::format_g;
 use yaml::{Doc, Kind, Node};
 
 use crate::inherit::{FolderMeta, tidy_meta_node};
+use crate::mdoc::Warning;
 use crate::meta::{Meta, frontmatter_core};
 use crate::schema::{FRONTMATTER_SCHEMA, normalize_alias};
 use crate::severity::with_severity;
-use crate::shared::Warning;
 
 /// 합쳐진 [`Meta`] 를 정규 키 경로 → 값 글자로 낸다. 문서·폴더 어디에서도 정하지 않아 기본값으로 남은 키는 빠진다. 참·거짓 키는 거짓이
 /// 기본이라 「정함」 과 구분이 없어 참일 때만 내고, toc-depth·papersize 처럼 기본값과 같은 값은 정하지 않은 것으로 뺀다(`Meta` 는 명시와

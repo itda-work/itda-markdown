@@ -1,6 +1,6 @@
 //! 경고의 심각도([`Warning::severity`]). 받는 쪽이 무엇을 할지 — 묶기가 거부할지, 화면이 어떻게 보일지 — 가르는 값이고 렌더는 그대로다.
 
-use crate::shared::{WARN_SPEAKER_EXPOSED, WARN_TODO_LEFT, WARN_UNKNOWN_CONTAINER, Warning};
+use crate::mdoc::{WARN_SPEAKER_EXPOSED, WARN_TODO_LEFT, WARN_UNKNOWN_CONTAINER, Warning};
 
 /// 저자의 뜻과 다르게 나간다 — 게시 묶기가 거부할 일.
 pub const SEVERITY_ERROR: &str = "error";

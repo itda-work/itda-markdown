@@ -3,12 +3,14 @@
 
 mod common;
 
-use common::{Rendered, fm, front, render, render_fm};
-use mdoc::inherit::FolderMeta;
-use mdoc::meta::{CodeMeta, Meta, SlidesMeta};
+use common::{Rendered, fm, front, msg, render, render_fm};
 use mdoc::metavalues::meta_values;
 use mdoc::schema::FRONTMATTER_SCHEMA;
-use mdoc::shared::{WARN_FOLDER_SLIDES_UNUSED, WARN_FRONTMATTER_INVALID, WARN_FRONTMATTER_TYPO, WARN_FRONTMATTER_VALUE};
+use mdoc::severity::{SEVERITY_ERROR, SEVERITY_WARNING};
+use mdoc::{CodeMeta, FolderMeta, Meta, Options, SlidesMeta};
+use mdoc::{
+    WARN_FOLDER_SLIDES_UNUSED, WARN_FRONTMATTER_INVALID, WARN_FRONTMATTER_TYPO, WARN_FRONTMATTER_VALUE, WARN_UNKNOWN_CONTAINER,
+};
 
 /// 머리말 `text` 인 문서를 문서 폴더의 `_metadata.yml` 하나(`folder`)와 함께.
 fn with(text: &str, folder: &str) -> Rendered {
@@ -23,7 +25,7 @@ fn two(src: &str, far: &str, near: &str) -> Rendered {
 /// 경고가 하나이고 그 줄이 `line`, 문구에 `has` 가 있다.
 #[track_caller]
 fn one_warning(r: &Rendered, line: usize, has: &str) {
-    assert!(r.warnings.len() == 1 && r.warnings[0].line == line && r.warnings[0].message.contains(has), "{:?}", r.warnings);
+    assert!(r.warnings.len() == 1 && r.warnings[0].line == line && r.msg(0).contains(has), "{:?}", r.warnings);
 }
 
 // ---- 폴더 상속
@@ -40,7 +42,7 @@ fn inherit_slides_needs_own_key() {
     let r = render_fm("# b\n", &[fm("_metadata.yml", "slides:\n  font-scale: 0.8\n")]);
     assert_eq!(r.meta.slides, None);
     assert_eq!(r.codes(), [WARN_FOLDER_SLIDES_UNUSED]);
-    assert!(r.warnings[0].line == 0 && r.warnings[0].message.starts_with("_metadata.yml: "), "{:?}", r.warnings);
+    assert!(r.warnings[0].line == 0 && r.msg(0).starts_with("_metadata.yml: "), "{:?}", r.warnings);
 }
 
 // 폴더 slides 를 버릴 때만 안내한다 — 문서가 slides 를 정했거나 폴더 slides 가 꺼짐·틀린 값이면 내지 않는다. 경로는 slides 를 정한 가장
@@ -68,7 +70,7 @@ fn folder_slides_unused_hint() {
         let got: Vec<_> = r.warnings.iter().filter(|w| w.code == WARN_FOLDER_SLIDES_UNUSED).collect();
         assert_eq!(got.len(), usize::from(hint), "{doc:?} {folder:?}: {got:?}");
         if hint {
-            assert!(got[0].line == 0 && got[0].message.starts_with("_metadata.yml: "), "{got:?}");
+            assert!(got[0].line == 0 && msg(got[0]).starts_with("_metadata.yml: "), "{got:?}");
             assert_eq!(r.meta.slides, None);
         }
     }
@@ -130,7 +132,7 @@ fn inherit_unreadable_and_non_mapping() {
     let r = render_fm("---\n---\n\n# a\n", &[unreadable, fm("_metadata.yml", "- a\n- b\n"), fm("s/_metadata.yml", "# 주석만\n")]);
     assert_eq!(r.codes(), [WARN_FRONTMATTER_INVALID; 2]);
     assert!(r.warnings.iter().all(|w| w.line == 0));
-    assert!(r.warnings[0].message.contains("파일이 너무 큼") && r.warnings[1].message.contains("키: 값 모양"));
+    assert!(r.msg(0).contains("파일이 너무 큼") && r.msg(1).contains("키: 값 모양"));
     assert!(r.folder.is_empty());
 }
 
@@ -140,8 +142,8 @@ fn inherit_folder_value_warning_label() {
     let r = with("slides:\n  font-scale: 1.2", "toc: 안녕\nslides:\n  ratio: \"16:10\"\n");
     assert_eq!(r.codes(), [WARN_FRONTMATTER_VALUE; 2]);
     assert!(r.warnings.iter().all(|w| w.line == 0));
-    assert!(r.warnings[0].message.starts_with("_metadata.yml 1줄: frontmatter toc:"), "{:?}", r.warnings);
-    assert!(r.warnings[1].message.starts_with("_metadata.yml 3줄: frontmatter slides.ratio:"), "{:?}", r.warnings);
+    assert!(r.msg(0).starts_with("_metadata.yml 1줄: frontmatter toc:"), "{:?}", r.warnings);
+    assert!(r.msg(1).starts_with("_metadata.yml 3줄: frontmatter slides.ratio:"), "{:?}", r.warnings);
 }
 
 // 문서가 이긴 키의 폴더 경고는 나오지 않는다(별칭으로 적었어도).
@@ -290,7 +292,7 @@ fn folder_warning_keeps_written_alias() {
     let doc = "---\nslides: true\n---\n\n# a\n";
     let r = two(doc, "slides:\n  font-scale: 0.8\n", "\nslides:\n  fontscale: 9\n");
     one_warning(&r, 0, "_metadata.yml 3줄: frontmatter slides.fontscale:");
-    assert!(!r.warnings[0].message.starts_with("../"));
+    assert!(!r.msg(0).starts_with("../"));
     one_warning(&with("slides:\n  font_scale: bad", "slides:\n  font-scale: 0.8\n"), 3, "slides.font_scale");
 }
 
@@ -402,6 +404,35 @@ fn frontmatter_defaults_and_errors() {
     assert_eq!(front("title: <script>alert(1)</script>").meta.title, "<script>alert(1)</script>");
 }
 
+// 렌더가 줄 끝과 BOM 을 고른 다음 머리말을 읽고, 폴더 기본값·심각도까지 결과에 싣는다.
+#[test]
+fn render_reads_frontmatter() {
+    let html = |r: &mdoc::RenderResult| String::from_utf8(r.html.clone()).unwrap();
+    let r = mdoc::render("\u{feff}---\r\ntitle: 제목\r\n---\r\n\r\n본문\r\n".as_bytes(), &Options::default()).unwrap();
+    assert_eq!(r.meta.title, "제목");
+    assert!(html(&r).ends_with(">본문</p>\n") && !html(&r).contains("제목"), "{}", html(&r));
+
+    let opts = Options {
+        folder_meta: vec![fm("_metadata.yml", "toc: 안녕\ntheme: bold\n")],
+        container_names: Some(vec!["box".to_owned()]),
+        ..Options::default()
+    };
+    let r = mdoc::render("---\nslide: true\n---\n\n:::모름\n글\n:::\n".as_bytes(), &opts).unwrap();
+    assert_eq!((&r.meta.theme[..], &r.folder_meta[..]), ("bold", &["_metadata.yml".to_owned()][..]));
+    let got: Vec<_> = r.warnings.iter().map(|w| (w.line, w.code, w.severity)).collect();
+    let want = [
+        (0, WARN_FRONTMATTER_VALUE, SEVERITY_WARNING),
+        (2, WARN_FRONTMATTER_TYPO, SEVERITY_WARNING),
+        (5, WARN_UNKNOWN_CONTAINER, SEVERITY_ERROR),
+    ];
+    assert_eq!(got, want);
+
+    // 읽지 못한 머리말은 본문으로 나간다
+    let r = mdoc::render("---\ntitle: [닫히지 않음\n---\n\n본문\n".as_bytes(), &Options::default()).unwrap();
+    assert!(!r.meta.present && html(&r).contains("title: [닫히지 않음"), "{}", html(&r));
+    assert_eq!(r.warnings.iter().map(|w| w.code).collect::<Vec<_>>(), [WARN_FRONTMATTER_INVALID]);
+}
+
 #[test]
 fn slides_meta() {
     let zero = SlidesMeta::default;
@@ -461,9 +492,9 @@ fn slides_transition_warning() {
 fn slides_font_scale_warning() {
     let r = front("title: t\nslides:\n  font-scale: 2\n  size: big");
     assert_eq!(r.codes(), [WARN_FRONTMATTER_VALUE; 2]);
-    let m = &r.warnings[0].message;
+    let m = r.msg(0);
     assert!(r.warnings[0].line == 4 && m.contains("slides.font-scale") && m.contains("0.6~1.5"), "{m}");
-    assert!(r.warnings[1].message.contains("incremental·font-scale·text-size)"), "{}", r.warnings[1].message);
+    assert!(r.msg(1).contains("incremental·font-scale·text-size)"), "{}", r.msg(1));
 }
 
 // pt 숫자 또는 「18pt」, 10~32. 별칭도 받고, 폴더 값은 문서가 이긴다.
@@ -476,7 +507,7 @@ fn slides_text_size() {
     }
     for v in ["9", "33", "18px", "big", "[18]"] {
         let r = front(&format!("title: t\nslides:\n  text-size: {v}"));
-        assert!(size(&r) == 0.0 && r.warnings[0].message.contains("10~32"), "{v}");
+        assert!(size(&r) == 0.0 && r.msg(0).contains("10~32"), "{v}");
         one_warning(&r, 4, "slides.text-size");
     }
     for k in ["textsize", "text_size"] {
@@ -515,9 +546,9 @@ fn code_meta() {
     }
     let r = front("title: t\ncode:\n  line-numbers: 끔\n  size: big");
     assert_eq!(r.codes(), [WARN_FRONTMATTER_VALUE; 2]);
-    let m = &r.warnings[0].message;
+    let m = r.msg(0);
     assert!(r.warnings[0].line == 4 && m.contains("code.line-numbers") && m.contains("true 또는 false"), "{m}");
-    assert!(r.warnings[1].message.contains("line-numbers)"), "{}", r.warnings[1].message);
+    assert!(r.msg(1).contains("line-numbers)"), "{}", r.msg(1));
 }
 
 #[test]

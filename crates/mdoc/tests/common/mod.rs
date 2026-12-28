@@ -1,9 +1,8 @@
-//! 머리말 시험이 함께 쓰는 것. Go 시험의 `render` 자리다 — 본문 렌더가 아직 없어 머리말 풀이만 부른다.
+//! 머리말 시험이 함께 쓰는 것. Go 시험의 `render` 자리다 — 머리말 풀이만 불러 본문의 바이트까지 본다.
 #![allow(dead_code)] // 시험 파일마다 쓰는 것이 다르다
 
-use mdoc::inherit::FolderMeta;
-use mdoc::meta::{Meta, MetaField, parse_frontmatter};
-use mdoc::shared::Warning;
+use mdoc::meta::parse_frontmatter;
+use mdoc::{FolderMeta, Meta, MetaField, Warning};
 
 pub struct Rendered {
     pub meta: Meta,
@@ -32,7 +31,17 @@ pub fn front(text: &str) -> Rendered {
     render(&format!("---\n{text}\n---\n\n# a\n"))
 }
 
+/// 경고의 문구.
+pub fn msg(w: &Warning) -> &str {
+    std::str::from_utf8(&w.message).expect("UTF-8")
+}
+
 impl Rendered {
+    /// `i` 번째 경고의 문구.
+    pub fn msg(&self, i: usize) -> &str {
+        msg(&self.warnings[i])
+    }
+
     pub fn codes(&self) -> Vec<&'static str> {
         self.warnings.iter().map(|w| w.code).collect()
     }

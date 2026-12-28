@@ -27,8 +27,8 @@ use std::collections::HashMap;
 
 use yaml::{Doc, Kind, Node};
 
+use crate::mdoc::{WARN_FOLDER_SLIDES_UNUSED, WARN_FRONTMATTER_INVALID, Warning};
 use crate::schema::normalize_alias;
-use crate::shared::{WARN_FOLDER_SLIDES_UNUSED, WARN_FRONTMATTER_INVALID, Warning};
 
 /// 문서 위 폴더의 `_metadata.yml` 하나. 호스트 앱이 읽어 넘긴다.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -117,9 +117,7 @@ pub(crate) fn merge_folder_meta(y: &mut Doc, folder: &[FolderMeta]) -> Merged {
     let mut m = Merged::default();
     // 뒤(가까운 폴더)가 앞을 덮는다
     for f in folder {
-        let mut skip = |message| {
-            m.warnings.push(Warning { code: WARN_FRONTMATTER_INVALID, message, ..Warning::default() });
-        };
+        let mut skip = |message: String| m.warnings.push(Warning::new(0, WARN_FRONTMATTER_INVALID, message));
         if !f.err.is_empty() {
             skip(format!("{}: {} — 건너뜀", f.rel, f.err));
             continue;
@@ -232,13 +230,12 @@ pub(crate) fn folder_slides_unused(nodes: &[Node], merged: usize, srcs: &MetaSrc
     let content = &nodes[merged].children;
     let v = &nodes[content[mapping_index(nodes, content, "slides")? + 1]];
     let on = v.kind == Kind::Mapping || v.is_null() || v.kind == Kind::Scalar && v.decode_bool() == Ok(Some(true));
-    on.then(|| Warning {
-        code: WARN_FOLDER_SLIDES_UNUSED,
-        message: format!(
+    on.then(|| {
+        let message = format!(
             "{}: 폴더의 slides 설정은 문서 frontmatter 에 slides: true 가 있어야 적용됨 — 이 문서는 슬라이드로 열리지 않음",
             srcs.get("slides").map_or("", String::as_str)
-        ),
-        ..Warning::default()
+        );
+        Warning::new(0, WARN_FOLDER_SLIDES_UNUSED, message)
     })
 }
 
