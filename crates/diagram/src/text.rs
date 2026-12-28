@@ -27,6 +27,7 @@ pub fn text_w(s: &str, size: f64) -> f64 {
 }
 
 /// 라벨을 줄로 나눈다: `\n` 에서, 그리고 너비 `width` 를 넘으면 낱말 사이에서. 한 낱말이 너비보다 길면 글자에서 자른다.
+/// 너비가 음수면 글자마다 나눈다(Go 판은 panic 한다).
 pub fn wrap_label(s: &str, width: f64) -> Vec<String> {
     let mut out = Vec::new();
     for para in s.split('\n') {
@@ -36,7 +37,7 @@ pub fn wrap_label(s: &str, width: f64) -> Vec<String> {
         }
         let mut cur = String::new();
         for mut w in para.split_whitespace() {
-            while text_w(w, FONT_SIZE) > width {
+            while !w.is_empty() && text_w(w, FONT_SIZE) > width {
                 if !cur.is_empty() {
                     out.push(std::mem::take(&mut cur));
                 }
@@ -44,7 +45,7 @@ pub fn wrap_label(s: &str, width: f64) -> Vec<String> {
                 let mut cut = w.len();
                 for (k, (i, r)) in w.char_indices().enumerate() {
                     sum += em(r);
-                    if k > 0 && (sum * FONT_SIZE > width || width.is_nan()) {
+                    if k > 0 && sum * FONT_SIZE > width {
                         cut = i;
                         break;
                     }
@@ -62,10 +63,11 @@ pub fn wrap_label(s: &str, width: f64) -> Vec<String> {
             let keep = cur.len();
             cur.push(' ');
             cur.push_str(w);
-            if text_w(&cur, FONT_SIZE) > width {
-                cur.truncate(keep);
-                out.push(std::mem::replace(&mut cur, w.to_owned()));
+            if text_w(&cur, FONT_SIZE) <= width {
+                continue;
             }
+            cur.truncate(keep); // 너비가 NaN 이어도 여기서 나눈다
+            out.push(std::mem::replace(&mut cur, w.to_owned()));
         }
         if !cur.is_empty() {
             out.push(cur);
@@ -158,6 +160,8 @@ mod tests {
         assert_eq!(wrap_label("   ", 1.0), [""]);
         assert_eq!(wrap_label("가나다 라\n마", 32.0), ["가나", "다 라", "마"]);
         assert_eq!(wrap_label("가나", 1.0), ["가", "나"]);
+        assert_eq!(wrap_label("가나 다\n", -1.0), ["가", "나", "다"]);
+        assert_eq!(wrap_label("\n", f64::NEG_INFINITY), [""]);
         assert_eq!(lines_w(&["a", "가"]), 0.98 * 14.0);
     }
 }
