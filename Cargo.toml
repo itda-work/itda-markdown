@@ -28,3 +28,7 @@ regex = { version = "1.13", default-features = false, features = ["std", "perf"]
 # 정수 넘침 검사와 debug_assert 는 그대로 켜져 있다
 [profile.dev.package.goldmark]
 opt-level = 1
+
+# x86_64 에서는 한 바이트 찾기가 goldmark 안으로 인라인되지 않고 memchr 의 최적화를 따른다(arm64 는 인라인된다)
+[profile.dev.package.memchr]
+opt-level = 3

@@ -361,7 +361,10 @@ impl Parser {
         let f: Vec<&str> = s.split_whitespace().collect();
         if !matches!(f[0], "graph" | "flowchart") {
             if OTHER_KINDS.contains(&f[0]) {
-                return self.r.fail(format!("mermaid 의 {} 그림은 아직 그리지 않음(flowchart·graph 만)", f[0]));
+                return self.r.fail(format!(
+                    "mermaid 의 {} 그림은 아직 그리지 않음(흐름도·간트 차트·타임라인·순서도·ER 다이어그램·상태도·클래스도만)",
+                    f[0]
+                ));
             }
             let head = quote(&clip(f[0]));
             return self.r.fail(format!("mermaid 그림 종류를 알 수 없음 — 첫 줄이 flowchart·graph 가 아님({head})"));

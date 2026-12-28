@@ -52,7 +52,7 @@
 | `gopkg.in/yaml.v3` v3.0.1 의 `readerc.go`·`scannerc.go`·`parserc.go`·`yamlh.go`·`yamlprivateh.go`·`apic.go` | `crates/diagram/src/yaml.rs` | MIT — Copyright (c) 2006-2010 Kirill Simonov, Copyright (c) 2006-2011 Kirill Simonov | `licenses/yaml.v3/LICENSE` |
 | `gopkg.in/yaml.v3` v3.0.1 의 `decode.go`·`resolve.go`(노드 만들기) | `crates/diagram/src/yaml.rs` | Apache-2.0 — Copyright (c) 2011-2019 Canonical Ltd. 고쳐서 옮김 | `licenses/yaml.v3/` 의 `LICENSE`·`NOTICE`·`LICENSE-APACHE-2.0.txt` |
 | goldmark v1.8.6 | `crates/goldmark/src/` | MIT — Copyright (c) 2019 Yusuke Inuzuka | `crates/goldmark/LICENSE-goldmark` |
-| 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License v3. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT | `licenses/unicode/Unicode-3.0.txt`, `licenses/go/LICENSE`, `crates/goldmark/LICENSE-goldmark` |
+| 유니코드 17.0.0 문자 자료에서 뽑은 표(공백·문장부호·기호 범위는 Go `unicode` 패키지, 대소문자 접기는 goldmark 를 거침) | `crates/goldmark/src/util/tables.rs` | Unicode License v3. 거친 코드는 Go 가 BSD-3-Clause, goldmark 가 MIT | `crates/goldmark/LICENSE-Unicode`, `licenses/go/LICENSE`, `crates/goldmark/LICENSE-goldmark` |
 | Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 | `licenses/go/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
 
 ## 함께 넣은 자원
