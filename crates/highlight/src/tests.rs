@@ -82,6 +82,20 @@ fn dotnet_meaning() {
         (r"[a-z]", ignore_case, "ſ", None),
         (r"(?i)a(?-i)b", none, "Ab", Some(&["Ab"])),
         (r"(?i)a(?-i)b", none, "AB", None),
+        // 대소문자를 가리지 않는 역참조
+        (r"(\w+)-\1", ignore_case, "İa-iA", Some(&["İa-iA", "İa"])),
+        (r"(\w+)-\1", ignore_case, "i-İ", Some(&["i-İ", "i"])),
+        (r"(\w+)-\1", ignore_case, "\u{212a}-k", Some(&["\u{212a}-k", "\u{212a}"])),
+        (r"(\w+)-\1", ignore_case, "ǅ-ǆ", Some(&["ǅ-ǆ", "ǅ"])),
+        (r"(\w+)-\1", ignore_case, "ß-ẞ", Some(&["ß-ẞ", "ß"])),
+        (r"(\w+)-\1", ignore_case, "Σ-σ", Some(&["Σ-σ", "Σ"])),
+        (r"(\w+)-\1", ignore_case, "Σ-ς", None),
+        (r"(\w+)-\1", ignore_case, "ſ-s", None),
+        (r"(\w+)-\1", ignore_case, "s-ſ", None),
+        (r"(\w+)-\1", none, "a-A", None),
+        // 게으른 되풀이의 양쪽이 같다
+        (r"a{2}.*?a{2}", none, "aaaaa", Some(&["aaaa"])),
+        (r"a{2}.*?a{2}", none, "aabaaa", Some(&["aabaa"])),
         // 줄 끝
         (r"a$", single_line, "a\n", Some(&["a"])),
         (r"a$", single_line, "a\nb", None),
@@ -131,9 +145,14 @@ fn open_tag_is_the_same() {
 /// Go 판이 끝나지 않거나 panic 을 내는 글. 모두 오류로 끝난다.
 #[test]
 fn endless_and_panic_are_errors() {
-    for (lang, code) in
-        [("jungle", "a {"), ("jsonata", "/* a"), ("squidconf", "::T"), ("raku", "=begin pod\na\n"), ("yang", "/* a /* b */ */")]
-    {
+    for (lang, code) in [
+        ("jungle", "a {"),
+        ("jsonata", "/* a"),
+        ("squidconf", "::T"),
+        ("raku", "=begin pod\na\n"),
+        ("yang", "/* a /* b */ */"),
+        ("sourcepawn", "가 f() {\n}\n"),
+    ] {
         assert!(get(lang).unwrap().tokenise(code.as_bytes()).is_err(), "{lang} {code:?}");
     }
 }

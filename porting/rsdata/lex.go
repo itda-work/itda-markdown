@@ -144,6 +144,17 @@ var madeInputs = []lexInput{
 	// 적어 둔 상태 더미가 덮어써지는지가 Go 슬라이스의 용량에 달린 글. 뒤의 것은 용량이 256 을 넘어 느는 법이 바뀐 다음이다
 	{"made:haxe-stack", "haxe", "( #if b { #else 1 \n"},
 	{"made:haxe-stack-deep", "haxe", "function f() { var x = " + strings.Repeat("( ", 195) + "#if a 1 #else ) "},
+	// 대소문자를 가리지 않는 역참조. İ 는 i 와 같고 ſ 는 s 와 다르다
+	{"made:ref-org-same", "org", "#+begin_İ\nx\n#+end_i\ny\n#+begin_a\nx\n#+end_A\n#+begin_\u212a\nx\n#+end_k\n#+begin_ǅ\nx\n#+end_ǆ\n#+begin_ß\nx\n#+end_ẞ\ny\n"},
+	{"made:ref-org-other", "org", "#+begin_ſ\nx\n#+end_s\ny\n#+begin_Σ\nx\n#+end_ς\ny\n"},
+	{"made:ref-php-same", "php", "<?php\n$a = <<<İD\nx\nid;\n$b = 1;\n"},
+	{"made:ref-php-other", "php", "<?php\n$a = <<<sd\nx\nſd;\n$b = 1;\n"},
+	{"made:ref-phtml", "phtml", "<?php\n$a = <<<İD\nx\nid;\n?><p>\n"},
+	{"made:ref-sql", "postgres", "DO $İ$ select 1 $i$;\nselect $s$ a $ſ$;\nselect $İ$ b $i$;\n"},
+	{"made:ref-cql", "cql", "CREATE FUNCTION f() RETURNS int LANGUAGE java AS $$ a $$;\nselect :'İ', :\"a\"\n"},
+	// 게으른 되풀이의 양쪽이 같은 글자다. 짧은 쪽이 맞는다
+	{"made:rgbasm-quotes", "rgbasm", "db #\"\"\"\"\"\"\" , #\"\"\"a\"\"\"\" b\n"},
+	{"made:sourcepawn-hangul", "sourcepawn", "가 f() {\n}\n"},
 }
 
 // cut 은 글자 가운데를 자르지 않고 n 바이트 안으로 줄인다.

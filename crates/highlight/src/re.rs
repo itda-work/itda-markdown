@@ -7,6 +7,7 @@
 //!   맞는다.
 //! - `\w`·`\b` 의 글자는 L·Mn·Nd·Pc 와 U+200C·U+200D 다. fancy-regex 는 `Ⅷ`·`ⓐ`·Mc 까지 넣는다.
 //! - 대소문자를 가리지 않을 때는 글과 규칙을 글자마다 소문자로 바꿔 견준다. `İ` 는 `i` 와 맞고 `ſ` 는 `s` 와 맞지 않는다.
+//!   역참조도 그렇다(`backref_fold`).
 //! - `\<`·`\h`·`\R` 처럼 뜻이 없는 백슬래시는 그 글자다. fancy-regex 는 낱말 경계 등으로 읽는다.
 //! - 여러 줄 깃발이 없는 `$` 와 `\Z` 는 끝의 줄바꿈 앞에서도 맞는다.
 //! - 앞뒤 보기에도 되풀이가 붙는다(`(?=…)?`).
@@ -107,7 +108,13 @@ impl Regex {
 
     fn compile(&self, exact: bool) -> Result<Compiled, String> {
         let (text, names) = self.translate(exact)?;
-        let inner = RegexBuilder::new(&text).backtrack_limit(BACKTRACK_LIMIT).build().map_err(|e| format!("{e}: {text}"))?;
+        let inner = RegexBuilder::new(&text)
+            .backtrack_limit(BACKTRACK_LIMIT)
+            .backref_fold(Some(go_lower_char))
+            // `"{3}.*?"{3}` 을 `"{3}.+?"{3}|"{6}` 으로 바꿔 짧은 쪽을 놓친다(fancy-regex 0.22.0)
+            .optimize(false)
+            .build()
+            .map_err(|e| format!("{e}: {text}"))?;
         let mut groups = vec![(None, 0)];
         groups.extend(names.iter().enumerate().filter(|(_, n)| n.is_none()).map(|(i, _)| (None, i + 1)));
         groups.extend(names.iter().enumerate().filter(|(_, n)| n.is_some()).map(|(i, n)| (n.clone(), i + 1)));

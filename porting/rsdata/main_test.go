@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -55,11 +54,11 @@ func lexerInputs(t *testing.T) []lexInput {
 	return inputs
 }
 
-// endlessLexers 는 Go 판이 끝나지 않는 글이 있는 렉서다. 끝나지 않는 칸을 모두 다시 뽑으면 시험 시간의 절반을 넘게 쓰므로,
-// 이 렉서들의 endless 칸은 손으로 만든 짧은 글(made:)만 다시 뽑는다.
-var endlessLexers = []string{"Jungle", "JSONata", "SquidConf"}
+// skippedEndless 는 다시 뽑지 않는 endless 칸의 수다. 끝나지 않는 칸을 모두 다시 뽑으면 시험 시간의 절반을 넘게 쓰므로,
+// 이 렉서들의 endless 칸은 손으로 만든 짧은 글(made:)만 다시 뽑는다. 수가 바뀌면 바뀐 칸이 정말 끝나지 않는지 보고 고친다.
+var skippedEndless = map[string]int{"Jungle": 348, "JSONata": 97, "SquidConf": 3}
 
-// tokens.tsv 의 지문이 지금 chroma 가 내는 것과 같다. endlessLexers 의 endless 칸 말고는 모두 다시 뽑는다.
+// tokens.tsv 의 지문이 지금 chroma 가 내는 것과 같다. skippedEndless 의 칸 말고는 모두 다시 뽑는다.
 //
 // chroma 의 렉서는 전역 규칙을 함께 쓰므로(restoreRules) 고루틴이 아니라 이 시험 파일을 프로세스 셋으로 띄워 나눠 돌린다.
 func TestTokensAreFresh(t *testing.T) {
@@ -106,13 +105,19 @@ func TestTokensAreFresh(t *testing.T) {
 			t.Errorf("%s: 글 수 %d, 지금은 %d — just rs-lexers", name, len(cells), len(inputs))
 			continue
 		}
+		want, skips := skippedEndless[name]
+		skipped := 0
 		for j, in := range inputs {
-			if cells[j] == "endless" && slices.Contains(endlessLexers, name) && !strings.HasPrefix(in.Name, "made:") {
+			if skips && cells[j] == "endless" && !strings.HasPrefix(in.Name, "made:") {
+				skipped++
 				continue
 			}
 			if now := lexResult(l, lexerText(l, in)); now != cells[j] {
 				t.Errorf("%s: %s 가 %s, 지금은 %s — just rs-lexers", name, in.Name, cells[j], now)
 			}
+		}
+		if skipped != want {
+			t.Errorf("%s: 다시 뽑지 않은 endless 칸이 %d, skippedEndless 는 %d", name, skipped, want)
 		}
 	}
 }

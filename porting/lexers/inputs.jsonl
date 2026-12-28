@@ -456,3 +456,12 @@
 {"name":"made:rst-phtml","lang":"rst","text":".. code-block:: phtml\n\n    <?php echo \"{$a}\"; ?>\n\n"}
 {"name":"made:haxe-stack","lang":"haxe","text":"( #if b { #else 1 \n"}
 {"name":"made:haxe-stack-deep","lang":"haxe","text":"function f() { var x = ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( #if a 1 #else ) "}
+{"name":"made:ref-org-same","lang":"org","text":"#+begin_İ\nx\n#+end_i\ny\n#+begin_a\nx\n#+end_A\n#+begin_K\nx\n#+end_k\n#+begin_ǅ\nx\n#+end_ǆ\n#+begin_ß\nx\n#+end_ẞ\ny\n"}
+{"name":"made:ref-org-other","lang":"org","text":"#+begin_ſ\nx\n#+end_s\ny\n#+begin_Σ\nx\n#+end_ς\ny\n"}
+{"name":"made:ref-php-same","lang":"php","text":"<?php\n$a = <<<İD\nx\nid;\n$b = 1;\n"}
+{"name":"made:ref-php-other","lang":"php","text":"<?php\n$a = <<<sd\nx\nſd;\n$b = 1;\n"}
+{"name":"made:ref-phtml","lang":"phtml","text":"<?php\n$a = <<<İD\nx\nid;\n?><p>\n"}
+{"name":"made:ref-sql","lang":"postgres","text":"DO $İ$ select 1 $i$;\nselect $s$ a $ſ$;\nselect $İ$ b $i$;\n"}
+{"name":"made:ref-cql","lang":"cql","text":"CREATE FUNCTION f() RETURNS int LANGUAGE java AS $$ a $$;\nselect :'İ', :\"a\"\n"}
+{"name":"made:rgbasm-quotes","lang":"rgbasm","text":"db #\"\"\"\"\"\"\" , #\"\"\"a\"\"\"\" b\n"}
+{"name":"made:sourcepawn-hangul","lang":"sourcepawn","text":"가 f() {\n}\n"}

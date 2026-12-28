@@ -19,7 +19,7 @@ Go 판이 쓰는 chroma v2.23.1 로 뽑은 결과다. Rust 판의 `crates/highli
 
 `porting/rsdata` 의 Go 시험이 세 파일을 다시 뽑아 견준다(`TestInputsAreFresh`·`TestTokensAreFresh`·`TestNamesAreFresh`). 다시 뽑지
 않는 것은 Jungle·JSONata·SquidConf 의 `endless` 칸 가운데 손으로 만든 글(`made:`)이 아닌 것뿐이다 — 이것까지 뽑으면 시간이
-두 배 넘게 든다.
+두 배 넘게 든다. 뺀 칸의 수는 렉서마다 `skippedEndless` 와 같아야 한다.
 
 ## 알고 둔 차이
 
@@ -28,7 +28,8 @@ Go 판이 쓰는 chroma v2.23.1 로 뽑은 결과다. Rust 판의 `crates/highli
 | 자리 | Go 판 | Rust 판 |
 |---|---|---|
 | Jungle `a {`, JSONata `/* a`, SquidConf `::T` | 끝나지 않는다 | 오류 |
-| Raku 의 닫지 않은 `=begin pod`, YANG 의 겹친 주석 `/* a /* b */ */` | panic | 오류 |
+| Raku 의 닫지 않은 `=begin pod`, YANG 의 겹친 주석 `/* a /* b */ */`, SourcePawn 의 `가 f() {⏎}⏎` | panic | 오류 |
+| 유니코드 17.0 에 더해진 글자(한자 확장 J 등)와 `ʕ`(U+0295, `\p{Ll}` 만) | Go 1.27 의 표(17.0)를 쓴다 | regex-syntax 0.8.12 의 표(16.0)를 쓴다. 이 글자가 `\w`·`\d`·`\p{…}` 에 드는지가 다르다 |
 | 앞의 raku 글 | 뒤의 raku 글의 색을 바꿀 수 있다 | 부를 때마다 처음 규칙에서 시작한다 |
 | 규칙 하나가 오래 걸릴 때 | 250ms 에서 끊고 맞지 않은 것으로 본다 | 되짚기 100만 번에서 끊고 맞지 않은 것으로 본다 |
 | 수식의 2초 상한에 걸리는 글 | `수식이 너무 오래 걸려 멈춤` | 더 빨라서 끝까지 가 다른 상한의 문장이 나올 수 있다(`수식의 결과가 너무 큼` 등). 오류 코드는 둘 다 `limit` 이다 |
