@@ -33,13 +33,17 @@ mod pitfall;
 mod refscope;
 mod render;
 mod replace_spot;
+#[cfg(test)]
+mod samples;
 mod slidescale;
 mod speaker;
 mod speakerexposed;
 #[cfg(test)]
 mod spot_samples;
 mod state;
+mod table;
 mod tables;
+mod tablewords;
 mod tabtable;
 mod todos;
 mod transform;
@@ -59,4 +63,5 @@ pub use notes_slot::{NoteSlot, note_slot_at};
 pub use render::{EditorCodeBlock, EditorCodeLine, EditorCodeToken, render_toc};
 pub use replace_spot::replace_fits_at;
 pub use speaker::{MAX_SPEAKER_BYTES_PER_DOC, SpeakerNote};
+pub use table::{Table, TableText, TableTooBig, format_cell, format_table, table_at, transpose_table, write_table};
 pub use tabtable::tab_paste_spot;
