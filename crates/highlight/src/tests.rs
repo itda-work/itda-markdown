@@ -157,6 +157,18 @@ fn endless_and_panic_are_errors() {
     }
 }
 
+/// HTTP 본문의 렉서가 실패하면 블록 전체가 오류다(Go 판 mdoc 의 `TestHTTPBodyGuard`). 앞부분만 색칠한 채 본문을 잃지 않는다.
+#[test]
+fn http_body_failure_is_an_error() {
+    static KEEPING: std::sync::LazyLock<Registry> = std::sync::LazyLock::new(|| Registry::without(&[])); // 본문까지 나누는 등록부
+    let http = KEEPING.get("http").unwrap();
+    let head = "HTTP/1.1 200 OK\nContent-Type: ";
+    assert!(http.tokenise(format!("{head}application/json\n\n{{\"a\": 1}}\n").as_bytes()).is_ok());
+    for (mime, body) in [("text/x-sourcepawn", "가 f() {\n}\n"), ("application/yang", "/* a /* b */ */\n")] {
+        assert!(http.tokenise(format!("{head}{mime}\n\n{body}").as_bytes()).is_err(), "{mime}");
+    }
+}
+
 /// 앞의 raku 글이 뒤의 raku 글을 바꾸지 않는다. Go 판은 바꾼다 — 알고 둔 차이다(`porting/lexers/README.md`).
 #[test]
 fn raku_does_not_leak() {
