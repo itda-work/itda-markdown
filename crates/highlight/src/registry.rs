@@ -75,7 +75,7 @@ impl Registry {
     }
 
     /// 위임하는 렉서의 바탕. chroma 는 등록부에서 찾지 않고 정해 둔 것을 쓴다.
-    pub fn html()-> Result<&'static Def, Error> {
+    pub fn html() -> Result<&'static Def, Error> {
         registry().get("HTML").ok_or_else(|| Error::new("HTML 렉서가 없다"))
     }
 

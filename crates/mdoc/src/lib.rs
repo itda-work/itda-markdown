@@ -7,6 +7,15 @@
 mod attrs;
 mod cjk;
 mod cjk_ranges;
+#[cfg(test)]
+mod codecases;
+mod codecols;
+mod codedim;
+mod codehl;
+mod codemark;
+mod codenonumber;
+mod codesrc;
+mod codetitle;
 mod container;
 mod containernames;
 mod diagram;
@@ -15,6 +24,7 @@ mod doc;
 mod fence;
 mod gotext;
 mod headings;
+mod highlight;
 mod imagebox;
 mod indentclose;
 mod later;
@@ -36,8 +46,13 @@ mod tables;
 mod todos;
 mod transform;
 mod urls;
+mod wbformat;
 mod youtube;
 
+pub use codesrc::{
+    CODE_SRC_EXTS, CodeSource, IncludeError, IncludeKind, MAX_INCLUDE_BYTES, check_include_path, code_src_error_code,
+    code_src_paths,
+};
 pub use containernames::CONTAINER_NAMES;
 pub use doc::{CodeInfo, DiagramPic, Doc, HeadingInfo, ImageInfo, ImageKind};
 pub use headings::TocItem;
@@ -47,3 +62,4 @@ pub use mdoc::*;
 pub use nesting::{EXPOSED_NOTICE, MAX_NESTING_DEPTH, WITHHELD_NOTICE};
 pub use render::{EditorCodeBlock, EditorCodeLine, EditorCodeToken, render_toc};
 pub use speaker::{MAX_SPEAKER_BYTES_PER_DOC, SpeakerNote};
+pub use wbformat::{WB_FORMAT_MAX_BYTES, WbFormatError, WbFormatResult, WbSpan, wb_format};

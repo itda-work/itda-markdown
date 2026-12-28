@@ -5,8 +5,9 @@ use std::rc::Rc;
 use goldmark::ast::{NodeData, NodeId, NodeKind, NodeType, Tree};
 use goldmark::renderer::Error;
 
-use crate::gotext::trim_right;
-use crate::later::parse_code_info;
+use crate::codesrc::CodeSource;
+use crate::codetitle::parse_code_info;
+use crate::gotext::{cat, trim_right};
 use crate::math::{MathBlock, MathInline, raw_lines};
 use crate::mdoc::{Options, RenderResult, parse_limit};
 use crate::nesting::{MAX_NESTING_DEPTH, body_lines};
@@ -206,17 +207,36 @@ impl Doc {
         self.pass.as_ref()?.st.borrow().diagram_pics.get(&fc).cloned()
     }
 
-    /// 펜스 코드 블록의 언어·파일명이다. 들여 쓴 코드 블록 등 다른 노드면 빈 값이다. 파일명과 파일명으로 짐작한 언어는 코드 블록 갈래가 채운다.
+    /// 펜스 코드 블록의 언어·파일명이다. 들여 쓴 코드 블록 등 다른 노드면 빈 값이다.
     pub fn code(&self, n: NodeId) -> CodeInfo {
         let Some((tree, _)) = self.root().filter(|(t, _)| t.kind(n) == NodeKind::FENCED_CODE_BLOCK) else {
             return CodeInfo::default();
         };
         let info = parse_code_info(&fence_info(tree, n, &self.body));
-        CodeInfo { lang: clean_lang(&info.lang), title: String::new() }
+        let cs = self.code_source(n);
+        let mut lang = clean_lang(&info.lang);
+        if lang.is_empty() {
+            lang = info.guess_lang();
+        }
+        if cs.as_ref().is_some_and(|cs| !cs.err.is_empty()) {
+            lang.clear(); // 불러오지 못한 블록의 글은 오류 문구다 — 강조하지 않는다
+        }
+        // src 를 쓰지 않은 블록(mermaid·수식)은 src 이름을 파일명으로 쓰지 않는다
+        let title = if cs.is_none() && info.title_from_src { String::new() } else { info.title };
+        CodeInfo { lang, title }
     }
 
-    /// 코드 블록의 글이다(줄 끝 \n 포함, 렌더러가 내는 글 그대로). src 로 불러온 블록의 글은 코드 블록 갈래가 채운다.
+    /// 펜스 코드 블록이 src 로 불러온 블록이면 그 결과다(아니면 `None` — mermaid·수식의 src 는 쓰지 않으므로 아니다).
+    pub fn code_source(&self, n: NodeId) -> Option<CodeSource> {
+        self.pass.as_ref()?.st.borrow().src_out.get(&n).map(|cs| CodeSource::from(&**cs))
+    }
+
+    /// 코드 블록의 글이다(줄 끝 \n 포함, 렌더러가 내는 글 그대로). src 로 불러온 블록은 불러온 글자이고, 불러오지 못한 블록은 오류 칸 문구
+    /// 한 줄이다(조용히 빈 블록이 되지 않게 — `code_source` 로 가른다).
     pub fn code_text(&self, n: NodeId) -> Vec<u8> {
+        if let Some(cs) = self.code_source(n) {
+            return if cs.err.is_empty() { cs.text } else { cat!["코드 파일을 불러오지 못함: ", cs.err, "\n"] };
+        }
         self.root().map(|(tree, _)| goldmark::text::lines_value(&tree[n].lines, &self.body)).unwrap_or_default()
     }
 

@@ -14,6 +14,8 @@ use goldmark::renderer::Error;
 use goldmark::{Builder, Extender, Markdown};
 
 use crate::cjk::{CjkEmphasisParser, CjkMarkParser, CjkStrikeParser};
+use crate::codehl::CodeHlDirective;
+use crate::codesrc::{CodeSrc, IncludeData};
 use crate::container::ContainerParser;
 use crate::doc::DiagramPic;
 use crate::fence::wrap_fence_closer;
@@ -75,6 +77,19 @@ pub(crate) struct State {
     /// 그림으로 그린 ```` ```mermaid ```` 코드 블록
     pub diagram_done: HashSet<NodeId>,
 
+    /// 펜스 바로 앞 Deckset 줄 강조 지시어(codehl.rs)
+    pub code_hl: HashMap<NodeId, CodeHlDirective>,
+    /// 구문 강조에 쓴 코드 바이트의 합(실패한 블록도 센다) — `MAX_HIGHLIGHT_DOC_BYTES`
+    pub highlight_bytes: usize,
+    /// src 로 불러온 블록(codesrc.rs). 문서 모델이 내준다
+    pub src_out: HashMap<NodeId, Rc<CodeSrc>>,
+    /// 읽은 src 파일(정리된 상대 경로 → 바이트 또는 오류)
+    pub src_files: HashMap<Vec<u8>, IncludeData>,
+    /// 읽은 src 파일 바이트의 합
+    pub src_bytes: usize,
+    /// 오류 칸으로 그린 src 블록
+    pub src_box: HashSet<NodeId>,
+
     /// 글 안 수식 탐색 예산의 남은 양(문단마다) — mathscan.rs
     pub math_budget: HashMap<NodeId, isize>,
     /// 경고한 \text{…} 속 주석 % 의 원문 자리(`text_pct_loss` — 같은 % 를 여러 시도가 지나도 한 번)
@@ -132,6 +147,12 @@ impl State {
             diagram_bytes: 0,
             diagram_full: false,
             diagram_done: HashSet::new(),
+            code_hl: HashMap::new(),
+            highlight_bytes: 0,
+            src_out: HashMap::new(),
+            src_files: HashMap::new(),
+            src_bytes: 0,
+            src_box: HashSet::new(),
             math_budget: HashMap::new(),
             text_pct_warned: HashSet::new(),
             delims: HashMap::new(),
