@@ -55,6 +55,23 @@ fn blocked() {
     assert!(render("$$\n\\begin{CD}A @>>> B\\end{CD}\n$$").codes().contains(WARN_MATH), "CD 환경이 막히지 않음");
 }
 
+/// 2장: 역빗금 뒤의 `$$`. 닫지 않는 예는 뒤에 온 `$$` 까지가 수식 하나다.
+#[test]
+fn backslash_before_close() {
+    let guide = spec("math.md");
+    for (src, closes) in [(r"$$x\$$", false), (r"$$x\backslash$$", true), (r"$$x\\$$", true)] {
+        assert!(guide.contains(&format!("`{src}`")), "안내서에 {src} 가 없음");
+        let r = render(src);
+        if closes {
+            assert!(r.warnings.is_empty() && r.html.matches("<math").count() == 1, "{src}: {:?}\n{}", r.warnings, r.html);
+        } else {
+            assert!(r.warnings.len() == 1 && r.warnings[0].2.contains("닫는 $$ 가 없어"), "{src}: {:?}", r.warnings);
+            let r = render(&format!("글 {src} y$$ 끝"));
+            assert!(r.has(&format!("글 <span class=\"math-error\">{src} y$$</span> 끝")), "{}", r.html);
+        }
+    }
+}
+
 #[test]
 fn limits_and_example() {
     let guide = spec("math.md");

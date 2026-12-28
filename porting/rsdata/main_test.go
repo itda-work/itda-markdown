@@ -57,7 +57,7 @@ func lexerInputs(t *testing.T) []lexInput {
 
 // skippedEndless 는 다시 뽑지 않는 endless 칸의 수다. 끝나지 않는 칸을 모두 다시 뽑으면 시험 시간의 절반을 넘게 쓰므로,
 // 이 렉서들의 endless 칸은 손으로 만든 짧은 글(made:)만 다시 뽑는다. 수가 바뀌면 바뀐 칸이 정말 끝나지 않는지 보고 고친다.
-var skippedEndless = map[string]int{"Jungle": 432, "JSONata": 117, "SquidConf": 10}
+var skippedEndless = map[string]int{"Jungle": 436, "JSONata": 121, "SquidConf": 10}
 
 // tokens.tsv 의 지문이 지금 chroma 가 내는 것과 같다. skippedEndless 의 칸 말고는 모두 다시 뽑는다.
 //
