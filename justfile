@@ -80,6 +80,15 @@ mdoc-fuzz seed n dir:
     go run ./porting/samplegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
     MDOC_SAMPLES_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir
 
+# 코드 블록과 판서 색칠의 정답을 지금 Go 판으로 다시 만든다(porting/codes/README.md)
+codes:
+    go run ./porting/codegen make
+
+# 되는대로 만든 입력 n 묶음으로 Go 와 Rust 의 코드 블록·판서 색칠을 견준다. dir 은 저장소 밖의 있는 폴더
+code-fuzz seed n dir:
+    go run ./porting/codegen fuzz "{{seed}}" "{{n}}" "{{dir}}"
+    MDOC_CODE_FUZZ_DIR="{{dir}}" cargo test --release -p mdoc --lib -- --ignored --nocapture go_fuzz
+
 # Go 판에서 뽑는 표를 다시 만든다(porting/rsdata)
 rs-data:
     go run ./porting/rsdata xml crates/texmath/src/tables.rs

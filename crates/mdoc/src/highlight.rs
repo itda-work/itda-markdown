@@ -63,7 +63,11 @@ pub(crate) fn highlight_language(name: &str) -> bool {
 pub(crate) fn highlight_tokens(lx: Lexer, text: &[u8]) -> Option<Vec<Token>> {
     // 깨진 바이트는 토큰에 U+FFFD 로 나와 원문과 늘 어긋난다
     std::str::from_utf8(text).ok()?;
-    let tokens = lx.tokenise(text).ok()?;
+    lx.tokenise(text).ok().filter(|tokens| keeps_text(tokens.iter().map(|t| t.text.as_str()), text))
+}
+
+/// 토큰 글자들을 이은 것이 원문 text 와 같고(위의 봐주는 차이 둘은 빼고) 제자리걸음이 아닌지다.
+fn keeps_text<'a>(tokens: impl Iterator<Item = &'a str>, text: &[u8]) -> bool {
     let mut want = replace_all(&replace_all(text, "\r\n", "\n"), "\r", "\n");
     let added = !want.ends_with(b"\n"); // 렉서가 끝 줄바꿈을 더해도 된다
     if added {
@@ -72,11 +76,14 @@ pub(crate) fn highlight_tokens(lx: Lexer, text: &[u8]) -> Option<Vec<Token>> {
     let mut rest = &want[..]; // 아직 토큰으로 나오지 않은 글자
     let max_empty = rune_count(text) + 1024;
     let mut empty = 0;
-    for t in &tokens {
-        empty = if t.text.is_empty() { empty + 1 } else { 0 };
-        rest = rest.strip_prefix(t.text.as_bytes()).filter(|_| empty <= max_empty)?;
+    for t in tokens {
+        empty = if t.is_empty() { empty + 1 } else { 0 };
+        match rest.strip_prefix(t.as_bytes()) {
+            Some(r) if empty <= max_empty => rest = r,
+            _ => return false,
+        }
     }
-    (rest.is_empty() || added && rest == b"\n").then_some(tokens)
+    rest.is_empty() || added && rest == b"\n"
 }
 
 /// 토큰 종류의 짧은 분류(`hl-` 를 뗀 것)다. 색이 없는 종류면 빈 글, 분류가 없으면 `None`.
@@ -114,6 +121,122 @@ mod tests {
         }
         let http = "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"a\": 1}\n";
         assert_eq!(joined("http", http).as_deref(), Some(http));
+    }
+
+    /// Go 의 `TestHighlightTokensText`. 봐주는 차이는 줄바꿈 꼴과, 줄바꿈으로 끝나지 않는 글에 더한 끝 줄바꿈뿐이다.
+    #[test]
+    fn tokens_keep_the_text() {
+        let cases: [(&[u8], &[&str], bool); 17] = [
+            ("가 😀\n".as_bytes(), &["가 ", "", "😀\n"], true),
+            (b"a\r\nb\rc\r\n", &["a\nb", "\nc\n"], true),
+            (b"a", &["a"], true),
+            (b"a", &["a\n"], true),
+            (b"a", &["a", "\n"], true),
+            (b"", &[], true),
+            (b"", &["\n"], true),
+            (b"a", &["a\n\n"], false),
+            (b"a", &["a", "\n", "\n"], false),
+            (b"a\n", &["a"], false),     // 원문의 끝 줄바꿈이 사라졌다
+            (b"a\n", &["a\n\n"], false), // 이미 줄바꿈으로 끝난다
+            (b"a\r\n", &["a\r\n"], false),
+            (b"ab", &["a"], false),
+            (b"ab", &[], false),
+            (b"ab", &["b", "a"], false),
+            (b"a b\n", &["a\n", " b\n"], false),
+            (b"a\xffb\n", &["a\u{fffd}b\n"], false), // 깨진 UTF-8 을 바꾼 것도 봐주지 않는다
+        ];
+        for (text, tokens, ok) in cases {
+            assert_eq!(keeps_text(tokens.iter().copied(), text), ok, "{text:?} → {tokens:?}");
+        }
+        // 제자리걸음으로 보는 기준의 바로 안쪽과 바깥쪽: 빈 토큰 글자 수 + 1024 개
+        let empties = |n| keeps_text(std::iter::repeat_n("", n).chain(["가나다"]), "가나다".as_bytes());
+        assert!(empties(1024 + 3) && !empties(1024 + 4));
+    }
+
+    /// Go 의 `TestHighlightLexersShortText`. 남은 렉서 모두가 짧은 깨진 글을 끝까지 나눈다.
+    #[test]
+    fn every_lexer_takes_short_text() {
+        let texts = [
+            "a {",
+            "/* a",
+            "::T",
+            "=begin pod\n",
+            "/* a /* b */ */",
+            "가 f() {\n",
+            "exception\n",
+            "#WARN\n",
+            "'",
+            "\"a",
+            "`",
+            "{",
+            "}",
+            "(",
+            ")",
+            "[",
+            "]",
+            "<",
+            "<a b=\"",
+            "<?php $a = \"{$",
+            "<%",
+            "{{",
+            "{%",
+            "${",
+            "#{",
+            "\\",
+            "/",
+            "/a",
+            "//",
+            "#",
+            "#if a\n",
+            "--",
+            "(*",
+            "{-",
+            "|",
+            "<<E\n",
+            "\"\"\"",
+            "'''",
+            "```a\n",
+            "$",
+            "@",
+            "%",
+            "&",
+            "~",
+            ":",
+            ";",
+            "=",
+            "!",
+            "?",
+            "*",
+            "0x",
+            "1.",
+            "a:b",
+            "a = b\n",
+            "[a]\n",
+            "a\n\n  b",
+            "\n",
+            "\t",
+            "\x00",
+            "\x1a",
+            "\u{2028}",
+            "가",
+            "😀",
+            "İ",
+            "if a then",
+            "end",
+            "begin",
+            "function f(",
+            "class A",
+            "import a",
+            "let x =",
+            "fun f",
+            "sig",
+            "type a =",
+        ];
+        for lx in highlight_lexers().lexers() {
+            for text in texts {
+                assert!(highlight_tokens(lx, text.as_bytes()).is_some(), "{lx:?}: {text:?}");
+            }
+        }
     }
 
     #[test]

@@ -268,6 +268,17 @@ fn go_cases() {
     }
 }
 
+/// 지시어 문단이 아주 많아도 끝난다. Go 의 `TestCodeHLDirectivesLinear` 는 누적 할당을 재지만 여기서는 결과만 본다.
+#[test]
+fn many_directives() {
+    let body = format!("{}```go\na\n```\n", "[.code-highlight: 1]\n\n".repeat(8000));
+    let (warns, blocks) = blocks(body.as_bytes(), Options::default()).expect("파싱");
+    assert_eq!(blocks.len(), 1);
+    assert!(blocks[0].html.starts_with(br#"<pre data-hl="1"><code"#));
+    let warns: Vec<_> = warns.iter().map(|w| (w.line, String::from_utf8_lossy(&w.message))).collect();
+    assert!(matches!(&warns[..], [(1, m)] if m.contains("지시어가 8000개")), "{warns:?}");
+}
+
 /// `just code-fuzz` 가 저장소 밖 폴더에 만든 정답과 견준다.
 #[test]
 #[ignore = "just code-fuzz 가 MDOC_CODE_FUZZ_DIR 을 주고 부른다"]
