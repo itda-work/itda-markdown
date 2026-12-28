@@ -38,13 +38,15 @@
 
 ## Rust 로 옮겨 적은 남의 코드·표
 
-| 원본 | 자리 | 사용권 |
-|---|---|---|
-| `github.com/mattn/go-runewidth` v0.0.19 의 너비 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2016 Yasuhiro Matsumoto |
-| `github.com/clipperhouse/uax29/v2` v2.6.0 의 글자 묶음 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2020 Matt Sherman |
-| `gopkg.in/yaml.v3` v3.0.1 의 `readerc.go`·`scannerc.go`·`parserc.go`·`yamlprivateh.go`·`apic.go` | `crates/diagram/src/yaml.rs` | MIT — Copyright (c) 2006-2010 Kirill Simonov, Copyright (c) 2006-2011 Kirill Simonov |
-| `gopkg.in/yaml.v3` v3.0.1 의 `decode.go`·`resolve.go`(노드 만들기) | `crates/diagram/src/yaml.rs` | Apache-2.0 — Copyright (c) 2011-2019 Canonical Ltd. 고쳐서 옮김 |
-| Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 |
+사용권 전문은 `licenses/` 에 원본 파일 그대로 있다. 이 코드나 표가 든 것을 배포할 때 함께 싣는다.
+
+| 원본 | 자리 | 사용권 | 전문 |
+|---|---|---|---|
+| `github.com/mattn/go-runewidth` v0.0.19 의 너비 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2016 Yasuhiro Matsumoto. 데이터는 Unicode License v3 | `licenses/go-runewidth/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
+| `github.com/clipperhouse/uax29/v2` v2.6.0 의 글자 묶음 표와 규칙 | `crates/text-width/src/` | MIT — Copyright (c) 2020 Matt Sherman. 데이터는 Unicode License v3 | `licenses/uax29/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
+| `gopkg.in/yaml.v3` v3.0.1 의 `readerc.go`·`scannerc.go`·`parserc.go`·`yamlh.go`·`yamlprivateh.go`·`apic.go` | `crates/diagram/src/yaml.rs` | MIT — Copyright (c) 2006-2010 Kirill Simonov, Copyright (c) 2006-2011 Kirill Simonov | `licenses/yaml.v3/LICENSE` |
+| `gopkg.in/yaml.v3` v3.0.1 의 `decode.go`·`resolve.go`(노드 만들기) | `crates/diagram/src/yaml.rs` | Apache-2.0 — Copyright (c) 2011-2019 Canonical Ltd. 고쳐서 옮김 | `licenses/yaml.v3/` 의 `LICENSE`·`NOTICE`·`LICENSE-APACHE-2.0.txt` |
+| Go 1.27.4 표준 라이브러리 `unicode` 의 표(Unicode 17.0.0)와 `strconv.IsPrint` 의 답 | `crates/diagram/src/unicode/tables.rs` | BSD-3-Clause — Copyright 2009 The Go Authors. 데이터는 Unicode License v3 | `licenses/go/LICENSE`, `licenses/unicode/Unicode-3.0.txt` |
 
 ## 함께 넣은 자원
 
