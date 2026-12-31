@@ -1,6 +1,6 @@
 {"id":"d47f338ec761625f","from":["diagram/classdiag/classdiag_test.go:TestDirectiveLines","diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/policy_test.go:TestGateCoversAllText","diagram/classdiag/policy_test.go:TestGateLines"],"args":["+x","멤버",false],"out":["+x",""]}
 {"id":"0738fdca274fa78b","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버33 아주 긴 형식 이름이 붙은 속성 나나나","멤버",false],"out":["+멤버33 아주 긴 형식 이름이 붙은 속성 나나나",""]}
-{"id":"084b94a4a90c877b","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties","diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["자기","관계 라벨",false],"out":["자기",""]}
+{"id":"084b94a4a90c877b","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties","diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["자기","관계 라벨",false],"out":["자기",""]}
 {"id":"0ab4114207a08d95","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버36 아주 긴 형식 이름이 붙은 속성 나나나나나나","멤버",false],"out":["+멤버36 아주 긴 형식 이름이 붙은 속성 나나나나나나",""]}
 {"id":"0cccdd1e170c49a3","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버31 아주 긴 형식 이름이 붙은 속성 나","멤버",false],"out":["+멤버31 아주 긴 형식 이름이 붙은 속성 나",""]}
 {"id":"1bfc5945a62eccea","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버1 아주 긴 형식 이름이 붙은 속성 나","멤버",false],"out":["+멤버1 아주 긴 형식 이름이 붙은 속성 나",""]}
@@ -61,14 +61,14 @@
 {"id":"b11e77a87a4b8ba1","from":["diagram/classdiag/classdiag_test.go:TestLayoutProperties"],"args":["+멤버30 아주 긴 형식 이름이 붙은 속성","멤버",false],"out":["+멤버30 아주 긴 형식 이름이 붙은 속성",""]}
 {"id":"0075eab15a018c74","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["ﬂ°°35¶ß태그","멤버",false],"out":["#태그",""]}
 {"id":"024a93b64056c685","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["+찾기(키 List<K>) : Map<K, V>","멤버",false],"out":["+찾기(키 List<K>) : Map<K, V>",""]}
-{"id":"0d6a71ab9ec41e18","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["+f(a List<T>, b Map<K, V>) : Map<K, V>","멤버",false],"out":["+f(a List<T>, b Map<K, V>) : Map<K, V>",""]}
-{"id":"0e6fbe4e6bf5bbff","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["g(a, b) : List","멤버",false],"out":["g(a, b) : List",""]}
-{"id":"10211b0b2fafce4e","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["#c","멤버",false],"out":["#c",""]}
-{"id":"1fb5ee79d08ccc48","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["-b","멤버",false],"out":["-b",""]}
-{"id":"312ca0062dc07ee8","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["+ i(x)","멤버",false],"out":["+ i(x)",""]}
-{"id":"3ccd487b2c1cb022","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/policy_test.go:TestGateCoversAllText","diagram/classdiag/policy_test.go:TestGateLines"],"args":["+f()","멤버",false],"out":["+f()",""]}
-{"id":"3dcf64ee35110825","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["~d","멤버",false],"out":["~d",""]}
-{"id":"5a08569f9b6ed692","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["행렬 Array<Array<int>>","멤버",false],"out":["행렬 Array<Array<int>>",""]}
+{"id":"0d6a71ab9ec41e18","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["+f(a List<T>, b Map<K, V>) : Map<K, V>","멤버",false],"out":["+f(a List<T>, b Map<K, V>) : Map<K, V>",""]}
+{"id":"0e6fbe4e6bf5bbff","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["g(a, b) : List","멤버",false],"out":["g(a, b) : List",""]}
+{"id":"10211b0b2fafce4e","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["#c","멤버",false],"out":["#c",""]}
+{"id":"1fb5ee79d08ccc48","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["-b","멤버",false],"out":["-b",""]}
+{"id":"312ca0062dc07ee8","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["+ i(x)","멤버",false],"out":["+ i(x)",""]}
+{"id":"3ccd487b2c1cb022","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties","diagram/classdiag/policy_test.go:TestGateCoversAllText","diagram/classdiag/policy_test.go:TestGateLines"],"args":["+f()","멤버",false],"out":["+f()",""]}
+{"id":"3dcf64ee35110825","from":["diagram/classdiag/classdiag_test.go:TestParseStatements","diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["~d","멤버",false],"out":["~d",""]}
+{"id":"5a08569f9b6ed692","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["행렬 Array<Array<int>>","멤버",false],"out":["행렬 Array<Array<int>>",""]}
 {"id":"5f80f92f4e772482","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["+크기() : int","멤버",false],"out":["+크기() : int",""]}
 {"id":"5fd03106a996c6cd","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["+합계()","멤버",false],"out":["+합계()",""]}
 {"id":"5fd425adc7a29a59","from":["diagram/classdiag/classdiag_test.go:TestParseStatements"],"args":["e","멤버",false],"out":["e",""]}
@@ -131,13 +131,6 @@
 {"id":"5435f52cfd87a886","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["ﬂ°°160¶ß","관계 라벨",false],"out":["","관계 라벨의 엔티티 #160; 는 이 판이 받지 않음 — 이름은 quot·amp·lt·gt·apos·num·semi, 숫자는 공백·제어·서식이 아닌 글자(#169;)만 쓴다(그 밖의 글자는 그대로 — ©, 특수 공백은 쓰지 못 함)"]}
 {"id":"54eb8096205b5f9f","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["ﬂ°°42¶ß","왼쪽 수량 글",false],"out":["*",""]}
 {"id":"55bc669a1b7c30d6","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["class o1","멤버",false],"out":["class o1",""]}
-{"id":"589af7bcb821f622","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["f(List<T>) : Map<K, V>","멤버",false],"out":["f(List<T>) : Map<K, V>",""]}
-{"id":"59e3636b682d684f","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["x\ty","관계 라벨",false],"out":["","관계 라벨 안에 연속 빈칸이나 탭이 있음 — 이 판은 글 사이 빈칸을 한 칸씩만 그린다"]}
-{"id":"5cdb8a5ffe62fce2","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["끝.","관계 라벨",false],"out":["끝.",""]}
-{"id":"5d91ce8597b563d7","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["ﬂ°°42¶ß","오른쪽 수량 글",false],"out":["*",""]}
-{"id":"5d9435469c81d3d3","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["-x","멤버",false],"out":["-x",""]}
-{"id":"60bc443f9fd4162c","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["1단계","멤버",false],"out":["1단계",""]}
-{"id":"61f229140c4987c7","from":["diagram/classdiag/judge_test.go:TestJudgeBoundaryProperties"],"args":["+ 공백","멤버",false],"out":["+ 공백",""]}
 {"id":"e25a65a32090c83e","from":["diagram/classdiag/policy_test.go:TestGateCoversAllText","diagram/classdiag/policy_test.go:TestGateLines"],"args":["라벨","관계 라벨",false],"out":["라벨",""]}
 {"id":"02ca9ee4609bed3c","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E20","라벨",false],"out":["E20",""]}
 {"id":"0565f23715421759","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E86","라벨",false],"out":["E86",""]}
@@ -199,22 +192,22 @@
 {"id":"483344ec06261e55","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E16","라벨",false],"out":["E16",""]}
 {"id":"486826d2e1671218","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["쿠폰10","라벨",false],"out":["쿠폰10",""]}
 {"id":"49820aeec9b424a4","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["E82","라벨",false],"out":["E82",""]}
-{"id":"00ac713506e1564c","from":["diagram/er/er_test.go:TestParseStatements"],"args":["t4","라벨",false],"out":["t4",""]}
-{"id":"06e4ae0e6aa0bf3c","from":["diagram/er/er_test.go:TestParseStatements"],"args":["self","라벨",false],"out":["self",""]}
-{"id":"20402d6ef0c65dea","from":["diagram/er/er_test.go:TestParseStatements"],"args":["문자열","라벨",false],"out":["문자열",""]}
-{"id":"22fe2bd138246bde","from":["diagram/er/er_test.go:TestParseStatements"],"args":["c","라벨",false],"out":["c",""]}
-{"id":"2484bfaff649e9b5","from":["diagram/er/er_test.go:TestParseStatements"],"args":["t3","라벨",false],"out":["t3",""]}
-{"id":"2eb52db551c1573d","from":["diagram/er/er_test.go:TestParseStatements"],"args":["비율 ﬂ°°35¶ß ﬂ°quot¶ßxﬂ°quot¶ß","라벨",false],"out":["비율 # \"x\"",""]}
-{"id":"31596e70b07c0463","from":["diagram/er/er_test.go:TestParseStatements"],"args":["고객 계정","라벨",false],"out":["고객 계정",""]}
+{"id":"00ac713506e1564c","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["t4","라벨",false],"out":["t4",""]}
+{"id":"06e4ae0e6aa0bf3c","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["self","라벨",false],"out":["self",""]}
+{"id":"20402d6ef0c65dea","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["문자열","라벨",false],"out":["문자열",""]}
+{"id":"22fe2bd138246bde","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["c","라벨",false],"out":["c",""]}
+{"id":"2484bfaff649e9b5","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["t3","라벨",false],"out":["t3",""]}
+{"id":"2eb52db551c1573d","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["비율 ﬂ°°35¶ß ﬂ°quot¶ßxﬂ°quot¶ß","라벨",false],"out":["비율 # \"x\"",""]}
+{"id":"31596e70b07c0463","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["고객 계정","라벨",false],"out":["고객 계정",""]}
 {"id":"3785a91ecc59d14b","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["pkey","라벨",false],"out":["pkey",""]}
-{"id":"4af34601de128a63","from":["diagram/er/er_test.go:TestParseStatements"],"args":["설명 a_b","라벨",false],"out":["설명 a_b",""]}
+{"id":"4af34601de128a63","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["설명 a_b","라벨",false],"out":["설명 a_b",""]}
 {"id":"4d24fcdd023ae478","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["int?","라벨",false],"out":["int?",""]}
-{"id":"5063ae5d2b8743c3","from":["diagram/er/er_test.go:TestParseStatements"],"args":["첫째","라벨",false],"out":["첫째",""]}
+{"id":"5063ae5d2b8743c3","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["첫째","라벨",false],"out":["첫째",""]}
 {"id":"5d65c65784f0b999","from":["diagram/er/er_test.go:TestParseStatements"],"args":["places","라벨",false],"out":["places",""]}
-{"id":"5ecd9afedd38c2b8","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["decimal(10,2)","라벨",false],"out":["decimal(10,2)",""]}
+{"id":"5ecd9afedd38c2b8","from":["diagram/er/er_test.go:TestParseStatements"],"args":["decimal(10,2)","라벨",false],"out":["decimal(10,2)",""]}
 {"id":"620718af051c6fa2","from":["diagram/er/er_test.go:TestParseStatements"],"args":["고객_정보","라벨",false],"out":["고객_정보",""]}
-{"id":"64417386c1f8d77a","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["PKey","라벨",false],"out":["PKey",""]}
-{"id":"657f7e1fdad35464","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["","라벨",false],"out":["",""]}
+{"id":"64417386c1f8d77a","from":["diagram/er/er_test.go:TestParseStatements"],"args":["PKey","라벨",false],"out":["PKey",""]}
+{"id":"657f7e1fdad35464","from":["diagram/er/er_test.go:TestParseStatements"],"args":["","라벨",false],"out":["",""]}
 {"id":"6a66259a8d34e666","from":["diagram/er/er_test.go:TestParseStatements"],"args":["에이","라벨",false],"out":["에이",""]}
 {"id":"6e9f7de25a36dd26","from":["diagram/er/er_test.go:TestParseStatements"],"args":["fk_x","라벨",false],"out":["fk_x",""]}
 {"id":"77c0a59f0d3683be","from":["diagram/er/er_test.go:TestParseStatements"],"args":["id","라벨",false],"out":["id",""]}
@@ -286,12 +279,6 @@
 {"id":"4ecfdf6bc557002e","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["Atitle","라벨",false],"out":["Atitle",""]}
 {"id":"59ea439c57c47663","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["ﬂ°copy¶ß 2026","라벨",false],"out":["","라벨의 엔티티 #copy; 는 이 판이 받지 않음 — 이름은 quot·amp·lt·gt·apos·num·semi, 숫자는 공백·제어·서식이 아닌 글자(#169;)만 쓴다(그 밖의 글자는 그대로 — ©, 특수 공백은 쓰지 못 함)"]}
 {"id":"5a020cfa372ce954","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["주문_항목","라벨",false],"out":["주문_항목",""]}
-{"id":"5bda37a5f4f4f592","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["1.x한 글","라벨",false],"out":["1.x한 글",""]}
-{"id":"5c6099721fd7cc97","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["한 글a:b","라벨",false],"out":["한 글a:b",""]}
-{"id":"5dd74c00716a73d0","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["xa[1](b)","라벨",false],"out":["xa[1](b)",""]}
-{"id":"5ece9547f414c230","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["xxﬂ°°160¶ßy","라벨",false],"out":["","라벨의 엔티티 #160; 는 이 판이 받지 않음 — 이름은 quot·amp·lt·gt·apos·num·semi, 숫자는 공백·제어·서식이 아닌 글자(#169;)만 쓴다(그 밖의 글자는 그대로 — ©, 특수 공백은 쓰지 못 함)"]}
-{"id":"6156c6ad96b9ded4","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["Tb","라벨",false],"out":["Tb",""]}
-{"id":"63f16c7aa1466e54","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["한 글- x","라벨",false],"out":["한 글- x",""]}
 {"id":"0125bf96d810c37f","from":["diagram/er/policy_test.go:TestGateCoversAllText"],"args":["역할","라벨",false],"out":["역할",""]}
 {"id":"4649ede8f7dd8fd1","from":["diagram/er/policy_test.go:TestGateCoversAllText"],"args":["설명","라벨",false],"out":["설명",""]}
 {"id":"27dc99db6b14664f","from":["diagram/flowchart/flowchart_test.go:TestClusterEdges"],"args":["survived","라벨",true],"out":["survived",""]}
@@ -482,6 +469,7 @@
 {"id":"16365c686c8be6fd","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":[" }","라벨",true],"out":["}",""]}
 {"id":"169544eebff8d9e4","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":[" 콜론: 뒤","라벨",true],"out":["콜론: 뒤",""]}
 {"id":"17237970348805f2","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["\tx\ty","라벨",true],"out":["","라벨 안에 연속 빈칸이나 탭이 있음 — 이 판은 글 사이 빈칸을 한 칸씩만 그린다"]}
+{"id":"18027bffec551d50","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties","diagram/sequence/sequence_test.go:TestParseStatements"],"args":["X","라벨",true],"out":["X",""]}
 {"id":"1916dd2dccb46094","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["5  ->>","라벨",true],"out":["","라벨 안에 연속 빈칸이나 탭이 있음 — 이 판은 글 사이 빈칸을 한 칸씩만 그린다"]}
 {"id":"1cb3749e5afafb32","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["  ﬂ°nbsp¶ß x","라벨",true],"out":["","라벨의 엔티티 #nbsp; 는 이 판이 받지 않음 — 이름은 quot·amp·lt·gt·apos·num·semi, 숫자는 공백·제어·서식이 아닌 글자(#169;)만 쓴다(그 밖의 글자는 그대로 — ©, 특수 공백은 쓰지 못 함)"]}
 {"id":"1d308f2a37898166","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["가ſ x","라벨",true],"out":["가ſ x",""]}
@@ -505,6 +493,7 @@
 {"id":"2cab8127c52e7111","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["-->-\t가나\t:\txﬂ°°160¶ßy}","라벨",true],"out":["","라벨 안에 연속 빈칸이나 탭이 있음 — 이 판은 글 사이 빈칸을 한 칸씩만 그린다"]}
 {"id":"2cc7c44f67d864e4","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["ſilver Wrap:x}","라벨",true],"out":["ſilver Wrap:x}",""]}
 {"id":"2f20630a5c1b5ff7","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["X1","라벨",true],"out":["X1",""]}
+{"id":"301c111104747e88","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties","diagram/sequence/sequence_test.go:TestReviewR4"],"args":["check","라벨",true],"out":["check",""]}
 {"id":"304dee8c5fe1b8f1","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":[" hello world","라벨",true],"out":["hello world",""]}
 {"id":"307c9fbf42470764","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":[" 첫째<br>둘째","라벨",true],"out":["첫째\n둘째",""]}
 {"id":"30ddd33e9035fd31","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["-","라벨",true],"out":["-",""]}
@@ -520,8 +509,6 @@
 {"id":"3a6eb49e2f199d6c","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["->>","라벨",true],"out":["->>",""]}
 {"id":"3b1c145ce48b7128","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["  10:30 회의","라벨",true],"out":["10:30 회의",""]}
 {"id":"3b3461deddf83173","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["xB","라벨",true],"out":["xB",""]}
-{"id":"3db5fb43ef636f2c","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":[",  Anote ,","라벨",true],"out":["","라벨 안에 연속 빈칸이나 탭이 있음 — 이 판은 글 사이 빈칸을 한 칸씩만 그린다"]}
-{"id":"3f8164f9085d25e9","from":["diagram/sequence/sequence_test.go:TestJudgeBoundaryProperties"],"args":["_x","라벨",true],"out":["_x",""]}
 {"id":"0156f326cca0024d","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":[" 다다다다다다","라벨",true],"out":["다다다다다다",""]}
 {"id":"018559c03cd753ab","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["R6","라벨",true],"out":["R6",""]}
 {"id":"026cbdc34a58cc0d","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가","라벨",true],"out":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",""]}
@@ -581,7 +568,6 @@
 {"id":"224b593e7f6ac4be","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":[" 다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다","라벨",true],"out":["다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다다",""]}
 {"id":"22b07d53efe71ddc","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["순서도 32","라벨",true],"out":["순서도 32",""]}
 {"id":"2335415cd1d144c8","from":["diagram/sequence/sequence_test.go:TestLayoutProperties"],"args":["병렬","라벨",true],"out":["병렬",""]}
-{"id":"18027bffec551d50","from":["diagram/sequence/sequence_test.go:TestParseStatements"],"args":["X","라벨",true],"out":["X",""]}
 {"id":"4623ea123df05166","from":["diagram/sequence/sequence_test.go:TestParseStatements"],"args":[" 나","라벨",true],"out":["나",""]}
 {"id":"5982e37b27ae7271","from":["diagram/sequence/sequence_test.go:TestParseStatements"],"args":[" 가","라벨",true],"out":["가",""]}
 {"id":"7a0ecf737af1b3c9","from":["diagram/sequence/sequence_test.go:TestParseStatements"],"args":["Z","라벨",true],"out":["Z",""]}
@@ -595,7 +581,6 @@
 {"id":"db69f771ddf6243f","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":[" z","라벨",true],"out":["z",""]}
 {"id":"f7cad12301b87a8f","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가","라벨",true],"out":["가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",""]}
 {"id":"f822f80e14e51b1a","from":["diagram/sequence/sequence_test.go:TestReviewR1"],"args":["one","라벨",true],"out":["one",""]}
-{"id":"301c111104747e88","from":["diagram/sequence/sequence_test.go:TestReviewR4"],"args":["check","라벨",true],"out":["check",""]}
 {"id":"4ea15be6097ebb98","from":["diagram/sequence/sequence_test.go:TestReviewR4"],"args":["Team A","라벨",true],"out":["Team A",""]}
 {"id":"8c5e977c834d6ef4","from":["diagram/sequence/sequence_test.go:TestReviewR4"],"args":[" ok","라벨",true],"out":["ok",""]}
 {"id":"781c199951af66b4","from":["diagram/timeline/policy_test.go:TestGateCoversAllText","diagram/timeline/timeline_test.go:TestReviewR1","diagram/timeline/timeline_test.go:TestReviewR3"],"args":["사건","라벨",true],"out":["사건",""]}

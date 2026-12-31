@@ -62,12 +62,40 @@ func TestProfileCommonMark(t *testing.T) {
 	if err != nil {
 		skipOrFatalf(t, "spec.json 없음: %v", err)
 	}
+	total, diff := checkProfileExamples(t, raw, "profile-commonmark")
+	checkProfileCounts(t, "3.3",
+		"예제 "+strconv.Itoa(total)+"개 가운데 "+strconv.Itoa(total-diff)+"개는 결과가 같고, 다른 "+strconv.Itoa(diff)+"개")
+}
+
+// TestProfileGFM 은 GFM 0.29 명세의 예제 가운데 CommonMark 예제로 볼 수 없는 것(testdata/gfm-spec.json)을 견준다 —
+// 확장의 예제와, 입력이 CommonMark 0.31.2 예제에 없거나 정답이 다른 예제다. 출처와 사용권은 THIRD-PARTY.md 에 있다.
+func TestProfileGFM(t *testing.T) {
+	raw, err := os.ReadFile("testdata/gfm-spec.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	total, diff := checkProfileExamples(t, raw, "profile-gfm")
+	checkProfileCounts(t, "3.4",
+		"나머지 "+strconv.Itoa(total)+"개 가운데 "+strconv.Itoa(total-diff)+"개는 결과가 같고, 다른 "+strconv.Itoa(diff)+"개")
+}
+
+// checkProfileCounts 는 본문에 적은 수를 본다.
+func checkProfileCounts(t *testing.T, section, want string) {
+	t.Helper()
+	if !strings.Contains(readDoc(t, "profile.md"), want) {
+		t.Errorf("profile.md %s 에 %q 가 없음", section, want)
+	}
+}
+
+// checkProfileExamples 는 결과가 다른 예제가 표 table 에 적은 번호와 꼭 같은지 보고, 예제 수와 다른 수를 돌려준다.
+func checkProfileExamples(t *testing.T, raw []byte, table string) (total, diff int) {
+	t.Helper()
 	var examples []specExample
 	if err := json.Unmarshal(raw, &examples); err != nil {
 		t.Fatal(err)
 	}
 	var want, got []int
-	for _, row := range profileRows(t, "profile-commonmark") {
+	for _, row := range profileRows(t, table) {
 		for part := range strings.SplitSeq(row[2], ",") {
 			a, b, isRange := strings.Cut(strings.TrimSpace(part), "–")
 			if !isRange {
@@ -105,17 +133,7 @@ func TestProfileCommonMark(t *testing.T) {
 			t.Errorf("예제 %d 는 표에 있으나 결과가 같음", n)
 		}
 	}
-	// 본문에 적은 수
-	doc := readDoc(t, "profile.md")
-	for _, s := range []string{
-		"예제 " + strconv.Itoa(len(examples)) + "개",
-		strconv.Itoa(len(examples)-len(got)) + "개는 결과가 같고",
-		"다른 " + strconv.Itoa(len(got)) + "개",
-	} {
-		if !strings.Contains(doc, s) {
-			t.Errorf("profile.md 3.3 에 %q 가 없음", s)
-		}
-	}
+	return len(examples), len(got)
 }
 
 func TestProfileLimits(t *testing.T) {

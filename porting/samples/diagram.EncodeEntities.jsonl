@@ -244,7 +244,7 @@
 {"id":"04de845d33bbfcd3","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["주문1 |o..|{ 배송지6 : r"],"out":["주문1 |o..|{ 배송지6 : r"]}
 {"id":"05011696b372dd64","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["리뷰11 ||..|| 카테고리9 : \"\""],"out":["리뷰11 ||..|| 카테고리9 : \"\""]}
 {"id":"051181f2ec99035f","from":["diagram/er/er_test.go:TestLayoutProperties"],"args":["날짜 col0 PK, FK \"설명 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 \""],"out":["날짜 col0 PK, FK \"설명 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 긴 글 \""]}
-{"id":"004e77c326470df9","from":["diagram/er/er_test.go:TestParseStatements"],"args":["A:::c ||--o{ B:::d : r"],"out":["A:::c ||--o{ B:::d : r"]}
+{"id":"004e77c326470df9","from":["diagram/er/er_test.go:TestParseStatements","diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["A:::c ||--o{ B:::d : r"],"out":["A:::c ||--o{ B:::d : r"]}
 {"id":"01f8922d97b20c55","from":["diagram/er/er_test.go:TestParseStatements"],"args":["A[\"고객 계정\"]"],"out":["A[\"고객 계정\"]"]}
 {"id":"049107587d419bc1","from":["diagram/er/er_test.go:TestParseStatements"],"args":["A ||--o{ A : self"],"out":["A ||--o{ A : self"]}
 {"id":"0ef2cfe4e39bf5ac","from":["diagram/er/er_test.go:TestParseStatements"],"args":["accDescr: 앞"],"out":["accDescr: 앞"]}
@@ -349,7 +349,6 @@
 {"id":"006726d95c2d6ada","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["  A ||--o{ LINE-ITEM : \"xa[1](b)\"  "],"out":["  A ||--o{ LINE-ITEM : \"xa[1](b)\"  "]}
 {"id":"006751ee196b5aa1","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["\tLINE-ITEM ||--o{ Ab : \"a b c\"  "],"out":["\tLINE-ITEM ||--o{ Ab : \"a b c\"  "]}
 {"id":"0067f31e9b3bc351","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["B\t}|--|{ ª :  고객"],"out":["B\t}|--|{ ª :  고객"]}
-{"id":"00684a501c22148d","from":["diagram/er/judge_test.go:TestJudgeBoundaryProperties"],"args":["\t주문_항목 ||--o{ Ab : LINE-ITEM  "],"out":["\t주문_항목 ||--o{ Ab : LINE-ITEM  "]}
 {"id":"4bc3762e7206c945","from":["diagram/er/policy_test.go:TestGateCoversAllText"],"args":["A ||--o{ B : 역할"],"out":["A ||--o{ B : 역할"]}
 {"id":"854c3b0dfc7831ae","from":["diagram/er/policy_test.go:TestGateCoversAllText"],"args":["string a PK \"설명\""],"out":["string a PK \"설명\""]}
 {"id":"b957c4a83cffbcfb","from":["diagram/er/policy_test.go:TestGateCoversAllText"],"args":["A[\"별칭\"] {"],"out":["A[\"별칭\"] {"]}
