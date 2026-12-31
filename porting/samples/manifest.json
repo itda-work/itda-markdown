@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "8a2d806dd469e98eb1a92f646f137fdaed6eef8c",
+  "commit": "36f5fa51df1c343e22ba2e3e6565d712f710a3f3",
   "go": "go1.27.4",
   "unicode": "17.0.0",
   "deps": {
@@ -36,7 +36,7 @@
       "file": "diagram.Caption.jsonl",
       "signature": "func Caption(raw string) (string, string)",
       "samples": 32,
-      "bytes": 8205
+      "bytes": 8263
     },
     {
       "fn": "diagram.DirectiveProblem",
@@ -49,22 +49,22 @@
       "fn": "diagram.EncodeEntities",
       "file": "diagram.EncodeEntities.jsonl",
       "signature": "func EncodeEntities(line string) string",
-      "samples": 937,
-      "bytes": 163437
+      "samples": 936,
+      "bytes": 163301
     },
     {
       "fn": "diagram.Label",
       "file": "diagram.Label.jsonl",
       "signature": "func Label(s, what string, br bool) (v, msg string)",
-      "samples": 609,
-      "bytes": 135531
+      "samples": 594,
+      "bytes": 133686
     },
     {
       "fn": "diagram.ParseFrontmatter",
       "file": "diagram.ParseFrontmatter.jsonl",
       "signature": "func ParseFrontmatter(src string) (Frontmatter, error)",
       "samples": 38,
-      "bytes": 10068
+      "bytes": 10126
     },
     {
       "fn": "diagram.TextW",
@@ -84,8 +84,8 @@
       "fn": "diagram.XMLProblem",
       "file": "diagram.XMLProblem.jsonl",
       "signature": "func XMLProblem(v, what string) string",
-      "samples": 950,
-      "bytes": 164192
+      "samples": 933,
+      "bytes": 162629
     },
     {
       "fn": "diagram/classdiag.Render",
@@ -106,7 +106,7 @@
       "file": "diagram-flowchart.Render.jsonl",
       "signature": "func Render(src string) (Result, error)",
       "samples": 576,
-      "bytes": 607411
+      "bytes": 607771
     },
     {
       "fn": "diagram/gantt.Render",
@@ -309,14 +309,14 @@
       "file": "mdoc.Parse.jsonl",
       "signature": "func Parse(src []byte, opts Options) (*Doc, error)",
       "samples": 240,
-      "bytes": 3884983
+      "bytes": 3892795
     },
     {
       "fn": "mdoc.Render",
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
-      "samples": 5695,
-      "bytes": 7361711
+      "samples": 5735,
+      "bytes": 7366624
     },
     {
       "fn": "mdoc.RenderTOC",
@@ -428,7 +428,7 @@
       "file": "page.CheckOpts.jsonl",
       "signature": "func CheckOpts(src []byte, path string, ts *Themes, opts mdoc.Options) (CheckResult, error)",
       "samples": 103,
-      "bytes": 532523
+      "bytes": 533188
     },
     {
       "fn": "page.FolderMetaStop",
@@ -456,7 +456,7 @@
       "file": "page.RenderViewOpts.jsonl",
       "signature": "func RenderViewOpts(src []byte, path string, ts *Themes, themeOverride string, opts mdoc.Options) View",
       "samples": 129,
-      "bytes": 1658727
+      "bytes": 1661497
     },
     {
       "fn": "page.ThemeGroups",
