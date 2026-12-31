@@ -438,7 +438,7 @@ func TestShareSlideFitShortView(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := string(b)
-	if !strings.Contains(src, "z = slideFit(viewer.clientWidth - side, viewer.clientHeight, sw, sh, gutter).z;") {
+	if !strings.Contains(src, "z = slideFit(viewer.clientWidth - side, viewer.clientHeight, sw, sh, gutter, fp.mode).z;") {
 		t.Error("applyZoom 의 슬라이드 맞춤이 slideFit 을 부르지 않음")
 	}
 	node, err := exec.LookPath("node")

@@ -85,6 +85,11 @@
     <button class="gbtn" data-look="flow" title="이어보기 — 쪽 나눔 없이">이어보기</button>
     <button class="gbtn" data-look="slides" title="슬라이드 — 제목으로 나눠 보기">슬라이드</button>
   </div>
+  <!-- 슬라이드 맞춤(share.js fitPrefs·slideFit): 슬라이드 보기에서만 보인다. 고른 값은 이 브라우저에만 둔다 -->
+  <div class="group" id="fit-switch" role="group" aria-label="슬라이드 맞춤" hidden>
+    <button type="button" class="gbtn" data-slide-fit="page" title="한 장 맞춤 — 한 장이 다 보이게">한 장</button>
+    <button type="button" class="gbtn" data-slide-fit="width" title="너비 맞춤 — 가로로 꽉 차게(긴 장은 굴려 본다)">너비</button>
+  </div>
   <span class="open-state" id="open-state" hidden></span>
   <button class="btn warn-btn" id="btn-warn" title="경고 목록" aria-controls="warn-panel" aria-expanded="false" hidden>경고 <span id="warn-count">0</span></button>
   <button class="btn" id="btn-print" title="브라우저 인쇄(PDF 로 저장 포함)">인쇄</button>
