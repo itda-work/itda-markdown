@@ -218,8 +218,16 @@ fn notes_right_fit() {
 /// 낮은 보기 영역(폰 가로)의 슬라이드 맞춤.
 #[test]
 fn slide_fit_short_view() {
-    let want = "z = slideFit(viewer.clientWidth - side, viewer.clientHeight, sw, sh, gutter).z;";
+    let want = "z = slideFit(viewer.clientWidth - side, viewer.clientHeight, sw, sh, gutter, fp.mode).z;";
     assert_has("share.js", &js(), &[want]);
+    for f in ["web/share.html", "web/viewer/index.html"] {
+        let want = [
+            r#"id="fit-switch" role="group" aria-label="슬라이드 맞춤" hidden>"#,
+            r#"data-slide-fit="page""#,
+            r#"data-slide-fit="width""#,
+        ];
+        assert_has(f, &read(f), &want);
+    }
     prints_with("testdata/share_fit.cjs", &[], "FIT OK");
 }
 

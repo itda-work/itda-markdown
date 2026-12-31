@@ -29,6 +29,7 @@
 // 단추를 보인다(발표 슬라이드를 따라가는 동안만 숨김). 둘 다 -1 이면 놓는다(보기 꼴은 그대로 둔다).
 // ⑥ 슬라이드 보기는 너비와 높이에 맞춰 축소해 한 장이 다 보이게 한다(slideZoom — 최소 0.2 라 아주 작은 화면에서는 일부가 잘릴 수 있다). 쪽 보기는 너비만 맞춘다.
 //   보기 영역이 낮으면(SHORT_VIEW_H 미만 — 폰 가로) 높이를 보지 않고 너비를 여백 없이 채운다(slideFit) — 한 장이 세로로 다 보이지 않을 수 있고 굴려 본다.
+//   막대의 「한 장 | 너비」(#fit-switch — 슬라이드 보기에서만)로 너비만 맞추게 고를 수 있다. 기본은 한 장이고 고른 값은 이 브라우저의 localStorage 에만 둔다(fitPrefs).
 // ⑦ 목차 강조의 id → 제목 Map 은 본문을 바꿀 때 한 번 만들고 스크롤 프레임은 그것을 쓴다(headingFinder 의 refresh·index).
 // ⑨ 쪽 넘김 키: ←/→·PageUp/PageDown·Space/Shift+Space·Home/End 로 쪽 보기는 이전·다음 쪽 맨 위, 슬라이드 보기는 이전·다음 장 가운데,
 // 이어보기는 보기 영역 높이 − 40px 만큼(pager.js pageNav — 문서 창 보기 모드와 같은 규칙). 키로 넘기면 따라가기가 이 화면에서 잠시 풀린다(keyHandler).
@@ -1153,8 +1154,10 @@
   // slideFit 은 applyZoom 의 슬라이드 맞춤이다 — { z: 배율, gutter: 가로 여백 }. 보기 영역 높이가 SHORT_VIEW_H 미만이면(폰 가로 —
   // 위 막대를 빼면 300px 안팎) 높이까지 맞추면 슬라이드가 가운데에 작게 남으므로 너비만 여백 없이 채운다. 그 밖은 slideZoom(⑥)이다.
   const SHORT_VIEW_H = 480;
-  function slideFit(viewerW, viewerH, slideW, slideH, gutter) {
+  // mode 가 "width" 면 높이를 보지 않고 여백을 뺀 너비에 맞춘다(낮은 영역은 그대로 — 이미 너비를 채운다).
+  function slideFit(viewerW, viewerH, slideW, slideH, gutter, mode) {
     if (viewerH < SHORT_VIEW_H) return { z: Math.min(1.6, Math.max(0.2, viewerW / slideW)), gutter: 0 };
+    if (mode === "width") return { z: Math.min(1.6, Math.max(0.2, (viewerW - gutter) / slideW)), gutter };
     return { z: slideZoom(viewerW, viewerH, slideW, slideH, gutter), gutter };
   }
 
@@ -1307,6 +1310,15 @@
     p.setMode = v => { p.mode = v; set("hs-notes", v); };
     p.setFont = v => { p.font = v; set("hs-note-font", String(v)); };
     p.setWidth = v => { p.width = noteWidth(v); set("hs-note-w", String(p.width)); };
+    return p;
+  }
+
+  // fitPrefs 는 보는 사람의 슬라이드 맞춤 기억이다 — "page"(한 장, 기본)·"width"(너비). 읽기·쓰기가 던지면 메모리만(notePrefs 와 같다).
+  function fitPrefs(storage) {
+    let m = null;
+    try { m = storage().getItem("hs-slide-fit"); } catch (e) { /* 메모리만 */ }
+    const p = { mode: m === "width" ? "width" : "page" };
+    p.setMode = v => { p.mode = v; try { storage().setItem("hs-slide-fit", v); } catch (e) { /* 메모리만 */ } };
     return p;
   }
 
@@ -1847,7 +1859,7 @@
   }
 
   // 정식 이름은 window.ItdaShare 다. window.HyveShare 는 옛 이름(호환용 별칭) — 같은 객체를 한 번에 대입한다.
-  window.ItdaShare = window.HyveShare = { lookFor, slideZoom, slideFit, SHORT_VIEW_H, backoff, connect, reloadGate, themeKey, themeApplier, fontGate, syncer, follower, backLabel, followAction, pickBlock, fragAt,
+  window.ItdaShare = window.HyveShare = { lookFor, slideZoom, slideFit, fitPrefs, SHORT_VIEW_H, backoff, connect, reloadGate, themeKey, themeApplier, fontGate, syncer, follower, backLabel, followAction, pickBlock, fragAt,
     pauseBackoff, slideGlider,
     lookSwitchHidden, afterResize, followLink, notesLayout, notesRightFits, notesSwitchState, paintNotesButtons, notePrefs, noteWidth, noteWidthCap, noteResizer, noteGripDrag, slideAnchor, anchorDelta, followSpot, ytFollowGate, initialLook, docLink, LINK_OFF_MSG, linkTo, markLinks, fileTreeHTML, mountFiles, docMissing, viewState,
     hashJump, hashId, headingFinder, tocJumper, tocHTML, tocIDs, tocMark, tocDecorate,
@@ -1892,6 +1904,7 @@
     if (nav) state.hash = nav.hash();
   }
   const np = notePrefs(() => window.localStorage, window.ItdaSlides.NOTE_FONTS);
+  const fp = fitPrefs(() => window.localStorage);
 
   // ext 는 확장이 돌려준 훅이다(시작할 때 window.ItdaShareExt — 옛 이름 HyveShareExt — 가 돌려준 것 — 그 전에는 비어 있다). 훅이 던지면 콘솔에만 남기고 그리기 길을 이어 간다 — 확장 탓에
   // 본문이 안 붙거나 목차 강조가 멈추지 않게(itda-hyve#617 리뷰 3회차 [2]).
@@ -2038,7 +2051,7 @@
     if (state.look === "slides") {
       const [sw, sh] = window.ItdaSlides.SIZE[state.ratio];
       w = sw;
-      z = slideFit(viewer.clientWidth - side, viewer.clientHeight, sw, sh, gutter).z;
+      z = slideFit(viewer.clientWidth - side, viewer.clientHeight, sw, sh, gutter, fp.mode).z;
     } else {
       w = (state.landscape ? 297 : 210) * PX_PER_MM;
       z = Math.min(1.6, Math.max(0.2, (viewer.clientWidth - gutter) / w));
@@ -2101,6 +2114,7 @@
     state.look = lookFor(v, window.innerWidth, state.chosen, state.forced);
     state.ratio = sv.ratio === "4:3" ? "4:3" : "16:9";
     paintLookSwitch();
+    paintFitSwitch();
     for (const b of document.querySelectorAll("[data-look]")) b.classList.toggle("on", b.dataset.look === state.look);
     const stage = $("stage");
     stage.textContent = "";
@@ -2486,6 +2500,25 @@
   // jumper 는 #제목 이동(문서 안 링크·목차 항목)과 강조 고정이다(tocJumper).
   const jumper = tocJumper({ fol, find: findHeading, scroll: x => jumpScroll(x), closeDrawer: () => closeTocDrawer() });
 
+  // paintFitSwitch 는 「한 장 | 너비」 를 슬라이드 보기에서만 보이고 고른 값을 켠다. 칸이 없는 호스트 화면이면 아무것도 하지 않는다.
+  function paintFitSwitch() {
+    const sw = $("fit-switch");
+    if (!sw) return;
+    sw.hidden = state.ended || !state.view || state.look !== "slides";
+    for (const b of sw.querySelectorAll("[data-slide-fit]")) {
+      b.classList.toggle("on", b.dataset.slideFit === fp.mode);
+      b.setAttribute("aria-pressed", String(b.dataset.slideFit === fp.mode));
+    }
+  }
+  // setSlideFit 은 맞춤을 바꾸고 보던 슬라이드(따라가는 중이면 발표자 위치)로 돌아온다.
+  function setSlideFit(mode) {
+    if (mode === fp.mode || !["page", "width"].includes(mode)) return;
+    const keep = fol.active() ? -1 : slideAtMiddle();
+    fp.setMode(mode);
+    applyZoom();
+    realignNotes(keep);
+    paintFitSwitch();
+  }
   // paintLookSwitch 는 쪽 | 이어보기 단추의 숨김을 고친다(lookSwitchHidden). 공유가 끝났으면 늘 숨긴다.
   function paintLookSwitch() {
     $("look-switch").hidden = state.ended || !state.view || lookSwitchHidden(state.view, state.look, fol.holdsLook());
@@ -2507,6 +2540,7 @@
     $("stage").textContent = "";
     $("pages-box").style.width = $("pages-box").style.height = "";
     $("look-switch").hidden = true;
+    paintFitSwitch(); // 끝났으면 숨는다(state.ended)
     $("notes-switch").hidden = true;
     npop.set(false);
     $("follow-back").hidden = true;
@@ -2616,6 +2650,7 @@
   });
 
   for (const b of document.querySelectorAll("[data-notes]")) b.addEventListener("click", () => setNotesMode(b.dataset.notes));
+  for (const b of document.querySelectorAll("[data-slide-fit]")) b.addEventListener("click", () => setSlideFit(b.dataset.slideFit));
   for (const b of document.querySelectorAll("[data-note-font]")) b.addEventListener("click", () => stepNoteFont(Number(b.dataset.noteFont)));
   applyNoteFont();
   for (const b of document.querySelectorAll("[data-look]")) {
