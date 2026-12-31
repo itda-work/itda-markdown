@@ -145,3 +145,5 @@ Go 는 arm64 등에서 `x*y+z` 를 한 번만 반올림하는 명령(FMA)으로 
 ## 출처
 
 `commonmark:` 표본의 입력은 [CommonMark 0.31.2 명세](https://spec.commonmark.org/0.31.2/)의 예제(John MacFarlane, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))이고 goldmark 모듈의 `_test/spec.json` 에서 읽었다. 결과는 이 렌더러의 출력이다.
+
+`mdoc/profile_test.go:TestProfileGFM` 표본의 입력은 [GFM 0.29 명세](https://github.github.com/gfm/)의 예제([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))이고 `mdoc/testdata/gfm-spec.json` 에서 읽었다. 결과는 이 렌더러의 출력이다.
