@@ -131,19 +131,36 @@ func TestLinkCloserLimit(t *testing.T) {
 	}
 }
 
+// 펜스의 여는 줄(info string)이 아주 길어도 읽는 시간은 선형이다(#211). parseCodeInfo 가 낱말 종류마다 줄을 처음부터 훑으므로
+// 낱말을 더하면 그만큼 느려진다 — 그래서 선형 판정을 주로 보고 상한은 넉넉히 둔다.
+func TestFenceInfoLinear(t *testing.T) {
+	for _, unit := range []string{"~~~~ ", "~~~a", "mark=a ", "dim=1 ", `title="a" `, "{1} "} {
+		gen := func(n int) string { return "~~~ " + repeatTo(unit)(n) }
+		if h := render(t, gen(40)).HTML; !strings.HasPrefix(h, "<pre ") {
+			t.Errorf("%s: 코드 블록이 아님: %s", unit, h)
+		}
+		// 상한 1s: `~~~~ ` 512KB 가 느린 GitHub 러너에서 300.1ms(run 52982842464).
+		assertLinear(t, "여는 줄 "+unit, gen, time.Second)
+	}
+}
+
 // 리뷰 R4: 취소선이 될 수 없는 긴 ~ 묶음은 통째로 글자다(고치기 전 `~` 128KB 3.9초 — 다음 ~ 마다 묶음을 다시 읽었다).
 // 짧은 ~ 조합의 HTML 은 goldmark GFM 과 같다.
 func TestTildeRuns(t *testing.T) {
+	// 줄 머리의 ~~~ 는 펜스라 앞에 글자를 둔다(#211 — 글자가 없던 때는 취소선이 아니라 펜스의 여는 줄을 쟀다. 그것은 TestFenceInfoLinear).
 	for name, gen := range map[string]func(int) string{
 		"긴 ~ 묶음 하나":   func(n int) string { return "a " + strings.Repeat("~", n) + " b" },
-		"~~~ 반복":      repeatTo("~~~a"),
-		"~ 붙은 ~~ 반복":  repeatTo("~~~~ "),
+		"~~~ 반복":      func(n int) string { return "a " + repeatTo("~~~a")(n) },
+		"~ 붙은 ~~ 반복":  func(n int) string { return "a " + repeatTo("~~~~ ")(n) },
 		"글자 사이 긴 묶음":  func(n int) string { return "가" + strings.Repeat("~", n) + "나" },
-		"*·~ 긴 묶음 섞음": func(n int) string { return strings.Repeat("~", n/2) + strings.Repeat("*", n/2) },
+		"*·~ 긴 묶음 섞음": func(n int) string { return "a " + strings.Repeat("~", n/2) + strings.Repeat("*", n/2) },
 	} {
-		// 상한 300ms(#130): 옛 상한 100ms 는 러너 값 `~~~ 반복` 100.1ms·`~ 붙은 ~~ 반복` 104.8ms(512KB, run 45319496651)에
-		// 붙어 있어 간헐 실패했다. 고치기 전의 이차 시간(128KB 3.9초)은 선형 판정과 이 상한 모두로 잡힌다.
-		assertLinear(t, name, gen, 300*time.Millisecond)
+		if h := render(t, gen(40)).HTML; !strings.HasPrefix(h, "<p ") {
+			t.Errorf("%s: 문단이 아님: %s", name, h)
+		}
+		// 상한 600ms: Mac 에서 `~~~ 반복` 512KB 가 46ms 이고 느린 GitHub 러너는 그 5배쯤이다(#211 — 러너 값은 어림).
+		// 고치기 전의 이차 시간(128KB 3.9초)은 선형 판정과 이 상한 모두로 잡힌다.
+		assertLinear(t, name, gen, 600*time.Millisecond)
 	}
 	gfm := goldmark.New(goldmark.WithExtensions(extension.GFM))
 	dataLine := regexp.MustCompile(` data-line="\d+"`)
