@@ -1,34 +1,63 @@
 #!/usr/bin/env bash
 # 설치 없는 웹 뷰어의 정적 번들을 만든다 — just web 이 부른다(itda-work/itda-hyve#577 2b).
 #   scripts/build-web.sh
-# 먼저 scripts/build-wasm.sh 로 build/web/ 의 wasm 산출물을 만들고, build/web/viewer/ 에 다음을 모은다(커밋하지 않음 — .gitignore 의 build/):
-#   index.html·viewer.js·viewer.css·itda-markdown.js   web/viewer/ 그대로
+# 먼저 scripts/build-wasm-rs.sh 로 build/web-rs/ 의 wasm 산출물(Rust 판)을 만들고, build/web/viewer/ 에 다음을 모은다(커밋하지 않음 — .gitignore 의 build/):
+#   index.html·viewer.js·viewer.css·itda-markdown-rs.js   web/viewer/ 그대로
 #   base.css·pager.js·slides.js·codecopy.js·codelines.js·lightbox.js·share.js·share.css web/ 그대로(공유 화면과 같은 파일 — 뷰어는 share.js 의 그리기를 쓴다)
 #   fonts/*.woff2·fonts/OFL-Pretendard.txt·LICENSE-Lucide.txt
-#   LICENSE-Go.txt(wasm_exec.js — Go 의 LICENSE, BSD)·LICENSE-Temml.txt(temml.min.js — texmath/temml/LICENSE, MIT)
-#   itda-markdown.wasm·.wasm.gz·.wasm.br·wasm_exec.js·temml.min.js   build/web/ 의 2a 산출물(.br 은 여기서 brotli -q 11 로)
+#   LICENSE-Temml.txt(temml.min.js — texmath/temml/LICENSE, MIT)
+#   LICENSES.txt   wasm 에 든 남의 코드의 사용권 전문 — 옮겨 적은 코드·표(THIRD-PARTY.md)와 크레이트(Cargo.lock 의 판에 든 파일)
+#   LICENSE-Rust.html   wasm 에 든 Rust 표준 라이브러리의 고지(rustc 에 딸린 것)
+#   itda-markdown.wasm·.wasm.gz·.wasm.br·itda-markdown-bindgen.js·temml.min.js   build/web-rs/ 의 산출물(.br 은 여기서 brotli -q 11 로)
 #   samples/*.md·samples/index.json   저장소의 견본 셋(아래 SAMPLES — 사용자 데이터·비공개 이슈 링크가 없는 것)
-# 같은 입력이면 같은 바이트다(gzip 은 같은 구현일 때 — build-wasm.sh 머리 주석, brotli 는 같은 판일 때). brotli 가 없으면 .br 없이 만들고 알린다.
+# 같은 입력이면 같은 바이트다(컴파일러·wasm-bindgen·gzip·brotli 가 같은 판일 때). brotli 가 없으면 .br 없이 만들고 알린다.
 # 띄워 보기: python3 -m http.server -d build/web/viewer 8000 → http://localhost:8000/ (그 서버는 .br·.gz 를 Content-Encoding 으로 내지 않는다 — 원본 .wasm 을 받는다)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-scripts/build-wasm.sh
+scripts/build-wasm-rs.sh
+BUILT=build/web-rs
 OUT=build/web/viewer
 # 지난 번들의 남은 파일(이름이 바뀐 견본 등)이 섞이지 않게 비우고 다시 만든다 — build/ 아래만 지운다
 rm -rf "$OUT"
 mkdir -p "$OUT/fonts" "$OUT/samples"
-cp web/viewer/index.html web/viewer/viewer.js web/viewer/viewer.css web/viewer/itda-markdown.js "$OUT/"
+cp web/viewer/index.html web/viewer/viewer.js web/viewer/viewer.css "$OUT/"
 cp web/base.css web/pager.js web/slides.js web/codecopy.js web/codelines.js web/lightbox.js web/share.js web/share.css web/LICENSE-Lucide.txt "$OUT/"
 cp web/fonts/*.woff2 web/fonts/OFL-Pretendard.txt "$OUT/fonts/"
-cp build/web/itda-markdown.wasm build/web/itda-markdown.wasm.gz build/web/wasm_exec.js build/web/temml.min.js "$OUT/"
-GOROOT_DIR=$(go env GOROOT)
-# Windows(Git Bash)는 GOROOT 가 C:\… 꼴이다 — cygpath 가 있으면 셸 경로로 바꾼다(build-wasm.sh 와 같다)
-if command -v cygpath >/dev/null 2>&1; then GOROOT_DIR=$(cygpath -u "$GOROOT_DIR"); fi
-# Go 의 LICENSE 는 보통 GOROOT 에 있지만 Homebrew 는 한 칸 위(Cellar/go/<판>/LICENSE)로 옮긴다 — 둘 다 없으면 멈춘다(고지 없이 싣지 않는다)
-GO_LICENSE=""
-for f in "$GOROOT_DIR/LICENSE" "$GOROOT_DIR/../LICENSE"; do if [ -f "$f" ]; then GO_LICENSE=$f; break; fi; done
-if [ -z "$GO_LICENSE" ]; then echo "Go 의 LICENSE 를 찾지 못함($GOROOT_DIR) — wasm_exec.js 의 고지를 실을 수 없다" >&2; exit 1; fi
-cp "$GO_LICENSE" "$OUT/LICENSE-Go.txt"
+cp "$BUILT"/itda-markdown.wasm "$BUILT"/itda-markdown.wasm.gz "$BUILT"/itda-markdown-bindgen.js "$BUILT"/itda-markdown-rs.js "$BUILT"/temml.min.js "$OUT/"
+# 고지 없이 싣지 않는다 — 찾지 못하면 멈춘다
+license() { # <이름> <파일…>
+  local name=$1 f
+  shift
+  for f in "$@"; do
+    if [ ! -s "$f" ]; then echo "사용권 파일을 찾지 못함: $name ($f)" >&2; return 1; fi
+    printf '==== %s — %s\n\n' "$name" "$(basename "$f")"
+    cat "$f"
+    printf '\n\n'
+  done
+}
+CRATES=$(cargo tree --locked -p wasm --target wasm32-unknown-unknown -e normal,no-proc-macro --prefix none -f '{p}' | awk '!/\(\// { print $1 "-" substr($2, 2) }' | LC_ALL=C sort -u)
+if [ -z "$CRATES" ]; then echo "wasm 에 든 크레이트를 찾지 못함" >&2; exit 1; fi
+{
+  license "itda-markdown" LICENSE
+  license "goldmark" crates/goldmark/LICENSE-goldmark
+  license "chroma" crates/highlight/LICENSE-chroma.txt
+  license "Go" licenses/go/LICENSE
+  license "go-runewidth" licenses/go-runewidth/LICENSE
+  license "uax29" licenses/uax29/LICENSE
+  license "yaml.v3" licenses/yaml.v3/LICENSE licenses/yaml.v3/NOTICE licenses/yaml.v3/LICENSE-APACHE-2.0.txt
+  license "Unicode" licenses/unicode/Unicode-3.0.txt
+  for c in $CRATES; do
+    # MIT 로 쓴다. 파일 이름은 크레이트마다 LICENSE-MIT 이거나 LICENSE 다
+    found=""
+    for f in "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/"$c"/LICENSE-MIT "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/"$c"/LICENSE; do
+      if [ -f "$f" ]; then found=$f; break; fi
+    done
+    license "$c" "${found:-$c/LICENSE}"
+  done
+} > "$OUT/LICENSES.txt"
+RUST_NOTICE=$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html
+if [ ! -s "$RUST_NOTICE" ]; then echo "Rust 표준 라이브러리의 고지를 찾지 못함($RUST_NOTICE)" >&2; exit 1; fi
+cp "$RUST_NOTICE" "$OUT/LICENSE-Rust.html"
 cp texmath/temml/LICENSE "$OUT/LICENSE-Temml.txt"
 if command -v brotli >/dev/null 2>&1; then
   brotli -q 11 -c "$OUT/itda-markdown.wasm" > "$OUT/itda-markdown.wasm.br"

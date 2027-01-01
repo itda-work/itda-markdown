@@ -44,7 +44,7 @@ samples-dir in out:
 wasm:
     scripts/build-wasm.sh
 
-# 설치 없는 웹 뷰어: build/web/viewer/ 에 정적 번들(뷰어·share.js·base.css·글꼴·wasm·.gz·.br·견본) — scripts/build-web.sh.
+# 설치 없는 웹 뷰어: build/web/viewer/ 에 정적 번들(뷰어·share.js·base.css·글꼴·Rust 판 wasm·.gz·.br·견본) — scripts/build-web.sh. 필요한 것은 rs-wasm 과 같다.
 # 띄워 보기: python3 -m http.server -d build/web/viewer 8000 → http://localhost:8000/
 web:
     scripts/build-web.sh

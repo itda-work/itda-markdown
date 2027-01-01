@@ -32,7 +32,7 @@
 | `web/viewer/` | 설치 없는 웹 뷰어 — 파일 열기·폴더 열기·붙여넣기·견본을 wasm 으로 그려 `share.js` 와 같은 화면에 그린다(문서를 네트워크로 보내지 않음). 폴더로 열면(「폴더」 단추·폴더 끌어놓기) 문서 폴더부터 연 폴더까지의 `_metadata.yml` 을 네이티브와 같은 규칙으로 얹고(render 옵션 `folderMeta`) 상대 경로 그림을 blob: URL 로 그린다 — 연 폴더보다 위의 폴더는 보지 못하고, 파일 하나·붙여넣기로 열면 둘 다 적용하지 않는다. `editorial` 의 제목 글꼴은 wasm 에 없어 제목·큰 인용이 세리프가 아니라 대체 글꼴(Pretendard)로 나온다. 파일 변경을 감시하지 않아 고친 뒤에는 다시 연다(열어 둔 폴더의 문서나 그림을 읽지 못하면 다시 열라는 안내가 나온다). `itda-markdown.js` 는 `itdaMarkdown` 을 감싸는 로더(옵션 오류는 throw). `just web` 이 `build/web/viewer/` 에 정적 번들을 만든다. 탭 제목은 늘 「itda-markdown 뷰어」라 브라우저 인쇄의 「PDF 로 저장」 기본 파일 이름도 문서 제목이 아니라 「itda-markdown 뷰어」다 |
 | `cmd/itda-markdown/` | 명령줄 도구 |
 | `cmd/itda-markdown-wasm/` | 브라우저용 렌더 입구(WebAssembly) — 전역 `itdaMarkdown.render`·`themes`·`themeCSS`. 수식은 페이지가 올린 `temml.min.js` 로 그린다. `just wasm` 이 `build/web/` 에 만든다 |
-| `crates/wasm/` | 그 입구의 Rust 판(로더는 `web/viewer/itda-markdown-rs.js`). `just rs-wasm` 이 `build/web-rs/` 에 만든다. 웹 뷰어는 아직 Go 판을 쓴다 |
+| `crates/wasm/` | 그 입구의 Rust 판(로더는 `web/viewer/itda-markdown-rs.js`). `just rs-wasm` 이 `build/web-rs/` 에 만든다. 웹 뷰어가 이것을 쓴다 |
 
 ## 게시 강의의 섹션 묻기
 

@@ -1,10 +1,10 @@
 // 설치 없는 웹 뷰어(itda-work/itda-hyve#577 2b, 폴더 열기 itda-markdown#27). 그리기는 공유 화면과 한 코드다 — share.js 의 화면(render·draw·
 // 보기 꼴·목차·노트·쪽 넘김 키)에 View 원천만 바꿔 끼운다: 이 파일이 share.js 보다 먼저 window.ItdaViewSource 를 두고(body 에
 // data-base 가 없다 — share.js pickSource), 원천은 파일 열기(고르기·끌어놓기)·폴더 열기(고르기·끌어놓기)·붙여넣기·견본 글을
-// wasm(itda-markdown.js — ItdaMarkdownLoader)으로 그린 View 다.
+// wasm(itda-markdown-rs.js — ItdaMarkdownLoader)으로 그린 View 다.
 //
 // 문서는 브라우저를 떠나지 않는다: 원문·폴더 안 파일은 File(file.text — 브라우저 안 읽기)·붙여넣기 칸에서만 읽고, 이 파일이 쓰는 요청은
-// 견본 목록·견본 글(samples/ — 같은 출처의 정적 파일, GET)뿐이다(wasm 받기는 itda-markdown.js). 폴더 열기·문서 바꾸기는 요청을 내지 않는다.
+// 견본 목록·견본 글(samples/ — 같은 출처의 정적 파일, GET)뿐이다(wasm 받기는 itda-markdown-rs.js). 폴더 열기·문서 바꾸기는 요청을 내지 않는다.
 // index.html 의 CSP 는 제3자 출처로 가는 요청(connect·그림·글꼴·스크립트)을 막고, 그림은 data:·blob: 만 열어 같은 출처 그림 요청도
 // 막는다 — 같은 출처(뷰어를 낸 서버)로 가는 다른 요청은 막지 않으므로, 같은 출처에 원문을 보내지 않는 것은 이 코드가 지킨다.
 //  - 탭 제목은 늘 「itda-markdown 뷰어」다(원천의 tabTitle — share.js docTitle). 문서 제목·파일 이름·폴더 이름은 탭 제목·브라우저 기록에 넣지 않는다.
