@@ -2,12 +2,13 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use mdoc::chart::*;
 use mdoc::chartsvg::*;
 use mdoc::kpi::*;
 use mdoc::{WARN_CHART, WARN_KPI_AMBIGUOUS, Warning};
-use port_samples::{Map, Value, bytes, diff, float, from_bytes, from_float, json, load};
+use port_samples::{Map, Value, Wrong, bytes, diff, float, from_bytes, from_float, json, load, settle};
 
 /// 0 값인 칸을 뺀 객체(표본의 구조체 꼴).
 fn object(fields: Vec<(&str, Value)>) -> Value {
@@ -147,27 +148,32 @@ fn call(name: &str, a: &[Value]) -> Value {
     }
 }
 
-fn read(path: &Path) -> Vec<Value> {
-    let s = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    // 온 HTML(`html`)은 트리가 있어야 해서 크레이트 안의 시험(src/charthtml_test.rs)이 견준다
-    s.lines().map(|l| l.parse().expect("JSON")).filter(|c: &Value| c["fn"] != "html").collect()
+/// 정답 파일의 줄들(줄 번호는 0부터).
+struct Cases {
+    path: Arc<Path>,
+    list: Vec<(usize, Value)>,
 }
 
-fn repo_cases() -> Vec<Value> {
+fn read(path: &Path) -> Cases {
+    let s = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    // 온 HTML(`html`)은 트리가 있어야 해서 크레이트 안의 시험(src/charthtml_test.rs)이 견준다
+    let list = s.lines().map(|l| l.parse().expect("JSON")).enumerate().filter(|(_, c): &(usize, Value)| c["fn"] != "html");
+    Cases { path: path.into(), list: list.collect() }
+}
+
+fn repo_cases() -> Cases {
     read(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting/charts/cases.jsonl"))
 }
 
-fn check(cases: &[Value]) {
-    let bad: Vec<String> = cases
-        .iter()
-        .filter_map(|c| {
-            let name = c["fn"].as_str().expect("fn");
-            let d = diff(&c["out"], &call(name, items(&c["args"])))?;
-            let args = c["args"].to_string();
-            Some(format!("{name} {}\n  {d}", args.chars().take(600).collect::<String>()))
-        })
-        .collect();
-    assert!(bad.is_empty(), "{}개 가운데 {}개가 다름\n{}", cases.len(), bad.len(), bad[..bad.len().min(8)].join("\n"));
+fn check(cases: &Cases) {
+    let wrong = |(i, c): &(usize, Value)| {
+        let name = c["fn"].as_str().expect("fn");
+        let got = call(name, items(&c["args"]));
+        let d = diff(&c["out"], &got)?;
+        let text = format!("{name} {}\n  {d}", c["args"].to_string().chars().take(600).collect::<String>());
+        Some(Wrong { at: (cases.path.clone(), *i), got: Some(got), text })
+    };
+    settle("차트·KPI", cases.list.len(), cases.list.iter().filter_map(wrong).collect());
 }
 
 #[test]
@@ -185,11 +191,11 @@ fn fuzz() {
     let dir = std::env::var_os("MDOC_CHART_FUZZ_DIR").expect("MDOC_CHART_FUZZ_DIR");
     let list = read(&Path::new(&dir).join("cases.jsonl"));
     check(&list);
-    println!("{}개 가운데 차트 {}개, KPI {}개", list.len(), count(&list, "chart"), count(&list, "kpi"));
+    println!("{}개 가운데 차트 {}개, KPI {}개", list.list.len(), count(&list, "chart"), count(&list, "kpi"));
 }
 
-fn count(list: &[Value], name: &str) -> usize {
-    list.iter().filter(|c| c["fn"] == name).count()
+fn count(cases: &Cases, name: &str) -> usize {
+    cases.list.iter().filter(|(_, c)| c["fn"] == name).count()
 }
 
 /// `s` 에서 `open` 으로 시작해 `close` 로 끝나는 조각들.
@@ -202,7 +208,7 @@ fn pieces<'a>(s: &'a str, open: &str, close: &str) -> Vec<&'a str> {
 fn covers_render_samples() {
     // 최상위 차트에는 data-line 이 붙는다. 그 줄은 컨테이너의 여는 줄이다
     let (mut figures, mut messages) = (HashSet::new(), HashSet::new());
-    for c in repo_cases().iter().filter(|c| c["fn"] == "chart" || c["fn"] == "kpi") {
+    for (_, c) in repo_cases().list.iter().filter(|(_, c)| c["fn"] == "chart" || c["fn"] == "kpi") {
         let args = items(&c["args"]);
         if c["fn"] == "chart"
             && let (Some(ch), _) = chart(&block(&args[0]), false)
@@ -217,7 +223,8 @@ fn covers_render_samples() {
         }
     }
     let (mut drawn, mut warned) = (0, 0);
-    for s in load("mdoc.Render") {
+    // 나중에 더한 표본(`rust:`)의 차트는 경계 입력에 없다(porting/README.md)
+    for s in load("mdoc.Render").into_iter().filter(|s| !s.from.iter().any(|f| f.starts_with("rust:"))) {
         let html = String::from_utf8_lossy(&bytes(&s.out[0]["HTML"])).into_owned();
         assert_eq!(
             pieces(&html, "<svg class=\"chart-svg", "</svg>").len(),

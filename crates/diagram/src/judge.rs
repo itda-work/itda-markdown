@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use port_samples::Value;
+use port_samples::{Value, json, recording, rewrite, to_json};
 
 use crate::reader::Reader;
 use crate::{Error, Issue};
@@ -16,10 +16,37 @@ fn issues(v: &Value) -> Vec<Issue> {
     list.map(|i| Issue { line: i["Line"].as_u64().unwrap_or(0) as usize, msg: i["Msg"].as_str().unwrap().into() }).collect()
 }
 
+/// 정답 한 줄(칸의 차례는 `porting/judge/README.md`). 비운 칸은 적지 않는다.
+fn answer(src: &str, got: &Result<(String, String, Vec<Issue>), Error>) -> String {
+    let mut out = format!("{{\"src\":{}", to_json(&json!(src)));
+    let mut add = |key: &str, v: Value| out += &format!(",\"{key}\":{}", to_json(&v));
+    match got {
+        Err(e) => {
+            if e.line > 0 {
+                add("line", json!(e.line));
+            }
+            add("msg", json!(e.msg));
+        }
+        Ok((value, caption, issues)) => {
+            for (key, v) in [("value", value), ("caption", caption)] {
+                if !v.is_empty() {
+                    add(key, json!(v));
+                }
+            }
+            if !issues.is_empty() {
+                let one = |i: &Issue| if i.line > 0 { json!({"Line": i.line, "Msg": i.msg}) } else { json!({"Msg": i.msg}) };
+                add("issues", issues.iter().map(one).collect());
+            }
+        }
+    }
+    out + "}"
+}
+
 fn check_file(path: &Path, read: Read) {
     let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let (mut taken, mut refused, mut bad) = (0, 0, Vec::new());
-    for line in text.lines() {
+    let mut new = Vec::new();
+    for (i, line) in text.lines().enumerate() {
         let v: Value = line.parse().unwrap();
         let s = |k: &str| v[k].as_str().unwrap_or_default();
         let want = if s("msg").is_empty() {
@@ -31,8 +58,13 @@ fn check_file(path: &Path, read: Read) {
         };
         let got = read(s("src")).map(|(value, r)| (value, r.head.caption.text, r.issues));
         if got != want {
+            new.push(((path.into(), i), answer(s("src"), &got)));
             bad.push(format!("{}\n  정답 {want:?}\n  지금 {got:?}", s("src")));
         }
+    }
+    if recording() {
+        rewrite(new, |_, line| line);
+        return;
     }
     println!("{}: 받음 {taken}, 거부 {refused}, 다름 {}", path.display(), bad.len());
     assert!(taken >= 100 && refused >= 100, "{}: 답이 모자람", path.display());

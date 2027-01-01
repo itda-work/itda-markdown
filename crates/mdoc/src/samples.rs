@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use goldmark::ast::{NodeData, NodeId, NodeKind, Tree};
-use port_samples::{Sample, Value, bytes, check, diff, from_bytes, json, load, text};
+use port_samples::{Sample, Value, Wrong, bytes, check, from_bytes, json, load, settle, text};
 
 use crate::codecases::include_error;
 use crate::mdoc::{IncludeHref, Options, ReadInclude, RenderResult, Warning, render};
@@ -161,26 +161,23 @@ fn result(r: &RenderResult) -> Value {
 
 /// 표본을 스레드 넷으로 나눠 모두 견준다.
 fn check_all(func: &str, all: &[Sample], call: fn(&Sample) -> Value) {
-    assert!(!all.is_empty(), "{func}: 견줄 표본이 없음");
     let next = AtomicUsize::new(0);
     let run = || {
         let mut bad = Vec::new();
         while let Some(s) = all.get(next.fetch_add(1, Ordering::Relaxed)) {
-            let d = match catch_unwind(AssertUnwindSafe(|| call(s))) {
-                Ok(got) => diff(&s.out, &got),
-                Err(_) => Some("panic".to_owned()),
-            };
-            bad.extend(d.map(|d| format!("{} {:?}\n  {d}", s.id, s.from.first())));
+            bad.extend(match catch_unwind(AssertUnwindSafe(|| call(s))) {
+                Ok(got) => Wrong::of(s, got),
+                Err(_) => Some(Wrong { at: s.at.clone(), got: None, text: format!("{} {:?}\n  panic", s.id, s.from.first()) }),
+            });
         }
         bad
     };
-    let bad: Vec<String> = std::thread::scope(|scope| {
+    let bad: Vec<Wrong> = std::thread::scope(|scope| {
         // 스택은 wasm 의 기본 크기만 준다 — 상한까지 겹친 글도 여기에 들어야 한다(examples/measure.rs 로 잰다)
         let spawn = |_| std::thread::Builder::new().stack_size(1 << 20).spawn_scoped(scope, run).unwrap();
         (0..4).map(spawn).collect::<Vec<_>>().into_iter().flat_map(|t| t.join().unwrap()).collect()
     });
-    println!("{func}: 견준 것 {}개, 다른 것 {}개", all.len(), bad.len());
-    assert!(bad.is_empty(), "{func}: {}개 가운데 {}개가 다름\n{}", all.len(), bad.len(), bad[..bad.len().min(12)].join("\n"));
+    settle(func, all.len(), bad);
 }
 
 fn call_render(s: &Sample) -> Value {

@@ -5,7 +5,7 @@ use std::path::Path;
 use std::rc::Rc;
 
 use goldmark::ast::{NodeId, NodeKind, Walk, WalkStatus};
-use port_samples::{Value, bytes, diff, from_bytes, json};
+use port_samples::{Value, Wrong, bytes, diff, from_bytes, json, settle};
 
 use crate::mdoc::{Options, Warning, normalize};
 use crate::meta::Meta;
@@ -80,18 +80,19 @@ fn check(path: &Path) -> [usize; 3] {
     let s = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut seen = [0; 3];
     let mut bad = Vec::new();
-    for l in s.lines().filter(|l| l.starts_with(r#"{"fn":"html""#)) {
+    for (i, l) in s.lines().enumerate().filter(|(_, l)| l.starts_with(r#"{"fn":"html""#)) {
         let c: Value = l.parse().expect("JSON");
         let got = html(&bytes(&c["args"][0]), c["args"][1] == true);
-        if let Some(d) = diff(&c["out"], &got) {
-            bad.push(format!("{}\n  {d}", c["args"].to_string().chars().take(600).collect::<String>()));
-        }
-        let text = String::from_utf8_lossy(&bytes(&c["out"][0])).into_owned();
+        let drawn = String::from_utf8_lossy(&bytes(&got[0])).into_owned();
         for (n, mark) in seen.iter_mut().zip(["", "<svg/>", "kpi kpi-tiles"]) {
-            *n += if mark.is_empty() { 1 } else { text.matches(mark).count() };
+            *n += if mark.is_empty() { 1 } else { drawn.matches(mark).count() };
+        }
+        if let Some(d) = diff(&c["out"], &got) {
+            let text = format!("{}\n  {d}", c["args"].to_string().chars().take(600).collect::<String>());
+            bad.push(Wrong { at: (path.into(), i), got: Some(got), text });
         }
     }
-    assert!(bad.is_empty(), "{}개 가운데 {}개가 다름\n{}", seen[0], bad.len(), bad[..bad.len().min(8)].join("\n"));
+    settle("차트·KPI 의 온 문서", seen[0], bad);
     println!("온 문서 {}개(차트 {}개, KPI 묶음 {}개)", seen[0], seen[1], seen[2]);
     seen
 }

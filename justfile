@@ -61,6 +61,13 @@ rs-test: node-check
     ITDA_MARKDOWN_STRICT=1 cargo test
     @if command -v pandoc >/dev/null; then cargo test -p mdoc --lib -- --ignored inline_math_like_pandoc; else echo "건너뜀: pandoc 이 없어 inline_math_like_pandoc 을 돌리지 않음"; fi
 
+# 표본과 정답의 답을 지금 Rust 판의 결과로 다시 쓰고 시험을 돌린다(porting/README.md). 입력은 그대로 두고 다른 줄의 답만 바꾼다. 결과를
+# 일부러 바꾼 뒤 돌리고 `git diff` 로 뜻한 것만 바뀌었는지 본다. 기록할 때의 실패는 넘긴다 — 아직 옛 답을 읽는 시험이 있고, 마지막 시험이 본다
+record: rs-syntax
+    -PORT_SAMPLES_RECORD=1 cargo test --locked --release --no-fail-fast --lib --tests --workspace --exclude port-samples --exclude wasm
+    PORT_SAMPLES_RECORD=1 cargo test --locked --release -p mdoc --lib -- --ignored --exact spot_samples::matches_go_on_every_line_of_big_docs
+    just rs-test
+
 # 무작위 글로 보는 성질 시험을 릴리스 빌드로. 개발 빌드에서 수를 줄인 것(testkit::cases)을 Go 시험과 같은 수로 본다. CI 의 rust-wasm 잡도 돌린다
 rs-props:
     cargo test --locked --release -p mdoc --lib -- nesting_test textprop_test linkify footnote_combos

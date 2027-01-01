@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use port_samples::{Value, bytes, check, from_bytes, json, load};
+use port_samples::{Value, bytes, check, from_bytes, json, load, recording, rewrite};
 
 use crate::mdoc::normalize;
 use crate::{
@@ -249,6 +249,12 @@ struct Case {
     name: String,
     src: Vec<u8>,
     want: String,
+    /// `samples.tsv` 의 줄과 칸. 지어낸 글이면 없다.
+    cell: Option<(usize, usize)>,
+}
+
+fn samples_tsv() -> PathBuf {
+    root().join("porting/spotgen/samples.tsv")
 }
 
 /// `porting/spotgen/main.go` 의 variants 와 같다.
@@ -284,9 +290,9 @@ fn cases(big: bool) -> Vec<Case> {
             inputs.insert(format!("mdoc.{f}/{}", s.id), bytes(&s.args[0]));
         }
     }
-    let tsv = std::fs::read_to_string(root().join("porting/spotgen/samples.tsv")).unwrap();
+    let tsv = std::fs::read_to_string(samples_tsv()).unwrap();
     let mut out = Vec::new();
-    for line in tsv.lines() {
+    for (i, line) in tsv.lines().enumerate() {
         let f: Vec<&str> = line.split('\t').collect();
         let src = match f.get(5) {
             Some(b64) => bytes(&json!({ "$base64": b64 })),
@@ -295,8 +301,10 @@ fn cases(big: bool) -> Vec<Case> {
         if (f[2] == "-") != big {
             continue;
         }
-        for ((what, src), want) in variants(&src).into_iter().zip(&f[1..5]).filter(|(_, want)| **want != "-") {
-            out.push(Case { name: format!("{} {what}", f[0]), src, want: (*want).to_owned() });
+        for (k, ((what, src), want)) in
+            variants(&src).into_iter().zip(&f[1..5]).enumerate().filter(|(_, (_, want))| **want != "-")
+        {
+            out.push(Case { name: format!("{} {what}", f[0]), src, want: (*want).to_owned(), cell: Some((i, k + 1)) });
         }
     }
     out
@@ -310,6 +318,16 @@ fn compare(cases: &[Case], by_line: bool, dir: &Path, at_least: usize) {
     let got = each(cases.len(), docs, |i| dump(&cases[i].src, lines));
     // Go 가 죽은 글의 지문은 panic 이라 여기 든다
     let bad: Vec<_> = cases.iter().zip(got).filter(|(c, got)| fnv64(got.as_bytes()) != c.want).collect();
+    if recording() {
+        let path: std::sync::Arc<Path> = samples_tsv().into();
+        let cells = bad.iter().filter_map(|(c, got)| c.cell.map(|(i, k)| ((path.clone(), i), (k, fnv64(got.as_bytes())))));
+        rewrite(cells, |line, (k, hash)| {
+            let mut f: Vec<&str> = line.split('\t').collect();
+            f[k] = &hash;
+            f.join("\t")
+        });
+        return;
+    }
     let dead = cases.iter().filter(|c| c.want == "panic").count();
     println!("{}개 가운데 {}개 같음, Go 가 죽어 정답이 없는 것 {dead}개", cases.len(), cases.len() - bad.len());
     let mut names = Vec::new();
@@ -359,7 +377,7 @@ fn matches_go_on_fuzz() {
         let (n, tail) = rest.split_first_chunk::<4>().unwrap();
         let (src, tail) = tail.split_at(u32::from_le_bytes(*n) as usize);
         rest = tail;
-        list.push(Case { name: format!("fuzz {i}"), src: src.to_vec(), want: want.to_owned() });
+        list.push(Case { name: format!("fuzz {i}"), src: src.to_vec(), want: want.to_owned(), cell: None });
     }
     assert!(rest.is_empty(), "go.txt 의 줄 수가 in.bin 의 글 수보다 적음");
     compare(&list, false, &dir, 1);

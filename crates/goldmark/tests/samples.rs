@@ -43,19 +43,25 @@ fn matches_go_on_samples() {
             inputs.insert(format!("{f}/{}", s.id), port_samples::bytes(&s.args[0]));
         }
     }
-    let tsv = std::fs::read_to_string(root().join("porting/goldmarkgen/samples.tsv")).unwrap();
+    let path = root().join("porting/goldmarkgen/samples.tsv");
+    let tsv = std::fs::read_to_string(&path).unwrap();
     let pair = Pair::new();
     let mut bad = Vec::new();
     let mut seen = std::collections::HashSet::new();
+    let mut lines: Vec<String> = Vec::new();
     for line in tsv.lines() {
         let (name, rest) = line.split_once('\t').unwrap();
         let (want, src) = if name.starts_with("file:") || name.starts_with("edge:") {
             let (want, b64) = rest.rsplit_once('\t').unwrap();
             (want, base64::engine::general_purpose::STANDARD.decode(b64).unwrap())
+        } else if port_samples::recording() && !inputs.contains_key(name) {
+            continue; // 표본에서 뺀 글
         } else {
             (rest, inputs[name].clone())
         };
         let (what, go_panics) = compare(&pair, &src, want);
+        let tail = &rest[want.len()..];
+        lines.push(if what.is_empty() { line.to_owned() } else { format!("{name}\t{}{tail}", answer(&pair, &src, want)) });
         if !what.is_empty() {
             bad.push(format!("{name}: {}", what.join(",")));
         }
@@ -64,12 +70,31 @@ fn matches_go_on_samples() {
         seen.insert(src);
     }
     // 표본이 늘었는데 지문을 만들지 않은 입력
-    for (name, src) in &inputs {
-        if !seen.contains(src) {
+    let mut names: Vec<_> = inputs.keys().collect();
+    names.sort();
+    for name in names {
+        if seen.insert(inputs[name].clone()) {
+            lines.push(format!("{name}\t{}", answer(&pair, &inputs[name], "")));
             bad.push(format!("{name}: samples.tsv 에 없음"));
         }
     }
+    if port_samples::recording() {
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        println!("{}: {}줄을 바꾸거나 더함", path.display(), bad.len());
+        return;
+    }
     report(&bad, seen.len());
+}
+
+/// 지금 결과의 지문 셋. Go 가 죽은 칸(`panic`)은 그대로 둔다. Rust 가 죽으면 기록하지 않고 실패한다.
+fn answer(pair: &Pair, src: &[u8], want: &str) -> String {
+    let want: Vec<&str> = want.split('\t').collect();
+    let cells = pair.cells(src).into_iter().enumerate();
+    let cell = |(i, c): (usize, Option<String>)| match want.get(i) {
+        Some(&"panic") => "panic".to_owned(),
+        _ => c.expect("죽은 글은 기록하지 않는다"),
+    };
+    cells.map(cell).collect::<Vec<_>>().join("\t")
 }
 
 /// 고친 글 견주기. `just goldmark-fuzz` 가 Go 쪽 정답을 만들고 부른다.

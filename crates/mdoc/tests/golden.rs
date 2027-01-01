@@ -109,6 +109,9 @@ fn golden() {
         let base = path.strip_suffix(".md").unwrap();
         for (ext, got) in [("html", text(&r.html)), ("txt", &summary(&r))] {
             let name = format!("{base}.golden.{ext}");
+            if port_samples::recording() {
+                std::fs::write(repo(&name), got).unwrap();
+            }
             assert_same(&name, &read(&name).replace("\r\n", "\n"), got);
         }
     }

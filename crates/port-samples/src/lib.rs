@@ -1,6 +1,8 @@
 //! 시험 전용 — `porting/samples`·`porting/edges` 의 표본을 읽고, 옮긴 함수의 결과와 견준다. 형식은 `porting/samples/README.md` 에 있다.
+//! `PORT_SAMPLES_RECORD` 가 있으면 견주는 대신 다른 줄의 답을 지금 결과로 바꿔 쓴다([`settle`], `just record`).
 
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use base64::Engine as _;
 pub use serde_json::{Map, Value, json};
@@ -12,7 +14,17 @@ pub struct Sample {
     pub args: Vec<Value>,
     /// 콜백 이름 → `[{"in":[…],"out":[…]}]`. 콜백이 없으면 `null`.
     pub calls: Value,
+    /// 새로 더한 줄이라 답이 아직 없으면 `null`.
     pub out: Value,
+    /// 읽어 온 파일과 그 안의 줄(0부터). 지어낸 표본은 빈 경로다.
+    pub at: (Arc<Path>, usize),
+}
+
+impl Default for Sample {
+    fn default() -> Self {
+        let at = (Arc::from(Path::new("")), 0);
+        Sample { id: String::new(), from: Vec::new(), args: Vec::new(), calls: Value::Null, out: Value::Null, at }
+    }
 }
 
 /// 표본 묶음의 폴더(`porting/` 아래) — 시험·문서에서 거둔 것과, 경계를 겨눠 만든 것(`porting/edges/README.md`).
@@ -62,10 +74,13 @@ pub fn load(func: &str) -> Vec<Sample> {
 
 fn load_file(dir: &Path, f: &Value) -> Vec<Sample> {
     let name = f["file"].as_str().expect("file");
-    let list: Vec<Sample> = read(dir, name).lines().map(parse_line).collect();
+    let path: Arc<Path> = dir.join(name).into();
+    let one = |(i, l)| Sample { at: (path.clone(), i), ..parse_line(l) };
+    let list: Vec<Sample> = read(dir, name).lines().enumerate().map(one).collect();
     let at = dir.display();
     assert!(!list.is_empty(), "{at}/{name}: 표본이 없음");
-    assert_eq!(Some(list.len() as u64), f["samples"].as_u64(), "{at}/{name}: 표본 수가 manifest.json 과 다름");
+    // 기록할 때는 줄을 더하거나 뺐을 수 있다 — 수는 `write_counts` 가 맞춘다
+    assert!(recording() || Some(list.len() as u64) == f["samples"].as_u64(), "{at}/{name}: 표본 수가 manifest.json 과 다름");
     list
 }
 
@@ -79,6 +94,7 @@ pub fn parse_line(line: &str) -> Sample {
         args,
         calls: v["calls"].take(),
         out: v["out"].take(),
+        ..Sample::default()
     }
 }
 
@@ -168,13 +184,107 @@ fn diff_at(at: &str, want: &Value, got: &Value) -> Option<String> {
     }
 }
 
+/// 답과 다른 것 하나.
+pub struct Wrong {
+    /// 답이 있는 파일과 줄(0부터).
+    pub at: (Arc<Path>, usize),
+    /// 바꿔 쓸 답 — `out` 칸의 값. 기록할 수 없으면 `None`(죽었거나 답이 표본 파일에 없는 것).
+    pub got: Option<Value>,
+    /// 사람에게 보일 글.
+    pub text: String,
+}
+
+impl Wrong {
+    /// 표본의 답과 견주어 다르면 낸다.
+    pub fn of(s: &Sample, got: Value) -> Option<Wrong> {
+        let d = diff(&s.out, &got)?;
+        Some(Wrong { at: s.at.clone(), got: Some(got), text: format!("{} {:?}\n  {d}", s.id, s.from.first()) })
+    }
+}
+
+/// 답을 다시 쓰는 중인지 — `PORT_SAMPLES_RECORD` 가 비어 있지 않다.
+pub fn recording() -> bool {
+    std::env::var_os("PORT_SAMPLES_RECORD").is_some_and(|v| !v.is_empty())
+}
+
+/// 다른 것이 있으면 실패한다. 기록하는 중이면 그 줄들의 `out` 을 바꿔 쓰고, 바꿔 쓸 수 없는 것만 실패로 남긴다.
+pub fn settle(what: &str, total: usize, bad: Vec<Wrong>) {
+    println!("{what}: 견준 것 {total}개, 다른 것 {}개", bad.len());
+    assert!(total > 0, "{what}: 견준 것이 없음");
+    let (write, left): (Vec<Wrong>, Vec<Wrong>) = bad.into_iter().partition(|w| recording() && w.got.is_some());
+    rewrite(write.into_iter().map(|w| (w.at, w.got.expect("답"))), |line, got| with_out(line, &got));
+    let text: Vec<&str> = left.iter().take(10).map(|w| &w.text[..]).collect();
+    assert!(left.is_empty(), "{what}: {total}개 가운데 {}개가 다름\n{}", left.len(), text.join("\n"));
+}
+
+/// 줄들을 바꿔 쓴다. `line` 은 옛 줄과 바꿀 것을 받아 새 줄을 낸다. 나머지 줄은 바이트까지 그대로다. 파일은 프로세스 하나에서 한 번에 하나만 쓴다
+/// (`cargo test` 는 시험 실행 파일을 차례로 돌린다).
+pub fn rewrite<T>(items: impl IntoIterator<Item = ((Arc<Path>, usize), T)>, line: impl Fn(&str, T) -> String) {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut files: std::collections::BTreeMap<Arc<Path>, Vec<(usize, T)>> = Default::default();
+    for ((path, i), new) in items {
+        files.entry(path).or_default().push((i, new));
+    }
+    for (path, list) in files {
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+        let n = list.len();
+        for (i, new) in list {
+            lines[i] = line(&lines[i], new);
+        }
+        swap(&path, &(lines.join("\n") + "\n"));
+        write_counts(&path);
+        println!("{}: {n}줄을 바꿔 씀", path.display());
+    }
+}
+
+/// 파일을 통째로 바꿔 끼운다 — 나란히 도는 다른 시험이 쓰다 만 파일을 읽지 않는다.
+fn swap(path: &Path, text: &str) {
+    let new = path.with_extension("new");
+    std::fs::write(&new, text).and_then(|()| std::fs::rename(&new, path)).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+}
+
+/// 표본 한 줄의 `out` 을 바꾼다. 없으면 끝에 더한다. `out` 은 줄의 마지막 칸이다(`porting/samples/README.md`).
+fn with_out(line: &str, out: &Value) -> String {
+    const KEY: &str = ",\"out\":";
+    let body = line.trim_end().strip_suffix('}').unwrap_or_else(|| panic!("객체가 아님: {line:.80}"));
+    // 콜백의 기록(`calls`)에도 `out` 이 있다 — 뒤가 통째로 값 하나인 자리가 줄의 `out` 이다
+    let whole = |i: &usize| serde_json::from_str::<Value>(&body[i + KEY.len()..]).is_ok();
+    let head = body.match_indices(KEY).map(|(i, _)| i).find(whole).map_or(body, |i| &body[..i]);
+    format!("{head}{KEY}{}}}", to_json(out))
+}
+
+/// 표본에 적는 꼴의 JSON — 보이지 않는 글자도 이스케이프한다.
+pub fn to_json(v: &Value) -> String {
+    v.to_string().replace('\u{7f}', "\\u007f").replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029")
+}
+
+/// 표본 파일의 줄 수와 크기를 `manifest.json` 에 맞춘다. 그 폴더에 없거나 적히지 않은 파일이면 아무것도 하지 않는다.
+fn write_counts(path: &Path) {
+    let manifest = path.with_file_name("manifest.json");
+    let Ok(mut text) = std::fs::read_to_string(&manifest) else { return };
+    let name = path.file_name().and_then(|n| n.to_str()).expect("파일 이름");
+    let Some(at) = text.find(&format!("\"file\": \"{name}\"")) else { return };
+    let body = std::fs::read(path).expect("방금 쓴 파일");
+    // 서명 글에도 `}` 가 있다 — 항목은 홀로 선 줄의 `}` 에서 끝난다
+    let end = at + text[at..].find("\n    }").expect("함수의 끝");
+    let mut entry = text[at..end].to_owned();
+    for (key, n) in [("samples", body.iter().filter(|b| **b == b'\n').count()), ("bytes", body.len())] {
+        let key = format!("\"{key}\": ");
+        let from = entry.find(&key).unwrap_or_else(|| panic!("{name}: {key} 가 없음")) + key.len();
+        let to = from + entry[from..].bytes().take_while(u8::is_ascii_digit).count();
+        entry.replace_range(from..to, &n.to_string());
+    }
+    text.replace_range(at..end, &entry);
+    swap(&manifest, &text);
+}
+
 /// 표본을 모두 돌려 다른 것을 모아 한 번에 보인다. `call` 은 표본의 `out` 과 같은 꼴을 돌려준다.
 pub fn check(func: &str, call: impl Fn(&Sample) -> Value) {
     let list = load(func);
-    let bad: Vec<String> =
-        list.iter().filter_map(|s| diff(&s.out, &call(s)).map(|d| format!("{} {:?}\n  {d}", s.id, s.from.first()))).collect();
-    println!("{func}: 견준 것 {}개, 다른 것 {}개", list.len(), bad.len());
-    assert!(bad.is_empty(), "{func}: {}개 가운데 {}개가 다름\n{}", list.len(), bad.len(), bad[..bad.len().min(10)].join("\n"));
+    let bad = list.iter().filter_map(|s| Wrong::of(s, call(s))).collect();
+    settle(func, list.len(), bad);
 }
 
 #[cfg(test)]
@@ -213,6 +323,60 @@ mod tests {
         for f in [0.0, -0.0, 1.5, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
             assert_eq!(float(&from_float(f)).to_bits(), f.to_bits());
         }
+    }
+
+    /// 답만 바뀌고 줄의 나머지는 그대로다. 콜백의 기록(`calls`)에 든 `out` 은 건드리지 않는다.
+    #[test]
+    fn with_out_changes_only_the_answer() {
+        for (line, out, want) in [
+            (r#"{"id":"a","args":[1],"out":[1e2,null]}"#, json!(["가", null]), r#"{"id":"a","args":[1],"out":["가",null]}"#),
+            (r#"{"id":"a","args":[1]}"#, json!([2]), r#"{"id":"a","args":[1],"out":[2]}"#),
+            (
+                r#"{"id":"a","args":[",\"out\":1}"],"calls":{"F":[{"in":["x"],"out":["y"]}]},"out":[{"HTML":",\"out\":"}]}"#,
+                json!([3]),
+                r#"{"id":"a","args":[",\"out\":1}"],"calls":{"F":[{"in":["x"],"out":["y"]}]},"out":[3]}"#,
+            ),
+            (
+                r#"{"id":"a","args":[],"calls":{"F":[{"in":["x"],"out":["y"]}]}}"#,
+                json!([3]),
+                r#"{"id":"a","args":[],"calls":{"F":[{"in":["x"],"out":["y"]}]},"out":[3]}"#,
+            ),
+            (
+                r#"{"fn":"f","args":[],"out":[0]}"#,
+                json!(["\u{7f}\u{2028}\n"]),
+                r#"{"fn":"f","args":[],"out":["\u007f\u2028\n"]}"#,
+            ),
+        ] {
+            assert_eq!(with_out(line, &out), want);
+            assert_eq!(diff(&parse_line_out(want), &out), None);
+        }
+    }
+
+    fn parse_line_out(line: &str) -> Value {
+        serde_json::from_str::<Value>(line).unwrap()["out"].take()
+    }
+
+    /// 바꾸지 않은 줄은 바이트까지 그대로이고, `manifest.json` 은 그 파일의 수만 바뀐다.
+    #[test]
+    fn rewrite_keeps_other_lines_and_counts() {
+        let dir = std::env::temp_dir().join(format!("port-samples-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let entry = |f: &str, n, b| {
+            format!(
+                "    {{\n      \"file\": \"{f}\",\n      \"signature\": \"f() → {{A, B}}\",\n      \"samples\": {n},\n      \"bytes\": {b}\n    }}"
+            )
+        };
+        let manifest =
+            |n, b| format!("{{\n  \"functions\": [\n{},\n{}\n  ]\n}}\n", entry("a.jsonl", n, b), entry("b.jsonl", 7, 8));
+        std::fs::write(dir.join("manifest.json"), manifest(1, 1)).unwrap();
+        let odd = "{ \"id\" : \"x\",\"args\":[1.50],  \"out\":[1e2] }";
+        std::fs::write(dir.join("a.jsonl"), format!("{odd}\n{{\"id\":\"y\",\"args\":[]}}\n")).unwrap();
+        let path: Arc<Path> = dir.join("a.jsonl").into();
+        rewrite([((path.clone(), 1), json!([5]))], |line, out| with_out(line, &out));
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert_eq!(text, format!("{odd}\n{{\"id\":\"y\",\"args\":[],\"out\":[5]}}\n"));
+        assert_eq!(std::fs::read_to_string(dir.join("manifest.json")).unwrap(), manifest(2, text.len()));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
