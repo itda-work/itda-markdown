@@ -96,4 +96,5 @@ pub use replace_spot::{chart_values, replace_fits_at};
 pub use speaker::{MAX_SPEAKER_BYTES_PER_DOC, SpeakerNote};
 pub use table::{Table, TableText, TableTooBig, format_cell, format_table, table_at, transpose_table, write_table};
 pub use tabtable::{TabTableError, tab_block_at, tab_paste_spot, tab_table};
+pub use todos::Todo;
 pub use wbformat::{WB_FORMAT_MAX_BYTES, WbFormatError, WbFormatResult, WbSpan, wb_format};

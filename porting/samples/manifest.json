@@ -421,7 +421,7 @@
       "file": "mdsyntax.Topic.jsonl",
       "signature": "func Topic(name string) (string, error)",
       "samples": 10,
-      "bytes": 570864
+      "bytes": 571348
     },
     {
       "fn": "page.CheckOpts",

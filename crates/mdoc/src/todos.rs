@@ -19,20 +19,26 @@ use crate::nodes::{ALERT_HEADING, Alert, Container, TODOS_NAV, container, new_pl
 use crate::render::HtmlRenderer;
 use crate::state::State;
 
-/// 모음의 할 일 하나다.
-#[derive(Clone, Debug)]
-pub(crate) struct TodoItem {
-    /// Alert 또는 ListItem
-    pub node: NodeId,
+/// 남은 할 일 하나다([`RenderResult::todos`](crate::RenderResult::todos)).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Todo {
     /// [!TODO] 알림이면 참, - [ ] 항목이면 거짓
     pub alert: bool,
+    /// 원문 줄(1부터)
     pub line: usize,
-    /// 첫 줄 글
+    /// 첫 줄 글. 제목도 글도 없는 알림이면 비어 있다
     pub text: Vec<u8>,
     /// 속한 제목 경로(바깥부터) — 「2. 예산」·「2.1 인건비」
     pub path: Vec<Vec<u8>>,
-    /// 그 자리 id(todo-k). 문서에 모음 자리가 없으면 빈 글(id 를 달지 않는다)
+    /// 그 자리 id(todo-k). 문서에 모음 자리가 없거나 발표 문서면 빈 글(id 를 달지 않는다)
     pub id: String,
+}
+
+/// 할 일과 그 노드(Alert 또는 ListItem)다.
+#[derive(Clone, Debug)]
+pub(crate) struct TodoItem {
+    pub node: NodeId,
+    pub todo: Todo,
 }
 
 /// n 아래의 컨테이너들(문서 차례).
@@ -111,24 +117,19 @@ impl State {
     pub(crate) fn collect_todos(&mut self, tree: &mut Tree, doc: NodeId, with_ids: bool) {
         for t in walk_todos(tree, doc) {
             if let Found::Todo { node, alert } = t {
-                self.todos.push(TodoItem {
-                    node,
-                    alert,
-                    line: self.block_line(tree, node),
-                    text: tree.first_child(node).map(|b| first_line_of(tree, b, &self.src)).unwrap_or_default(),
-                    path: Vec::new(),
-                    id: String::new(),
-                });
+                let line = self.block_line(tree, node);
+                let text = tree.first_child(node).map(|b| first_line_of(tree, b, &self.src)).unwrap_or_default();
+                self.todos.push(TodoItem { node, todo: Todo { alert, line, text, ..Todo::default() } });
             }
         }
         if !with_ids {
             return;
         }
         for (i, it) in self.todos.iter_mut().enumerate() {
-            it.id = format!("todo-{}", i + 1);
-            self.reserved.insert(it.id.clone());
+            it.todo.id = format!("todo-{}", i + 1);
+            self.reserved.insert(it.todo.id.clone());
             if tree.kind(it.node) == NodeKind::LIST_ITEM {
-                tree[it.node].set_attribute(&b"id"[..], it.id.clone());
+                tree[it.node].set_attribute(&b"id"[..], it.todo.id.clone());
             }
         }
     }
@@ -141,7 +142,7 @@ impl State {
         for t in walk_todos(tree, doc) {
             match t {
                 Found::Todo { .. } => {
-                    self.todos[i].path.extend(stack.iter().map(|(_, label)| label.clone()));
+                    self.todos[i].todo.path.extend(stack.iter().map(|(_, label)| label.clone()));
                     i += 1;
                 }
                 Found::Heading(h) => {
@@ -157,7 +158,7 @@ impl State {
         }
         self.yield_container_ids(tree, doc);
         // 경고는 [!TODO] 알림만 센다 — - [ ] 는 모음에는 들지만 일부러 쓴 체크리스트 문서가 경고 0 으로 남게 세지 않는다
-        let alerts: Vec<usize> = self.todos.iter().filter(|it| it.alert).map(|it| it.line).collect();
+        let alerts: Vec<usize> = self.todos.iter().filter(|it| it.todo.alert).map(|it| it.todo.line).collect();
         if let Some(&first) = alerts.first() {
             let msg = format!("남은 할 일 알림 {}개 — 끝낸 일은 [!TODO] 알림을 지웁니다", alerts.len());
             self.warn(first, WARN_TODO_LEFT, msg);
@@ -202,7 +203,7 @@ impl State {
 
     /// 그 노드의 할 일 id 다(없으면 빈 글) — render.rs `alert` 가 쓴다.
     pub(crate) fn todo_id(&self, n: NodeId) -> &str {
-        self.todos.iter().find(|it| it.node == n).map_or("", |it| &it.id)
+        self.todos.iter().find(|it| it.node == n).map_or("", |it| &it.todo.id)
     }
 }
 
@@ -319,7 +320,7 @@ impl HtmlRenderer {
             return WalkStatus::SkipChildren;
         }
         cx.push("<ul>\n");
-        for it in &st.todos {
+        for TodoItem { todo: it, .. } in &st.todos {
             cx.push(cat![r#"<li class=""#, if it.alert { "todos-alert" } else { "todos-task" }, r#""><a"#]);
             if !it.id.is_empty() {
                 // 본문에 모음 자리가 없으면 할 일에 id 가 없다 — 발표자 노트 안의 모음(speaker.rs)
