@@ -641,7 +641,7 @@ impl HtmlRenderer {
 }
 
 impl State {
-    /// 코드 글자를 색칠할 토큰이다. 모르는 언어·상한(블록 줄 수·바이트, 문서 바이트 합)을 넘은 블록·렉서가 실패한 블록이면 `None` — 색 없이
+    /// 코드 글자를 색칠할 토큰이다. 모르는 언어·상한(블록 줄 수·바이트·시간, 문서 바이트 합)을 넘은 블록·렉서가 실패한 블록이면 `None` — 색 없이
     /// 그린다. 색칠이 실패해도 렉서가 한 일은 문서 상한에 센다.
     fn highlight_code(&mut self, lang: &str, text: &[u8], lines: usize) -> Option<Vec<Token>> {
         if matches!(lang, "" | "math" | "mermaid")

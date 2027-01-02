@@ -5,6 +5,7 @@
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
+use std::time::Duration;
 
 use highlight::{Lexer, Registry, Token, TokenType, go_lower};
 
@@ -13,6 +14,9 @@ use crate::gotext::{replace_all, rune_count};
 pub(crate) const MAX_HIGHLIGHT_BLOCK_BYTES: usize = 64 << 10;
 pub(crate) const MAX_HIGHLIGHT_BLOCK_LINES: usize = 1000;
 pub(crate) const MAX_HIGHLIGHT_DOC_BYTES: usize = 256 << 10;
+/// 블록 하나를 나누는 시간의 상한. 크기 상한 안에서도 걸리는 시간이 글 길이의 세제곱으로 느는 렉서가 있다 — `objectpascal` 은 `1`
+/// 2,400자에 몇 초가 걸린다. 보통 코드는 64KiB 도 0.5초 안이다.
+const HIGHLIGHT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// 색칠하지 않는 chroma 렉서의 이름이다 — chroma v2.23.1 에서 짧은 글로 끝나지 않거나 panic 한다.
 /// 이 언어의 코드 블록은 모르는 언어처럼 색 없이 그린다.
@@ -68,14 +72,14 @@ pub(crate) fn highlight_language(name: &str) -> bool {
 }
 
 /// text 를 렉서 lx 로 나눈다. 토큰 글자를 이은 것이 text 와 다르거나(chroma 에는 글자를 빼거나 더하는 렉서가 있다) 렉서가 오류를 내거나
-/// 제자리걸음을 하면 `None` 이다 — 부르는 쪽은 색 없이 그린다.
+/// [`HIGHLIGHT_TIMEOUT`] 을 넘기거나 제자리걸음을 하면 `None` 이다 — 부르는 쪽은 색 없이 그린다.
 ///
 /// 봐주는 차이는 chroma 가 설정대로 하는 둘뿐이다: CRLF·CR 을 LF 로 바꾸는 것, 줄바꿈으로 끝나지 않는 글의 끝에 줄바꿈 하나를 더하는 것.
 /// 빈 토큰이 글자 수 + 1024 개보다 많이 잇달아 나오면 제자리걸음으로 본다.
 pub(crate) fn highlight_tokens(lx: Lexer, text: &[u8]) -> Option<Vec<Token>> {
     // 깨진 바이트는 토큰에 U+FFFD 로 나와 원문과 늘 어긋난다
     std::str::from_utf8(text).ok()?;
-    lx.tokenise(text).ok().filter(|tokens| keeps_text(tokens.iter().map(|t| t.text.as_str()), text))
+    lx.tokenise_within(text, HIGHLIGHT_TIMEOUT).ok().filter(|tokens| keeps_text(tokens.iter().map(|t| t.text.as_str()), text))
 }
 
 /// 토큰 글자들을 이은 것이 원문 text 와 같고(위의 봐주는 차이 둘은 빼고) 제자리걸음이 아닌지다.
@@ -174,6 +178,20 @@ mod tests {
             assert!(blocks[0].tokens.is_empty() && !blocks[1].tokens.is_empty(), "{lang}: {blocks:?}");
             assert_eq!(wb_format("code", lang.as_bytes(), bad.as_bytes()).unwrap().spans, [], "{lang}: 판서");
         }
+    }
+
+    /// 시간 상한을 넘는 블록은 색 없이 그리고, 다음 블록은 색칠한다(itda-docs#121 결정 8).
+    #[test]
+    fn slow_block_is_plain() {
+        let bad = "1".repeat(6000);
+        let start = std::time::Instant::now();
+        let r =
+            render(format!("```objectpascal\n{bad}\n```\n\n```go\nvar a = 1\n```\n").as_bytes(), &Options::default()).unwrap();
+        let took = start.elapsed();
+        assert!(took >= HIGHLIGHT_TIMEOUT && took < 5 * HIGHLIGHT_TIMEOUT, "{took:?}");
+        let html = String::from_utf8(r.html).unwrap();
+        let (first, rest) = html.split_once("</code>").unwrap();
+        assert!(first.contains(&bad) && !first.contains("class=\"hl-") && rest.contains("class=\"hl-"), "{html}");
     }
 
     #[test]

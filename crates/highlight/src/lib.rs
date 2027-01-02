@@ -8,6 +8,7 @@
 //!     <span class=\"hl-nx\">a</span><span class=\"hl-w\">\n</span>");
 //! ```
 
+mod clock;
 mod glob;
 mod gomem;
 mod html;
@@ -19,6 +20,9 @@ mod rules;
 mod token;
 
 use std::fmt;
+use std::time::Duration;
+
+use clock::Deadline;
 
 pub use html::to_html;
 pub use registry::go_lower;
@@ -57,7 +61,13 @@ impl Lexer {
 
     /// 글을 토큰으로 나눈다(`Tokenise(nil, code)` 를 끝까지 돈 것). UTF-8 이 아닌 바이트는 하나마다 U+FFFD 가 된다.
     pub fn tokenise(&self, code: &[u8]) -> Result<Vec<Token>, Error> {
-        lexer::tokenise(self.1, self.0, Str::new(&decode(code)))
+        lexer::tokenise(self.1, self.0, Str::new(&decode(code)), Deadline::NONE)
+    }
+
+    /// [`tokenise`](Self::tokenise) 와 같되 `limit` 이 지나면 그만두고 오류를 낸다. 시계는 규칙 몇 개마다 보고 정규식 하나는 도중에 끊지
+    /// 못하므로, 그만큼은 넘을 수 있다.
+    pub fn tokenise_within(&self, code: &[u8], limit: Duration) -> Result<Vec<Token>, Error> {
+        lexer::tokenise(self.1, self.0, Str::new(&decode(code)), Deadline::after(limit))
     }
 }
 

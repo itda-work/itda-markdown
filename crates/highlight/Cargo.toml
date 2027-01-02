@@ -13,6 +13,10 @@ workspace = true
 [dependencies]
 fancy-regex.workspace = true
 
+# wasm 에는 `std::time::Instant` 가 없다(src/clock.rs)
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys.workspace = true
+
 [dev-dependencies]
 port-samples.workspace = true
 serde_json.workspace = true
