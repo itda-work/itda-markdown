@@ -76,6 +76,7 @@ mod urls;
 mod wbformat;
 mod youtube;
 
+pub use attrs::css_length;
 pub use block::{InsertSpot, TopBlock, chart_number, escape_cell, insert_fits_at, insert_spot_at, insert_text, top_block_at};
 pub use codesrc::{
     CODE_SRC_EXTS, CodeSource, IncludeError, IncludeKind, MAX_INCLUDE_BYTES, check_include_path, code_src_error_code,

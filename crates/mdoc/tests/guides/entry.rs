@@ -201,10 +201,26 @@ fn fence_language() {
         ("a&#32;b&#10;c", "language-abc", false),
         ("{python}", "language-python", true),
         ("{diff},", "language-diff", false),
+        ("{patch}", "language-patch", false),
+        ("파이썬", "language-파이썬", false),
         ("a&quot;&lt;", "language-a&quot;&lt;", false),
     ] {
         let html = render(&format!("```{info}\nx = 1\n```\n")).html;
         assert!(html.contains(&format!("<code class=\"{class}\">")) && html.contains("class=\"hl-") == color, "{info}: {html}");
+    }
+}
+
+/// 영문 이름이 없는 언어 자리는 파일명으로 짐작하고, 짐작하지 못하면 적은 이름을 쓴다.
+#[test]
+fn fence_language_from_title() {
+    for (info, class) in [
+        ("파이썬:main.py", "python"),
+        ("코드 title=\"main.py\"", "python"),
+        ("코드 title=\"메모\"", "코드"),
+        ("go:main.py", "go"),
+    ] {
+        let html = render(&format!("```{info}\nx = 1\n```\n")).html;
+        assert!(html.contains(&format!("<code class=\"language-{class}\">")), "{info}: {html}");
     }
 }
 

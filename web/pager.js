@@ -890,7 +890,7 @@
     }
   }
   // fitQueueMath 는 나눌 블록의 수식을 첫 쪽 본문에 잠깐 넣어 줄인다 — 쪽 나눔이 줄어든 높이로 재게 나누기 전에. 흐름(flow)은 쪽 밖이라 글자 크기(테마·슬라이드 배율)·너비가
-  // 그린 자리와 다르다. adoptWidths 가 인라인 style 을 지우므로 그 뒤에 부른다. 블록은 queue 가 쥐고 있어 떼어 두어도 차례가 그대로다.
+  // 그린 자리와 다르다. adoptWidths 가 너비를 건 뒤에 부른다. 블록은 queue 가 쥐고 있어 떼어 두어도 차례가 그대로다.
   function fitQueueMath(queue) {
     const hosts = queue.filter(n => n.classList.contains("math-display") || n.querySelector(".math-display"));
     if (!hosts.length) return;

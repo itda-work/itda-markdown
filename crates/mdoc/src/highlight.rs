@@ -15,7 +15,8 @@ pub(crate) const MAX_HIGHLIGHT_BLOCK_BYTES: usize = 64 << 10;
 pub(crate) const MAX_HIGHLIGHT_BLOCK_LINES: usize = 1000;
 pub(crate) const MAX_HIGHLIGHT_DOC_BYTES: usize = 256 << 10;
 /// 블록 하나를 나누는 시간의 상한. 크기 상한 안에서도 걸리는 시간이 글 길이의 세제곱으로 느는 렉서가 있다 — `objectpascal` 은 `1`
-/// 2,400자에 몇 초가 걸린다. 보통 코드는 64KiB 도 0.5초 안이다.
+/// 2,400자에 2초쯤 걸린다. 보통 코드는 64KiB 도 0.5초 안이다.
+/// 정규식 하나를 도중에 끊지는 못한다 — 같은 글 65,000자는 3.9초에 그만둔다.
 const HIGHLIGHT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// 색칠하지 않는 chroma 렉서의 이름이다 — chroma v2.23.1 에서 짧은 글로 끝나지 않거나 panic 한다.

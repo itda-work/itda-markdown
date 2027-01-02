@@ -122,10 +122,12 @@ pub(crate) fn user_data(out: &mut Vec<u8>, data: &[(String, Vec<u8>)]) {
 }
 
 /// `language-…` 에 쓰는 언어 이름이다. CommonMark 대로 백슬래시 이스케이프와 엔티티를 푼다. 풀어서 나온 공백과 제어 글자는 뺀다 —
-/// class 가 둘로 갈라진다. 기호를 떼면 색칠하는 언어가 되는 이름(`{python}`·`diff,`)은 그 언어로 쓴다 — 화면도 이 이름으로 diff 표지 등을 단다.
+/// class 가 둘로 갈라진다. 기호를 떼면 색칠하는 언어가 되는 이름(`{python}`·`diff,`)은 그 언어로 쓴다 — 화면도 이 이름으로 diff 표지 등을 단다
+/// (`patch` 는 색칠하지 않지만 표지는 단다 — `web/codelines.js` `isDiff`).
 pub(crate) fn lang_name(b: &[u8]) -> String {
     let clean = clean_lang(b);
-    if highlight_language(&highlight::go_lower(&clean)) {
+    let lower = highlight::go_lower(&clean);
+    if highlight_language(&lower) || lower == "patch" {
         return clean;
     }
     String::from_utf8_lossy(&inline_value(b)).chars().filter(|c| !c.is_whitespace() && !c.is_control()).collect()
@@ -167,7 +169,7 @@ impl Meta {
 
 impl ImageInfo {
     /// 슬라이드 그림 배치의 class 다 — img-fit·img-left·img-right, 그리고 img-fill. 문서(A4·이어보기)에는 이 class 의
-    /// 규칙이 없어 보통 그림이다(base.css 는 .page.slide 안에서만 고른다). style 은 여전히 width 에서만 나온다.
+    /// 규칙이 없어 보통 그림이다(base.css 는 .page.slide 안에서만 고른다). 너비(data-w)는 width 에서만 나온다.
     fn classes(&self) -> String {
         match (self.place, self.fill) {
             ("", _) => String::new(),
@@ -186,8 +188,8 @@ fn yt_placeholder(st: &State, info: &ImageInfo) -> bool {
 /// 불러오지 않는 원격 그림이면 class 에 yt-ph(자리표시 — base.css 가 ▶·글자·주소를 그린다)를 더한다. 배치 class·data-split·width 는
 /// 안의 img 에 보통 그림과 똑같이 단다. 스크립트·iframe 은 내지 않는다 — 플레이어는 화면 JS 몫이다.
 ///
-/// 자리표시는 안의 img 를 그리지 않고 링크가 상자를 그리므로, 배치 class 가 없는 그림의 width 를 링크에도 같은 값으로 단다(style 은
-/// 여전히 width 에서만 — 슬라이드 배치 그림(.fit·.left·.right)은 원래 width 를 쓰지 않는다).
+/// 자리표시는 안의 img 를 그리지 않고 링크가 상자를 그리므로, 배치 class 가 없는 그림의 width 를 링크에도 같은 값으로 단다(data-w 는
+/// width 에서만 — 슬라이드 배치 그림(.fit·.left·.right)은 원래 width 를 쓰지 않는다).
 ///
 /// 그림 안 여백을 정한 자리표시는 class yt-pad 를 더한다 — 보이는 상자가 링크라 base.css 가 링크에 padding·종이색을 건다
 /// (안의 img 에는 img-pad 를 달지 않는다 — `image`).
@@ -321,10 +323,7 @@ impl HtmlRenderer {
             return WalkStatus::SkipChildren;
         }
         // 언어가 없으면 src 파일 이름·파일명 띠의 확장자·이름으로 짐작한다. 짐작한 언어도 아래 강조 허용 목록·상한을 그대로 통과한다.
-        let mut lang = lang_name(&info.lang);
-        if lang.is_empty() {
-            lang = info.guess_lang();
-        }
+        let lang = info.language();
         let n_lines = cs.as_ref().map_or(cx.tree[n].lines.len(), |cs| cs.n);
         let text = match &cs {
             Some(cs) => Cow::Borrowed(&cs.text[..]),
