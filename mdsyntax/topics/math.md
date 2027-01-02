@@ -61,7 +61,7 @@ Pandoc 과 달리 `$$…$$` 안에서도 `\$` 는 글자다 — Pandoc 은 `$$x\
 
 ## 4. 지원 범위
 
-TeX 수식 문법의 대부분(Temml 이 아는 명령)을 쓴다. 아래는 시험(`texmath/texmath_test.go` 의 `supported`)이 그대로 확인하는 분류다.
+TeX 수식 문법의 대부분(Temml 이 아는 명령)을 쓴다. 아래는 시험(`crates/texmath/src/tests.rs` 의 `supported`)이 그대로 확인하는 분류다.
 
 | 분류 | 예 |
 |---|---|

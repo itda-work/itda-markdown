@@ -77,7 +77,7 @@ Pandoc 의 나머지는 받지 않는다. 자주 찾는 것으로 `^위 첨자^`
 
 ### 3.3 CommonMark 예제로 본 차이
 
-CommonMark 0.31.2 명세의 예제 652개 가운데 544개는 결과가 같고, 다른 108개는 아래가 전부다(`mdoc/profile_test.go` 가 이 표와 렌더 결과를 맞춘다).
+CommonMark 0.31.2 명세의 예제 652개 가운데 544개는 결과가 같고, 다른 108개는 아래가 전부다(`crates/mdoc/tests/guides/entry.rs` 가 이 표와 렌더 결과를 맞춘다).
 견줄 때 `data-line` 같은 원문 자리 속성, 제목의 자동 `id`, 구문 강조의 `span`, 태그 사이 빈칸은 뺀다.
 
 <!-- profile-commonmark:begin -->
@@ -101,7 +101,7 @@ CommonMark 0.31.2 명세의 예제 652개 가운데 544개는 결과가 같고, 
 ### 3.4 GFM 예제로 본 차이
 
 GFM 0.29 명세([cmark-gfm 의 `test/spec.txt`](https://github.com/github/cmark-gfm/blob/828322d1ee4facdab56f0d3edccb13e9af90dcd2/test/spec.txt))의 예제 672개 가운데 622개는 입력과 정답이 3.3 의 CommonMark 예제와 같다.
-나머지 50개 가운데 36개는 결과가 같고, 다른 14개는 아래가 전부다(`mdoc/profile_test.go` 가 이 표와 렌더 결과를 맞춘다). 번호는 그 파일에 나오는 차례이고, 견주는 법은 3.3 과 같다.
+나머지 50개 가운데 36개는 결과가 같고, 다른 14개는 아래가 전부다(`crates/mdoc/tests/guides/entry.rs` 가 이 표와 렌더 결과를 맞춘다). 번호는 그 파일에 나오는 차례이고, 견주는 법은 3.3 과 같다.
 
 <!-- profile-gfm:begin -->
 | 까닭 | 구분 | 예제 번호 |

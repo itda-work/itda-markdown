@@ -649,7 +649,7 @@ itda-markdown check spec/samples/charts-guide.md                                
 itda-markdown render -page -theme classic spec/samples/charts-guide.md > charts.html   # 표지·테마 CSS 가 든 단일 HTML
 ```
 
-저장소에서는 테스트가 이 안내서와 코드를 맞춰 본다(`go test ./mdoc/ -run ChartGuide`): 3장의 종류 표와 5장의 상한 표(표지
+저장소에서는 테스트가 이 안내서와 코드를 맞춰 본다(`crates/mdoc/tests/guides/charts.rs`): 3장의 종류 표와 5장의 상한 표(표지
 `chart-types`·`chart-limits` 안)가 코드의 상수와 같은지, 2장의 속성 표(표지 `chart-attrs`)가 코드가 받는 속성과 같은지, 예제 md 가 경고 없이(경고 예제는 표지 `warn="…"` 에 적은 원인마다 경고 하나씩만) 렌더되고 아홉 종류와 기준선·막대 + 선·보조 축이 모두 나오는지,
 예제가 견본에 그대로 들어 있는지, 문서 안의 상대 링크와 그림이 있는지. 15장(CSV 가져오기)은 호스트 앱 편집기의 기능이라 여기서 맞추지 않는다(그 앱의 안내서와 시험이 맞춘다).
 
