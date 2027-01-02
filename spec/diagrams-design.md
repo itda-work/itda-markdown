@@ -1,5 +1,7 @@
 # 마크다운 그림 — 새 mermaid 종류 구현 가이드
 
+이 문서에 남은 `….go` 파일과 `Test…` 이름, 낙타 꼴 함수 이름은 지운 Go 판의 것이다(태그 `go-final`). Rust 판은 `crates/diagram/src/<종류>/` 의 같은 이름 파일이고, 시험은 그 폴더의 `tests.rs` 와 `crates/diagram/tests/` 다.
+
 ` ```mermaid ` 에 새 그림 종류(④-2 상태도·④-3 클래스도·⑤ 이후)를 넣는 개발자·에이전트가 읽는 정본이다.
 쓰는 사람용 문법은 [diagrams.md](diagrams.md)다. 이 문서는 「~한다(코드 위치)」 또는
 「미검증」으로 쓴다 — 코드가 하지 않는 것을 보장으로 적지 않는다.
@@ -7,7 +9,7 @@
 ## 1. 구조 지도
 
 ```
-mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 로 가른다
+mdoc ```mermaid 블록 ── crates/mdoc/src/diagram.rs  renderDiagram: diagram.Kind(src) 로 가른다
    ├─ gantt              → diagram/gantt
    ├─ timeline (EqualFold)→ diagram/timeline
    ├─ sequenceDiagram (EqualFold) → diagram/sequence
@@ -21,13 +23,13 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
 공통 배치 diagram/layered:  계층 배치(Sugiyama) — 흐름도·ER·상태도·클래스도가 쓴다
 ```
 
-- **종류 분기**: `mdoc/diagram.go` `renderDiagram`. 새 종류는 여기 `case` 한 줄과 import 를 더하고,
-  `diagram/flowchart/parse.go` `otherKinds` 에서 그 머리 낱말을 지운다(남겨 두면 흐름도가 「다른 종류」로 원문 처리한다).
+- **종류 분기**: `crates/mdoc/src/diagram.rs` `render_diagram`. 새 종류는 여기 `case` 한 줄과 import 를 더하고,
+  `crates/diagram/src/flowchart/parse.rs` `OTHER_KINDS` 에서 그 머리 낱말을 지운다(남겨 두면 흐름도가 「다른 종류」로 원문 처리한다).
   머리 대소문자는 원본 detector 를 따른다 — `gantt`·`erDiagram` 은 구분, `timeline`·`sequenceDiagram` 은 `EqualFold`,
   `stateDiagram` 은 앞머리 `strings.HasPrefix`(원본 detector `/^\s*stateDiagram/` — 대소문자 구분), `classDiagram` 도 앞머리
   `strings.HasPrefix`(원본 classDetector-V2 `/^\s*classDiagram(-v2)?/` — 대소문자 구분. 패키지 이름은 `classdiag` — `classdiag.go` 머리 주석).
 - **공개 꼴**(`diagram/diagram.go`): `Result{SVG, Caption, Issues}`, `Error{Line, Msg}`, `Issue{Line, Msg}`,
-  상한 `MaxSource`(16KB)·`MaxLabel`(200). 종류 패키지는 이 꼴을 별칭으로 다시 내보낸다(예: `diagram/er/er.go`).
+  상한 `MaxSource`(16KB)·`MaxLabel`(200). 종류 패키지는 이 꼴을 별칭으로 다시 내보낸다(예: `crates/diagram/src/er/mod.rs`).
 - **공통 함수**(`diagram`) — 복제하지 않고 부른다:
 
 | 파일 | 함수 | 하는 일 |
@@ -39,17 +41,17 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
 | `entity.go` | `EncodeEntities`·`DecodeEntities`·`HasMarker` | 원본 `encodeEntities` 재현(엔티티 `#…;` 를 내부 표식으로)·원문 표식 문자 검사 |
 | `lex.go` | `OddSpace`·`ASCIILower`·`DirectiveProblem` | ASCII 밖 공백·서식 문자, ASCII 만 접는 소문자, 설정 지시 줄 판정 |
 
-- **공통 배치**(`diagram/layered/layered.go`): 입력 `Graph{Dir, Nodes{W,H,Cluster}, Edges{From,To,Length,Label,Hidden},
+- **공통 배치**(`crates/diagram/tests/layered.rs`): 입력 `Graph{Dir, Nodes{W,H,Cluster}, Edges{From,To,Length,Label,Hidden},
   Clusters{Title}, NodeSep, RankSep, LoopOut, Clip}`, 출력 `Result{W, H, Nodes[]Box, Edges[]EdgePath{Pts, Self, LC, LW, LH},
   Clusters[]ClusterBox}`. 모양을 모른다 — 간선 끝 자르기는 `Clip` 콜백(없으면 `ClipRect`), 곡선은 `Basis`. 점(노드 + 더미)이
-  `MaxPoints` 를 넘으면 `*diagram.Error`. 흐름도(`diagram/flowchart/layout.go` `layout`)·ER(`diagram/er/layout.go`)·상태도
-  (`diagram/state/layout.go` — 복합 상태는 `Clusters`, 모양별 끝 자르기는 `Clip` 콜백 `clipShape`)가 쓴다.
-  성질은 `diagram/layered/layered_test.go` 가 직접 본다(아래 4장).
+  `MaxPoints` 를 넘으면 `*diagram.Error`. 흐름도(`crates/diagram/src/flowchart/layout.rs` `layout`)·ER(`crates/diagram/src/er/layout.rs`)·상태도
+  (`crates/diagram/src/state/layout.rs` — 복합 상태는 `Clusters`, 모양별 끝 자르기는 `Clip` 콜백 `clipShape`)가 쓴다.
+  성질은 `crates/diagram/tests/layered.rs` 가 직접 본다(아래 4장).
 
 ## 2. 문법 정책 — 허용 목록 (③에서 정함)
 
 차단 목록(막을 꼴을 하나씩 더하기)은 ③ 리뷰 1~3회차가 연이어 새 lexer 경계를 찾아 버렸다(2026-10-30). 새 종류는 처음부터
-**허용 목록 문법**으로 짓는다(`diagram/sequence/parse.go`·`diagram/er/parse.go`·`diagram/state/parse.go` 머리 주석이 본보기):
+**허용 목록 문법**으로 짓는다(`crates/diagram/src/sequence/parse.rs`·`crates/diagram/src/er/parse.rs`·`crates/diagram/src/state/parse.rs` 머리 주석이 본보기):
 
 - **줄마다 보수적인 양성 꼴 하나**에 통째로 맞는 줄만 그린다. 맞으면 원본과 같은 뜻, 아니면 그 줄 번호로 `*Error`.
   원본이 그리는 구석 꼴이 원문으로 가는 것은 의도된 축소다 — 안내서 「원본과 다르게 정한 점」에 적는다.
@@ -58,7 +60,7 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
   바꾼 줄에 소문자 정규식을 맞추고 값은 원래 줄의 같은 자리를 잘라 온다(`match` — sequence·er). Go `(?i)` 는 쓰지 않는다
   (`ſ`·`K`(U+212A) 가 s·k 로 접힌다).
 - **ASCII 밖 공백·서식 문자가 든 줄은 원문**(`diagram.OddSpace` — 원본 JS `\s` 와 Go `unicode.IsSpace` 가 갈린다). 줄 중간의
-  CR·FF·VT 도 원문(`diagram/er/parse.go`).
+  CR·FF·VT 도 원문(`crates/diagram/src/er/parse.rs`).
 - **설정 지시**: 줄 전체가 닫힌 지시 하나(블록 밖)일 때만 무시하고 그린다. 그 밖에 `%%{` 가 든 줄은 원문 —
   `diagram.DirectiveProblem(t, 블록 안인가)` 를 줄 머리 주석 처리·엔티티 전처리·상태 분기보다 **앞**에서 부른다(일곱 종류 모두
   — er·sequence ④-1 리뷰 1회차, flowchart·gantt·timeline ④-1 후속, state ④-2 — 복합 상태 안도 「블록 안」, classdiag ④-3 — 클래스 몸 안도 「블록 안」).
@@ -82,13 +84,13 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
 
 | 종류 | 줄 루프 차례(코드 위치) |
 |---|---|
-| er | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·속성 블록·문장) — `diagram/er/parse.go` `parse` |
-| sequence | `OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·문장) — `diagram/sequence/parse.go` `parse` |
-| state | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem`(acc·복합 상태 안은 블록 안) → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·문장 — 복합 상태 안팎은 `statement` 한 곳) — `diagram/state/parse.go` `parse` |
-| classdiag | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem`(acc·클래스 몸 안은 블록 안) → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·문장 — 클래스 몸 안팎은 `statement` 한 곳, 몸 안은 `bodyLineMember`) — `diagram/classdiag/parse.go` `parse` |
-| timeline | CR·FF·VT·`OddSpace` → `HasMarker` 꼴 검사 → `DirectiveProblem` → 줄 머리 `%%` → `encodeEntities` → 상태 분기 — `diagram/timeline/parse.go` `parse` |
-| flowchart | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → 줄 전처리 경계(`StyleCut` — 쓰지 않는 문장만 있는 줄·접근성 줄 밖) → 상태 분기(라벨 글만 `EncodeEntities`) → 줄의 엔티티 토큰 수 = 라벨 안 토큰 수(`EntityTokens`) — `diagram/flowchart/parse.go` `parse` |
-| gantt | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → 상태 분기(라벨 글만 `EncodeEntities` — 작업 줄은 `StyleCut`·`EntityTokens` 검사 뒤) — `diagram/gantt/parse.go` `parse`·`taskLine` |
+| er | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·속성 블록·문장) — `crates/diagram/src/er/parse.rs` `parse` |
+| sequence | `OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·문장) — `crates/diagram/src/sequence/parse.rs` `parse` |
+| state | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem`(acc·복합 상태 안은 블록 안) → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·문장 — 복합 상태 안팎은 `statement` 한 곳) — `crates/diagram/src/state/parse.rs` `parse` |
+| classdiag | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem`(acc·클래스 몸 안은 블록 안) → 줄 머리 `%%` → `EncodeEntities` → 상태 분기(acc·문장 — 클래스 몸 안팎은 `statement` 한 곳, 몸 안은 `bodyLineMember`) — `crates/diagram/src/classdiag/parse.rs` `parse` |
+| timeline | CR·FF·VT·`OddSpace` → `HasMarker` 꼴 검사 → `DirectiveProblem` → 줄 머리 `%%` → `encodeEntities` → 상태 분기 — `crates/diagram/src/timeline/parse.rs` `parse` |
+| flowchart | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → 줄 전처리 경계(`StyleCut` — 쓰지 않는 문장만 있는 줄·접근성 줄 밖) → 상태 분기(라벨 글만 `EncodeEntities`) → 줄의 엔티티 토큰 수 = 라벨 안 토큰 수(`EntityTokens`) — `crates/diagram/src/flowchart/parse.rs` `parse` |
+| gantt | CR·FF·VT·`OddSpace` → `HasMarker` → `DirectiveProblem` → 줄 머리 `%%` → 상태 분기(라벨 글만 `EncodeEntities` — 작업 줄은 `StyleCut`·`EntityTokens` 검사 뒤) — `crates/diagram/src/gantt/parse.rs` `parse`·`task` |
 
 - **엔티티 전처리 뒤에 남은 `#`** 는 원본이 주석·다른 토큰으로 읽는 자리면 원문(timeline 시기·sequence 줄 —
   `diagram.EncodeEntities` 로 지킨 엔티티는 글자).
@@ -99,10 +101,10 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
 - **라벨**: 원본이 마크다운·HTML 로 그리는 글이면 그렇게 될 글자를 원문으로 돌린다(ER·state·classdiag `labelOK` — classdiag 는 멤버를 `member` 가 더 좁게 본다). 200자 상한.
 - **엔티티·공백 정책 B — 일곱 종류 공통**(state ④-2 접근 방식 리뷰, 2026-10-31 결정. 흐름도·gantt·timeline·sequence·er
   는 ④-2 후속에서 옮겼다). 받은 라벨·설명·제목·접근성 값의 글자는 원본 전처리가 지킨 엔티티 표식만 한 번 되돌린 값이고, 그 밖의
-  글자는 바꾸지 않는다(공통 `diagram/policy.go` `RestoreEntities` — 표식 → 검증된 글자 또는 오류. 표식 밖 글을 다시 찾지
+  글자는 바꾸지 않는다(공통 `crates/diagram/src/policy.rs` `restore_entities` — 표식 → 검증된 글자 또는 오류. 표식 밖 글을 다시 찾지
   않고 되돌린 글자를 다시 읽지 않는다, `#35;35;` → `#35;`. state 의 `entity.go` `restore`·`numOK`·`unicodeVersion` 은 이 공통 구현의
   별칭이다).
-  - 공통 함수 자리(`diagram/policy.go`): 엔티티 `RestoreEntities`·`EntityNumOK`·`EntityProblem`, 보이는 라벨 `Label`(여섯
+  - 공통 함수 자리(`crates/diagram/src/policy.rs`): 엔티티 `RestoreEntities`·`EntityNumOK`·`EntityProblem`, 보이는 라벨 `Label`(여섯
     종류 — state 는 제 `label`)·한 줄 라벨 `OneLine`, 접근성 `AccValue`·`AccSet`·`AccBlock`, 캡션 `Caption`(일곱 종류), 속성
     `AriaRefs`, 출력 관문 `Gate`·`TextFunc`, XML 검사 `XMLProblem`. 종류마다의 시험은 공통 도구 `diagram/policytest`(손으로
     적은 엔티티 표·`encoding/xml` 로 SVG 읽기·`WrapOK`·`TextFields`)를 쓴다 — 기대값이 구현의 함수·표를 부르지 않는다.
@@ -116,11 +118,11 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
     사용자 결정): 줄을 차례로 이으면 값이고, 줄 경계에서는 값의 빈칸 하나가 줄바꿈이 되거나(빠진다) 긴 낱말을 강제로 잘라 아무 글자도
     더하거나 빼지 않는다. 줄에는 앞뒤·연속 빈칸이 없다. **SVG 의 `<text>`·`<tspan>` 글을 이어 붙인 문자열이 원문과 같다고는 약속하지
     않는다**(줄바꿈된 빈칸은 SVG 글에 없다). 시험은 최종 SVG 를 `encoding/xml` 로 읽어 이 규칙을 손으로 적은 판정(`jWrapOK` —
-    `WrapLabel` 을 부르지 않는다)에 건다(`TestWrapOutput` — 상태 설명 위·아래 칸, 복합 상태 제목, 전이 라벨).
+    `WrapLabel` 을 부르지 않는다)에 건다(`wraps` — 상태 설명 위·아래 칸, 복합 상태 제목, 전이 라벨).
   - `aria-label`(사용자 글자가 드는 유일한 속성 — 값은 `accTitle` → 캡션 → 종류 이름 「상태도」·「클래스도」 …)은 탭·LF·CR 을 `&#9;`·`&#10;`·`&#13;` 로
     쓴다(`svg.go` `ariaRefs`). 리터럴 탭은 XML 속성값 정규화(XML 1.0 3.3.3)로 빈칸이 되기 때문이다. 공통 `Esc` 는 바꾸지 않는다.
     캡션은 공통 `Caption` 이 탭을 원문으로 막고 줄바꿈을 빈칸으로 바꾸므로 실제로 닿는 것은
-    `accTitle` 의 탭이다(`TestAriaLabelTab` — XML 로 읽은 값 = `AccTitle`).
+    `accTitle` 의 탭이다(`aria_tabs` — XML 로 읽은 값 = `AccTitle`).
   - 접근성 값은 원본처럼 앞뒤만 trim 하고 안쪽 빈칸·탭을 둔다(`accValue`·`accSet`). `accDescr { … }` 는 블록 전체 trim 뒤 원본
     `setAccDescription` 의 `replace(/\n\s+/g, '\n')` 를 옮긴다(`accBody`·`reNLSpace` — 줄바꿈·줄 끝 빈칸 보존, 줄 머리 빈칸·빈 줄 제거).
     표식 밖의 `#+65;` 는 글자 그대로, 복원한 `#lt;br#gt;` 는 `<br>` 글자일 뿐 줄바꿈으로 다시 해석하지 않는다. 맨 `&`·`<`·`>` 와 제어 문자(`AccSet` 이 탭·줄바꿈 밖의 `unicode.Cc` 를 검사한다 — C1 은 아래 관찰 표)는 원문 — 원본은 값을 `sanitizeText`(DOMPurify)에 넘겨 글이 바뀔
@@ -128,18 +130,18 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
   - **받은 글자 = 출력 글자 — 출력 관문 하나로 닫는다**(④-2 리뷰 3·4회차 — 같은 종류 발견이 두 회차라 문맥별 검사 대신 구조로).
     `Parse` 가 본문을 다 읽은 뒤 `chart.gate` 가 SVG·`Result` 로 나가는 사용자 글자를 모두 `diagram.XmlChars` 에 묻고, 바뀌는 값이
     있으면 그 값이 나온 줄의 원문 + 경고다(원문에 실제로 든 U+FFFE·U+FFFF, YAML 이스케이프 `"\uFFFE"` 로 든 캡션 등 XML 1.0 Char 밖
-    글자). 범위는 필드 목록 한곳(`chart.eachText`): frontmatter title 캡션(`FMCaption` — title 줄 `fm.TitleLine`), `accTitle`·`accDescr`, 상태 이름·설명, 전이 라벨, 복합 상태 이름·제목. `TestGateCoversAllText`
+    글자). 범위는 필드 목록 한곳(`chart.eachText`): frontmatter title 캡션(`FMCaption` — title 줄 `fm.TitleLine`), `accTitle`·`accDescr`, 상태 이름·설명, 전이 라벨, 복합 상태 이름·제목. `gate_covers_text`
     가 모델의 내보낸 string·[]string 필드(reflect)와 그 목록을 견주어 새 글 필드가 빠지면 멈춘다 — 이 시험은 목록의 덮음만 본다.
-    출력 보존(최종 SVG 에 보이는 글자 그대로)은 SVG 를 XML 파서로 읽는 시험(`TestEntityPolicyTable`·`TestWrapOutput`·
-    `TestAriaLabelTab`·`TestCaptionOutput`)이 본다. 라벨·acc 의 개별 `xmlOK` 는 그 줄에서
-    먼저 같은 문구로 막는다(`TestGateMatchesFieldChecks`). 공통 `XmlChars` 는 묻기만 한다. **새 그림 종류도 이 관문 꼴(필드 목록 한곳 +
+    출력 보존(최종 SVG 에 보이는 글자 그대로)은 SVG 를 XML 파서로 읽는 시험(`TestEntityPolicyTable`·`wraps`·
+    `aria_tabs`·`captions`)이 본다. 라벨·acc 의 개별 `xmlOK` 는 그 줄에서
+    먼저 같은 문구로 막는다(`gate_matches_field_checks`). 공통 `XmlChars` 는 묻기만 한다. **새 그림 종류도 이 관문 꼴(필드 목록 한곳 +
     빠짐 검사 + 본문 뒤 한 번)을 따른다.**
   - **다섯 종류(흐름도·gantt·timeline·sequence·er)에 옮긴 것**(④-2 후속). 보이는 라벨은 공통 `Label`(앞뒤 빈칸·탭을 지운 뒤
     안쪽 탭·연속 빈칸, `Label` 이 검사하는 제어 문자(탭 밖의 C0·DEL)는 원문 — C1 은 보장 밖이고 지금 동작은 아래 관찰 표, `<br>` 은
     줄바꿈 — er 는 `<br>` 을 줄바꿈으로 읽지 않는다), gantt 라벨과 흐름도 subgraph·
     sequence·timeline 의 제목은 `OneLine`(한 줄 — `<br>` 은 빈칸 하나). 접근성 값은 state 와 같은 `AccValue`·`AccBlock`·`AccSet`(원본
     `commonDb` 의 `setAccTitle`·`setAccDescription` 과 각 jison 의 `$2.trim()` 이 일곱 종류에 같다). 출력 관문은 종류마다 `eachText` +
-    `diagram.Gate`(`parse.go`)이고, 종류마다 `TestGateCoversAllText`(내보내지 않은 필드까지 reflect — gantt 의 `dateFmt.fmt`·
+    `diagram.Gate`(`parse.go`)이고, 종류마다 `gate_covers_text`(내보내지 않은 필드까지 reflect — gantt 의 `dateFmt.fmt`·
     `datePart.tok` 는 날짜를 읽는 데만 써 뺀다)가 덮음을 본다. `aria-label` 의 탭·LF·CR 은 `AriaRefs` 가 문자 참조로 쓴다(각
     `svg.go`).
   - 엔티티 표식을 지키는 자리 — er·sequence·timeline 은 원본처럼 줄 전체를 `EncodeEntities` 로 지킨 뒤 `Label`·`AccSet` 이 한 번
@@ -154,7 +156,7 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
     ② 줄의 엔티티 토큰(`#\w+;`)이 모두 라벨 글 안에 통째로 있다 — 라벨은 줄의 부분 문자열이고 `#`·`;` 는 `\w` 가 아니어서 라벨 안의
     토큰은 줄의 토큰이기도 하므로, 수가 같으면 같은 토큰이다(`diagram.EntityTokens`, 흐름도 `labTok`·gantt `taskLine`). 라벨 밖·
     경계에 걸친 토큰은 원본이 표식으로 지켜 문법의 뜻이 갈린다 — 원문. 문법이 받아 주는 반례: 흐름도 `subgraph s#35;`(검사를 끄면
-    id 를 그대로 쓴 제목 `s#35` 로 그린다), gantt `작업 : t#35;, 2026-01-01, 1d`(콜론 뒤 작업 id). 두 검사 모두 `TestPreprocessBoundary`
+    id 를 그대로 쓴 제목 `s#35` 로 그린다), gantt `작업 : t#35;, 2026-01-01, 1d`(콜론 뒤 작업 id). 두 검사 모두 `preprocess_boundary`
     의 뮤턴트가 잡는다. gantt 의 ①은 콜론 뒤에 `#\w+;` 가 아닌 `#…;` 가 올 때만 ② 와 따로 걸린다(`style :a#;, …`). 원문 줄의 표식 문자(ﬂ°·¶ß)는 다섯 종류 모두 줄째 원문이다(`HasMarker`).
   - **특수 공백은 줄째 원문 + 공통 함수의 심층 방어**(리뷰 1회차 [2]·[3]): 다섯 종류 모두 줄 루프 첫머리에서 `OddSpace`(NBSP·EM
     SPACE·U+200B 따위)와 줄 중간 CR·FF·VT 를 막는다. 받으면 긴 라벨의 `WrapLabel`(`strings.Fields`)이 NBSP 를 빈칸으로 바꾸고,
@@ -167,12 +169,12 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
     안쪽 탭·연속 빈칸과 `Caption` 이 검사하는 제어 문자(탭·줄바꿈 밖의 C0·DEL — C1 은 아래 관찰 표)는 title 줄(`fm.TitleLine`)의 원문.
     `Caption` 이 받는 것은 YAML 이 읽은 값(`fm.Raw`)이라 YAML 의 이스케이프·줄 접기가 먼저다. `<br>`·줄바꿈은 빈칸 하나, XML 이 담지 못하는 글자는
     관문이 title 줄로 알린다. state 도 같다(2026-10-31 사용자 결정 「여섯 종류 통일」 — 옛 `fm.Title`(`DecodeLabel`)·frontmatter 시작 줄 1 에서
-    옮겼다. `diagram/state/parse.go` frontmatter 처리, `TestCaptionPolicy`·`TestCaptionOutput`).
+    옮겼다. `crates/diagram/src/state/parse.rs` frontmatter 처리, `TestCaptionPolicy`·`captions`).
   - 공통 `DecodeLabel`·`namedEntities` 는 지우지 않았다 — `ParseFrontmatter` 의 title 길이 검사(`fm.Title`)만 쓴다. `WrapLabel` 은 바꾸지 않았다.
   - **C1 제어 문자(U+0080~U+009F) — 현재 동작, 지원 약속 아님**(2026-10-31 결정 「보장에서 제외」, ④-2 후속 접근 방식
     리뷰). C1 이 든 입력의 수락 여부와 표시 형태는 호환성 보장 대상이 아니다(안내서 1장). 아래는 구현을 지금 이 경로로 지나는
-    결과의 관찰 기록이고, 각 행은 `policytest.C1Policy` 의 같은 이름 갈래가 일곱 종류에서 C1 32개로 회귀 감지한다(classdiag 는 라벨·수량 글 문맥만 — 멤버는 C1 을 받지 않고 `TestC1Policy` 가 따로 본다)(행 이름은
-    `diagram` `TestC1ObserveTable` 이 대조한다). 결과가 바뀌면 의도한 변경인지 검토하고 이 표를 고친다. U+0085(NEL)는
+    결과의 관찰 기록이고, 각 행은 `policytest.C1Policy` 의 같은 이름 갈래가 일곱 종류에서 C1 32개로 회귀 감지한다(classdiag 는 라벨·수량 글 문맥만 — 멤버는 C1 을 받지 않고 `c1_controls` 가 따로 본다)(행 이름은
+    `diagram` `c1_table` 이 대조한다). 결과가 바뀌면 의도한 변경인지 검토하고 이 표를 고친다. U+0085(NEL)는
     C1 이면서 공백이라 따로 둔다(시험의 기대도 손으로 나눈다). 캡션 행은 YAML 원문 → YAML 이 읽은 값 → `Caption` 의 차례다.
 
 <!-- c1-observe:begin -->
@@ -189,8 +191,8 @@ mdoc ```mermaid 블록 ── mdoc/diagram.go  renderDiagram: diagram.Kind(src) 
 <!-- c1-observe:end -->
 
 - **원본 DB 의 첫 값·누적 규칙**은 받는 꼴의 뜻을 바꾼다 — 같은 문장이 두 번 나올 때 원본이 무엇을 남기는지(상태도: 특수 상태 모양은
-  처음 만들 때만, 설명은 쌓임, 묶음 소속은 지워지지 않음 — `diagram/state/parse.go` `mention`·`special`·`declare`. 클래스도: 주석은 첫 것만 그림·없는 클래스에 `<<주석>> 이름` 은 오류·
-  `style`·`cssClass`·`click` 은 있는 클래스에만 — `diagram/classdiag/parse.go` `annotate`·`statement`) 원본 소스로 확인하고,
+  처음 만들 때만, 설명은 쌓임, 묶음 소속은 지워지지 않음 — `crates/diagram/src/state/parse.rs` `mention`·`special`·`declare`. 클래스도: 주석은 첫 것만 그림·없는 클래스에 `<<주석>> 이름` 은 오류·
+  `style`·`cssClass`·`click` 은 있는 클래스에만 — `crates/diagram/src/classdiag/parse.rs` `annotate`·`statement`) 원본 소스로 확인하고,
   뜻이 갈리는 조합은 원문으로 돌린다.
 - 안내서 장에는 지원·무시·미지원·**원본과 다르게 정한 점**·상한 표를 둔다. 표는 시험이 실행한다(4장).
 
@@ -227,15 +229,15 @@ gh api 'repos/mermaid-js/mermaid/contents/packages/mermaid/src/diagrams/er?ref=m
 
 | 무엇 | 본보기 |
 |---|---|
-| 파서 단위 — 문장마다 값, 오류 줄 번호·문구, 무시 줄 경고 | `diagram/er/er_test.go` `TestParseStatements`·`TestIgnoredLines` |
-| 상한 경계(바로 밑은 그림, 넘으면 원문)·결정성(두 번 같은 SVG) | `TestLimits`·`TestDeterminism` |
-| **독립 판정기** — 허용 꼴을 시험 안에 따로 옮긴 손 스캐너(구현의 정규식·상수·도우미 미사용), 생성기는 경계 토큰을 명시적으로 조합(상태 전이·경계 글자 끼우기·함정 이름), 수락 여부·거부 줄·값을 `Render` 결과와 대조, 판수와 받음/거부 비율 하한 | `diagram/er/judge_test.go`·`diagram/state/judge_test.go`·`diagram/classdiag/judge_test.go`·`diagram/sequence/sequence_test.go` `TestJudgeBoundaryProperties` |
+| 파서 단위 — 문장마다 값, 오류 줄 번호·문구, 무시 줄 경고 | `crates/diagram/src/er/tests.rs`, `porting/edges` 의 `edge:read:` 표본 |
+| 상한 경계(바로 밑은 그림, 넘으면 원문)·결정성(두 번 같은 SVG) | `crates/diagram/tests/limits.rs`, 각 종류 `tests.rs` 의 `deterministic` |
+| **독립 판정기** — 허용 꼴을 시험 안에 따로 옮긴 손 스캐너(구현의 정규식·상수·도우미 미사용), 생성기는 경계 토큰을 명시적으로 조합(상태 전이·경계 글자 끼우기·함정 이름), 수락 여부·거부 줄·값을 `Render` 결과와 대조, 판수와 받음/거부 비율 하한 | 태그 `go-final` 의 `diagram/er/judge_test.go` 등 — Rust 로 옮기지 않았다. 판정기가 확인한 원문과 읽은 값은 `porting/judge` 에 있고 `judge_answers` 가 견준다 |
 | 지시 경계 고정 사례 — 종류마다 지시 사이 문장·acc 값·라벨·주석·블록 안 | 각 패키지 `TestDirectiveLines` |
-| 배치 속성 — viewBox 안·겹침 없음·그리기 순서·끝 기호 자리, 네 방향, 무작위 + 극단 | `diagram/er/er_test.go` `TestLayoutProperties` |
-| 공통 배치를 쓰면 — 성질은 `diagram/layered` 가 지킨다. 새 종류는 자기 감싸개(크기·Clip·끝 기호)만 본다 | `diagram/layered/layered_test.go` |
-| 뮤턴트 — 거부 뒤집기·값 훼손·배치를 `go test -overlay` 로 넣어 새 시험이 잡는지(저장소 파일을 바꿨다 되돌리지 않는다) | ④-1 에서 한 번 했다 |
-| 안내서 표 실행 — 지원·무시·미지원 표의 표기를 읽어 실제로 그림/경고/원문인지, 필수 표기 목록 | `mdoc/diagramguide_test.go` `TestERGuide` |
-| mdoc golden(`-update` 로만 갱신)·보안(SVG 요소·속성 허용 목록, 공격 사례)·퍼즈 시드·클래스 접두사 | `mdoc/golden_test.go`·`security_test.go`·`TestClassCollisions` |
+| 배치 속성 — viewBox 안·겹침 없음·그리기 순서·끝 기호 자리, 네 방향, 무작위 + 극단 | `crates/diagram/src/er/tests.rs`, `crates/diagram/tests/layout.rs` |
+| 공통 배치를 쓰면 — 성질은 `diagram/layered` 가 지킨다. 새 종류는 자기 감싸개(크기·Clip·끝 기호)만 본다 | `crates/diagram/tests/layered.rs` |
+| 뮤턴트 — 거부 뒤집기·값 훼손·배치를 사본에 넣어 새 시험이 잡는지(저장소 파일을 바꿨다 되돌리지 않는다) | ④-1 에서 한 번 했다 |
+| 안내서 표 실행 — 지원·무시·미지원 표의 표기를 읽어 실제로 그림/경고/원문인지, 필수 표기 목록 | `crates/mdoc/tests/guides/diagrams.rs` |
+| mdoc golden(`just record` 로만 갱신)·보안(SVG 요소·속성 허용 목록, 공격 사례)·퍼즈 시드·클래스 접두사 | `crates/mdoc/tests/golden.rs`·`crates/web/tests/diagrams.rs` |
 | 앱 견본·PDF 글자 | 그림을 쓰는 앱 저장소의 몫 |
 | 테마 스냅숏 | 사람이 직접 본다 |
 
@@ -250,11 +252,11 @@ gh api 'repos/mermaid-js/mermaid/contents/packages/mermaid/src/diagrams/er?ref=m
   기호는 `marker` 없이 `path`(·`circle`)로 그린다(고정 id 가 한 문서의 여러 그림에서 겹친다 — 1.10 흐름도).
 - 색·선은 클래스 → 기존 `--diagram-*`·`--chart-*`·`--paper` 토큰(`web/base.css`). 새 토큰은 꼭 필요할 때만,
   기본값은 기존 토큰 참조, [themes.md](themes.md) 토큰 표에 적는다.
-- 선이 글자를 가로지르지 않게 라벨 바탕 `rect` 와 그리기 순서(선 → 바탕 → 글자)를 둔다(ER `TestLayoutProperties` 가 순서를
+- 선이 글자를 가로지르지 않게 라벨 바탕 `rect` 와 그리기 순서(선 → 바탕 → 글자)를 둔다(ER 의 배치 시험이 순서를
   본다). 진한 면 위 글자는 따로 글자색을 준다(`base.css` 의 `.tl-sec-t`·`.tl-per-t`).
 - 글자는 문서 글꼴의 `<text>` — PDF 에서 선택·검색된다. 숫자는 `diagram.F1`(소수 한 자리), 곱셈-덧셈은 명시적 `float64(…)`
-  변환으로 FMA 합치기를 막는다(흐름도 `TestCorpusHash` 가 `GOARCH=amd64` 와 같은 출력을 본다).
-- 그림 자리는 SVG 안이 아니라 감싸는 `figure.diagram` 의 `data-diagram-*` 속성이 운반한다(`mdoc/diagramsize.go`
+  변환으로 FMA 합치기를 막는다(흐름도 `corpus` 가 `GOARCH=amd64` 와 같은 출력을 본다).
+- 그림 자리는 SVG 안이 아니라 감싸는 `figure.diagram` 의 `data-diagram-*` 속성이 운반한다(`crates/mdoc/src/diagramsize.rs`
   가 값 검사·경고 — 크기 속성은 따옴표 없는 낱말만 받는다: `diagramWords` 가 낱말 경계에서 `ratio=`·`width=`·`height=` 로
   시작하는 낱말을 다음 공백까지 통째로 검사하고(따옴표가 든 값은 검사에 걸려 경고 후 무시), 그 밖의 낱말은 따옴표 구간을
   닫는 따옴표까지(없으면 줄 끝까지) 건너뛰니 다른 속성의 따옴표 값 안 `width=…` 는 크기가 아니다. `codetitle.go` 의
@@ -283,7 +285,7 @@ gh api 'repos/mermaid-js/mermaid/contents/packages/mermaid/src/diagrams/er?ref=m
 
 **문서 역할**(접근 방식 리뷰, 2026-11-01 — ER·상태도·클래스도부터 적용, 흐름도·gantt·timeline·sequence 의 지난 요약은 따로 정리):
 
-- 사용자 문법 경계(지원·무시·미지원·원본과 다르게 정한 점·상한)의 정본은 안내서 한 곳이다. `md_syntax`(`mdsyntax/topics/diagrams.md`)는 그 생성본이라 손으로 고치지 않는다(`just syntax`, `TestBundleFresh`).
+- 사용자 문법 경계(지원·무시·미지원·원본과 다르게 정한 점·상한)의 정본은 안내서 한 곳이다. `md_syntax`(`mdsyntax/topics/diagrams.md`)는 그 생성본이라 손으로 고치지 않는다(`just syntax`, `bundle_fresh`).
 - 앱의 기능 목록·설계 문서와 이 문서 9장은 지원 경계와 원본 동작을 다시 쓰지 않는다 — 한 줄 소개, 설계 고유 정보(패키지·배치·토큰·계산량·판정기·검증 범위와 미검증), 안내서 링크만 둔다. 파서 구조·판정 함수 위치·설계 이유는 10장에 종류마다 한 번 쓴다.
 - 원본 동작 단정은 확인한 근거 수준까지만 쓴다. ① 버전(mermaid@12.2.0)·완전한 입력·관찰한 출력이나 오류·관찰 단계·근거 위치(파일·함수)를 댈 수 있을 때. ② 원본 함수를 Node 로 돌렸으면 「그 함수가 이 문자열을 돌려준다」까지 — 설정 파싱·전체 문법·화면 렌더 성공으로 넓히지 않는다. ③ 「원본은 그린다」는 그 입력의 렌더 근거가 있을 때만, 소스·함수 대조뿐이면 「원본 소스에서 이렇게 읽는다(소스 판독, 화면 미검증)」로. ④ 실측한 한 꼴을 같은 기호가 든 모든 입력으로 넓히지 않는다. ⑤ 원본 근거가 없어도 「이 판은 이 꼴을 받지 않는다」로 미지원은 안내할 수 있다.
 
@@ -292,7 +294,7 @@ gh api 'repos/mermaid-js/mermaid/contents/packages/mermaid/src/diagrams/er?ref=m
 이 저장소의 일하는 규칙은 [`AGENTS.md`](../AGENTS.md)다. 그림 종류를 구현할 때 함께 지킬 것:
 
 - 저장소 안에 임시 파일(`.tmp` 포함)을 두지 않는다.
-- 뮤테이션·실험 시험은 `go test -overlay` 로만.
+- 뮤테이션·실험 시험은 저장소 밖의 사본에서 돌린다.
 - 원본 소스는 `curl` 대신 `gh api … -H 'Accept: application/vnd.github.raw'`.
 - 보고서·PR 본문에 자리표시자를 두지 않는다 — 검증 명령은 실제 결과를 적는다.
 
@@ -300,10 +302,10 @@ gh api 'repos/mermaid-js/mermaid/contents/packages/mermaid/src/diagrams/er?ref=m
 
 | 종류 | 패키지 | 안내서 | 배치 | 독립 판정기 | 알려진 미검증 |
 |---|---|---|---|---|---|
-| 흐름도 | `diagram/flowchart` | 1~7장 | `diagram/layered` | 없음(무작위 그림 속성·말뭉치 해시·`FuzzRender`) | 엔티티·공백은 정책 B(2장 — 라벨 글에만 표식, `policy_test.go` `TestEntityPolicyTable`·`TestWrapOutput`·`TestGateCoversAllText`·`TestAriaLabelTab`). 원본 브라우저에서 접근성 값의 HTML 정제 결과·연속 빈칸의 화면 배치는 미검증(그 꼴은 원문) |
+| 흐름도 | `diagram/flowchart` | 1~7장 | `diagram/layered` | 없음(무작위 그림 속성·말뭉치 해시·`FuzzRender`) | 엔티티·공백은 정책 B(2장 — 라벨 글에만 표식, `policy_test.go` `TestEntityPolicyTable`·`wraps`·`gate_covers_text`·`aria_tabs`). 원본 브라우저에서 접근성 값의 HTML 정제 결과·연속 빈칸의 화면 배치는 미검증(그 꼴은 원문) |
 | gantt | `diagram/gantt` | 8장 | 자체(`svg.go` 시간 축) | 없음 | 엔티티·공백은 정책 B(2장 — 라벨 글에만 표식, `policy_test.go`). `axisFormat` 값에 `#`·`;` 가 있으면(엔티티 꼴 `#35;` 포함) 그 줄의 원문 + 경고다(`parse.go` `axisFormat` 갈래, `TestAxisFormatHashSemicolon` — 2026-10-31 사용자 결정 「그 줄은 원문」). 원본은 줄 단위 전처리로 `#…;` 를 표식으로 지킨 뒤 축 글에서 되돌리고, 맨 `#`·`;` 에서는 `[^#\n;]+` 가 멈춘다 — 이 판은 그 갈래를 구현하지 않는다. 원본 브라우저의 HTML 정제·연속 빈칸 배치는 미검증(그 꼴은 원문) |
-| timeline | `diagram/timeline` | 9장 | 자체(`svg.go`) | 부분 — 시기 `#` 경계만(`TestHashBoundaryProperties`) | CR·U+2028·U+2029 같은 특이한 줄바꿈 글자에서 엔티티 전처리가 원본과 같은지(안내서 9장). 엔티티·공백은 정책 B(2장, `policy_test.go`, `TestHashBoundaryProperties` 가 연속 빈칸·미지원 엔티티도 손 판정). 원본 브라우저의 HTML 정제·연속 빈칸 배치는 미검증(그 꼴은 원문) |
-| sequence | `diagram/sequence` | 10장 | 자체(`svg.go` 생명선·메시지 행) | 있음(`TestJudgeBoundaryProperties`) | 브라우저 고유의 비표준 색 키워드(안내서 10장). 엔티티·공백은 정책 B(2장, `policy_test.go`, 판정기 `jDecode`·`jAcc`). 원본 브라우저의 HTML 정제·연속 빈칸 배치는 미검증(그 꼴은 원문) |
+| timeline | `diagram/timeline` | 9장 | 자체(`svg.go`) | 부분 — 시기 `#` 경계만(`hash_boundary`) | CR·U+2028·U+2029 같은 특이한 줄바꿈 글자에서 엔티티 전처리가 원본과 같은지(안내서 9장). 엔티티·공백은 정책 B(2장, `policy_test.go`, `hash_boundary` 가 연속 빈칸·미지원 엔티티도 손 판정). 원본 브라우저의 HTML 정제·연속 빈칸 배치는 미검증(그 꼴은 원문) |
+| sequence | `diagram/sequence` | 10장 | 자체(`svg.go` 생명선·메시지 행) | 있음(`judge_answers`) | 브라우저 고유의 비표준 색 키워드(안내서 10장). 엔티티·공백은 정책 B(2장, `policy_test.go`, 판정기 `jDecode`·`jAcc`). 원본 브라우저의 HTML 정제·연속 빈칸 배치는 미검증(그 꼴은 원문) |
 | er | `diagram/er` | 11장 | `diagram/layered` | 있음(`judge_test.go` `TestJudgeBoundaryProperties`) | 문법 경계·원본 대조는 안내서 11장, 파서 구조는 10.1. 미검증: 키워드로 시작하는 이름을 원본이 낱말 경계로 구하는지. 원본 브라우저의 HTML 정제·연속 빈칸 배치. 정책 B 시험은 `policy_test.go`, 판정기 `jDecode`·`jLabel`·`jAcc` |
 | state | `diagram/state` | 12장 | `diagram/layered`(복합 상태 = `Clusters`) | 있음(`judge_test.go` `TestJudgeBoundaryProperties`) | 문법 경계·원본 대조는 안내서 12장, 파서 구조는 10.2. 미검증: 빈 복합 상태를 원본이 어떤 모양으로 그리는지. 원본 브라우저에서 접근성 값의 HTML 정제 결과·연속 빈칸의 화면 배치. 정책 B 시험은 `entity.go`·`judge_test.go` `TestEntityPolicyTable`. `aria-label` 의 탭은 `&#9;` 로 써 XML 로 읽어도 탭이다(2장) |
 | classdiag | `diagram/classdiag` | 13장 | `diagram/layered`(수량 글은 계층 사이 띠 — `layout.go` `placeCards`) | 있음(`judge_test.go` `TestJudgeBoundaryProperties` — 제네릭은 `jPGT`·`jGenSeq` 로 따로 유도) | 문법 경계·원본 대조는 안내서 13장, 파서 구조는 10.3. 미검증: 멤버·제네릭 표시 글은 원본 소스(`ClassMember.parseMember`·`getDisplayDetails`·`common.ts` `parseGenericTypes`)를 옮긴 것이고 원본 브라우저 화면과 대조하지 않았다. 옮긴 `parseGenericTypes` 는 구현 때 원본 소스를 Node 로 돌린 값과 무작위 20000건을 한 번 대조했다(일회성 — 저장소 시험에는 없다). 원본 브라우저의 HTML 정제·연속 빈칸 배치. 정책 B 시험은 `policy_test.go` |

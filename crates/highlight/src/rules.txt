@@ -1,4 +1,4 @@
-# chroma v2 의 렉서 규칙 — `go run ./porting/rsdata chroma` 가 만든다. 손으로 고치지 않는다. 형식은 porting/rsdata/chroma.go
+# chroma v2 의 렉서 규칙 — 태그 `go-final` 의 `porting/rsdata` 가 만들었다. 손으로 고치지 않는다. 형식은 porting/rsdata/chroma.go
 T	Ignore	-14	-
 T	None	-13	-
 T	Other	-12	x

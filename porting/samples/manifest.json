@@ -22,7 +22,7 @@
       "file": "cmd-itda-markdown.run.jsonl",
       "signature": "itda-markdown Args… (Files 를 푼 빈 폴더에서) → {Stdout, Stderr, Exit}, 실행 오류",
       "samples": 31,
-      "bytes": 431274
+      "bytes": 431278
     },
     {
       "fn": "diagram.AccLine",
@@ -421,7 +421,7 @@
       "file": "mdsyntax.Topic.jsonl",
       "signature": "func Topic(name string) (string, error)",
       "samples": 10,
-      "bytes": 569302
+      "bytes": 570260
     },
     {
       "fn": "page.CheckOpts",

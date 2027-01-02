@@ -1,5 +1,5 @@
 //! 안내서(`spec/*.md`)의 syntax 구간을 모아 `mdsyntax/topics/*.md` 를, 표지 표에서 뽑은 편집기 자동 완성 후보를 `mdsyntax/completions.json` 으로 다시
-//! 쓴다(`just rs-syntax`, Go 판은 `just syntax`). 저장소 맨 위에서 돈다. 제품 크레이트는 이 도구를 쓰지 않는다.
+//! 쓴다(`just syntax`). 저장소 맨 위에서 돈다. 제품 크레이트는 이 도구를 쓰지 않는다.
 
 mod completions;
 mod guide;

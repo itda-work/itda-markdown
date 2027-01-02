@@ -1,10 +1,10 @@
-// itda-markdown-rs.js — 브라우저용 렌더 입구의 Rust 판(crates/wasm)을 올리는 받침이자 로더. Go 판의 로더(itda-markdown.js)와 겉모습이
-// 같다: ItdaMarkdownLoader.load·wrap·checkOpts 와 전역 itdaMarkdown. 웹 뷰어가 이것을 쓴다.
+// itda-markdown-rs.js — 브라우저용 렌더 입구(crates/wasm)를 올리는 받침이자 로더.
+// ItdaMarkdownLoader.load·wrap·checkOpts 와 전역 itdaMarkdown 을 낸다. 웹 뷰어가 이것을 쓴다.
 // 페이지는 itda-markdown-bindgen.js(scripts/build-wasm-rs.sh 가 만든 이음매) → temml.min.js → 이 파일 순으로 올린 뒤
 // ItdaMarkdownLoader.load({ wasm: "itda-markdown.wasm" }) 를 부른다.
 //
 //   ItdaMarkdownLoader.load(opts) → Promise<doc>   opts: { wasm(주소 — 기본 "itda-markdown.wasm"), fetch(기본 globalThis.fetch),
-//                                              timeoutMs(Go 판과 맞추려고 받는다. 여기는 기다릴 것이 없어 쓰지 않는다) }
+//                                              timeoutMs(옛 판의 옵션이라 받기만 한다. 여기는 기다릴 것이 없어 쓰지 않는다) }
 //   ItdaMarkdownLoader.wrap(itdaMarkdown) → doc         이미 올린 itdaMarkdown 을 감싼다
 //   doc.render(src, opts) → View 객체          opts: { theme(글자), allowRemoteImages(참거짓), dropNotes(참거짓),
 //                                              folderMeta([{rel(글자), yaml(글자), err(글자)}] — 폴더 _metadata.yml, 먼 폴더 →

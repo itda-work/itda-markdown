@@ -525,3 +525,14 @@ fn mutated_sources() {
         }
     }
 }
+
+/// Go 판의 `FuzzRender` 가 찾아낸 흐름도 원문 — 패닉하지 않고, 그리면 허용 목록 안의 SVG 이며 두 번 그려도 같다.
+#[test]
+fn sources_found_by_fuzzing() {
+    for src in ["flowchart\n0-->|\u{ffff}|0".as_bytes(), b"flowchart\n0{{\xa8}}"] {
+        if let Ok(d) = flowchart::render(src) {
+            Svg::read(&d.svg);
+            assert!(flowchart::render(src).is_ok_and(|again| again.svg == d.svg));
+        }
+    }
+}

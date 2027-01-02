@@ -1,7 +1,7 @@
 //! 만든 wasm 을 node 에서 돌려 네이티브 Rust 판과 견준다. Go 판의 `TestWasmMatchesNative`·`TestViewerLoaderAndSource` 를 옮기고, 표본의
 //! 원문과 죽은 뒤의 다음 부름을 더한 것이다. 네이티브는 QuickJS 로, wasm 은 페이지의 Temml 로 수식을 그리므로 두 길이 여기서 묶인다.
 //!
-//! wasm 을 먼저 만들어야 해서 보통은 건너뛴다. `just rs-wasm-test` 가 만들고 돌린다. node 가 없으면 실패한다.
+//! wasm 을 먼저 만들어야 해서 보통은 건너뛴다. `just wasm-test` 가 만들고 돌린다. node 가 없으면 실패한다.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -237,7 +237,7 @@ fn go_cases() -> Vec<(&'static str, Value, Want)> {
 }
 
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn matches_native() {
     let ts = builtin_themes().unwrap();
     let list = go_cases();
@@ -304,7 +304,7 @@ fn matches_native() {
 
 /// 표본의 원문을 테마와 옵션을 돌려 가며 그린다.
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn samples_match_native() {
     let ts = builtin_themes().unwrap();
     let names: Vec<String> = ts.list().iter().map(|t| str(&t.name).to_owned()).collect();
@@ -336,7 +336,7 @@ fn samples_match_native() {
 
 /// 깊이 겹친 글이 wasm 의 스택(1MB)을 넘지 않는다. Go 판의 wasm 은 이 가운데 YAML 흐름 목록에서 죽는다(9,000겹에서 확인).
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn deep_input() {
     const N: usize = 20_000;
     let nest = |open: &str, close: &str| format!("{}a{}\n", open.repeat(N), close.repeat(N));
@@ -365,7 +365,7 @@ fn deep_input() {
 
 /// 렌더하다 죽으면 그 부름만 Go 판의 꼴로 실패하고, 다음 부름은 새 인스턴스에서 된다. 일부러 죽는 길을 넣은 판으로 본다.
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn recovers_after_panic() {
     let src = "# 제목\n\n본문 $a^2$\n";
     let good = json!({"fn": "render", "args": [src]});
@@ -406,7 +406,7 @@ fn recovers_after_panic() {
 
 /// 시계가 멈춰 있어도, 그 사이 인스턴스를 새로 만들어도 렌더 시각은 오른다. 받는 쪽처럼 JS 의 수(f64)로 견준다.
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn version_rises_across_instances() {
     let now = 1_800_000_000_000_u64;
     // 본문에 같은 글이 있어도 렌더 시각만 바뀐다
@@ -428,7 +428,7 @@ fn version_rises_across_instances() {
 
 /// 옵션을 글로 바꾸다 무엇이 던져져도 부른 쪽에는 정해진 꼴로 돌아간다.
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn odd_thrown_values() {
     let list = [("throwBare", "<undefined>"), ("throwMessage", "<undefined>"), ("throwText", "글")];
     let case = |f: &str, mode: &str| json!({"fn": f, "args": ["classic"], "opts": mode});
@@ -442,7 +442,7 @@ fn odd_thrown_values() {
 
 /// 주소를 풀 수 없는 문서의 스크립트 안에서도 인스턴스를 새로 만든다.
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn recovers_inside_srcdoc_script() {
     let cases = [
         json!({"fn": "render", "args": ["본문"], "fail": "panic", "srcdoc": true}),
@@ -456,10 +456,9 @@ fn recovers_inside_srcdoc_script() {
     assert!(!views[2].as_array().unwrap().is_empty());
 }
 
-/// Go 판의 뷰어 시험(`viewer.cjs`)을 고치지 않고 Rust 판의 로더와 wasm 으로 돌린다. 그 시험이 `wasm_exec.js` 를 올리는 자리에 이음매를,
-/// `web/viewer/itda-markdown.js` 자리에 Rust 판의 로더를 둔다.
+/// 웹 뷰어의 로더와 원천(`testdata/viewer.cjs`)을 만든 wasm 으로 돌린다.
 #[test]
-#[ignore = "just rs-wasm-test"]
+#[ignore = "just wasm-test"]
 fn viewer() {
     let dir = Dir::new("viewer");
     let (root, built) = (&dir.0, repo("build/web-rs"));
@@ -469,7 +468,7 @@ fn viewer() {
     for f in ["share.js", "viewer/viewer.js"] {
         std::fs::copy(repo("web").join(f), root.join("web").join(f)).unwrap();
     }
-    std::fs::copy(built.join("itda-markdown-rs.js"), root.join("web/viewer/itda-markdown.js")).unwrap();
+    std::fs::copy(built.join("itda-markdown-rs.js"), root.join("web/viewer/itda-markdown-rs.js")).unwrap();
     let samples: Vec<Value> = ["mdoc/testdata/report.md", "mdoc/testdata/math.md", "spec/samples/charts-guide.md"]
         .iter()
         .map(|p| json!({"name": p.rsplit('/').next(), "path": repo(p).to_str()}))
@@ -477,7 +476,7 @@ fn viewer() {
     let (list, result) = (root.join("samples.json"), root.join("out.json"));
     std::fs::write(&list, json!(samples).to_string()).unwrap();
     node(&[
-        &repo("cmd/itda-markdown-wasm/testdata/viewer.cjs"),
+        &repo("crates/wasm/testdata/viewer.cjs"),
         &built.join("itda-markdown-bindgen.js"),
         &built.join("temml.min.js"),
         &built.join("itda-markdown.wasm"),
@@ -496,7 +495,7 @@ fn viewer() {
     }
 }
 
-/// 옵션 글의 오류 문구. 기대값은 Go 판 wasm 이 낸 것이다(`porting/wasmcmp` 가 지어낸 옵션으로 더 견준다).
+/// 옵션 글의 오류 문구. 기대값은 Go 판 wasm 이 낸 것이다.
 #[test]
 fn option_errors() {
     for (opts, want) in [

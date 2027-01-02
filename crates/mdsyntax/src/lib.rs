@@ -1,7 +1,7 @@
 //! 문서 창 마크다운 문법의 단일본(Go 판 `mdsyntax` 를 옮긴 것).
 //!
 //! 정본은 사람이 읽는 안내서(`spec/*.md`)다. 안내서의 `<!-- syntax:주제:begin -->` … `end` 구간을 Go 판의 `mdsyntax/extract` 와 `crates/syntaxgen` 이
-//! 모아 `mdsyntax/topics/<주제>.md` 와 `completions.json` 으로 쓴다(`just syntax`, `just rs-syntax` — 같은 파일이 나온다). 여기는 그 파일을 그대로 끼워 넣는다 — 사본을 두지 않는다.
+//! 모아 `mdsyntax/topics/<주제>.md` 와 `completions.json` 으로 쓴다(`just syntax`). 여기는 그 파일을 그대로 끼워 넣는다 — 사본을 두지 않는다.
 //! 받는 쪽은 지금 실행 중인 판의 문법을 받는다 — 판과 [`hash`] 가 함께 간다.
 
 use diagram::unicode::go_quote;

@@ -250,8 +250,23 @@ fn delimiter_runs_linear() {
         linear("글자 사이 긴 묶음", limit, |n| format!("가{}나", c.repeat(n)));
         linear("* 과 긴 묶음", limit, |n| c.repeat(n / 2) + &"*".repeat(n / 2));
     }
-    linear_units(300, &["~~~a", "~~~~ "]);
+    // 줄 머리의 ~~~ 는 펜스라 앞에 글자를 둔다 — 펜스의 여는 줄은 fence_info_linear 가 잰다
+    for unit in ["~~~a", "~~~~ "] {
+        linear(unit, 600, |n| format!("a {}", unit.repeat(n / unit.len() + 1)));
+    }
     linear_units(600, &["==a", "==a ", "===a", "_a=="]);
+}
+
+/// 펜스의 여는 줄이 아주 길어도 읽는 시간은 선형이다(itda-markdown#211, Go 시험 `TestFenceInfoLinear`).
+#[test]
+fn fence_info_linear() {
+    let _one = alone();
+    for unit in ["~~~~ ", "~~~a", "mark=a ", "dim=1 ", "title=\"a\" ", "{1} "] {
+        let make = |n: usize| format!("~~~ {}", unit.repeat(n / unit.len() + 1));
+        let got = html(&make(40)).html;
+        assert!(got.starts_with("<pre "), "{unit}: 코드 블록이 아님: {got}");
+        linear(&format!("여는 줄 {unit}"), 1000, make);
+    }
 }
 
 #[test]

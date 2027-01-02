@@ -76,13 +76,13 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 
 `group` 은 쓰임새가 아니라 성격·무드로 고른다. 값은 아래 다섯 가운데 하나이고, 표의 차례가 테마 고르기에서 묶음을 보이는 차례다
 (`page.ThemeGroups`). 표 밖의 값(`"fun"`)은 거부하지 않는다 — 테마는 그대로 쓸 수 있고 묶음 없음(`Theme.Group == ""`)이 되며
-경고 문장이 남는다. 경고는 `itda-markdown themes`(그 테마 줄 끝의 `경고: …`, `cmd/itda-markdown/main.go`)와 `Theme.GroupWarning()`
-(`page/themegroup.go`)으로 본다. 내장 테마에서는 그 경고가 `BuiltinThemeProblems` 의 문제다. 값은 대소문자·공백까지 그대로 맞춰 본다
+경고 문장이 남는다. 경고는 `itda-markdown themes`(그 테마 줄 끝의 `경고: …`, `crates/cli/src/main.rs`)와 `Theme.GroupWarning()`
+(`crates/page/src/themegroup.rs`)으로 본다. 내장 테마에서는 그 경고가 `BuiltinThemeProblems` 의 문제다. 값은 대소문자·공백까지 그대로 맞춰 본다
 (`"Vivid"`·`" vivid"` 는 표 밖의 값이다).
 
 `group` 을 모르는 옛 판은 모르는 키를 거부하므로(위 문단) `group` 을 적은 테마를 쓸 수 없음으로 둔다. 여러 판의 앱이 함께 읽는
 테마 폴더라면 앱을 먼저 올리고 `group` 을 적는다.
-이 표는 테스트(`TestThemeGroupTableMatchesSpec`)가 코드의 어휘와 맞춰 본다.
+이 표는 테스트(`theme_group_table_matches_spec`)가 코드의 어휘와 맞춰 본다.
 
 <!-- theme-groups:begin -->
 | 값 | 묶음 이름 | 성격 |
@@ -99,7 +99,7 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 토큰은 CSS 변수다. `theme.json` 의 `tokens` 로 값을 주고, `theme.css` 에서 `var(--이름)` 으로 쓴다. 아래는 공통 `base.css` 가 쓰는 토큰과
 기본값이다(테마가 하나도 주지 않아도 문서가 된다). 값에는 `;` `{` `}` `<` `>` `\`·`url(`·`@`·주석을 쓸 수 없다 — 그림은 `logo`·`theme.css` 로.
 `var()`·`color-mix()` 는 쓸 수 있다. 상대 색 `oklch(from var(--accent) …)` 은 옛 WebKit 이 몰라 토큰이 통째로 무효가 되므로
-`tokens` 가 아니라 `derived` 에 두고 정적 값을 `tokens` 에 함께 적는다(12장). 이 표는 테스트(`TestTokenTableMatchesBaseCSS`)가 `base.css` 와 맞춰 본다.
+`tokens` 가 아니라 `derived` 에 두고 정적 값을 `tokens` 에 함께 적는다(12장). 이 표는 테스트(`token_table_matches_base_css`)가 `base.css` 와 맞춰 본다.
 
 <!-- tokens:begin -->
 | 토큰 | 뜻 | 기본값 |
@@ -272,7 +272,7 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 | `--page-h` | 쪽 높이 — 앱이 정한다, 테마가 줄 수 없음 | `297mm` |
 <!-- tokens:end -->
 
-형광펜 글자색 `--mark-ink` 는 표에 없는 지역 토큰이다 — `:root` 기본값이 없고, 값이 없으면 `.page-body mark` 가 둘레 글자색을 물려받는다(`var(--mark-ink, inherit)`). base 는 할 일 표 머리 안에서만 `--ink` 로 정한다(5장). 테마는 `.actions th` 같은 자리에서 `--mark-ink` 를 정하거나, `--mark-bg` 를 어둡게 바꿀 때 글자가 읽히도록 `--mark-ink` 를 함께 정한다(`theme.json` `tokens` 에 두면 `:root` 값이 되어 본문 형광펜 전체에 걸린다 — 할 일 표 머리 규칙은 그 안에서 다시 `--ink` 로 정한다). 바탕과 글자의 대비는 테마의 몫이다(base 는 계산하지 않는다 — 내장 테마는 `page/styletheme_test.go` 의 쌍이 본다).
+형광펜 글자색 `--mark-ink` 는 표에 없는 지역 토큰이다 — `:root` 기본값이 없고, 값이 없으면 `.page-body mark` 가 둘레 글자색을 물려받는다(`var(--mark-ink, inherit)`). base 는 할 일 표 머리 안에서만 `--ink` 로 정한다(5장). 테마는 `.actions th` 같은 자리에서 `--mark-ink` 를 정하거나, `--mark-bg` 를 어둡게 바꿀 때 글자가 읽히도록 `--mark-ink` 를 함께 정한다(`theme.json` `tokens` 에 두면 `:root` 값이 되어 본문 형광펜 전체에 걸린다 — 할 일 표 머리 규칙은 그 안에서 다시 `--ink` 로 정한다). 바탕과 글자의 대비는 테마의 몫이다(base 는 계산하지 않는다 — 내장 테마는 `crates/page/src/csstests.rs` 의 쌍이 본다).
 
 테마는 자기 토큰을 더 만들어 `theme.css` 에서 써도 된다(내장 `classic` 의 `--accent-2`·`--accent-3`, `spine` 의 `--highlight`).
 창 틀이 쓰는 이름(`--ui-…`·`--wails-…`·`--editor-w` 등 호스트 앱 창 틀 CSS 의 변수)과 `--page-w`·`--page-h`·`--img-max-h` 는 줄 수 없다.
@@ -311,7 +311,7 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 
 **목차**: `<section class="toc-page"><h2 class="toc-title">목차</h2><nav class="toc"><ul><li><a><span class="toc-section-number">1</span> 제목 <span class="toc-pno">3</span></a>…`
 
-**할 일 모음**(`:::todos`): `<nav class="todos"><ul><li class="todos-alert"><a href="#todo-1"><span class="todos-path">2 예산 › 2.1 인건비</span> <span class="todos-text">첫 줄 글</span></a></li>…`(`- [ ]` 항목은 `li.todos-task`, 남은 것이 없으면 `<p class="todos-empty">`). 가리키는 자리는 알림 `div.markdown-alert-todo` 나 할 일 항목 `li` 의 `id`(`todo-N`)다(`mdoc/todos.go`).
+**할 일 모음**(`:::todos`): `<nav class="todos"><ul><li class="todos-alert"><a href="#todo-1"><span class="todos-path">2 예산 › 2.1 인건비</span> <span class="todos-text">첫 줄 글</span></a></li>…`(`- [ ]` 항목은 `li.todos-task`, 남은 것이 없으면 `<p class="todos-empty">`). 가리키는 자리는 알림 `div.markdown-alert-todo` 나 할 일 항목 `li` 의 `id`(`todo-N`)다(`crates/mdoc/src/todos.rs`).
 
 **본문**: 제목 번호 `<span class="header-section-number">1.2</span>`(끝의 점은 `h1 > .header-section-number::after` 로 붙인다), 그림
 `<figure><img><figcaption>`(번호는 `--figure-label` + CSS 카운터), 표 `<table><caption>`, 알림 `<div class="markdown-alert markdown-alert-note">
@@ -332,7 +332,7 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 | `plain` | 둘 다 끔 | 테마 기본을 끄고 보통 목록(• ◦ ▪ / 1. 2.) |
 
 - **단계**는 같은 종류 목록의 중첩 깊이다(`ul ul`·`ol ol ol`). 사다리보다 깊으면 마지막 단계를 되풀이한다. 두 값은 서로 다른 목록에 걸리므로 함께 켤 수 있다(`[gaejosik, gongmun]`). 문서의 값은 테마 기본을 통째로 바꾼다.
-- **들여쓰기**는 단계마다 같은 폭(`--list-indent`, 공문은 `--list-indent-gongmun`)이고 기호는 그 여백 안에서 글자 머리에 붙어 선다(`::marker`). 줄이 넘치면 기호 뒤 글자 머리에 맞춰 들어간다(내어쓰기). 가장 큰 번호(시작 번호 + 항목 수 − 1)가 두 자리 이상인 순서 목록은 `<ol class="ol-d2">`…`ol-d9`(아홉 자리 이상은 `ol-d9`)이고, 그 목록만 들여쓰기를 `max(들여쓰기 토큰, 자릿수 × 0.66em + 0.6em)`(공문 사다리는 `+ 1.1em`)으로 넓혀 번호 앞자리가 쪽 본문 밖으로 나가 잘리지 않게 한다(`web/base.css`, `mdoc/transform.go` `olDigits`). 한 자리 목록에는 class 가 없어 위 폭 그대로다. 각주 목록도 각주가 열 개 이상이면 같은 class 를 달고(`mdoc/render.go` `footnoteList`) 기본 1.4em 을 같은 공식(`+ 0.6em`)으로 넓힌다. 본문 목록 규칙은 특이도 0 이라 테마가 순서 목록의 들여쓰기나 기호 꼴(`--list-ol-N`)을 바꾸면 테마가 이긴다 — 그때 10번 이상 번호가 잘리지 않는지는 테마가 맡는다.
+- **들여쓰기**는 단계마다 같은 폭(`--list-indent`, 공문은 `--list-indent-gongmun`)이고 기호는 그 여백 안에서 글자 머리에 붙어 선다(`::marker`). 줄이 넘치면 기호 뒤 글자 머리에 맞춰 들어간다(내어쓰기). 가장 큰 번호(시작 번호 + 항목 수 − 1)가 두 자리 이상인 순서 목록은 `<ol class="ol-d2">`…`ol-d9`(아홉 자리 이상은 `ol-d9`)이고, 그 목록만 들여쓰기를 `max(들여쓰기 토큰, 자릿수 × 0.66em + 0.6em)`(공문 사다리는 `+ 1.1em`)으로 넓혀 번호 앞자리가 쪽 본문 밖으로 나가 잘리지 않게 한다(`web/base.css`, `crates/mdoc/src/transform.rs` `ol_digits`). 한 자리 목록에는 class 가 없어 위 폭 그대로다. 각주 목록도 각주가 열 개 이상이면 같은 class 를 달고(`crates/mdoc/src/render.rs` `footnote_list`) 기본 1.4em 을 같은 공식(`+ 0.6em`)으로 넓힌다. 본문 목록 규칙은 특이도 0 이라 테마가 순서 목록의 들여쓰기나 기호 꼴(`--list-ol-N`)을 바꾸면 테마가 이긴다 — 그때 10번 이상 번호가 잘리지 않는지는 테마가 맡는다.
 - **번호**는 목록의 시작 번호(`3.` 으로 시작하면 `다.`)와 쪽을 넘어 이어지는 조각의 번호를 따른다. 가나다는 행정업무운영 편람대로 `가`\~`하` 다음 `거`\~`허`(28)이고 넘으면 숫자(`29.`), 원문자는 `①`\~`⑳` 다음 `(21)`\~`(50)`, `㉮`\~`㉻` 다음 `(거)`\~`(허)` 이고 그 너머는 숫자.
 - 내장 테마 중 **`mono`(모노)만 기본으로 둘 다 켠다** — 흑백 격식 꼴이 주로 담는 공공 문서는 개조식 보고(`□ ○`)와 공문 항목 번호(`1. 가.`)가 거의 늘 쓰이고, 공문 항목 구분은 규정(행정업무운영 편람)이다. `classic`·`bold`·`compact`·`spine` 은 보통 목록이 기본이고, 개조식으로 쓸 문서가 `list-style: gaejosik` 으로 고른다.
 - **회사 테마**는 토큰으로 기호를 바꾼다: `"--list-ul-4": "\"▸ \""`(P02 꼴), `"--list-ol-1": "upper-roman"`. 꼴 이름은 CSS 기본 꼴(`decimal`·`upper-roman`·`hangul`…)이나 위의 `itda-…` 다(`theme.css` 에는 `@counter-style` 을 둘 수 없다). 옛 이름 `hyve-…`(`hyve-ganada-dot` 등 같은 꼬리의 일곱)는 호환용 별칭으로 계속 같은 꼴을 그린다(`web/base.css` — `system: extends itda-…`). 기호 글자는 Pretendard 에 있는 것이 좋다 — `□ ○ · ① … ⑳` 은 있고 `㉮ … ㉻` 는 없어 시스템 글꼴(macOS Apple SD Gothic Neo, Windows 맑은 고딕)로 그린다.
@@ -358,11 +358,11 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 
   분할 그림 패널 장(`{.left}`·`{.right}`)은 쪽 직접 자식 `.slide-panel` 이 한쪽을 차지하고, `.slide-deco`·머리·본문·바닥은 반대쪽으로 좁아진다(`web/base.css` `panel-left`·`panel-right`). 왼쪽 패널 장에서 본문은 `left` 가 아니라 `margin-left` 로 밀린다 — 테마가 `.page-body` 의 `left` 를 정하면(구역 장을 장식 옆으로 미는 `.slide-deco.k-section ~ .page-body { left: … }` 꼴) 그 값은 그대로 남고, 패널 폭과 바깥 여백(`--slide-pad-x`)을 패널 간격(`--panel-gap`)으로 바꾼 차가 더해진다. 장식 상자 폭의 %로 그린 장식(classic 의 24% 띠)에 맞춘 본문 `left` 의 %는 쪽 폭 기준이라 패널만큼 넓게 잡히므로, 왼쪽 패널 장에서만 정해지는 `--slide-deco-x`(장식 상자 왼쪽 끝 = 패널 폭)로 `calc(24% - var(--slide-deco-x, 0%) * 0.24 + 60pt)` 처럼 뺀다(내장 classic). 패널 없는 장·오른쪽 패널 장에는 `--slide-deco-x` 가 없어 대체값(`0%`)이 쓰인다. 이 식은 테마 `left` 가 바깥 여백(`--slide-pad-x`)을 품는다고 보고 그 몫을 빼므로, `left` 가 `--slide-pad-x` 와 무관한 테마(classic 의 `24% + 60pt`)는 왼쪽 패널 장에서 들여쓰기가 `--slide-pad-x` 와 `--panel-gap` 의 차만큼 줄어든다 — 내장 classic(32pt)은 바깥 여백이 패널 간격(`min(var(--slide-pad-x), 36pt)` = 32pt)과 같아 줄지 않고 제목과 띠 선 사이가 패널 없는 장과 같은 53pt(60pt − 띠 선 7pt)로 남지만, 바깥 여백을 크게 잡은 회사 테마는 제목이 띠 선에 닿을 수 있다(계산, 미렌더). 이 보정이 없는 회사 테마의 왼쪽 패널 구역 장은 본문이 장식 상자 기준 자리보다 그 %×패널 폭만큼 더 오른쪽에서 시작한다(회사 테마로는 미검증). 오른쪽 패널 장은 본문 `left` 를 건드리지 않는다. 오른쪽 패널 장도 장식 상자가 좁아지므로, 장식 상자 폭의 %로 그린 장식에 맞춰 본문을 밀 때는 `--slide-deco-x`·`--slide-deco-right` 몫을 뺀다. `split=2:1`·`3:1` 은 `--slide-section-gap`(쪽 class 로 정하므로 base 가 준다)으로 간격을 줄일 수 있다.
 
-  크기·여백은 `--slide-*` 토큰이다. 슬라이드에서는 문서의 `--text-size`·`--h1-size`… 대신 `--slide-text-size`·`--slide-title-size` 에서 나온 값이 쓰인다. `--slide-scale`(기본 0.9)이 모든 `--slide-*-size` 글자에 곱해진다 — 테마가 이 토큰들을 덮어도 배율은 그대로 얹힌다. 장 배율(제목 `{scale=}`·`{.fit}` — [발표 안내서](slides.md) 2장)이 있는 장에서는 본문 글자 토큰(`--text-size`·`--h1-size`~`--h4-size`·`--table-size`·`--code-size`·`--lead-size`·`--caption-size`)이 `--slide-scale` 대신 장 배율을 곱한다 — base.css 가 `var(--slide-body-scale, var(--slide-scale))` 로 쓰고, `--slide-body-scale` 은 화면(`web/slides.js`)이 그 장의 쪽에만 건다. 테마가 본문 안 요소의 크기를 배율과 함께 정하려면 같은 꼴 `calc(13pt * var(--slide-body-scale, var(--slide-scale)))` 를 쓴다(`var(--slide-scale)` 만 쓰면 그 요소는 장 배율을 따르지 않는다). 슬라이드 전용 선택자(표지 `.sc-*`·구역 `.ss-*`·슬라이드 머리 `.slide-*`)의 `font-size` 는 `calc(Npt * var(--slide-scale))`·`calc(var(--slide-…-size) * 수 * var(--slide-scale))`(배율 자리에 위 본문 배율 꼴도 된다)·em·%·inherit 꼴만 쓴다(`font` 단축 속성은 금지) — 시험(`TestSlideFontSizeScaleGuard`, page/theme_test.go)이 이 허용 꼴만 통과시키고 다른 꼴(고정 pt·rem·var 참조 등)은 실패시킨다 — 내장 테마·base.css 에서 흔히 쓰는 꼴의 회귀를 잡는 검사다(완전한 CSS 해석기는 아니다). 관리 표시(선택자가 정확히 `.sc-class`·`.slide-foot`·`.sf-num`·`.sf-left`·`.sf-logo`)만 고정 크기를 쓸 수 있다. 본문 서식(`spine` 의 결과 상자·절차 번호처럼 쪽 문서와 함께 쓰는 것)의 고정 크기는 슬라이드에서도 그대로다. 내장 테마의 `theme.css` 끝에 슬라이드 절이 있다 — 표지의 띠·면, 장 머리의 꼴을 슬라이드로 옮긴 예다.
-  **어두운 슬라이드**(내장 `night`): 쪽 상자(`.page`)는 테마 규칙이 고르지 못하므로 슬라이드 바탕은 `theme.json` 토큰 `--slide-bg` 로 어둡게 하고, 글자·면 색은 `theme.css` 에서 슬라이드 요소(`.slide-deco`·`.slide-head`·`.slide-foot`·`.slide-panel`·`.page-body:is(.k-title, .k-section, .k-content, .k-single)`) 안에서 다시 정한다. 이 요소들은 화면 부품이 쪽의 직접 자식으로 만들고, 문서가 쓴 같은 이름의 컨테이너·class(`:::slide-panel` 등)는 늘 본문(`.page-body`) 안에 있으므로 선택자마다 `:not(:where(.page-body *))` 를 붙여 본문 안의 것을 뺀다(`.page.slide > …` 처럼 쪽으로 시작하는 꼴은 `@scope (.page)` 안에서 쓸 수 없다 — `:where` 라 우선순위는 그대로). 빠뜨리면 쪽·이어보기 문서의 같은 이름 컨테이너가 흰 바탕에 밝은 글자가 된다(`page/styletheme_test.go` `TestNightStructureScoped`). `:root` 의 파생 토큰(`var()` 로 적은 값 — `--link`·`--h1-color`·`--table-head-bg`·`--chart-1`·`--diagram-*` 등)은 `:root` 에서 밝은 값으로 이미 계산돼 내려오므로 그 블록에서 모두 직접 준다(`themes/night/theme.css`, `hyrule` 슬라이드 절과 같은 방식). 바탕은 인쇄에서도 빠지지 않는다(`.page` 의 `print-color-adjust: exact`).
+  크기·여백은 `--slide-*` 토큰이다. 슬라이드에서는 문서의 `--text-size`·`--h1-size`… 대신 `--slide-text-size`·`--slide-title-size` 에서 나온 값이 쓰인다. `--slide-scale`(기본 0.9)이 모든 `--slide-*-size` 글자에 곱해진다 — 테마가 이 토큰들을 덮어도 배율은 그대로 얹힌다. 장 배율(제목 `{scale=}`·`{.fit}` — [발표 안내서](slides.md) 2장)이 있는 장에서는 본문 글자 토큰(`--text-size`·`--h1-size`~`--h4-size`·`--table-size`·`--code-size`·`--lead-size`·`--caption-size`)이 `--slide-scale` 대신 장 배율을 곱한다 — base.css 가 `var(--slide-body-scale, var(--slide-scale))` 로 쓰고, `--slide-body-scale` 은 화면(`web/slides.js`)이 그 장의 쪽에만 건다. 테마가 본문 안 요소의 크기를 배율과 함께 정하려면 같은 꼴 `calc(13pt * var(--slide-body-scale, var(--slide-scale)))` 를 쓴다(`var(--slide-scale)` 만 쓰면 그 요소는 장 배율을 따르지 않는다). 슬라이드 전용 선택자(표지 `.sc-*`·구역 `.ss-*`·슬라이드 머리 `.slide-*`)의 `font-size` 는 `calc(Npt * var(--slide-scale))`·`calc(var(--slide-…-size) * 수 * var(--slide-scale))`(배율 자리에 위 본문 배율 꼴도 된다)·em·%·inherit 꼴만 쓴다(`font` 단축 속성은 금지) — 시험(`slide_font_size_scale_guard`, crates/page/src/tests.rs)이 이 허용 꼴만 통과시키고 다른 꼴(고정 pt·rem·var 참조 등)은 실패시킨다 — 내장 테마·base.css 에서 흔히 쓰는 꼴의 회귀를 잡는 검사다(완전한 CSS 해석기는 아니다). 관리 표시(선택자가 정확히 `.sc-class`·`.slide-foot`·`.sf-num`·`.sf-left`·`.sf-logo`)만 고정 크기를 쓸 수 있다. 본문 서식(`spine` 의 결과 상자·절차 번호처럼 쪽 문서와 함께 쓰는 것)의 고정 크기는 슬라이드에서도 그대로다. 내장 테마의 `theme.css` 끝에 슬라이드 절이 있다 — 표지의 띠·면, 장 머리의 꼴을 슬라이드로 옮긴 예다.
+  **어두운 슬라이드**(내장 `night`): 쪽 상자(`.page`)는 테마 규칙이 고르지 못하므로 슬라이드 바탕은 `theme.json` 토큰 `--slide-bg` 로 어둡게 하고, 글자·면 색은 `theme.css` 에서 슬라이드 요소(`.slide-deco`·`.slide-head`·`.slide-foot`·`.slide-panel`·`.page-body:is(.k-title, .k-section, .k-content, .k-single)`) 안에서 다시 정한다. 이 요소들은 화면 부품이 쪽의 직접 자식으로 만들고, 문서가 쓴 같은 이름의 컨테이너·class(`:::slide-panel` 등)는 늘 본문(`.page-body`) 안에 있으므로 선택자마다 `:not(:where(.page-body *))` 를 붙여 본문 안의 것을 뺀다(`.page.slide > …` 처럼 쪽으로 시작하는 꼴은 `@scope (.page)` 안에서 쓸 수 없다 — `:where` 라 우선순위는 그대로). 빠뜨리면 쪽·이어보기 문서의 같은 이름 컨테이너가 흰 바탕에 밝은 글자가 된다(`crates/page/src/csstests.rs` `night_structure_scoped`). `:root` 의 파생 토큰(`var()` 로 적은 값 — `--link`·`--h1-color`·`--table-head-bg`·`--chart-1`·`--diagram-*` 등)은 `:root` 에서 밝은 값으로 이미 계산돼 내려오므로 그 블록에서 모두 직접 준다(`themes/night/theme.css`, `hyrule` 슬라이드 절과 같은 방식). 바탕은 인쇄에서도 빠지지 않는다(`.page` 의 `print-color-adjust: exact`).
 - **이어보기**: 쪽 나눔 없이 보는 꼴이다. 같은 쪽 상자 하나(`.page.page-flow`)에 문서 흐름이 통째로 들어가고 높이는 내용만큼이다 — 테마에게는 "아주 긴 쪽 하나" 라 같은 선택자가 그대로 맞는다. 머리글·바닥글은 없다. 표지(`cover: true`)는 종이 한 장이 아니라 맨 위의 제목 영역이 되고, 이어보기 전용 모양은 본문 상자의 클래스 **`.page-body.flow-view`** 로 고른다(예: `.page-body.flow-view .cover { … }`). 내장 `classic`·`bold`·`spine` 의 `theme.css` 끝에 그 예가 있다. 회사 테마는 바탕 테마의 것을 물려받는다. 출력(PDF·인쇄)은 이어보기에서도 쪽으로 나오므로 이어보기 모양은 화면에만 쓰인다.
 - **KPI**(`:::kpi`)는 `.kpi.kpi-tiles > dl > .kpi-item > dt + dd(값) + dd(보조 글 — .kpi-up·.kpi-down)` 이고 문서·슬라이드에서 같은 마크업이다. `kpi-tiles` 는 정의 목록·3열 표가 있어 KPI 로 그렸다는 표식이다 — 글만 둔 `.kpi`(회사 어휘)에는 붙지 않고 렌더가 그대로이니(`mdoc/testdata/kpi_company.md` golden) KPI 모양은 `.kpi-tiles` 로 꾸민다. 회사 테마의 `.kpi` 규칙이 `dl`·`table` 을 꾸몄다면 `.kpi-item`·`dt`·`dd` 로 옮기거나 지워 바탕 테마의 모양을 쓴다. 크기·색은 `--kpi-*` 토큰이다.
-- 테마 CSS 는 `@scope (.page)` 안에 들어가 선택자가 쪽 상자의 자손으로 읽힌다. 그래서 `.page` 로 시작하는 선택자는 아무것도 고르지 못한다(`page/builtincheck.go` `pageRootProblems` — 내장 테마는 `TestBuiltinThemesNoPageRoot` 가 본다, 회사 테마에 경고를 내지는 않는다).
+- 테마 CSS 는 `@scope (.page)` 안에 들어가 선택자가 쪽 상자의 자손으로 읽힌다. 그래서 `.page` 로 시작하는 선택자는 아무것도 고르지 못한다(`crates/page/src/builtincheck.rs` `page_root_problems` — 내장 테마는 `no_page_root` 가 본다, 회사 테마에 경고를 내지는 않는다).
 
 ## 5. 표준 어휘와 자기 어휘
 
@@ -375,10 +375,10 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 할 일 표 머리·단계 번호 원의 글자는 `--accent-ink` on `--accent` 다 — 글자 대비(4.5:1)는 테마의 몫이다(base.css 는 계산하지 않는다).
 할 일 표 머리 칸 안(결재란 머리 제외) 링크·각주 번호·가리킴·`del` 은 머리 글자색, `kbd` 테두리는 글자색, `code` 는 투명 바탕에 글자색 안쪽 테두리, `mark` 안은 `--ink` 다(`base.css` 의 `.actions th` 규칙이 `--link`·`--link-hover-*`·`--mark-ink`·`--del-ink`·`--kbd-line`·`--head-code-*` 를 정한다) — 테마는 `.actions th` 에서 같은 토큰을, 또는 제 `.page-body mark` 같은 규칙으로 덮는다.
 
-**표의 짧은 낱말**: 낱말을 쪼개지 않아도 들어갈 것으로 어림한 표에 `table[data-words="s|m|l"]`(필요한 너비의 단계), 그 안에서 쪼개도 되는 칸에 `data-word-break`(값 `room` 은 자리가 모자랄 것 같아 푼 칸), 줄을 바꾸지 않을 칸에 `data-word-nowrap`(값 `line` 은 여러 낱말이 든 짧은 칸)이 붙고(`mdoc/tablewords.go`), `base.css` 가 지키는 칸은 `overflow-wrap: break-word`, 쪼개도 되는 칸은 `min-width: 8em`(값 `room` 은 `5em` — 낱말이 두 줄에 들 너비), 줄을 바꾸지 않을 칸은 `white-space: nowrap` 으로 그린다. 모두 특이도 0 이라 테마의 `th`·`td` 규칙이 이긴다.
+**표의 짧은 낱말**: 낱말을 쪼개지 않아도 들어갈 것으로 어림한 표에 `table[data-words="s|m|l"]`(필요한 너비의 단계), 그 안에서 쪼개도 되는 칸에 `data-word-break`(값 `room` 은 자리가 모자랄 것 같아 푼 칸), 줄을 바꾸지 않을 칸에 `data-word-nowrap`(값 `line` 은 여러 낱말이 든 짧은 칸)이 붙고(`crates/mdoc/src/tablewords.rs`), `base.css` 가 지키는 칸은 `overflow-wrap: break-word`, 쪼개도 되는 칸은 `min-width: 8em`(값 `room` 은 `5em` — 낱말이 두 줄에 들 너비), 줄을 바꾸지 않을 칸은 `white-space: nowrap` 으로 그린다. 모두 특이도 0 이라 테마의 `th`·`td` 규칙이 이긴다.
 쪽·슬라이드에서는 쪽 나눔기가 테마의 글자 크기·칸 여백까지 든 실제 너비를 재어, 자리가 있으면 `room` 칸도 지키고 넘치는 표는 `data-word-nowrap`, 그래도 넘치면 `data-words` 를 뗀다(`web/pager.js` `fitQueueWords`). 이어보기와 스크립트 없는 HTML 은 내장 테마의 표 글자·칸 여백(1.2~1.8em)에 맞춘 어림뿐이라, `--table-size`·`--table-cell-pad` 를 더 크게 잡은 테마에서는 열이 많은 표가 본문보다 넓어질 수 있다 — 그때는 테마에서 `td, th { overflow-wrap: anywhere; min-width: 0; white-space: normal; }` 로 끈다.
 
-**자기 어휘**: `:::이름` 은 `<div class="이름">` 으로 나간다. 테마의 `theme.css` 가 `.이름` 을 선택자로 쓰면 그 테마의 어휘가 되고, 아는 이름이라 `unknown-container` 오류([입구 안내서](markdown.md) 6장)가 나지 않는다. 아는 이름은 문서가 고른 테마가 아니라 읽어 들인 테마 묶음 전체에서 모은다(`page/containernames.go`) — 테마를 바꿔 봐도 경고가 같고, 다른 테마에서는 보통 문단으로 보인다. 그 테마를 읽어 들이지 않은 곳에서는 오류다(`itda-markdown check` 는 `-themes` 로 폴더를 준다). `theme.json` 이나 주석·글자열·`url()` 안에만 나오는 이름은 세지 않는다.
+**자기 어휘**: `:::이름` 은 `<div class="이름">` 으로 나간다. 테마의 `theme.css` 가 `.이름` 을 선택자로 쓰면 그 테마의 어휘가 되고, 아는 이름이라 `unknown-container` 오류([입구 안내서](markdown.md) 6장)가 나지 않는다. 아는 이름은 문서가 고른 테마가 아니라 읽어 들인 테마 묶음 전체에서 모은다(`crates/page/src/containernames.rs`) — 테마를 바꿔 봐도 경고가 같고, 다른 테마에서는 보통 문단으로 보인다. 그 테마를 읽어 들이지 않은 곳에서는 오류다(`itda-markdown check` 는 `-themes` 로 폴더를 준다). `theme.json` 이나 주석·글자열·`url()` 안에만 나오는 이름은 세지 않는다.
 자기 어휘의 이름은 `notes`·`speaker` 와 한두 글자만 다르거나 `speaker` 로 시작하게 짓지 않는다(`note`·`speakers`·`speaker-card` 등) — 아는 이름이 되면 노트 이름의 오타를 잡지 못한다. `speaker` 와 가까운 이름은 그 테마를 읽어 들이지 않은 곳에서 발표자 노트의 오타로 읽혀, 공유·내보내기에 본문 대신 안내만 나간다([발표 안내서](slides.md) 5장). 예(견본 `acme`):
 
 ```markdown
@@ -430,11 +430,11 @@ HTML 구조·스크립트·원격 파일은 담지 못한다.
 
 ## 8. template.md — 새 문서 서식
 
-회사 테마의 `template.md` 는 **새 문서 ▾** 메뉴에 테마 이름으로 보인다(「우리 회사 양식」). 내장 테마에는 없다 — 서식은 앱의 서식 갤러리가 맡는다(`TestBuiltinThemesHaveNoTemplate`).
-`extends` 로 물려받은 테마에 `template.md` 가 있으면 그것을 물려받는다(`page/theme.go`, `TestTemplateInheritsFromCompanyTheme`).
+회사 테마의 `template.md` 는 **새 문서 ▾** 메뉴에 테마 이름으로 보인다(「우리 회사 양식」). 내장 테마에는 없다 — 서식은 앱의 서식 갤러리가 맡는다(`builtin_themes_have_no_template`).
+`extends` 로 물려받은 테마에 `template.md` 가 있으면 그것을 물려받는다(`crates/page/src/theme.rs`, `template_inherits_from_company_theme`).
 바탕(`extends`)이 내장 테마인 회사 테마는 이 판부터 새 문서 메뉴에 보이지 않는다 — 전에는 바탕의 서식을 물려받아 보였다. 자기 `template.md` 를 두면 보인다(itda-markdown#28).
 frontmatter 에 `theme: <이 테마>` 와 채울 자리를, 본문에 그 문서의 흔한 구성을 둔다.
-64KB 까지. 서식은 경고 없이 렌더돼야 한다(견본 회사 테마 `acme` 의 서식은 `TestSampleCompanyTheme`(`page/usertheme_test.go`)이 확인한다).
+64KB 까지. 서식은 경고 없이 렌더돼야 한다(견본 회사 테마 `acme` 의 서식은 `sample_company_theme`(`crates/page/src/tests.rs`)이 확인한다).
 
 ## 9. 글꼴 넣기
 
@@ -449,7 +449,7 @@ frontmatter 에 `theme: <이 테마>` 와 채울 자리를, 본문에 그 문서
 
 - woff2 만 받는다. `@font-face` 는 theme.css 맨 위에(`@media` 안이 아니라) 둔다. 서술자는 `font-family`·`src`·`font-weight`·`font-style`·
   `font-display`·`unicode-range`·`font-stretch`·`size-adjust`·`*-override` 만.
-- TrueType 윤곽 woff2 를 쓴다 — CFF(OTF 기반)는 macOS PDF 에서 글자층(ToUnicode)이 비어 검색·복사가 깨진다(itda-hyve#666 실측). 내장 테마는 `TestBuiltinWoff2TrueType`(`themes/themes_test.go` — woff2 머리의 flavor 표식만 본다)이 막고, 회사 테마는 검사하지 않는다. TrueType 이어도 기본으로 켜지는 GSUB(`calt`·`locl`·`liga`·`ccmp`)가 글자를 cmap 에 없는 글리프로 바꾸면 그 글자가 글자층에서 깨진다 — 이 조건은 시험하지 않으므로 subset 할 때 뺀다(`themes/editorial/assets/README.md`).
+- TrueType 윤곽 woff2 를 쓴다 — CFF(OTF 기반)는 macOS PDF 에서 글자층(ToUnicode)이 비어 검색·복사가 깨진다(itda-hyve#666 실측). 내장 테마는 `woff2_is_truetype`(`crates/themes/src/lib.rs` — woff2 머리의 flavor 표식만 본다)이 막고, 회사 테마는 검사하지 않는다. TrueType 이어도 기본으로 켜지는 GSUB(`calt`·`locl`·`liga`·`ccmp`)가 글자를 cmap 에 없는 글리프로 바꾸면 그 글자가 글자층에서 깨진다 — 이 조건은 시험하지 않으므로 subset 할 때 뺀다(`themes/editorial/assets/README.md`).
 - `font-display: block` 을 권한다 — 화면이 글꼴을 다 받은 뒤 쪽을 나누므로(줄 수가 바뀌지 않게) PDF 와 화면이 같다.
 - PDF 에 글꼴이 임베드된다(`pdffonts` 로 확인). 글꼴의 사용 허락(OFL 등)을 확인하라 — PDF 에 들어가 배포된다.
 - 뒤에 `"Pretendard"` 를 두면 테마 글꼴에 없는 글자(한자 등)를 기본 글꼴로 채운다.
@@ -467,7 +467,7 @@ itda-markdown render -page -themes ~/테마 -theme acme 견본.md > acme.html  #
 
 ## 11. 빌드 때 넣기(내장 테마로)
 
-내장 테마는 렌더러 구현이 바이너리에 넣는다. 이 저장소의 내장 테마는 `themes/` 의 구조 테마 다섯(`classic`·`bold`·`compact`·`mono`·`spine`)과 그 위에 `extends` 로 얹은 중립 스타일 테마(`slate`·`swiss`·`contrast`·`verdant`·`editorial`·`graphite`), 그리고 `extends` 없이 선 어두운 슬라이드 테마 `hyrule`(묶음 `dark`), `classic` 위에 얹은 어두운 슬라이드 테마 `night`(묶음 `dark` — 슬라이드는 어둡고 문서는 흰 바탕)이다. `editorial`·`hyrule` 은 제목 글꼴(Noto Serif KR Bold, OFL — 두 폴더에 같은 바이트)을 9장 방식으로 `assets/` 에 넣는다 — 출처·subset 범위는 그 폴더의 `README.md`. 이 글꼴은 테마 자산을 내주는 호스트(`Themes.Asset`)에서만 걸리도록 묶였다. WebAssembly 판(`GOOS=js`)의 묶음에는 글꼴이 없어(`themes/themes_js.go` — 테마 CSS 는 네이티브와 같고 글꼴 자리는 0 바이트다), 설치 없는 웹 뷰어(`web/viewer`)에서 `editorial` 의 제목·큰 인용과 `hyrule` 의 제목은 세리프가 아니라 `--font-heading` 의 다음 글꼴(Pretendard)로 나온다.
+내장 테마는 렌더러 구현이 바이너리에 넣는다. 이 저장소의 내장 테마는 `themes/` 의 구조 테마 다섯(`classic`·`bold`·`compact`·`mono`·`spine`)과 그 위에 `extends` 로 얹은 중립 스타일 테마(`slate`·`swiss`·`contrast`·`verdant`·`editorial`·`graphite`), 그리고 `extends` 없이 선 어두운 슬라이드 테마 `hyrule`(묶음 `dark`), `classic` 위에 얹은 어두운 슬라이드 테마 `night`(묶음 `dark` — 슬라이드는 어둡고 문서는 흰 바탕)이다. `editorial`·`hyrule` 은 제목 글꼴(Noto Serif KR Bold, OFL — 두 폴더에 같은 바이트)을 9장 방식으로 `assets/` 에 넣는다 — 출처·subset 범위는 그 폴더의 `README.md`. 이 글꼴은 테마 자산을 내주는 호스트(`Themes.Asset`)에서만 걸리도록 묶였다. WebAssembly 판의 묶음에는 글꼴이 없어(`crates/themes/src/lib.rs` — 테마 CSS 는 네이티브와 같고 글꼴 자리는 0 바이트다), 설치 없는 웹 뷰어(`web/viewer`)에서 `editorial` 의 제목·큰 인용과 `hyrule` 의 제목은 세리프가 아니라 `--font-heading` 의 다음 글꼴(Pretendard)로 나온다.
 중립 스타일 테마는 아래 「스타일 테마」 레시피를 브랜드 없이 따른 것이다 — 상표·「비공식」 머리말이 없고, 묶음은 그 무드로 고른다.
 
 ### 스타일 테마 — 남의 디자인 시스템에서 테마 만들기
@@ -491,36 +491,32 @@ itda-markdown render -page -themes ~/테마 -theme acme 견본.md > acme.html  #
 
 **차트 1번의 예외** — 공식 차트 팔레트를 그대로 쓰는 테마는 `--chart-1` 에 강조색 대신 그 팔레트의 첫 색을 고정해 적는다. 내장 `contrast` 도 1번을 고정했다(Okabe-Ito 색을 차례만 바꿔 쓰고 1번은 그 파랑이다). 고정한 색은 `--accent` 를 바꿔도 따라 바뀌지 않는다. 그래서 이런 테마를 `extends` 한 테마는 `--chart-1` 을 직접 정한다 — 강조색으로 하려면 `var(--accent)`, 팔레트를 그대로 쓰려면 그 첫 색을 `tokens` 에 적는다. 창의 "회사 테마 만들기" 는 `--chart-1` 을 적지 않으므로 만든 뒤 손으로 더한다.
 
-**`derived` 정적값 계산** — 강조색을 바꾼 테마는 바탕 테마의 파생 식을 새 색으로 미리 계산해 `tokens` 에 정적 값으로 함께 적는다 — 옛 WebKit 에서 바탕 색이 섞이지 않고, 지원하는 엔진에서도 같은 값이다(12장). 파생 식은 바탕마다 다르니 물려받은 `derived` 그대로를 계산한다(`classic` 의 넷 `--accent-2`·`--accent-3`·`--accent-soft`·`--lead-bg` 는 모두 `var(--accent)` 기반이고, `spine` 의 `--highlight-soft` 는 `--highlight` 기반이다). 창의 "회사 테마 만들기" 는 `var(--accent)` 식만 골라 계산한다(`page/usertheme.go` `createUserTheme`).
-정적 값을 준 토큰은 물려받은 식이 지워진다(`page/theme.go` — 물려받은 식이 그 정적 값을 덮지 않게). 그래서 내장 테마는 바탕의 `derived` 식을 자기 `derived` 에 그대로 다시 적는다 — 그래야 정적 값 = 식의 값을 시험이 보고(`TestDerivedTokensMatchStatic`), 그 테마를 `extends` 한 테마가 색을 바꾸면 지원 엔진에서 파생 색이 따라간다. 빠지면 `TestBuiltinDerivedKeptFromBase` 가 실패한다.
+**`derived` 정적값 계산** — 강조색을 바꾼 테마는 바탕 테마의 파생 식을 새 색으로 미리 계산해 `tokens` 에 정적 값으로 함께 적는다 — 옛 WebKit 에서 바탕 색이 섞이지 않고, 지원하는 엔진에서도 같은 값이다(12장). 파생 식은 바탕마다 다르니 물려받은 `derived` 그대로를 계산한다(`classic` 의 넷 `--accent-2`·`--accent-3`·`--accent-soft`·`--lead-bg` 는 모두 `var(--accent)` 기반이고, `spine` 의 `--highlight-soft` 는 `--highlight` 기반이다). 창의 "회사 테마 만들기" 는 `var(--accent)` 식만 골라 계산한다(`crates/page/src/usertheme.rs` `create_user_theme`).
+정적 값을 준 토큰은 물려받은 식이 지워진다(`crates/page/src/theme.rs` — 물려받은 식이 그 정적 값을 덮지 않게). 그래서 내장 테마는 바탕의 `derived` 식을 자기 `derived` 에 그대로 다시 적는다 — 그래야 정적 값 = 식의 값을 시험이 보고(`derived_tokens_match_static`), 그 테마를 `extends` 한 테마가 색을 바꾸면 지원 엔진에서 파생 색이 따라간다. 빠지면 `builtin_derived_kept_from_base` 가 실패한다.
 
-값은 `page/compat.go` 의 `evalRelColor`(OKLab 계산 — WebKit 이 그린 값과 같다, 내장 8개 실측)로 구한다. 패키지 안에서만 부를 수 있어 일회용 시험 파일을 잠깐 넣어 돌리고, 확인 뒤 지운다.
+값은 `crates/page/src/compat.rs` 의 `eval_rel_color`(OKLab 계산 — WebKit 이 그린 값과 같다, 내장 8개 실측)로 구한다. 패키지 안에서만 부를 수 있어 일회용 시험을 잠깐 넣어 돌리고, 확인 뒤 지운다.
 
-```go
-// page/relcolor_scratch_test.go
-package page
-
-import "testing"
-
-func TestScratchDerived(t *testing.T) {
-    vals := map[string]string{"--accent": "#3182f6"} // 새 강조색
-    for _, kv := range [][2]string{
-        {"--accent-2", "oklch(from var(--accent) calc(l + 0.18) c h)"},
-        {"--accent-3", "oklch(from var(--accent) calc(l + 0.37) calc(c * 0.65) h)"},
-        {"--accent-soft", "oklch(from var(--accent) 0.955 calc(c * 0.14) h)"},
-        {"--lead-bg", "oklch(from var(--accent) 0.972 calc(c * 0.09) h)"},
-    } {
-        v, err := evalRelColor(kv[1], vals)
-        t.Logf("%s = %s (err %v)", kv[0], v, err)
+```rust
+// crates/page/src/compat.rs 의 끝에 잠깐 넣는다
+#[test]
+fn scratch_derived() {
+    let vals = [("--accent".to_owned(), "#3182f6".to_owned())].into(); // 새 강조색
+    for (name, expr) in [
+        ("--accent-2", "oklch(from var(--accent) calc(l + 0.18) c h)"),
+        ("--accent-3", "oklch(from var(--accent) calc(l + 0.37) calc(c * 0.65) h)"),
+        ("--accent-soft", "oklch(from var(--accent) 0.955 calc(c * 0.14) h)"),
+        ("--lead-bg", "oklch(from var(--accent) 0.972 calc(c * 0.09) h)"),
+    ] {
+        println!("{name} = {:?}", eval_rel_color(expr, &vals));
     }
 }
 ```
 
 ```sh
-go test ./page/ -run TestScratchDerived -v
+cargo test -p page --lib scratch_derived -- --nocapture
 ```
 
-식은 `evalRelColor` 가 아는 꼴만 계산한다 — `oklch(from var(--x) L C h)` 에서 L 은 `l`·수·`calc(l ± n)`, C 는 `c`·`calc(c * n)`. 바탕 테마의 식을 그대로 베껴 쓴다.
+식은 `eval_rel_color` 가 아는 꼴만 계산한다 — `oklch(from var(--x) L C h)` 에서 L 은 `l`·수·`calc(l ± n)`, C 는 `c`·`calc(c * n)`. 바탕 테마의 식을 그대로 베껴 쓴다.
 
 **`theme.css`** — 슬라이드 장식 절을 중심으로 쓴다(4장의 슬라이드 구조 — `.slide-deco`·`.slide-cover`·`.slide-section`·`--slide-*`). 문서 절은 최소로 바탕을 물려받는다. `template.md` 는 두지 않는다 — 내장 테마에는 서식이 없다(8장). 그 무드의 발표 서식은 앱의 서식 갤러리 몫이다.
 
@@ -528,11 +524,11 @@ go test ./page/ -run TestScratchDerived -v
 
 | 어디 | 무엇 |
 |---|---|
-| `spec/markdown.md` 3장 테마 표(`themes:begin`~`end` 사이) | 이름·별칭 한 줄 — `TestGuideThemes`(`guidethemes_test.go`)가 안내서 표와 theme.json 의 이름·별칭을 맞춰 본다(빠지면 `go test ./page/` 가 실패한다) |
-| `page/usertheme_test.go` | `TestUserThemeFolder` 의 목록 접두사(내장 순서·이름)와 내장 수 기대값을 새 테마에 맞춘다(빠지면 `go test ./page/` 가 실패한다) |
+| `spec/markdown.md` 3장 테마 표(`themes:begin`~`end` 사이) | 이름·별칭 한 줄 — `guide_themes`(`crates/page/src/tests.rs`)가 안내서 표와 theme.json 의 이름·별칭을 맞춰 본다(빠지면 `cargo test -p page` 가 실패한다) |
+| `crates/page/src/tests.rs` | `user_theme_folder` 의 목록 접두사(내장 순서·이름)와 내장 수 기대값을 새 테마에 맞춘다(빠지면 `cargo test -p page` 가 실패한다) |
 | 테마를 넣는 앱의 기능 목록 | 테마 소개 덧붙이기(그 앱 저장소의 몫) |
 | 이 문서 1장 | 내장 테마를 나열하는 문장에 이름 넣기 |
-| `template.md` | 두지 않는다 — `TestBuiltinThemesHaveNoTemplate`(`page/vocab_test.go`)이 이 저장소의 내장 테마 전부에 막는다(회사 테마의 서식은 8장) |
+| `template.md` | 두지 않는다 — `builtin_themes_have_no_template`(`crates/page/src/tests.rs`)이 이 저장소의 내장 테마 전부에 막는다(회사 테마의 서식은 8장) |
 
 앱 쪽 검사(내장·견본 테마 × 견본의 PDF, 옛 엔진 흉내 정합성, 발표 견본 눈 검수)는 테마를 넣는 앱 저장소의 몫이다.
 

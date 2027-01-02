@@ -4,7 +4,7 @@
 //! 겹을 연 줄에 난다. 실제 깊이는 제품의 판정([`nesting_depth`](super::nesting))을 쓰지 않고 여기서 따로 센다([`real_depth`]).
 //!
 //! 생성기와 조각은 Go 시험과 같고 난수는 다르다(씨는 고정). 글은 Go 시험의 것이 아니다. 개발 빌드는 문서 수를 줄이고([`cases`]), Go 시험과
-//! 같은 수는 릴리스 빌드(`just rs-props`, CI 의 `rust-wasm` 잡)에서 본다.
+//! 같은 수는 릴리스 빌드(`just props`, CI 의 `rust-wasm` 잡)에서 본다.
 
 use std::cell::RefCell;
 use std::rc::Rc;

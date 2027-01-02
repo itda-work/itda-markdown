@@ -9,32 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: gofmt
-        run: |
-          fmt=$(gofmt -l .)
-          if [ -n "$fmt" ]; then echo "gofmt 필요:"; echo "$fmt"; exit 1; fi
-      - name: go vet
-        run: go vet ./...
-      - name: go test
-        env:
-          ITDA_MARKDOWN_STRICT: "1"
-        run: go test ./...
-      - name: wasm 빌드(컴파일만)
-        env:
-          GOOS: js
-          GOARCH: wasm
-        run: go build ./mdoc/ ./page/ ./texmath/ ./cmd/itda-markdown-wasm/
-
   rust:
     runs-on: ubuntu-latest
     steps:
@@ -52,7 +26,7 @@ jobs:
           ITDA_MARKDOWN_STRICT: "1"
         run: cargo test --locked
 
-  # Rust 판 wasm 을 만들어 node 에서 네이티브와 견준다(just rs-wasm-test 와 같다)
+  # wasm 을 만들어 node 에서 네이티브와 견준다(just wasm-test 와 같다)
   rust-wasm:
     runs-on: ubuntu-latest
     steps:
@@ -70,5 +44,5 @@ jobs:
       - run: cargo test --locked -p web --test viewer -- --ignored
       - run: scripts/build-wasm-rs.sh --fail-on-purpose
       - run: cargo test --locked --release -p wasm -- --include-ignored
-      # 개발 빌드(rust 잡)에서 수를 줄인 성질 시험을 줄이지 않고 돌린다(just rs-props 와 같다)
+      # 개발 빌드(rust 잡)에서 수를 줄인 성질 시험을 줄이지 않고 돌린다(just props 와 같다)
       - run: cargo test --locked --release -p mdoc --lib -- nesting_test textprop_test linkify footnote_combos

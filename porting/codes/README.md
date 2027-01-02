@@ -1,12 +1,10 @@
 # 코드 블록과 판서 색칠의 정답
 
-`cases.jsonl` 은 Go 판의 코드 블록 층(`mdoc/code*.go`·`highlight.go`·`wbformat.go`)에 넣은 입력과 나온 결과다. `porting/samples` 의 표본이 닿지 않는 작은 함수와, 상한의 바로 안쪽·바깥쪽을 블록 단위로 본다. `porting/codegen` 이 만든다. 손으로 고치지 않는다.
+`cases.jsonl` 은 코드 블록 층(`crates/mdoc/src/` 의 `code*.rs`·`highlight.rs`·`wbformat.rs`)에 넣은 입력과 나온 결과다. `porting/samples` 의 표본이 닿지 않는 작은 함수와, 상한의 바로 안쪽·바깥쪽을 블록 단위로 본다. 입력은 지운 Go 판의 도구가 만들었다(태그 `go-final` 의 `porting/codegen`). 답은 `just record` 가 다시 쓴다(`../README.md`).
 
-- 만들기: `just codes`. Go 판의 코드 블록이 바뀌면 다시 만든다. 낡으면 `go test ./...` 의 `TestCodes` 가 실패한다.
 - 견주기: Rust 쪽은 `crates/mdoc/src/codecases.rs`.
-- 되는대로 만든 입력으로 견주기: `just code-fuzz <씨> <묶음 수> <저장소 밖 폴더>`.
 
-한 줄이 하나다: `{"fn":…,"args":[…],"out":[…]}`. 값을 적는 꼴은 `../samples/README.md` 와 같다. 정한 길이를 넘는 결과는 `{"len":바이트 수,"fnv":FNV-1a 64 지문}` 으로 줄인다. Go 판이 panic 하는 입력의 결과는 `["panic", 까닭]` 이다.
+한 줄이 하나다: `{"fn":…,"args":[…],"out":[…]}`. 값을 적는 꼴은 `../samples/README.md` 와 같다. 정한 길이를 넘는 결과는 `{"len":바이트 수,"fnv":FNV-1a 64 지문}` 으로 줄인다. Go 판이 panic 한 입력의 결과는 `["panic", 까닭]` 이다.
 
 | `fn` | 입력 | 결과 |
 |---|---|---|

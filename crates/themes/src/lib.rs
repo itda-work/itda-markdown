@@ -59,14 +59,12 @@ mod tests {
         }
     }
 
-    /// 넣은 목록이 Go 판의 `//go:embed` 폴더 안 파일과 같다 — 테마·글꼴을 더하고 표를 잊으면 실패한다.
+    /// 넣은 목록이 `themes/` 의 테마 폴더(견본 `samples` 는 뺀다) 안 파일과 같다 — 테마·글꼴을 더하고 표를 잊으면 실패한다.
     #[test]
-    fn same_files_as_go() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../themes");
-        let go = std::fs::read_to_string(dir.join("themes.go")).unwrap();
-        let line = go.lines().find_map(|l| l.strip_prefix("//go:embed ")).expect("//go:embed");
+    fn same_files_as_folder() {
         let mut want = Vec::new();
-        line.split_whitespace().for_each(|name| walk(&dir.join(name), name, &mut want));
+        walk(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../themes"), "", &mut want);
+        want.retain(|p| p.contains('/') && !p.starts_with("samples/"));
         want.sort();
         let mut got: Vec<_> = FILES.iter().map(|(p, _)| *p).collect();
         got.sort();
@@ -74,10 +72,6 @@ mod tests {
         let mut fonts: Vec<_> = got.into_iter().filter(|p| p.ends_with(".woff2")).collect();
         fonts.sort();
         assert_eq!(fonts, FONT_SLOTS, "wasm 판이 비워 둘 자리");
-        // Go 의 js 판이 비워 두는 자리와도 같다
-        let js = std::fs::read_to_string(dir.join("themes_js.go")).unwrap();
-        let slots = FONT_SLOTS.map(|p| format!("{p:?}")).join(", ");
-        assert!(js.contains(&format!("var fontSlots = []string{{{slots}}}")));
     }
 
     /// 내장 테마 woff2 의 머리 표식(flavor)이 TrueType 인지 본다. CFF(OTF 기반)는 macOS PDF 에서 글자층이 비어 검색·복사가 깨진다. 머리의 4~8

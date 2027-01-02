@@ -192,20 +192,6 @@ fn render_samples() {
     check_all("mdoc.Render", &load("mdoc.Render"), call_render);
 }
 
-/// 저장소 밖 폴더의 표본(`samplegen make -out`·`samplegen fuzz`)과 견준다. `just mdoc-fuzz` 가 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "MDOC_SAMPLES_DIR 가 필요"]
-fn samples_in_dir() {
-    let dir = std::path::PathBuf::from(std::env::var("MDOC_SAMPLES_DIR").expect("MDOC_SAMPLES_DIR"));
-    type Call = fn(&Sample) -> Value;
-    let calls: [(&str, Call); 3] = [("mdoc.Render", call_render), ("mdoc.Parse", call_parse), ("mdoc.TableAt", call_table_at)];
-    for (func, call) in calls {
-        let lines = std::fs::read_to_string(dir.join(format!("{func}.jsonl"))).unwrap();
-        let all: Vec<Sample> = lines.lines().map(port_samples::parse_line).collect();
-        check_all(func, &all, call);
-    }
-}
-
 fn node(d: &Doc, tree: &Tree, n: NodeId) -> Value {
     let kind = tree.kind(n);
     let string = |s: Option<Vec<u8>>| s.map(|s| from_bytes(&s));

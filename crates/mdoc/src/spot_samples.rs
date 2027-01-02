@@ -338,7 +338,7 @@ fn compare(cases: &[Case], by_line: bool, dir: &Path, at_least: usize) {
     }
     assert!(
         names.is_empty(),
-        "{}개가 다름(Go 가 죽은 것 {dead}개). {} 의 bad-N.md 로 `go run ./porting/spotgen show` 를 돌려 bad-N.rust.txt 와 견준다\n{}",
+        "{}개가 다름(Go 가 죽은 것 {dead}개). {} 에 그 글(bad-N.md)과 지금 결과(bad-N.rust.txt)를 적었다\n{}",
         names.len(),
         dir.display(),
         names[..names.len().min(20)].join("\n")
@@ -362,23 +362,4 @@ fn matches_go_on_every_line() {
 #[ignore = "느림 — just spot-check"]
 fn matches_go_on_every_line_of_big_docs() {
     compare(&cases(true), true, &bad_dir("mdoc-spot-big"), 60);
-}
-
-/// 고친 글 견주기. `just spot-fuzz` 가 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "SPOT_FUZZ_DIR 가 필요"]
-fn matches_go_on_fuzz() {
-    let dir = PathBuf::from(std::env::var("SPOT_FUZZ_DIR").expect("SPOT_FUZZ_DIR"));
-    let docs = std::fs::read(dir.join("in.bin")).unwrap();
-    let want = std::fs::read_to_string(dir.join("go.txt")).unwrap();
-    let mut rest = &docs[..];
-    let mut list = Vec::new();
-    for (i, want) in want.lines().enumerate() {
-        let (n, tail) = rest.split_first_chunk::<4>().unwrap();
-        let (src, tail) = tail.split_at(u32::from_le_bytes(*n) as usize);
-        rest = tail;
-        list.push(Case { name: format!("fuzz {i}"), src: src.to_vec(), want: want.to_owned(), cell: None });
-    }
-    assert!(rest.is_empty(), "go.txt 의 줄 수가 in.bin 의 글 수보다 적음");
-    compare(&list, false, &dir, 1);
 }

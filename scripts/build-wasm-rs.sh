@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 브라우저용 렌더 입구의 Rust 판(crates/wasm)을 만든다 — just rs-wasm 이 부른다. Go 판은 scripts/build-wasm.sh 그대로다.
+# 브라우저용 렌더 입구(crates/wasm)를 만든다 — just wasm 이 부른다.
 #   scripts/build-wasm-rs.sh [--fail-on-purpose]
 # 결과(커밋하지 않음 — .gitignore 의 build/): build/web-rs/ 아래
 #   itda-markdown.wasm          wasm-bindgen 을 거친 wasm
@@ -30,7 +30,7 @@ if [ "$HAVE" != "$WANT" ]; then
   exit 1
 fi
 
-# 커밋: 작업 트리가 깨끗하지 않으면 -dirty 를 붙인다. git 이 없으면 비운다(scripts/build-wasm.sh 와 같다)
+# 커밋: 작업 트리가 깨끗하지 않으면 -dirty 를 붙인다. git 이 없으면 비운다
 COMMIT=""
 if git rev-parse --git-dir >/dev/null 2>&1; then
   COMMIT=$(git rev-parse --short=12 HEAD)

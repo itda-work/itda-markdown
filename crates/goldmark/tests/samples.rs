@@ -96,33 +96,3 @@ fn answer(pair: &Pair, src: &[u8], want: &str) -> String {
     };
     cells.map(cell).collect::<Vec<_>>().join("\t")
 }
-
-/// 고친 글 견주기. `just goldmark-fuzz` 가 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "GOLDMARK_FUZZ_DIR 가 필요"]
-fn matches_go_on_fuzz() {
-    let dir = PathBuf::from(std::env::var("GOLDMARK_FUZZ_DIR").expect("GOLDMARK_FUZZ_DIR"));
-    let docs = std::fs::read(dir.join("in.bin")).unwrap();
-    let want = std::fs::read_to_string(dir.join("go.txt")).unwrap();
-    let pair = Pair::new();
-    let mut rest = &docs[..];
-    let (mut bad, mut total, mut go_panics) = (Vec::new(), 0, 0);
-    for want in want.lines() {
-        let (n, tail) = rest.split_first_chunk::<4>().unwrap();
-        let (src, tail) = tail.split_at(u32::from_le_bytes(*n) as usize);
-        rest = tail;
-        total += 1;
-        let (what, dead) = compare(&pair, src, want);
-        go_panics += dead;
-        if dead > 0 {
-            std::fs::write(dir.join(format!("go-panic-{total}.md")), src).unwrap();
-        }
-        if !what.is_empty() {
-            let p = dir.join(format!("bad-{total}.md"));
-            std::fs::write(&p, src).unwrap();
-            bad.push(format!("{} ({} 바이트): {}", p.display(), src.len(), what.join(",")));
-        }
-    }
-    println!("{total}개 견줌, Go 가 죽어 견주지 못한 칸 {go_panics}개(입력마다 세 칸)");
-    report(&bad, total);
-}

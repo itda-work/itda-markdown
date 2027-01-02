@@ -1,35 +1,18 @@
 # 렌더러 표본
 
-렌더러를 Rust 로 옮기는 동안 Go 판의 출력을 정답으로 쓴다. 이 폴더는 Go 판의 공개 함수와 명령줄에 넣은 입력과 나온 결과다. 입력으로 옮긴 함수를 부르고, 결과를 `out` 과 견준다. 문자열(HTML 등)은 바이트까지 같아야 하고, 규칙은 아래 「견주는 법」 에 있다.
+공개 함수와 명령줄에 넣은 입력과 나온 결과다. 입력으로 함수를 부르고, 결과를 `out` 과 견준다. 문자열(HTML 등)은 바이트까지 같아야 하고, 규칙은 아래 「견주는 법」 에 있다.
 
-`README.md`·`.gitattributes` 말고는 `porting/samplegen` 이 만든다. 손으로 고치지 않는다.
+입력과 처음의 답은 지운 Go 판의 시험·문서에서 `porting/samplegen` 이 거뒀다(태그 `go-final`). 이 글에 나오는 `.go` 파일과 `Test…` 이름, Go 의 형은 그 태그의 것이다. 답을 다시 쓰고 입력을 더하는 법은 [`../README.md`](../README.md) 에 있다.
 
 | 파일 | 내용 |
 |---|---|
-| `manifest.json` | 정답 커밋(`commit`), Go·Unicode·의존 판, 함수마다 파일·Go 서명·표본 수 |
+| `manifest.json` | 처음 답을 낸 커밋(`commit`), Go·Unicode·의존 판, 함수마다 파일·Go 서명·표본 수 |
 | `<함수>.jsonl` | 함수 하나의 표본. 한 줄이 표본 하나다 |
-| `tests.tsv` | 저장소의 Go 시험마다 어느 함수에 넣은 입력이 몇 개 표본이 됐고 무엇을 왜 뺐는지. 표본이 0 인 시험은 직접 옮기거나 옮기지 않기로 정한다 |
+| `tests.tsv` | Go 시험마다 어느 함수에 넣은 입력이 몇 개 표본이 됐고 무엇을 왜 뺐는지. 표본이 0 인 시험은 직접 옮겼거나 옮기지 않기로 정했다 |
 
-```sh
-just samples-check            # 표본의 입력으로 지금 Go 판을 다시 불러 견준다(go test ./... 에도 든다)
-just samples <커밋>           # Go 판을 고쳐 커밋한 뒤 다시 만든다
-just samples-dir 문서폴더 결과폴더   # 저장소 밖 문서를 같은 형식으로, 저장소 밖에만 적는다
-```
+시험·함수마다 300개, 50KB 까지만 골랐다. 입력마다 결과를 못 박는 시험 몇은 이 상한 없이 모두 실었다. 입력은 64KB 까지만 담았다.
 
-만들 때 시험은 작업본이 아니라 정답 커밋의 파일로 돈다. 그래서 이 README 나 `AGENTS.md` 같은 글을 고쳐도 표본은 바뀌지 않는다.
-
-시험·함수마다 300개, 50KB 까지만 고른다. 입력마다 결과를 못 박는 시험 가운데 `porting/samplegen/full.go` 의 `fullTests` 에 적은 것은 이 상한 없이 모두 싣는다. `TestFullTests`(`porting/samplegen`)가 그 시험의 입력 수(`tests.tsv`)와 표본 파일의 `id` 수를 견주어, 하나라도 빠지면 실패한다.
-
-고르기에서 빠진 입력까지 보려면 상한을 늘려 저장소 밖에 만든다: `go run ./porting/samplegen make -out /tmp/표본 -max 5000 -bytes 5000000`.
-
-`mdoc.Render` 표본의 입력을 임의로 자르고 섞은 글로 Go 판과 `crates/mdoc` 을 견주려면 `just mdoc-fuzz <씨> <개수> <저장소 밖 폴더>`.
-
-저장소의 표본은 입력을 64KB 까지만 담는다. 그보다 큰 글은 저장소 밖에 만들어 `MDOC_SAMPLES_DIR=<폴더> cargo test --release -p mdoc --lib -- --ignored --nocapture samples_in_dir` 로 견준다.
-
-- 시험의 큰 입력: `go run ./porting/samplegen make -out <폴더> -max 400 -bytes 3000000000 -args 4000000` (1.5GB 를 넘게 적는다)
-- 저장소의 문서를 이어 붙인 64KB~1MB 의 글: `go run ./porting/samplegen large <씨> <개수> <폴더>`
-
-렌더 시간은 `go run ./porting/samplegen bench <파일> <초>` 와 `cargo run --release -p mdoc --example measure -- bench <파일> <초>` 로 재고, 상한까지 겹친 글이 쓰는 스택은 같은 예제의 `stack` 으로 잰다.
+렌더 시간은 `cargo run --release -p mdoc --example measure -- bench <파일> <초>` 로 재고, 상한까지 겹친 글이 쓰는 스택은 같은 예제의 `stack` 으로 잰다.
 
 ## 표본 한 줄
 
@@ -56,13 +39,13 @@ just samples-dir 문서폴더 결과폴더   # 저장소 밖 문서를 같은 �
 | 포인터 | 가리키는 값, 없으면 `null` |
 | 오류 | 없으면 `null`, 있으면 `{"$error":"문장"}`. 이 모듈의 오류는 `type`(Go 타입)과 `value`(칸)도 있다 |
 | 콜백 | `{"$calls":"이름"}` — `calls` 의 그 이름 |
-| `*page.Themes` | 불러온 재료 `{"builtin":…,"user":…}`. `"repo"` 는 저장소의 `themes/` 가운데 내장 테마(`themes/themes.go`). 파일들이면 `{"경로":"내용"}`, `"이름/":null` 은 빈 폴더. `user` 가 없으면 `LoadThemes(builtin)`, 있으면 그 파일을 푼 폴더로 `LoadThemeSet`. `"missing"` 은 없는 폴더다 |
+| `*page.Themes` | 불러온 재료 `{"builtin":…,"user":…}`. `"repo"` 는 저장소의 `themes/` 가운데 내장 테마(`crates/themes/src/lib.rs`). 파일들이면 `{"경로":"내용"}`, `"이름/":null` 은 빈 폴더. `user` 가 없으면 `LoadThemes(builtin)`, 있으면 그 파일을 푼 폴더로 `LoadThemeSet`. `"missing"` 은 없는 폴더다 |
 
 문자열에서 이스케이프하는 글자는 `"` `\` 와 U+0020 앞의 제어 문자, U+007F, U+2028, U+2029 뿐이다. `<`·`>`·`&` 는 그대로다.
 
 ## 견주는 법
 
-JSON 으로 읽은 값끼리 견준다. 글자의 이스케이프 꼴, 객체의 열쇠 차례, 수의 표기는 견주지 않는다. `samplegen check` 도 이렇게 본다(`porting/samplegen/samples.go` 의 `diffValue`).
+JSON 으로 읽은 값끼리 견준다. 글자의 이스케이프 꼴, 객체의 열쇠 차례, 수의 표기는 견주지 않는다. (`crates/port-samples` 의 `check`).
 
 - **문자열은 바이트까지 같아야 한다.** HTML·SVG·CSS·MathML 은 문자열이므로 그 안의 수(`cx="27.5"`)도 글자 그대로 같아야 한다.
 - **JSON 의 수는 값으로 견준다.** 둘 다 정수 꼴이면 정수로, 아니면 `float64` 로 읽어 비트까지 같은지 본다. `1` 과 `1.0`, `100` 과 `1e2` 는 같다. 음의 0(`-0`)은 0 과 다르다.
@@ -71,7 +54,7 @@ JSON 으로 읽은 값끼리 견준다. 글자의 이스케이프 꼴, 객체의
 
 지금 표본에는 음의 0·`NaN`·무한대·지수 표기가 없다.
 
-묶음도 온전해야 한다. 함수마다의 표본 수·바이트 수가 `manifest.json` 과 같고, 한 함수에 같은 `id` 가 두 번 나오지 않고, `manifest.json` 에 없는 `.jsonl` 이 없고, 표본을 만들기로 한 함수(`porting/samplegen/registry.go`)가 모두 있어야 `samplegen check` 가 통과한다.
+묶음도 온전해야 한다. 함수마다의 표본 수·바이트 수가 `manifest.json` 과 같고, 한 함수에 같은 `id` 가 두 번 나오지 않고, `manifest.json` 에 없는 `.jsonl` 이 없어야 한다.
 
 ## 자리표 — 돌 때마다 다른 값
 
@@ -84,7 +67,7 @@ JSON 으로 읽은 값끼리 견준다. 글자의 이스케이프 꼴, 객체의
 
 ## 소수 계산
 
-Go 는 arm64 등에서 `x*y+z` 를 한 번만 반올림하는 명령(FMA)으로 합친다. 그래서 같은 Go 소스도 기계에 따라 차트 좌표의 소수 첫째 자리가 드물게 다르다. 표본은 **합치지 않은** 결과다 — amd64(`GOAMD64=v1`)와 같다. Rust 에서는 `mul_add` 를 쓰지 않고 적힌 차례대로 곱하고 더한다. `samplegen` 은 합치는 기계에서 그것을 끄고 자신을 다시 띄운다(`porting/samplegen/fma.go`).
+Go 는 arm64 등에서 `x*y+z` 를 한 번만 반올림하는 명령(FMA)으로 합친다. 그래서 같은 Go 소스도 기계에 따라 차트 좌표의 소수 첫째 자리가 드물게 다르다. 표본은 **합치지 않은** 결과다 — amd64(`GOAMD64=v1`)와 같다. Rust 에서는 `mul_add` 를 쓰지 않고 적힌 차례대로 곱하고 더한다.
 
 ## 함수마다 다른 것
 
@@ -106,7 +89,7 @@ Go 는 arm64 등에서 `x*y+z` 를 한 번만 반올림하는 명령(FMA)으로 
 
 종류에 따라 더 있는 칸. 표에 없는 종류는 위의 칸뿐이다 — 표의 정렬, 목록의 시작 번호, 강조의 단계, 컨테이너의 이름은 `Result` 의 HTML 로만 본다.
 
-| `Kind` | 칸 | 값(`mdoc/doc.go` 의 조회 함수) |
+| `Kind` | 칸 | 값(`crates/mdoc/src/doc.rs` 의 조회 함수) |
 |---|---|---|
 | `Heading` | `Heading` | `{ID, Number, Unlisted}` — id, 붙인 번호(`"1.2"`), 목차에서 뺐는지 |
 | `Image` | `Image` | `{Kind, Dest, Alt, Title, Width}` — `Kind` 는 0 문서 폴더 기준 또는 절대 경로(0 이라 빠진다), 1 `data:` 주소, 2 원격, 3 막음. `Dest` 는 이스케이프를 푼 원문 주소, `Width` 는 CSS 길이 |
@@ -138,9 +121,9 @@ Go 는 arm64 등에서 `x*y+z` 를 한 번만 반올림하는 명령(FMA)으로 
 
 ## 표본이 판정하지 못하는 것
 
-- 수식 하나의 시간 상한(2초, `texmath/temml.go` 의 `renderTimeout`)과 큰 입력의 처리 시간. 벽시계에 달린 일이라 표본이 없다 — 시간 시험을 따로 옮긴다.
+- 수식 하나의 시간 상한(2초)과 큰 입력의 처리 시간. 벽시계에 달린 일이라 표본이 없다 — 시간 시험이 따로 있다.
 - 폴더 기본값을 디스크에서 찾는 일은 `cmd/itda-markdown.run` 의 몇 개로만 본다.
-- 입력이 64KB 를 넘는 시험과 상한을 넘어 고르지 않은 입력. 시험마다의 수는 `tests.tsv` 에 있다. 표본이 있는 시험도 모든 갈래를 덮지는 않으니, 시험을 「표본으로 대신함」으로 적기 전에 고르지 않은 수를 본다.
+- 입력이 64KB 를 넘는 시험과 상한을 넘어 고르지 않은 입력. 시험마다의 수는 `tests.tsv` 에 있다. 표본이 있는 시험도 모든 갈래를 덮지는 않으니, 표본만으로 모두 본다고 여기지 않는다.
 
 ## 출처
 

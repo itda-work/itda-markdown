@@ -1,23 +1,23 @@
-// 웹 뷰어의 로더(web/viewer/itda-markdown.js)와 뷰어 원천(web/viewer/viewer.js viewerSource)을 node 에서 돌린다(viewer_test.go).
-//   node viewer.cjs <wasm_exec.js> <temml.min.js> <itda-markdown.wasm> <web 폴더> <samples.json> <out.json>
-// 브라우저처럼 전역 스크립트로 싣는다(wasm_exec.js → temml.min.js → itda-markdown.js → share.js → viewer.js — document 가 없어 화면은 시작하지
+// 웹 뷰어의 로더(web/viewer/itda-markdown-rs.js)와 뷰어 원천(web/viewer/viewer.js viewerSource)을 node 에서 돌린다(crates/wasm/tests/node.rs).
+//   node viewer.cjs <itda-markdown-bindgen.js> <temml.min.js> <itda-markdown.wasm> <web 폴더> <samples.json> <out.json>
+// 브라우저처럼 전역 스크립트로 싣는다(itda-markdown-bindgen.js → temml.min.js → itda-markdown-rs.js → share.js → viewer.js — document 가 없어 화면은 시작하지
 // 않고 부품만 내보낸다). wasm 은 ItdaMarkdownLoader.load 에 가짜 fetch(파일을 읽어 application/octet-stream 으로 — instantiate 길)로 올린다.
-// 결과는 {checks: [{name, ok, got}], samples: [{name, view}]} 이고 판정은 Go 가 한다.
+// 결과는 {checks: [{name, ok, got}], samples: [{name, view}]} 이고 판정은 부른 시험이 한다.
 "use strict";
 const nodeFS = require("fs");
 const path = require("path");
 const vm = require("vm");
-const [wasmExec, temmlJS, wasmPath, webDir, samplesPath, outPath] = process.argv.slice(2);
+const [glue, temmlJS, wasmPath, webDir, samplesPath, outPath] = process.argv.slice(2);
 
 globalThis.TextEncoder ??= require("util").TextEncoder;
 globalThis.TextDecoder ??= require("util").TextDecoder;
 globalThis.performance ??= require("perf_hooks").performance;
 globalThis.crypto ??= require("crypto");
-require(wasmExec);
+require(glue);
 const script = (p, name) => vm.runInThisContext(nodeFS.readFileSync(p, "utf8"), { filename: name });
 script(temmlJS, "temml.min.js");
 globalThis.window = globalThis; // share.js·viewer.js 는 window.* 로 내보낸다
-script(path.join(webDir, "viewer", "itda-markdown.js"), "itda-markdown.js");
+script(path.join(webDir, "viewer", "itda-markdown-rs.js"), "itda-markdown-rs.js");
 script(path.join(webDir, "share.js"), "share.js");
 script(path.join(webDir, "viewer", "viewer.js"), "viewer.js");
 

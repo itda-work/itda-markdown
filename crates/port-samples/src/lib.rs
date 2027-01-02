@@ -30,17 +30,9 @@ impl Default for Sample {
 /// 표본 묶음의 폴더(`porting/` 아래) — 시험·문서에서 거둔 것과, 경계를 겨눠 만든 것(`porting/edges/README.md`).
 const SETS: [&str; 2] = ["samples", "edges"];
 
-/// 저장소에 있는 묶음의 폴더.
-fn in_repo(set: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting").join(set)
-}
-
-/// 묶음을 읽을 폴더. `PORT_SAMPLES_DIR` 가 있으면 `samples` 대신 그 폴더다 — 상한을 풀어 만든 표본을 같은 시험으로 견준다(`just go-all`).
+/// 묶음의 폴더.
 fn folder(set: &str) -> PathBuf {
-    match std::env::var_os("PORT_SAMPLES_DIR") {
-        Some(dir) if set == SETS[0] => dir.into(),
-        _ => in_repo(set),
-    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../porting").join(set)
 }
 
 fn read(dir: &Path, name: &str) -> String {
@@ -57,15 +49,12 @@ fn functions(dir: &Path) -> Vec<Value> {
 }
 
 /// 함수 하나의 표본 모두(예: `diagram/er.Render`) — 묶음마다의 것을 잇는다. 어느 묶음에도 없거나 수가 manifest 와 다르면 panic 한다.
-/// 저장소의 묶음에 있는 함수가 대신 읽는 폴더(`PORT_SAMPLES_DIR`)에 없어도 그렇다 — 경계 표본만 견주고 지나가지 않는다.
 pub fn load(func: &str) -> Vec<Sample> {
-    let find = |dir: &Path| functions(dir).into_iter().find(|f| f["fn"] == func);
     let mut list = Vec::new();
     for set in SETS {
         let dir = folder(set);
-        match find(&dir) {
-            Some(f) => list.extend(load_file(&dir, &f)),
-            None => assert!(find(&in_repo(set)).is_none(), "{}/manifest.json 에 {func} 가 없음", dir.display()),
+        if let Some(f) = functions(&dir).into_iter().find(|f| f["fn"] == func) {
+            list.extend(load_file(&dir, &f));
         }
     }
     assert!(!list.is_empty(), "manifest.json 에 {func} 가 없음");
@@ -303,15 +292,6 @@ mod tests {
             }
             assert!(n > least, "{set}: 표본이 {n}개뿐");
         }
-    }
-
-    /// `PORT_SAMPLES_DIR` 의 폴더에 저장소 표본의 함수가 빠짐없이 있다. [`load`] 도 부른 함수마다 보지만 여기서는 빠진 것을 한꺼번에 보인다.
-    #[test]
-    fn no_function_missing() {
-        let names = |dir: &Path| functions(dir).iter().map(|f| f["fn"].as_str().expect("fn").to_owned()).collect::<Vec<_>>();
-        let got = names(&folder(SETS[0]));
-        let missing: Vec<_> = names(&in_repo(SETS[0])).into_iter().filter(|f| !got.contains(f)).collect();
-        assert!(missing.is_empty(), "없는 함수 {missing:?}");
     }
 
     #[test]

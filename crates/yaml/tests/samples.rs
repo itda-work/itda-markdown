@@ -169,28 +169,3 @@ fn forgives_only_implicit_pairs() {
         assert!(diff(&want, &got).is_some(), "{src:?}");
     }
 }
-
-/// 지어낸 글 견주기. `just meta-fuzz` 가 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "META_FUZZ_DIR 가 필요"]
-fn matches_go_on_fuzz() {
-    let dir = std::path::PathBuf::from(std::env::var("META_FUZZ_DIR").expect("META_FUZZ_DIR"));
-    let (mut total, mut stale, mut bad) = (0, 0, Vec::new());
-    for line in std::fs::read_to_string(dir.join("yaml.Unmarshal.jsonl")).unwrap().lines() {
-        let mut v: Value = serde_json_line(line);
-        let args = v["args"].as_array().unwrap().clone();
-        let mut s = Sample { args, out: v["out"].take(), ..Sample::default() };
-        total += 1;
-        let got = unmarshal(&s);
-        stale += forgive_stale_lines(&bytes(&s.args[0]), &mut s.out, &got);
-        if let Some(d) = diff(&s.out, &got) {
-            bad.push(format!("{:?}\n  {d}", String::from_utf8_lossy(&bytes(&s.args[0]))));
-        }
-    }
-    println!("yaml.Unmarshal: {total}개 견줌, {}개 다름(낡은 토큰의 줄 {stale}개는 뺌)", bad.len());
-    assert!(bad.is_empty(), "{}", bad[..bad.len().min(10)].join("\n"));
-}
-
-fn serde_json_line(line: &str) -> Value {
-    line.parse().unwrap()
-}

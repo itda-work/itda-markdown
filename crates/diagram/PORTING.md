@@ -1,8 +1,8 @@
 # Go `diagram/` 과의 대응
 
-Go 판을 교체할 때까지 두는 문서다. 출력(SVG·캡션·설명·경고·오류)은 Go 와 같다 — `tests/samples.rs` 가 `porting/samples`(시험·문서에서 거둔 입력)와
-`porting/edges`(경계를 겨눈 입력)의 표본과 견준다. 만든 표(`src/unicode/tables.rs`·`src/classdiag/names.rs`)는 `go test ./porting/edgegen` 이
-생성기(`gen/`)를 다시 돌려 견준다.
+Go 판(태그 `go-final`)을 옮길 때의 기록이다. 출력(SVG·캡션·설명·경고·오류)은 Go 와 같다 — `tests/samples.rs` 가 `porting/samples`(시험·문서에서 거둔 입력)와
+`porting/edges`(경계를 겨눈 입력)의 표본과 견준다. 만든 표(`src/unicode/tables.rs`·`src/classdiag/names.rs`)는 그 태그의
+생성기(`gen/`)가 만들었다.
 
 ## 다르게 둔 것
 
@@ -95,7 +95,7 @@ Rust 시험의 자리: 파일 이름만 적은 것은 `tests/`, `src/` 로 시�
 - 종류마다의 Go 시험이 읽개에 넘긴 원문 87,734개(TestJudgeBoundaryProperties 의 원문을 포함)를 두 판의 `Render` 로 그려
   SVG·캡션·설명·경고·오류를 견주었다. 다른 것이 없었다. 원문 크기 상한을 넘는 입력은 읽개에 닿지 않아 여기에 없다.
 - `samplegen make -max 1000000 -bytes 1000000000` 의 그림 함수 표본 20,163개도 모두 같았다. 여기서도 빠진 `Render`·`Layout` 입력은 TestTime 의
-  하나이고, 공통 함수는 시험마다 60개까지다. 이 견주기는 `just go-all <저장소 밖 폴더>` 로 다시 돌린다(그림은 `Render` 만).
+  하나이고, 공통 함수는 시험마다 60개까지다.
 
 ## YAML
 

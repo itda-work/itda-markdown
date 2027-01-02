@@ -139,26 +139,6 @@ fn float_samples() {
     check("strconv.FormatFloat", floats);
 }
 
-/// 지어낸 소수 견주기. `just meta-fuzz` 가 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "META_FUZZ_DIR 가 필요"]
-fn matches_go_on_fuzz() {
-    let dir = std::path::PathBuf::from(std::env::var("META_FUZZ_DIR").expect("META_FUZZ_DIR"));
-    let (mut total, mut ties, mut bad) = (0, 0, Vec::new());
-    for line in std::fs::read_to_string(dir.join("strconv.FormatFloat.jsonl")).unwrap().lines() {
-        let mut v: Value = line.parse().unwrap();
-        let args = v["args"].as_array().unwrap().clone();
-        let s = Sample { args, out: v["out"].take(), ..Sample::default() };
-        total += 1;
-        ties += usize::from(s.out[0] != json!(float(&s.args[0]).to_string()));
-        if let Some(d) = diff(&s.out, &floats(&s)) {
-            bad.push(format!("{}\n  {d}", s.args[0]));
-        }
-    }
-    println!("strconv.FormatFloat: {total}개 견줌, {}개 다름(Rust 의 `{{}}` 와 답이 다른 수 {ties}개)", bad.len());
-    assert!(bad.is_empty(), "{}", bad[..bad.len().min(10)].join("\n"));
-}
-
 #[test]
 fn frontmatter() {
     check("diagram.ParseFrontmatter", |s| match parse_frontmatter(&arg(s, 0)) {

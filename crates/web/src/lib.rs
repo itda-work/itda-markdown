@@ -55,24 +55,18 @@ mod tests {
 
     use super::*;
 
-    /// 넣은 목록이 Go 판의 `//go:embed` 줄과 같다 — 한쪽만 고치면 실패한다. Go 처럼 폴더 이름은 그 안의 파일 모두다.
+    /// 넣은 목록이 `web/` 의 파일과 `fonts/` 의 파일이다 — 파일을 더하고 목록을 잊으면 실패한다. 뷰어(`viewer/`)와 시험은 넣지 않는다.
     #[test]
-    fn same_files_as_go() {
+    fn same_files_as_folder() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");
-        let go = std::fs::read_to_string(dir.join("web.go")).unwrap();
-        let line = go.lines().find_map(|l| l.strip_prefix("//go:embed ")).expect("//go:embed");
         let mut want = Vec::new();
-        for name in line.split_whitespace() {
-            if dir.join(name).is_dir() {
-                for e in std::fs::read_dir(dir.join(name)).unwrap() {
-                    let file = e.unwrap().file_name().into_string().unwrap();
-                    // embed 는 폴더 안의 숨은 파일을 넣지 않는다
-                    if !file.starts_with(['.', '_']) {
-                        want.push(format!("{name}/{file}"));
-                    }
+        for sub in ["", "fonts/"] {
+            for e in std::fs::read_dir(dir.join(sub)).unwrap() {
+                let e = e.unwrap();
+                let name = e.file_name().into_string().unwrap();
+                if e.file_type().unwrap().is_file() && !name.starts_with(['.', '_']) {
+                    want.push(format!("{sub}{name}"));
                 }
-            } else {
-                want.push(name.to_owned());
             }
         }
         want.sort();
