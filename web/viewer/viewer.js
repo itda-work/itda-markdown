@@ -37,7 +37,7 @@
 //  - 인쇄는 브라우저 인쇄다. 쪽 크기(@page)는 시작할 때 꼴마다 blob: 스타일시트를 media="not all" 로 만들어 두고, 인쇄 직전
 //    (beforeprint)에 보기 꼴·용지에 맞는 하나만 media="print" 로 켠다(viewer.css 의 @media print 가 틀을 숨긴다).
 //    인쇄 단추는 이어보기면 쪽 보기로 바꿔 그린 뒤 인쇄한다(브라우저 메뉴의 인쇄는 지금 꼴 그대로).
-// node 시험(cmd/itda-markdown-wasm/testdata/viewer.cjs)이 document 없이 이 파일을 올려 window.ItdaViewer 의 부품(localImages·localLinks·warningLines·
+// node 시험(crates/wasm/testdata/viewer.cjs)이 document 없이 이 파일을 올려 window.ItdaViewer 의 부품(localImages·localLinks·warningLines·
 // viewerSource·viewerOpener·resolveImgPath·folderImages·tableFromList·walkEntries·walkHandle·docList·firstDoc·metaChain·readFolderMeta·
 // droppedDir·folderDocError·failedImageURL·watchImageErrors)을 본다 —
 // document 가 없으면 화면을 시작하지 않는다.

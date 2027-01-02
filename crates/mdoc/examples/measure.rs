@@ -1,4 +1,4 @@
-//! 렌더 시간과 스택을 잰다. 속도의 Go 쪽 짝은 `go run ./porting/samplegen bench <파일> <초>` 다.
+//! 렌더 시간과 스택을 잰다.
 //!
 //! `cargo run --release -p mdoc --example measure -- bench <파일> <초>` · `… stack`
 //!

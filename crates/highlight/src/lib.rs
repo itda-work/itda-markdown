@@ -1,5 +1,5 @@
 //! 코드 블록을 토큰으로 나누고 색 class 를 준다. Go 판이 쓰는 chroma v2.23.1 의 렉서·상태 기계·HTML 포매터 가운데
-//! mdoc 이 부르는 것을 옮겼다. 규칙은 chroma 에서 뽑은 `rules.txt` 다(`just rs-data`).
+//! mdoc 이 부르는 것을 옮겼다. 규칙은 chroma 에서 뽑은 `rules.txt` 다(태그 `go-final` 의 `porting/rsdata` 가 만들었다).
 //!
 //! ```
 //! let lexer = highlight::get("go").unwrap();

@@ -229,10 +229,4 @@ mod tests {
     fn judge_answers() {
         crate::judge::check("sequence", read);
     }
-
-    #[test]
-    #[ignore = "JUDGE_DIR 가 필요"]
-    fn judge_answers_in_dir() {
-        crate::judge::check_all("sequence", read);
-    }
 }

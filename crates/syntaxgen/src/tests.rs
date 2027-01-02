@@ -13,7 +13,7 @@ fn bundle_fresh() {
     for (name, want) in &out {
         // Windows 체크아웃(autocrlf)에서는 저장소의 글이 CRLF 다
         let got = read(&format!("mdsyntax/{name}")).replace("\r\n", "\n");
-        assert!(got == *want, "mdsyntax/{name} 이 안내서와 다름 — just rs-syntax 로 다시 만든다");
+        assert!(got == *want, "mdsyntax/{name} 이 안내서와 다름 — just syntax 로 다시 만든다");
     }
     let mut files: Vec<_> = std::fs::read_dir(repo("mdsyntax/topics"))
         .unwrap()

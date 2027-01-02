@@ -15,8 +15,6 @@ mod containernames;
 mod csstests;
 mod files;
 mod foldermeta;
-#[cfg(test)]
-mod fuzz;
 mod gopath;
 mod osfile;
 mod render;

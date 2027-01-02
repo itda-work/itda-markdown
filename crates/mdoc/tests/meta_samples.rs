@@ -5,7 +5,7 @@ use mdoc::metavalues::{meta_values, normalize_alias_key, resolve_frontmatter, ti
 use mdoc::schema::FRONTMATTER_SCHEMA;
 use mdoc::severity::severity_of;
 use mdoc::{CodeMeta, FolderMeta, Meta, MetaField, SlidesMeta, Warning};
-use port_samples::{Sample, Value, bytes, check, diff, float, from_bytes, json, text};
+use port_samples::{Sample, Value, bytes, check, float, from_bytes, json, text};
 
 /// 0 값인 칸을 뺀다(표본의 꼴). 빈 목록은 Go 에서 nil 이 아닌 것이라 남긴다.
 fn object(fields: Vec<(&str, Value)>) -> Value {
@@ -203,27 +203,4 @@ fn normalize_list_style_samples() {
 #[test]
 fn normalize_alias_key_samples() {
     check("mdoc.NormalizeAliasKey", |s| json!([normalize_alias_key(&str_arg(&s.args[0]), &str_arg(&s.args[1]))]));
-}
-
-/// 지어낸 글 견주기. `just meta-fuzz` 가 Go 쪽 정답을 만들고 부른다.
-#[test]
-#[ignore = "META_FUZZ_DIR 가 필요"]
-fn matches_go_on_fuzz() {
-    let dir = std::path::PathBuf::from(std::env::var("META_FUZZ_DIR").expect("META_FUZZ_DIR"));
-    type Call = fn(&Sample) -> Value;
-    let mut bad = Vec::new();
-    for (name, call) in [("ResolveFrontmatter", resolve as Call), ("MetaValues", values), ("TidyFolderMetaNode", tidy)] {
-        let (mut total, before) = (0, bad.len());
-        for line in std::fs::read_to_string(dir.join(format!("mdoc.{name}.jsonl"))).unwrap().lines() {
-            let mut v: Value = line.parse().unwrap();
-            let args = v["args"].as_array().unwrap().clone();
-            let s = Sample { args, out: v["out"].take(), ..Sample::default() };
-            total += 1;
-            if let Some(d) = diff(&s.out, &call(&s)) {
-                bad.push(format!("{name} {}\n  {d}", Value::Array(s.args)));
-            }
-        }
-        println!("{name}: {total}개 견줌, {}개 다름", bad.len() - before);
-    }
-    assert!(bad.is_empty(), "{}", bad[..bad.len().min(10)].join("\n"));
 }

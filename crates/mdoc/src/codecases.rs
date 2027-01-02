@@ -283,14 +283,6 @@ fn many_directives() {
     assert!(matches!(&warns[..], [(1, m)] if m.contains("지시어가 8000개")), "{warns:?}");
 }
 
-/// `just code-fuzz` 가 저장소 밖 폴더에 만든 정답과 견준다.
-#[test]
-#[ignore = "just code-fuzz 가 MDOC_CODE_FUZZ_DIR 을 주고 부른다"]
-fn go_fuzz() {
-    let dir = std::env::var("MDOC_CODE_FUZZ_DIR").expect("MDOC_CODE_FUZZ_DIR");
-    println!("{:?}", check_cases(&std::path::Path::new(&dir).join("cases.jsonl")));
-}
-
 // ---- porting/samples 의 표본
 
 #[test]

@@ -1,4 +1,4 @@
-//! 브라우저용 렌더 입구(Go 판 `cmd/itda-markdown-wasm` 을 옮긴 것). `scripts/build-wasm-rs.sh`(`just rs-wasm`)가 만든다.
+//! 브라우저용 렌더 입구(Go 판 `cmd/itda-markdown-wasm` 을 옮긴 것). `scripts/build-wasm-rs.sh`(`just wasm`)가 만든다.
 //!
 //! 페이지가 보는 것은 받침 JS(`web/viewer/itda-markdown-rs.js`)가 두는 전역 `itdaMarkdown` 의 `render`·`themes`·`themeCSS`·`version` 이다.
 //! 인자의 형을 가리고 옵션 객체를 JSON 글로 바꾸는 것, 죽은 인스턴스를 버리고 새로 만드는 것은 받침 JS 의 몫이다. 여기는 글을 받아 글을

@@ -1,10 +1,8 @@
 # 경계 표본
 
-`porting/samples` 는 시험과 문서에서 거둔 입력이라 닿지 않는 갈래가 있다. 여기에는 그 갈래를 겨눠 정한 입력과 Go 판의 답이 있다.
-입력은 `porting/edgegen` 이 정하고, 답은 모두 Go 가 낸다. 손으로 고치지 않는다.
+`porting/samples` 는 시험과 문서에서 거둔 입력이라 닿지 않는 갈래가 있다. 여기에는 그 갈래를 겨눠 정한 입력과 답이 있다.
+입력은 지운 Go 판의 도구가 정했다(태그 `go-final` 의 `porting/edgegen`). 답은 `just record` 가 다시 쓴다(`../README.md`).
 
-- 만들기: `go run ./porting/edgegen make`
-- 견주기: `go run ./porting/edgegen check` — `go test ./...` 의 `TestEdges` 도 같은 일을 한다. Go 판이 바뀌어 답이 달라지면 실패한다.
 - Rust 쪽은 `crates/port-samples` 의 `load`·`check` 가 `samples` 와 이 폴더를 이어 읽는다.
 
 한 줄의 형식과 값을 적는 꼴은 `../samples/README.md` 와 같고, 곱셈·덧셈을 합치지 않는 판으로 만드는 것도 같다.
@@ -37,7 +35,6 @@
 `yaml.Unmarshal` 의 답은 첫 문서의 노드 목록(종류·꾸밈·태그·값·앵커·줄·주석·자식, 스칼라는 `Decode` 의 결과까지)과 `Marshal` 로 다시 쓴 글이다.
 `mdoc.TidyFolderMetaNode` 는 노드 대신 글로 적는다 — 받은 글의 뿌리 매핑을 정리해 다시 쓴 글이다.
 `strconv.FormatFloat` 의 답은 가장 짧은 `'f'`·`'g'` 꼴과, 소수 0~6 자리의 `'f'` 꼴이다.
-더 많은 글과 소수로 견주려면 `just meta-fuzz <씨> <수> <저장소 밖 폴더>`.
 
 `uax29.Graphemes` 는 `graphemes.FromString` 이 낸 묶음의 목록이고, `runewidth.StringWidth` 는 `Condition{EastAsianWidth: false}` 의 답이다.
-`WrapLabel` 의 음수 너비는 Go 판이 panic 해서 표본이 없다.
+`WrapLabel` 의 음수 너비는 Go 판이 panic 했기 때문에 표본이 없다.

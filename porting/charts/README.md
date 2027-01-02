@@ -1,10 +1,8 @@
 # 차트·KPI 의 정답
 
-`cases.jsonl` 은 Go 판의 차트·KPI 가 문서 트리에서 꺼낸 입력과 낸 결과다. `porting/samples` 의 `mdoc.Render` 표본은 문서 전체라 뼈대가 다 옮겨져야 견줄 수 있어, 그 사이의 경계에서 뽑았다. `porting/chartgen` 이 만든다. 손으로 고치지 않는다.
+`cases.jsonl` 은 차트·KPI 가 문서 트리에서 꺼낸 입력과 낸 결과다. `porting/samples` 의 `mdoc.Render` 표본은 문서 전체라 뼈대가 다 옮겨져야 견줄 수 있어, 그 사이의 경계에서 뽑았다. 입력은 지운 Go 판의 도구가 만들었다(태그 `go-final` 의 `porting/chartgen`). 답은 `just record` 가 다시 쓴다(`../README.md`).
 
-- 만들기: `just charts`. `porting/samples` 나 Go 판의 차트·KPI 가 바뀌면 다시 만든다. 낡으면 `go test ./...` 의 `TestCharts` 가 실패한다.
 - 견주기: Rust 쪽은 `crates/mdoc/tests/charts.rs`, `html` 만 `crates/mdoc/src/charthtml_test.rs`.
-- 되는대로 만든 문서로 견주기: `just chart-fuzz <씨> <문서 수> <저장소 밖 폴더>`.
 
 한 줄이 하나다: `{"fn":…,"args":[…],"out":[…]}`. 값을 적는 꼴과, 곱셈·덧셈을 합치지 않는 판으로 만드는 것은 `../samples/README.md` 와 같다.
 

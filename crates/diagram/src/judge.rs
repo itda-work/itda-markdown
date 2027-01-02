@@ -75,9 +75,3 @@ pub(crate) fn check(kind: &str, read: Read) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../porting/judge");
     check_file(&dir.join(format!("{kind}.jsonl")), read);
 }
-
-/// `just judge-all` 이 `JUDGE_DIR` 에 적은, 고르지 않은 답 모두.
-pub(crate) fn check_all(kind: &str, read: Read) {
-    let dir = std::env::var("JUDGE_DIR").expect("JUDGE_DIR");
-    check_file(&Path::new(&dir).join(format!("{kind}.jsonl")), read);
-}

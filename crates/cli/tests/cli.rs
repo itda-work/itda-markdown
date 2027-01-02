@@ -1,5 +1,5 @@
 //! 만든 실행 파일을 돌려 본다. Go 판의 답(`porting/samples` 의 `cmd/itda-markdown.run`)과 견주고, 표본이 보지 않는 Go 시험
-//! (`cmd/itda-markdown/main_test.go`)과 표준 출력이 닫힌 때를 더한다. 지어낸 인자로 두 실행 파일을 견주는 것은 `just cli-fuzz` 다.
+//! (`cmd/itda-markdown/main_test.go`)과 표준 출력이 닫힌 때를 더한다.
 
 use std::ffi::OsString;
 use std::path::PathBuf;

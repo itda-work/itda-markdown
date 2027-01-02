@@ -102,11 +102,3 @@ fn whole_documents() {
     let [docs, charts, kpis] = check(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../porting/charts/cases.jsonl"));
     assert!(docs > 200 && charts > 200 && kpis >= 10, "문서 {docs}개, 차트 {charts}개, KPI {kpis}개뿐");
 }
-
-/// `just chart-fuzz` 가 만든 것을 견준다.
-#[test]
-#[ignore = "MDOC_CHART_FUZZ_DIR 에 만든 것이 있어야 한다"]
-fn fuzz() {
-    let dir = std::env::var_os("MDOC_CHART_FUZZ_DIR").expect("MDOC_CHART_FUZZ_DIR");
-    check(&Path::new(&dir).join("cases.jsonl"));
-}

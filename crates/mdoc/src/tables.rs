@@ -1,4 +1,4 @@
-//! Go `unicode`·`html` 의 표 — `go run ./porting/rsdata mdoc` 이 만든다. 손으로 고치지 않는다.
+//! Go `unicode`·`html` 의 표 — 태그 `go-final` 의 `porting/rsdata` 가 만들었다. 손으로 고치지 않는다.
 
 /// 범주 M. ASCII 는 넣지 않았다.
 #[rustfmt::skip]

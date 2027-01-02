@@ -1,5 +1,5 @@
 //! 글 안 수식의 자리를 Pandoc 과 견준다(Go 의 `TestMathPropPandoc`). `cargo test` 의 결과에는 돌지 않은 것(ignored)으로 나온다.
-//! `just rs-test` 가 pandoc 이 있으면 켜서 돌리고, 없으면 건너뛰었다고 적는다. pandoc 없이 켜면 실패한다.
+//! `just test` 가 pandoc 이 있으면 켜서 돌리고, 없으면 건너뛰었다고 적는다. pandoc 없이 켜면 실패한다.
 
 use std::io::Write;
 use std::process::{Command, Stdio};

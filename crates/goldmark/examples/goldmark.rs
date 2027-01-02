@@ -1,4 +1,4 @@
-//! 파일 하나를 바꾸거나 시간을 잰다. Go 쪽 짝은 `go run ./porting/goldmarkgen show|bench` 다.
+//! 파일 하나를 바꾸거나 시간을 잰다.
 //!
 //! `cargo run --release -p goldmark --example goldmark -- <mdoc|full|tree> <파일>` · `… bench <파일> <초>`
 

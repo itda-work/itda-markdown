@@ -1216,7 +1216,7 @@ fn builtin_themes_are_scoped() {
     no_problems(ThemeCheck::Scope);
 }
 
-/// 권한을 줄인 테마 폴더. 성패와 오류 글은 Go 판을 돌려 얻은 것이다(더 많은 꼴은 `just cli-fuzz` 가 견준다).
+/// 권한을 줄인 테마 폴더. 성패와 오류 글은 Go 판을 돌려 얻은 것이다.
 #[cfg(unix)]
 #[test]
 fn locked_theme_folder() {

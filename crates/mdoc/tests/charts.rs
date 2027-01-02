@@ -184,16 +184,6 @@ fn cases() {
     check(&list);
 }
 
-/// `just chart-fuzz` 가 만든 것을 견준다.
-#[test]
-#[ignore = "MDOC_CHART_FUZZ_DIR 에 만든 것이 있어야 한다"]
-fn fuzz() {
-    let dir = std::env::var_os("MDOC_CHART_FUZZ_DIR").expect("MDOC_CHART_FUZZ_DIR");
-    let list = read(&Path::new(&dir).join("cases.jsonl"));
-    check(&list);
-    println!("{}개 가운데 차트 {}개, KPI {}개", list.list.len(), count(&list, "chart"), count(&list, "kpi"));
-}
-
 fn count(cases: &Cases, name: &str) -> usize {
     cases.list.iter().filter(|(_, c)| c["fn"] == name).count()
 }
