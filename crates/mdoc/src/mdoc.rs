@@ -25,7 +25,7 @@ use crate::render::{EditorCodeBlock, fnv32a};
 use crate::severity::with_severity;
 use crate::speaker::{SpeakerNote, plain_warnings, speaker_like_lines};
 use crate::state::Pass;
-use crate::todos::{Todo, heading_level};
+use crate::todos::heading_level;
 
 /// `read_include` 의 꼴. 경로는 원문의 바이트라 UTF-8 이 아닐 수 있다. 오류는 까닭을 담은 것(`IncludeError`)이거나 아무 오류다.
 pub type ReadInclude = Rc<dyn Fn(&[u8]) -> Result<Vec<u8>, Box<dyn std::error::Error>>>;
@@ -87,9 +87,6 @@ pub struct RenderResult {
     /// 본문의 `[TOC]` 자리에 목차를 이미 넣었는지다.
     /// 거짓인데 `meta.toc` 가 참이면 목차 자리는 다음 단계가 정한다(`render_toc` 로 그린다).
     pub toc_placed: bool,
-    /// 남은 할 일이다(문서 차례) — `:::todos` 가 그리는 것과 같다. 모음 자리가 없는 문서나 발표 문서여도 채우고 id 만 비운다.
-    /// 본문을 낼 수 없는 문서면 비어 있다.
-    pub todos: Vec<Todo>,
     pub warnings: Vec<Warning>,
     /// 발표에서 슬라이드를 여는 제목 단계다([`slide_level`]). 제목이 없으면 0. frontmatter slides.level 이 있으면 화면이 그것을 쓴다.
     pub slide_level: usize,
@@ -301,7 +298,6 @@ pub(crate) fn parse_limit(src: &[u8], opts: &Options, limit: usize) -> Result<Do
         html,
         toc: std::mem::take(&mut st.toc),
         toc_placed: st.toc_placed,
-        todos: st.todos.iter().map(|it| it.todo.clone()).collect(),
         warnings,
         slide_level: slide_level(&pass.cx.tree, pass.doc),
         folder_meta: folder,
