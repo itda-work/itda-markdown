@@ -82,26 +82,12 @@
     return c;
   }
 
-  // mdoc 은 column·그림의 width 를 style="width:…" 로 낸다. 문서 창의 CSP(style-src 'self')는 style 속성을 막는다 —
-  // 값을 data-w 로 옮겨 검사한 뒤 CSSOM 으로 다시 건다(스크립트가 거는 인라인 스타일은 CSP 가 막지 않는다).
-  // 그림 여백(itda-markdown#180 — mdoc/imagebox.go)은 같은 style 에 --fig-mt·--fig-pl 같은 변수(정한 변만, % 없는 길이)로 온다 — width 와 함께 올 수
-  // 있다(가로 배치 그림). 선언을 하나씩 보고 width 는 data-w 로, 그림 여백 변수는 CSSOM 으로 다시 건다. 그 밖의 선언은 지금처럼 버린다.
-  const widthRe = /^\s*width\s*:\s*(\d+(?:\.\d+)?(?:%|mm|cm|in|pt|pc|px|em|rem|ch)?)\s*$/i;
+  // mdoc 은 column·그림의 width 를 data-w 로, 그림 여백(itda-markdown#180 — crates/mdoc/src/imagebox.rs)을 data-fig-box 에 --fig-mt·--fig-pl 같은
+  // 변수(정한 변만, % 없는 길이)로 낸다. style 속성은 화면의 CSP(style-src 'self')가 막고, 막을 때마다 위반 보고가 나간다(itda-markdown#26).
+  // 여기서 CSSOM 으로 건다 — 스크립트가 거는 인라인 스타일은 CSP 가 막지 않는다.
   const boxVarRe = /^\s*(--fig-[mp][trbl])\s*:\s*(\d+(?:\.\d+)?|\.\d+)(mm|cm|in|pt|pc|px|em|rem|ch)?\s*$/;
   function adoptWidths(rootEl) {
-    for (const el of rootEl.querySelectorAll("[style]")) {
-      const decls = (el.getAttribute("style") || "").split(";").filter(d => d.trim());
-      el.removeAttribute("style");
-      const vars = [];
-      for (const d of decls) {
-        const m = widthRe.exec(d), v = boxVarRe.exec(d);
-        if (m) el.setAttribute("data-w", /\d$/.test(m[1]) ? m[1] + "px" : m[1]);
-        else if (v) vars.push(v[1] + ":" + v[2] + (v[3] || "px"));
-      }
-      // 사본(deepClone·shallow)에도 다시 걸리게 data-w 처럼 data-fig-box 에 둔다 — 검사를 마친 「이름:값」 을 ; 로 이은 글자
-      if (vars.length) { el.setAttribute("data-fig-box", vars.join(";")); applyBox(el); }
-    }
-    for (const el of rootEl.querySelectorAll("[data-w]")) applyWidth(el);
+    for (const el of rootEl.querySelectorAll("[data-w], [data-fig-box]")) applyWidth(el);
     sizeDiagrams(rootEl);
     codeScales(rootEl);
   }
@@ -257,7 +243,7 @@
     if (el.nodeType === 1 && el.hasAttribute("data-w")) el.style.width = el.getAttribute("data-w");
     applyBox(el);
   }
-  // applyBox 는 adoptWidths 가 data-fig-box 에 옮겨 둔 그림 여백 변수(itda-markdown#180)를 CSSOM 으로 건다.
+  // applyBox 는 data-fig-box 의 그림 여백 변수를 CSSOM 으로 건다. 사본(deepClone·shallow)에도 다시 건다.
   function applyBox(el) {
     if (el.nodeType !== 1 || !el.hasAttribute("data-fig-box")) return;
     for (const d of el.getAttribute("data-fig-box").split(";")) {
@@ -603,7 +589,7 @@
       else { if (left >= len) { left -= len; t.data = ""; } else { t.data = t.data.slice(left); left = 0; } }
     }
     if (tailPart) { c.removeAttribute("id"); c.classList.add("cont"); trimStart(c); }
-    for (const x of [c, ...c.querySelectorAll("[data-w]")]) applyWidth(x);
+    for (const x of [c, ...c.querySelectorAll("[data-w], [data-fig-box]")]) applyWidth(x);
     return c;
   }
   function trimStart(el) {

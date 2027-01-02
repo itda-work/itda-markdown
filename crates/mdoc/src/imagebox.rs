@@ -5,9 +5,9 @@
 //! 뜻이 어긋난다. 음수는 길이 꼴이 받지 않는다. 우선순위는 그림의 한 변 > 그림의 -x·-y > 그림의 축약 > 문서 값(변 단위로 합친다),
 //! 정하지 않은 변은 테마 여백 그대로다(base.css 의 var() 기본값).
 //!
-//! 출력(render.rs): 단독 그림(figure — YouTube 그림 블록 포함)은 `<figure style="--fig-mt:…">` 에, 링크 단 그림 한 줄은
-//! `<p class="img-link img-box" style="--fig-mt:…">` 에(`image_boxes` 가 문단 속성으로 단다), 가로 배치(p.fit-row)의 그림은
-//! `<img style="--fig-mt:…">` 에 정한 변만 CSS 변수로 단다(m·p + t·r·b·l). padding 을 정한 그림의 img 에는 class img-pad 를 더한다 —
+//! 출력(render.rs): 단독 그림(figure — YouTube 그림 블록 포함)은 `<figure data-fig-box="--fig-mt:…">` 에, 링크 단 그림 한 줄은
+//! `<p class="img-link img-box" data-fig-box="--fig-mt:…">` 에(`image_boxes` 가 문단 속성으로 단다), 가로 배치(p.fit-row)의 그림은
+//! `<img data-fig-box="--fig-mt:…">` 에 정한 변만 CSS 변수로 단다(m·p + t·r·b·l). padding 을 정한 그림의 img 에는 class img-pad 를 더한다 —
 //! base.css 가 그 img 의 padding 을 변수로 두고 종이색(--paper)을 깔며 box-sizing: border-box 로 둔다(테두리는 padding 바깥).
 
 use goldmark::ast::{NodeId, NodeKind, Tree, Walk, WalkStatus};
@@ -163,7 +163,7 @@ impl State {
                         if let BoxAt::Link(p) = at {
                             // 링크 단 그림 한 줄: 문단이 그림의 상자다. class img-box 는 base.css 가 문단 여백을 변수로 바꾸는 표지(키 없는 img-link 는 지금 그대로)
                             tree[p].set_attribute(&b"class"[..], "img-link img-box");
-                            tree[p].set_attribute(&b"style"[..], info.box_style());
+                            tree[p].set_attribute(&b"data-fig-box"[..], info.box_vars());
                         }
                     }
                 }
@@ -205,8 +205,8 @@ impl State {
 }
 
 impl ImageInfo {
-    /// 정한 변만 CSS 변수로 적은 style 값이다(--fig-mt·--fig-mr·--fig-mb·--fig-ml·--fig-pt·…). 값은 `box_length` 를 통과한 숫자+단위뿐이다.
-    pub(crate) fn box_style(&self) -> String {
+    /// 정한 변만 CSS 변수로 적은 data-fig-box 값이다. 화면(pager.js)이 CSSOM 으로 건다(--fig-mt·--fig-mr·--fig-mb·--fig-ml·--fig-pt·…). 값은 `box_length` 를 통과한 숫자+단위뿐이다.
+    pub(crate) fn box_vars(&self) -> String {
         let vars = |b: &BoxSides, c: char| -> Vec<String> {
             let set = b.0.iter().zip(['t', 'r', 'b', 'l']).filter(|(v, _)| !v.is_empty());
             set.map(|(v, side)| format!("--fig-{c}{side}:{v}")).collect()

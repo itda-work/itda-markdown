@@ -18,7 +18,8 @@ struct Safe {
     tag: Regex,
     attr: Regex,
     attr_name: Regex,
-    style: Regex,
+    width: Regex,
+    fig_box: Regex,
     math_value: Regex,
     svg: Vec<(&'static str, Regex)>,
     entity: Regex,
@@ -39,9 +40,10 @@ impl Safe {
         Safe {
             tag: re(r#"^<(/?)([A-Za-z][A-Za-z0-9]*)((?: [^\s"'<>/=]+(?:="[^"]*")?)*) ?(/?)>"#),
             attr: re(r#" ([^\s"'<>/=]+)(?:="([^"]*)")?"#),
-            attr_name: re("^(id|class|href|src|alt|title|style|role|align|type|checked|disabled|start|data-[a-z0-9_-]+)$"),
-            // 너비 하나이거나, 그림 여백의 변수들(imagebox.rs — Go 의 검사는 여백이 있는 글을 보지 않아 이 꼴을 모른다)
-            style: re(&format!("^(width:{LENGTH}|--fig-[mp][trbl]:{LENGTH}(;--fig-[mp][trbl]:{LENGTH})*)$")),
+            attr_name: re("^(id|class|href|src|alt|title|role|align|type|checked|disabled|start|data-[a-z0-9_-]+)$"),
+            width: re(&format!("^{LENGTH}$")),
+            // 그림 여백의 변수들(imagebox.rs)
+            fig_box: re(&format!("^--fig-[mp][trbl]:{LENGTH}(;--fig-[mp][trbl]:{LENGTH})*$")),
             math_value: re("^[a-z0-9 .+-]+$"),
             svg: svg.map(|(name, value)| (name, re(value))).into(),
             entity: re("&(#?[A-Za-z0-9]+);"),
@@ -65,7 +67,8 @@ impl Safe {
 
     fn html_attr(&self, name: &str, k: &str, v: &str) {
         assert!(self.attr_name.is_match(k), "<{name}> 의 허용하지 않은 속성 {k}={v:?}");
-        assert!(k != "style" || self.style.is_match(v), "<{name}> style 주입 {v:?}");
+        assert!(k != "data-w" || self.width.is_match(v), "<{name}> 의 너비 {v:?}");
+        assert!(k != "data-fig-box" || self.fig_box.is_match(v), "<{name}> 의 그림 여백 {v:?}");
         assert!(k != "type" || v == "checkbox", "input type {v:?}");
         if k == "href" || k == "src" {
             let (scheme, full) = self.scheme(v);

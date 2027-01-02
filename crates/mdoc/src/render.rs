@@ -200,7 +200,7 @@ fn yt_open(out: &mut Vec<u8>, info: &ImageInfo, v: &YtVideo, ph: bool) {
         attr(out, "data-yt-start", v.start.to_string());
     }
     if ph && !info.width.is_empty() && info.place.is_empty() {
-        attr(out, "style", format!("width:{}", info.width)); // css_length 를 통과한 숫자+단위뿐이다
+        attr(out, "data-w", &info.width); // css_length 를 통과한 숫자+단위뿐이다
     }
     out.push(b'>');
 }
@@ -486,11 +486,11 @@ impl HtmlRenderer {
             attr(cx.out, "title", inline_value(title));
         }
         // css_length·box_length 를 통과한 숫자+단위뿐이다. 가로 배치 그림은 여백 변수를 img 에 단다(단독 그림은 figure 에 — imagebox.rs)
-        let width = (!info.width.is_empty()).then(|| format!("width:{}", info.width));
-        let row = Some(info.box_style()).filter(|s| info.box_at == Some(BoxAt::Row) && !s.is_empty());
-        let style: Vec<String> = width.into_iter().chain(row).collect();
-        if !style.is_empty() {
-            attr(cx.out, "style", style.join(";"));
+        if !info.width.is_empty() {
+            attr(cx.out, "data-w", &info.width);
+        }
+        if info.box_at == Some(BoxAt::Row) {
+            attr(cx.out, "data-fig-box", info.box_vars());
         }
         cx.push(if info.yt.is_some() { "></a>" } else { ">" });
         WalkStatus::SkipChildren
@@ -510,10 +510,10 @@ impl HtmlRenderer {
         if !n.attrs.id.is_empty() {
             attr(cx.out, "id", &n.attrs.id);
         }
-        user_data(cx.out, &n.attrs.data); // 차트의 line="계열" 이 표로 남을 때도 data-line 은 원문 줄 하나다
         if !n.width.is_empty() {
-            attr(cx.out, "style", format!("width:{}", n.width));
+            attr(cx.out, "data-w", &n.width); // 사용자가 적은 w= 보다 앞에 둔다 — 같은 속성이 둘이면 앞의 것이 이긴다
         }
+        user_data(cx.out, &n.attrs.data); // 차트의 line="계열" 이 표로 남을 때도 data-line 은 원문 줄 하나다
         data_attrs(cx, node);
         cx.push(">\n");
         WalkStatus::Continue
@@ -592,7 +592,7 @@ impl HtmlRenderer {
             // 그림 여백(imagebox.rs) — 정한 변만 CSS 변수로. 값은 box_length 를 통과한 숫자+단위뿐이다
             let info = figure_image(cx.tree, node).and_then(|img| st.images.get(&img));
             if let Some(info) = info.filter(|info| info.box_at == Some(BoxAt::Figure)) {
-                attr(cx.out, "style", info.box_style());
+                attr(cx.out, "data-fig-box", info.box_vars());
             }
             cx.push(">\n");
             return WalkStatus::Continue;
