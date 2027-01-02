@@ -1,9 +1,11 @@
 //! Go 판(chroma)이 낸 결과와 견준다. 정답의 형식은 `porting/lexers/README.md`.
 
+use std::path::Path;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use highlight::{Lexer, Token};
+use port_samples::{recording, rewrite};
 use serde_json::Value;
 
 /// 제 언어가 아닌 렉서에 넣는 길이(`porting/rsdata/lex.go` 의 `crossLimit`)
@@ -15,9 +17,26 @@ struct Input {
     text: String,
 }
 
+fn path(file: &str) -> String {
+    format!("{}/../../porting/lexers/{file}", env!("CARGO_MANIFEST_DIR"))
+}
+
 fn read(file: &str) -> String {
-    let path = format!("{}/../../porting/lexers/{file}", env!("CARGO_MANIFEST_DIR"));
+    let path = path(file);
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// 줄의 칸 하나를 바꿔 쓴다(줄·칸은 0부터).
+fn record(file: &str, sep: &str, cells: Vec<(usize, usize, String)>) {
+    let path: std::sync::Arc<Path> = Path::new(&path(file)).into();
+    rewrite(cells.into_iter().map(|(i, k, new)| ((path.clone(), i), (k, new))), |line, (k, new)| {
+        // tokens.tsv 는 이름 뒤만 빈칸으로 나뉜다
+        let (head, rest) = if sep == " " { line.split_once('\t').unwrap() } else { ("", line) };
+        let mut f: Vec<&str> = rest.split(sep).collect();
+        f[k] = &new;
+        let rest = f.join(sep);
+        if sep == " " { format!("{head}\t{rest}") } else { rest }
+    });
 }
 
 fn inputs() -> Vec<Input> {
@@ -54,11 +73,12 @@ fn tokens() {
     let only = std::env::var("HIGHLIGHT_LEXER").ok();
     let next = AtomicUsize::new(0);
     let wrong = Mutex::new(Vec::new());
+    let fresh = Mutex::new(Vec::new());
     let threads = std::thread::available_parallelism().map_or(2, |n| n.get().min(4));
     std::thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
-                while let Some(line) = answers.get(next.fetch_add(1, Ordering::Relaxed)) {
+                while let Some((i, line)) = Some(next.fetch_add(1, Ordering::Relaxed)).and_then(|i| Some((i, answers.get(i)?))) {
                     let (name, cells) = line.split_once('\t').unwrap();
                     if only.as_ref().is_some_and(|o| o != name) {
                         continue;
@@ -66,7 +86,7 @@ fn tokens() {
                     let lexer = highlight::get(name).unwrap();
                     let cells: Vec<&str> = cells.split(' ').collect();
                     assert_eq!(cells.len(), inputs.len());
-                    for (input, want) in inputs.iter().zip(cells) {
+                    for (k, (input, want)) in inputs.iter().zip(cells).enumerate() {
                         let text = if input.lang == Some(lexer) {
                             &input.text
                         } else {
@@ -77,7 +97,9 @@ fn tokens() {
                             Ok(tokens) => token_hash(tokens) == want,
                             Err(_) => want == "panic" || want == "endless",
                         };
-                        if !same {
+                        if let (false, true, Ok(tokens)) = (same, recording(), &got) {
+                            fresh.lock().unwrap().push((i, k, token_hash(tokens)));
+                        } else if !same {
                             wrong.lock().unwrap().push(format!("{name}: {} (오류 {:?})", input.name, got.err()));
                         }
                     }
@@ -85,6 +107,7 @@ fn tokens() {
             });
         }
     });
+    record("tokens.tsv", " ", fresh.into_inner().unwrap());
     let wrong = wrong.into_inner().unwrap();
     assert!(wrong.is_empty(), "{}개\n{}", wrong.len(), wrong[..wrong.len().min(50)].join("\n"));
 }
@@ -93,8 +116,8 @@ fn tokens() {
 fn names() {
     let inputs = inputs();
     let name = |l: Option<Lexer>| l.map_or("-", |l| l.name()).to_owned();
-    let mut wrong = Vec::new();
-    for line in read("names.tsv").lines() {
+    let (mut wrong, mut fresh) = (Vec::new(), Vec::new());
+    for (i, line) in read("names.tsv").lines().enumerate() {
         let cells: Vec<&str> = line.split('\t').collect();
         let input = |i: &str| &inputs[i.parse::<usize>().unwrap()];
         let got = match cells[0] {
@@ -112,9 +135,12 @@ fn names() {
             }
             other => panic!("모르는 줄 {other}"),
         };
-        if got != cells[2] {
+        if got != cells[2] && recording() {
+            fresh.push((i, 2, got));
+        } else if got != cells[2] {
             wrong.push(format!("{line} → {got}"));
         }
     }
+    record("names.tsv", "\t", fresh);
     assert!(wrong.is_empty(), "{}개\n{}", wrong.len(), wrong.join("\n"));
 }

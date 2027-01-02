@@ -9,7 +9,7 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use goldmark::ast::{NodeId, NodeKind, Walk, WalkStatus};
-use port_samples::{Sample, Value, bytes, diff, from_bytes, json, load, text};
+use port_samples::{Sample, Value, Wrong, bytes, diff, from_bytes, json, load, settle, text};
 use regex::bytes::Regex;
 
 use crate::codecols::parse_code_cols;
@@ -219,6 +219,7 @@ fn call(func: &str, a: &[Value]) -> Value {
 /// 정답 파일을 모두 돌려 fn 마다의 줄 수를 돌려준다. 다른 것이 있으면 모아 보이고 실패한다.
 fn check_cases(path: &std::path::Path) -> HashMap<String, usize> {
     let file = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let at: std::sync::Arc<std::path::Path> = path.into();
     let mut count: HashMap<String, usize> = HashMap::new();
     let mut bad = Vec::new();
     for (i, line) in file.lines().enumerate() {
@@ -236,10 +237,11 @@ fn check_cases(path: &std::path::Path) -> HashMap<String, usize> {
             continue;
         }
         if let Some(d) = diff(&v["out"], &got) {
-            bad.push(format!("{}번째 줄 {}\n  {d}", i + 1, line.chars().take(300).collect::<String>()));
+            let text = format!("{}번째 줄 {}\n  {d}", i + 1, line.chars().take(300).collect::<String>());
+            bad.push(Wrong { at: (at.clone(), i), got: Some(got), text });
         }
     }
-    assert!(bad.is_empty(), "{}개가 다름\n{}", bad.len(), bad[..bad.len().min(12)].join("\n"));
+    settle("코드 블록", file.lines().count(), bad);
     count
 }
 

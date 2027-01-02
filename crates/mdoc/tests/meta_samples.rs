@@ -217,7 +217,7 @@ fn matches_go_on_fuzz() {
         for line in std::fs::read_to_string(dir.join(format!("mdoc.{name}.jsonl"))).unwrap().lines() {
             let mut v: Value = line.parse().unwrap();
             let args = v["args"].as_array().unwrap().clone();
-            let s = Sample { id: String::new(), from: Vec::new(), args, calls: Value::Null, out: v["out"].take() };
+            let s = Sample { args, out: v["out"].take(), ..Sample::default() };
             total += 1;
             if let Some(d) = diff(&s.out, &call(&s)) {
                 bad.push(format!("{name} {}\n  {d}", Value::Array(s.args)));

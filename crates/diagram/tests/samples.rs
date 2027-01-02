@@ -3,7 +3,7 @@
 use diagram::float::{format_f, format_g};
 use diagram::layered::{self, Dir, Pt, Rect};
 use diagram::*;
-use port_samples::{Sample, Value, check, diff, float, json, load, text};
+use port_samples::{Sample, Value, check, diff, float, json, load, recording, rewrite, text, to_json};
 
 fn arg(s: &Sample, i: usize) -> String {
     text(&s.args[i]).expect("UTF-8")
@@ -54,14 +54,21 @@ fn check_render(func: &str, render: fn(&[u8]) -> Result<Diagram, Error>) {
 /// 무작위 흐름도 300개(`porting/corpus`)를 그린 결과의 지문이 Go 판과 같다(flowchart_test.go TestCorpusHash).
 #[test]
 fn corpus() {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../porting/corpus/flowchart.jsonl")).unwrap();
+    let path = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../porting/corpus/flowchart.jsonl"));
+    let text = std::fs::read_to_string(path).unwrap();
     let fnv = |s: &str| s.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, c| (h ^ u64::from(c)).wrapping_mul(0x100_0000_01b3));
     let mut n = 0;
     for line in text.lines() {
         let v: Value = line.parse().unwrap();
         let src = v["src"].as_str().unwrap();
         let svg = flowchart::render(src.as_bytes()).unwrap().svg;
-        assert_eq!(v["svg"], format!("{:016x}", fnv(&svg)), "{n}번째 그림이 다름\n{src}");
+        let got = format!("{:016x}", fnv(&svg));
+        if recording() && v["svg"] != got {
+            let line = format!("{{\"src\":{},\"svg\":\"{got}\"}}", to_json(&json!(src)));
+            rewrite([((path.into(), n), line)], |_, line| line);
+        } else {
+            assert_eq!(v["svg"], got, "{n}번째 그림이 다름\n{src}");
+        }
         n += 1;
     }
     assert_eq!(n, 300);
@@ -141,7 +148,7 @@ fn matches_go_on_fuzz() {
     for line in std::fs::read_to_string(dir.join("strconv.FormatFloat.jsonl")).unwrap().lines() {
         let mut v: Value = line.parse().unwrap();
         let args = v["args"].as_array().unwrap().clone();
-        let s = Sample { id: String::new(), from: Vec::new(), args, calls: Value::Null, out: v["out"].take() };
+        let s = Sample { args, out: v["out"].take(), ..Sample::default() };
         total += 1;
         ties += usize::from(s.out[0] != json!(float(&s.args[0]).to_string()));
         if let Some(d) = diff(&s.out, &floats(&s)) {

@@ -157,7 +157,7 @@ fn forgives_only_implicit_pairs() {
         ("{a: }", 0),
     ];
     for (src, forgiven) in cases {
-        let s = Sample { id: String::new(), from: Vec::new(), args: vec![json!(src)], calls: Value::Null, out: Value::Null };
+        let s = Sample { args: vec![json!(src)], ..Sample::default() };
         let got = unmarshal(&s);
         assert!(got[2].is_null(), "{src:?}: {got}");
         // 모든 노드의 줄이 어긋난 답에서 예외가 몇 개를 덮는지 센다
@@ -179,7 +179,7 @@ fn matches_go_on_fuzz() {
     for line in std::fs::read_to_string(dir.join("yaml.Unmarshal.jsonl")).unwrap().lines() {
         let mut v: Value = serde_json_line(line);
         let args = v["args"].as_array().unwrap().clone();
-        let mut s = Sample { id: String::new(), from: Vec::new(), args, calls: Value::Null, out: v["out"].take() };
+        let mut s = Sample { args, out: v["out"].take(), ..Sample::default() };
         total += 1;
         let got = unmarshal(&s);
         stale += forgive_stale_lines(&bytes(&s.args[0]), &mut s.out, &got);
