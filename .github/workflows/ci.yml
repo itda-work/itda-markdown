@@ -65,7 +65,9 @@ jobs:
       - run: cargo clippy --locked --target wasm32-unknown-unknown -p wasm -p page -p texmath -p themes --features wasm/fail-on-purpose -- -D warnings
       # Cargo.lock 의 wasm-bindgen 과 같은 판이어야 한다. 다르면 빌드 스크립트가 멈춘다
       - run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
-      - run: scripts/build-wasm-rs.sh
+      # 웹 뷰어 번들까지 만든다(그 안에서 scripts/build-wasm-rs.sh 를 부른다)
+      - run: scripts/build-web.sh
+      - run: cargo test --locked -p web --test viewer -- --ignored
       - run: scripts/build-wasm-rs.sh --fail-on-purpose
       - run: cargo test --locked --release -p wasm -- --include-ignored
       # 개발 빌드(rust 잡)에서 수를 줄인 성질 시험을 줄이지 않고 돌린다(just rs-props 와 같다)

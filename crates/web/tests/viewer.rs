@@ -105,12 +105,12 @@ fn no_send() {
         "history.",
         "document.title",
     ];
-    for (f, n) in [("web/viewer/itda-markdown.js", 0), ("web/viewer/viewer.js", 2)] {
+    for (f, n) in [("web/viewer/itda-markdown-rs.js", 0), ("web/viewer/viewer.js", 2)] {
         let code = strip_comments(&read(f));
         assert_lacks(f, &code, &bad);
         assert_eq!(code.matches("fetch(").count(), n, "{f}");
     }
-    let code = strip_comments(&read("web/viewer/itda-markdown.js"));
+    let code = strip_comments(&read("web/viewer/itda-markdown-rs.js"));
     assert_eq!(code.matches("fetchFn(").count(), 1);
 }
 
@@ -169,10 +169,25 @@ fn speaker_notes_stay_in_host() {
         "present.css",
         "viewer/index.html",
         "viewer/viewer.js",
-        "viewer/itda-markdown.js",
+        "viewer/itda-markdown-rs.js",
         "viewer/viewer.css",
     ] {
         assert_lacks(f, &read(&format!("web/{f}")), &["speaker", "발표자 노트"]);
     }
     assert_has("present.js", &read("web/present.js"), &[r#"el("span", "pr-notes-title", "슬라이드 노트")"#]);
+}
+
+/// 번들에는 화면이 부르는 파일이 모두 있다(`scripts/build-web.sh` 가 만든 `build/web/viewer/`).
+#[test]
+#[ignore = "just web 뒤에 돌린다(CI 의 rust-wasm 잡)"]
+fn bundle_has_what_the_page_loads() {
+    let dir = testkit::repo("build/web/viewer");
+    let page = std::fs::read_to_string(dir.join("index.html")).unwrap();
+    let files: Vec<_> = re(r##"(?:src|href)="([^"#]+)""##).captures_iter(&page).map(|c| c[1].to_owned()).collect();
+    assert!(files.len() > 10, "{files:?}");
+    for f in
+        files.iter().map(String::as_str).chain(["itda-markdown.wasm", "LICENSES.txt", "LICENSE-Rust.html", "samples/index.json"])
+    {
+        assert!(dir.join(f).metadata().is_ok_and(|m| m.len() > 0), "{f}");
+    }
 }
