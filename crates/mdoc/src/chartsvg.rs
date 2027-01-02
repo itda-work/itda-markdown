@@ -7,7 +7,7 @@
 //! 비례해 커진다. 글자 너비는 잴 수 없어 어림한다(한글 1em, 숫자·영문 약 0.58em).
 //!
 //! 움직임을 위한 표지(클래스): 막대 col(음수는 neg — 호스트 앱 창 틀 CSS 의 .bar 같은 이름과 겹치지 않게)·쌓은 묶음 stack·선 line(pathLength=1 —
-//! 혼합 차트의 선 테두리 line halo 도 선과 함께 그려진다)·점 dot·면 area·원 조각 slice·값 val, 혼합 차트의 선 계열(선·점·범례 표식) cl,
+//! 혼합 차트의 선 테두리 line halo, 선·면 차트의 선 테두리 line edge 도 선과 함께 그려진다)·점 dot·면 area·원 조각 slice·값 val, 혼합 차트의 선 계열(선·점·범례 표식) cl,
 //! 항목 차례 d0…d15, 보조 축의 오른쪽 눈금 tick ax2(움직이지 않는다), 기준선 ref(점선 ref-line·라벨 ref-lab — 움직이지 않는다, 점선은
 //! base.css 의 .ref-line 이 정하고 움직임의 .line 과 겹치지 않는다). 화면(base.css 의 차트 움직임 — 호스트 앱이 chart-wait·chart-play 를
 //! 붙인다)이 이 클래스로 움직이고, 인쇄·PDF·움직임 줄이기에서는 아무것도 하지 않는다(다 그려진 모습).
@@ -993,6 +993,8 @@ fn draw_lines(s: &mut Svgw, late: &mut Svgw, ch: &Chart, p: &Plot, zero: f64) {
             s.leaf("path", b"", &[("d", &area), ("class", &format!("area s{}", si + 1))]);
         }
         if !d.is_empty() {
+            // 테마가 칠하지 않으면 보이지 않는다
+            s.leaf("path", b"", &[("d", &d), ("class", &"line edge"), ("pathLength", &"1")]);
             s.leaf("path", b"", &[("d", &d), ("class", &format!("line s{}", si + 1)), ("pathLength", &"1")]);
         }
     }

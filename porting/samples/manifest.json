@@ -22,7 +22,7 @@
       "file": "cmd-itda-markdown.run.jsonl",
       "signature": "itda-markdown Args… (Files 를 푼 빈 폴더에서) → {Stdout, Stderr, Exit}, 실행 오류",
       "samples": 31,
-      "bytes": 431268
+      "bytes": 432216
     },
     {
       "fn": "diagram.AccLine",
@@ -309,14 +309,14 @@
       "file": "mdoc.Parse.jsonl",
       "signature": "func Parse(src []byte, opts Options) (*Doc, error)",
       "samples": 240,
-      "bytes": 3892745
+      "bytes": 3893467
     },
     {
       "fn": "mdoc.Render",
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
       "samples": 5735,
-      "bytes": 7366571
+      "bytes": 7378630
     },
     {
       "fn": "mdoc.RenderTOC",
@@ -449,14 +449,14 @@
       "file": "page.LoadThemes.jsonl",
       "signature": "func LoadThemes(fsys fs.FS) (*Themes, error)",
       "samples": 59,
-      "bytes": 457941
+      "bytes": 458133
     },
     {
       "fn": "page.RenderViewOpts",
       "file": "page.RenderViewOpts.jsonl",
       "signature": "func RenderViewOpts(src []byte, path string, ts *Themes, themeOverride string, opts mdoc.Options) View",
       "samples": 129,
-      "bytes": 1661347
+      "bytes": 1662791
     },
     {
       "fn": "page.ThemeGroups",

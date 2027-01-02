@@ -26,9 +26,10 @@
 .markdown-alert-question { border-color: var(--alert-question); }
 
 /* ---- 차트: 계열 색은 Okabe-Ito 여덟. 흰 바탕 3:1 에 못 미치는 주황·하늘·노랑(6~8번)은 차례 뒤로 두고, 면이 있는 표식
-   (막대·쌓은 칸·원 조각·점·범례 표식)에는 먹색 테두리를 둘러 모양 경계를 21:1 로 세운다. 선(.line)·면적(.area)에는 두르지 않는다 —
-   5계열 이하 선 차트는 6~8번을 쓰지 않고, 6계열 이상이면 옅은 선은 테두리 두른 점으로 가린다(PNG 검수, 시험이 묶지 못함). */
+   (막대·쌓은 칸·원 조각·점·범례 표식)에는 먹색 테두리를 둘러 모양 경계를 21:1 로 세운다. 선·면적 차트의 선은 아래에 깐 테두리 선(.line.edge)을 먹색으로 칠해 같은 굵기로 두른다.
+   면적(.area)에는 두르지 않는다 — 위쪽 경계가 그 선이다. */
 .chart-svg :is(.s1, .s2, .s3, .s4, .s5, .s6, .s7, .s8):not(.line, .area) { stroke: var(--ink); stroke-width: 0.8; }
+.chart-svg .line.edge { stroke: var(--ink); stroke-width: 4; }
 /* 칸 안 값 글자: 칸 안 값에는 계열 클래스가 없어 칸 색마다 글자색을 고를 수 없다 — 흰 글자(base)는 노랑 위 1.32:1 이라,
    먹색 글자 + 종이색 테두리로 바꿔 어느 칸 위에서도 글자와 테두리가 21:1 이 되게 한다 */
 .chart-svg .val.in { fill: var(--ink); stroke: var(--paper); stroke-width: 3px; }
