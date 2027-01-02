@@ -23,7 +23,7 @@ use crate::codenonumber::{CODE_NO_NUMBER_WORD, has_code_no_number, has_code_word
 use crate::codesrc::path_base;
 use crate::gotext::{cut, index_byte, runes, to_string, trim_left_space, trim_space};
 use crate::highlight::highlight_lexers;
-use crate::render::clean_lang;
+use crate::render::{clean_lang, lang_name};
 use crate::slidescale::CODE_FIT_WORD;
 
 /// 머리 띠 파일명의 길이 상한이다(글자 수).
@@ -32,7 +32,7 @@ const MAX_CODE_TITLE: usize = 200;
 /// info string 을 가른 결과다.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct CodeInfo {
-    /// 원문 첫 낱말에서 콜론 앞까지만(정규화는 `clean_lang` 이 한다)
+    /// 원문 첫 낱말에서 콜론 앞까지만(정규화는 `lang_name` 이 한다)
     pub lang: Vec<u8>,
     /// 머리 띠 파일명(빈 값이면 띠를 그리지 않는다)
     pub title: String,
@@ -58,6 +58,12 @@ impl CodeInfo {
     pub(crate) fn guess_lang(&self) -> String {
         let src = self.src.as_ref().filter(|s| !s.is_empty()).map(|s| guess_code_lang(&to_string(path_base(s))));
         src.filter(|l| !l.is_empty()).unwrap_or_else(|| guess_code_lang(&self.title))
+    }
+
+    /// 블록의 언어다. 적은 이름에 영문자·숫자·`+-_.#` 이 하나도 없으면(`파이썬:main.py`) 파일명으로 먼저 짐작하고, 짐작하지 못하면 적은 대로 쓴다.
+    pub(crate) fn language(&self) -> String {
+        let guess = if clean_lang(&self.lang).is_empty() { self.guess_lang() } else { String::new() };
+        if guess.is_empty() { lang_name(&self.lang) } else { guess }
     }
 }
 

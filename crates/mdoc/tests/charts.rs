@@ -136,12 +136,11 @@ fn call(name: &str, a: &[Value]) -> Value {
             json!([from_float(lo), from_float(hi), from_float(step), dec])
         }
         "settleTicks" => {
-            let t = nice_ticks(num(0), num(1));
-            let (lo, hi, step, dec) = settle_ticks(tick_walk(t.0, t.1, t.2), num(0), num(1), t);
+            let (lo, hi, step, dec) = settle_ticks(num(0), num(1), nice_ticks(num(0), num(1)));
             json!([from_float(lo), from_float(hi), from_float(step), dec])
         }
         "alignTicks" | "alignTicksIn" => {
-            let (lo, step, dec) = align_ticks(int(0), int(1), num(2), num(3), name == "alignTicksIn");
+            let (lo, step, dec) = align_ticks(int(0), int(1), num(2), num(3));
             json!([from_float(lo), from_float(step), dec])
         }
         _ => panic!("모르는 함수 {name}"),
@@ -243,4 +242,17 @@ fn constants() {
     port_samples::check("mdoc.ChartRowLimit", |s| json!([chart_row_limit(&bytes(&s.args[0]))]));
     port_samples::check("mdoc.ChartMaxSeries", |_| json!([CHART_MAX_SERIES]));
     port_samples::check("mdoc.ChartMaxSlices", |_| json!([CHART_MAX_SLICES]));
+}
+
+/// 선·면 차트의 선마다 같은 길의 테두리 선이 바로 아래에 있다(테마가 칠한다).
+#[test]
+fn line_edges() {
+    let path = testkit::re(r#"<path d="([^"]+)" class="line ([a-z0-9]+)" pathLength="1">"#);
+    for kind in ["line", "area"] {
+        let src = format!(":::chart{{type={kind}}}\n| 월 | 가 | 나 |\n|--|--|--|\n| 1 | 3 | 5 |\n| 2 | 4 | 1 |\n:::\n");
+        let html = String::from_utf8(mdoc::render(src.as_bytes(), &mdoc::Options::default()).unwrap().html).unwrap();
+        let got: Vec<_> = path.captures_iter(&html).map(|m| (m[1].to_owned(), m[2].to_owned())).collect();
+        assert_eq!(got.iter().map(|g| &g.1[..]).collect::<Vec<_>>(), ["edge", "s1", "edge", "s2"], "{html}");
+        assert!(got[0].0 == got[1].0 && got[2].0 == got[3].0 && got[0].0 != got[2].0, "{html}");
+    }
 }

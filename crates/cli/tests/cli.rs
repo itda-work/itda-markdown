@@ -255,3 +255,23 @@ fn name_is_not_utf8() {
     assert!(out.stderr.starts_with(b"itda-markdown: open a\xff.md: "), "{}", String::from_utf8_lossy(&out.stderr));
     assert_eq!(out.status.code(), Some(2));
 }
+
+/// 단일 HTML 에는 pager.js 가 없으므로 너비와 그림 여백이 style 로도 나온다. 꼴이 틀린 값과 글자로 적은 속성은 그대로다.
+#[test]
+fn page_has_inline_widths() {
+    let doc = "![a>b](a.png){width=50 margin=\"3pt 0\"}\n\n:::column{width=40%}\n글 data-w=\"9px\"\n:::\n\n\
+               # 제목 {w=\"1px;color:red\" fig-box=\"--fig-mt:1pt;--x:2pt;--fig-pl:5%\"}\n";
+    let dir = Dir::new(&[("a.md", doc.as_bytes())]);
+    let (out, _, code) = dir.run(&["render", "-page", "a.md"]);
+    assert_eq!(code, 0);
+    let body = out.split_once("<div class=\"page-body\">").unwrap().1;
+    let want = [
+        r#"data-w="50px" style="width:50px">"#,
+        r#"style="--fig-mt:3pt;--fig-mr:0px;--fig-mb:3pt;--fig-ml:0px">"#,
+        r#" style="width:40%">"#,
+        r#"style="--fig-mt:1pt">"#,
+    ];
+    testkit::assert_has("단일 HTML", body, &want);
+    assert_eq!(body.matches(" style=").count(), want.len(), "{body}");
+    assert!(!dir.run(&["render", "a.md"]).0.contains(" style="));
+}

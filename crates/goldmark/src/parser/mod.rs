@@ -535,6 +535,10 @@ impl Parser {
                 }
                 hard = cut > 0;
                 len -= cut;
+                if hard && !visible {
+                    // 둘을 넘는 빈칸도 뺀다. 아래에서 마지막 조각의 끝만 다듬으면 앞 조각에 붙은 빈칸이 남는다
+                    len = line[..len].trim_ascii_end().len();
+                }
             }
 
             let (l, mut start) = block.position();

@@ -18,7 +18,7 @@ use std::process::ExitCode;
 
 use gostd::html::escape;
 use mdoc::gotext::{fields, quote, to_string};
-use mdoc::{Options, render};
+use mdoc::{Options, css_length, render};
 use page::{
     MAX_CHECK_BYTES, Theme, Themes, View, abs, check, find_folder_metas, load_check_themes, os_path, path_error, render_view,
 };
@@ -149,6 +149,39 @@ fn unknown_theme(name: &[u8], ts: &Themes) -> Stop {
     [format!("모르는 테마 {} — 쓸 수 있는 테마: ", quote(name)).into_bytes(), names.join(&b", "[..])].concat().into()
 }
 
+/// 너비(data-w)와 그림 여백(data-fig-box)을 style 로도 단다. 단일 HTML 에는 이것을 거는 pager.js 가 없다. 사용자가 적은 `{w=…}`·`{fig-box=…}` 도
+/// 같은 속성으로 나오므로 pager.js 처럼 꼴이 맞는 값만 쓴다. 렌더 결과의 글과 속성 값에는 날 `<`·`>`·`"` 가 없다.
+fn inline_styles(html: &[u8]) -> Vec<u8> {
+    let find = |s: &[u8], what: &[u8]| s.windows(what.len()).position(|w| w == what);
+    let value = |tag: &[u8], name: &str| {
+        let from = find(tag, format!(" {name}=\"").as_bytes())? + name.len() + 3;
+        let len = find(&tag[from..], b"\"")?;
+        String::from_utf8(tag[from..from + len].to_vec()).ok()
+    };
+    let fig_var = |d: &str| {
+        let (name, v) = d.split_once(':')?;
+        let side = name.strip_prefix("--fig-")?;
+        let known = matches!(side.as_bytes(), [b'm' | b'p', b't' | b'r' | b'b' | b'l']);
+        Some(format!("{name}:{}", css_length(v.as_bytes()).filter(|v| known && !v.ends_with('%'))?))
+    };
+    let mut out = Vec::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(start) = find(rest, b"<") {
+        let Some(len) = find(&rest[start..], b">") else { break };
+        let tag = &rest[start..start + len];
+        out.extend_from_slice(&rest[..start + len]);
+        let width = value(tag, "data-w").and_then(|w| css_length(w.as_bytes())).map(|w| format!("width:{w}"));
+        let fig = value(tag, "data-fig-box").unwrap_or_default();
+        let style: Vec<String> = width.into_iter().chain(fig.split(';').filter_map(fig_var)).collect();
+        if !style.is_empty() {
+            out.extend_from_slice(format!(" style=\"{}\"", style.join(";")).as_bytes());
+        }
+        rest = &rest[start + len..];
+    }
+    out.extend_from_slice(rest);
+    out
+}
+
 /// [`View`] 를 단일 HTML 로 감싼다. 테마 CSS 는 @scope (.page) 로 갇히므로 본문을 .page 상자 안에 둔다.
 fn page_html(v: &View, t: Option<&std::sync::Arc<Theme>>) -> Vec<u8> {
     let lang = if v.lang.is_empty() { "ko" } else { &v.lang };
@@ -173,7 +206,7 @@ fn page_html(v: &View, t: Option<&std::sync::Arc<Theme>>) -> Vec<u8> {
     put(b"</head>\n<body class=\"");
     put(&escape(body));
     put(b"\">\n<div class=\"page\"><div class=\"page-body\">\n");
-    put(&v.html);
+    put(&inline_styles(&v.html));
     put(b"\n</div></div>\n</body>\n</html>\n");
     b
 }

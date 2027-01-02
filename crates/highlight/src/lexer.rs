@@ -7,6 +7,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::Error;
+use crate::clock::Deadline;
 use crate::raku;
 use crate::re::has_odd_word;
 use crate::registry::Registry;
@@ -16,6 +17,9 @@ use crate::token::{Str, Token, TokenType as T};
 /// 글자를 하나도 먹지 않는 규칙이 이만큼 이어지면 끝나지 않는 것으로 본다(여기에 글 길이의 네 배를 더한다).
 /// 정상인 규칙도 쌓인 상태를 하나씩 내리며 여러 번 제자리에 머문다.
 const MAX_IDLE_STEPS: usize = 10_000;
+
+/// 규칙을 이만큼 맞춰 볼 때마다 시계를 본다. 규칙마다 보면 보통 글이 반쯤 더 느려진다.
+const CLOCK_EVERY: usize = 16;
 
 /// Go 의 슬라이스처럼 자라는 상태 더미. haxe 렉서가 더미를 따로 적어 두는데, 적어 둔 것과 지금 것이 배열을 나눠 써서
 /// 뒤에 쌓은 것이 적어 둔 것을 덮어쓸 수 있다. 그 결과까지 Go 판과 같게 한다.
@@ -131,11 +135,17 @@ pub(crate) struct Session {
     registry: &'static Registry,
     out: Vec<Token>,
     work: Vec<Work>,
+    deadline: Deadline,
     pub raku: raku::Shared,
 }
 
-pub(crate) fn tokenise(registry: &'static Registry, def: &'static Def, text: Str) -> Result<Vec<Token>, Error> {
-    let mut s = Session { registry, out: Vec::new(), work: Vec::new(), raku: raku::Shared::default() };
+pub(crate) fn tokenise(
+    registry: &'static Registry,
+    def: &'static Def,
+    text: Str,
+    deadline: Deadline,
+) -> Result<Vec<Token>, Error> {
+    let mut s = Session { registry, out: Vec::new(), work: Vec::new(), deadline, raku: raku::Shared::default() };
     s.begin(def, Options::DEFAULT, text)?;
     while let Some(work) = s.work.pop() {
         match work {
@@ -260,6 +270,9 @@ impl Session {
             let is_raku = !self.raku.is_empty() && raku::is_raku(s.def);
             let mut found = None;
             for (i, rule) in rules.iter().enumerate() {
+                if i % CLOCK_EVERY == 0 && self.deadline.passed() {
+                    return Err(Error::new(format!("{} 렉서가 {} 에서 시간 상한을 넘었다", s.def.name, s.pos)));
+                }
                 let replaced = if is_raku { self.raku.rule(top, i, rules.len()) } else { None };
                 let rule = replaced.unwrap_or(rule);
                 if let Some(spans) = rule.regex.match_at(&s.text, s.pos, s.odd_word).map_err(Error::new)? {

@@ -11,7 +11,7 @@ use crate::gotext::{cat, trim_right};
 use crate::math::{MathBlock, MathInline, raw_lines};
 use crate::mdoc::{Options, RenderResult, parse_limit};
 use crate::nesting::{MAX_NESTING_DEPTH, body_lines};
-use crate::render::{clean_lang, fence_info, inline_value};
+use crate::render::{fence_info, inline_value};
 use crate::state::Pass;
 use crate::urls::{UrlKind, is_data_url};
 
@@ -162,7 +162,7 @@ impl Doc {
                 UrlKind::Blocked => ImageKind::Blocked,
             };
             if !info.no_alt {
-                out.alt = self.plain_text(img);
+                out.alt = crate::headings::alt_text(tree, img, &self.body);
             }
             out.width.clone_from(&info.width);
         }
@@ -217,10 +217,7 @@ impl Doc {
         if cs.is_none() && info.title_from_src {
             info.title.clear(); // src 를 쓰지 않은 블록(mermaid·수식)은 src 이름을 파일명으로 쓰지 않는다
         }
-        let mut lang = clean_lang(&info.lang);
-        if lang.is_empty() {
-            lang = info.guess_lang();
-        }
+        let mut lang = info.language();
         if cs.as_ref().is_some_and(|cs| !cs.err.is_empty()) {
             lang.clear(); // 불러오지 못한 블록의 글은 오류 문구다 — 강조하지 않는다
         }

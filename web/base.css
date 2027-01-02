@@ -462,6 +462,8 @@ nav.todos .todos-empty { color: var(--muted); margin: 0; }
 .chart-svg .dot, .chart-svg .sw.pt { stroke: var(--paper); stroke-width: 1.4; }
 /* 혼합 차트(막대 + 선 line="계열")의 선 아래 종이색 테두리 — 같은 색 막대(공문의 검정) 위에서도 선이 보이게. .line 이라 선과 함께 그려진다 */
 .chart-svg .line.halo { stroke: var(--paper); stroke-width: 4.6; }
+/* 선·면 차트의 선 아래에는 같은 길의 .line.edge 가 있다. 여기서는 칠하지 않아 보이지 않고, 계열 색이 바탕에 묻히는 테마가 stroke 와 stroke-width 를
+   주어 테두리로 쓴다(themes/contrast) */
 /* 기준선(ref): 글자색 점선. 움직이지 않는다 — 움직임의 stroke-dasharray 는 .line 에만 걸리고, 이 선은 .ref-line 이다.
    점선 아래에 종이색 테두리 선(.ref-halo)을 깔아 같은 색 막대(공문의 검정) 위에서도 보이고, 기준선이 있는 차트의 값 글자는
    기준선 뒤(.vals)에 종이색 테두리를 두르고 그린다 — 점선이 글자를 가로지르지 않게 */

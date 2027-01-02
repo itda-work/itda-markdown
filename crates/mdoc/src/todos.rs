@@ -292,8 +292,8 @@ pub(crate) fn task_box(tree: &Tree, li: NodeId) -> Option<bool> {
 /// 블록 b(문단·글 블록)의 첫 줄 글이다 — 글자만(`plain_text` 와 같은 규칙), 첫 줄바꿈에서 멈춘다. 문단이 아니면 빈 글.
 fn first_line_of(tree: &Tree, b: NodeId, src: &[u8]) -> Vec<u8> {
     match tree.kind(b) {
-        NodeKind::PARAGRAPH | NodeKind::TEXT_BLOCK => inline_text(tree, b, src, true),
-        k if k == ALERT_HEADING.kind() => inline_text(tree, b, src, true), // 제목이 있는 할 일 알림은 제목이 항목 글이다
+        NodeKind::PARAGRAPH | NodeKind::TEXT_BLOCK => inline_text(tree, b, src, true, false),
+        k if k == ALERT_HEADING.kind() => inline_text(tree, b, src, true, false), // 제목이 있는 할 일 알림은 제목이 항목 글이다
         _ => Vec::new(),
     }
 }

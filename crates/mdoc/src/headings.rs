@@ -257,11 +257,17 @@ fn slug(s: &[u8]) -> String {
 
 /// 인라인의 글자만 모은다. 코드 글자는 넣고, raw HTML 과 이미지 대체 글은 뺀다(GitHub 의 textContent 와 같게).
 pub(crate) fn plain_text(tree: &Tree, n: NodeId, src: &[u8]) -> Vec<u8> {
-    inline_text(tree, n, src, false)
+    inline_text(tree, n, src, false, false)
+}
+
+/// 이미지 n 의 대체 글이다. [`plain_text`] 와 같되 설명 안에 든 이미지의 설명도 넣는다(CommonMark).
+pub(crate) fn alt_text(tree: &Tree, n: NodeId, src: &[u8]) -> Vec<u8> {
+    inline_text(tree, n, src, false, true)
 }
 
 /// [`plain_text`] 의 몸이다. first_line 이면 첫 줄바꿈(부드러운·강제)에서 멈춘다 — 할 일 모음의 첫 줄 글(todos.rs).
-pub(crate) fn inline_text(tree: &Tree, n: NodeId, src: &[u8], first_line: bool) -> Vec<u8> {
+/// images 이면 안에 든 이미지의 대체 글도 넣는다.
+pub(crate) fn inline_text(tree: &Tree, n: NodeId, src: &[u8], first_line: bool, images: bool) -> Vec<u8> {
     let mut b = Vec::new();
     let mut w = Walk::new(n);
     let mut status = WalkStatus::Continue;
@@ -292,7 +298,7 @@ pub(crate) fn inline_text(tree: &Tree, n: NodeId, src: &[u8], first_line: bool) 
                 status = WalkStatus::SkipChildren;
             }
             NodeData::RawHtml(_) => status = WalkStatus::SkipChildren,
-            NodeData::Link(_) if node.kind() == NodeKind::IMAGE && c != n => status = WalkStatus::SkipChildren,
+            NodeData::Link(_) if node.kind() == NodeKind::IMAGE && c != n && !images => status = WalkStatus::SkipChildren,
             _ => {
                 if let Some(m) = node.ext::<MathInline>() {
                     b.extend_from_slice(&m.tex);
