@@ -136,12 +136,11 @@ fn call(name: &str, a: &[Value]) -> Value {
             json!([from_float(lo), from_float(hi), from_float(step), dec])
         }
         "settleTicks" => {
-            let t = nice_ticks(num(0), num(1));
-            let (lo, hi, step, dec) = settle_ticks(tick_walk(t.0, t.1, t.2), num(0), num(1), t);
+            let (lo, hi, step, dec) = settle_ticks(num(0), num(1), nice_ticks(num(0), num(1)));
             json!([from_float(lo), from_float(hi), from_float(step), dec])
         }
         "alignTicks" | "alignTicksIn" => {
-            let (lo, step, dec) = align_ticks(int(0), int(1), num(2), num(3), name == "alignTicksIn");
+            let (lo, step, dec) = align_ticks(int(0), int(1), num(2), num(3));
             json!([from_float(lo), from_float(step), dec])
         }
         _ => panic!("모르는 함수 {name}"),

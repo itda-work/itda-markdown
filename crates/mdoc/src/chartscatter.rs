@@ -5,7 +5,7 @@
 use crate::chart::{Cell, Chart, Parsed, Units, Warns, cell_text, clip, max_of, parse_chart_number, quote_clip};
 use crate::chartsvg::{
     CV_W, FS_AXIS, FS_LEGEND, FS_VAL, Svgw, ValLab, delay, f1, fit_text, fmt_num, fmt_val, nice_ticks, nice_up, overlaps,
-    settle_ticks, step_dec, svg_open, text_w, tick_cover, tick_span, tick_walk,
+    settle_ticks, step_dec, svg_open, text_w,
 };
 use crate::gomath::{max, min};
 
@@ -230,15 +230,9 @@ pub(crate) fn draw_scatter(ch: &Chart, sc: &ChartScatter) -> Svgw {
         let (lo, hi, step, dec) = nice_ticks(lo, hi);
         Axis { lo, hi, step, dec }
     });
-    // x 눈금은 칸 수를 세어 돌므로 폭만 있으면 끝난다. y 눈금은 간격을 더해 가며 돈다.
-    // 한 축이라도 고치는 차트는 다른 축도 점을 담게 한다
-    let mut fixed = false;
-    let mut settle = |t: &mut [Axis; 2]| {
-        let ok = [tick_span(t[0].lo, t[0].hi, t[0].step), tick_walk(t[1].lo, t[1].hi, t[1].step)];
-        fixed |= !ok[0] || !ok[1];
-        for ((a, (lo, hi)), ok) in t.iter_mut().zip(range).zip(ok) {
-            let keep = ok && (!fixed || tick_walk(a.lo, a.hi, a.step) && tick_cover(lo, hi, a.lo, a.hi, a.step));
-            (a.lo, a.hi, a.step, a.dec) = settle_ticks(keep, lo, hi, (a.lo, a.hi, a.step, a.dec));
+    let settle = |t: &mut [Axis; 2]| {
+        for (a, (lo, hi)) in t.iter_mut().zip(range) {
+            (a.lo, a.hi, a.step, a.dec) = settle_ticks(lo, hi, (a.lo, a.hi, a.step, a.dec));
         }
     };
     settle(&mut t);

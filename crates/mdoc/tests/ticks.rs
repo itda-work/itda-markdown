@@ -166,41 +166,40 @@ impl Rand {
     }
 }
 
-/// 몇 칸 차이뿐인 수로 만든 축: 고친 눈금은 값을 빠짐없이 담고, 그 차트의 점과 격자선도 그림 영역 안이다.
+/// 몇 칸 차이뿐인 수로 만든 축: 눈금은 값을 담고(간격의 1만분의 1 까지는 보이지 않는다), 그 차트의 점·막대·격자선도 그림 영역 안이다.
 #[test]
 fn near() {
     within(120, || {
         let (mut r, plot) = (Rand(901), Plot::new());
-        let (mut fixed, mut drawn) = (0, 0);
+        let mut fixed = 0;
         for i in 0..300_000 {
             let [v, w] = r.pair();
-            let (lo, hi, step, dec) = nice_ticks(v, w);
-            let ok = tick_walk(lo, hi, step);
-            if !ok {
-                fixed += 1;
-                let (a, b, c, _) = settle_ticks(false, v, w, (lo, hi, step, dec));
-                assert!(a <= v && b >= w && tick_walk(a, b, c), "{v:e} {w:e}: 눈금 {a:e}~{b:e}(간격 {c:e})");
-            }
+            let ticks = nice_ticks(v, w);
+            let (a, b, c, _) = settle_ticks(v, w, ticks);
+            fixed += usize::from((a, b, c) != (ticks.0, ticks.1, ticks.2));
+            assert!(a <= v + c * 1e-4 && b >= w - c * 1e-4 && tick_walk(a, b, c), "{v:e} {w:e}: 눈금 {a:e}~{b:e}(간격 {c:e})");
             let n = 2 + r.below(8) as i64;
-            let (a, c, _) = align_ticks(n, -1, v, w, true);
-            assert!(a <= v && a + n as f64 * c >= w, "보조 축 {n}칸 {v:e} {w:e}: {a:e}(간격 {c:e})");
-            let (a, c, _) = align_ticks(n, -1, v, w, false);
-            assert!(span(a, a + n as f64 * c, c), "보조 축 {n}칸 {v:e} {w:e}: 폭이 없음 {a:e}(간격 {c:e})");
-            if ok || i % 20 != 0 {
+            let (a, c, _) = align_ticks(n, -1, v, w);
+            assert!(a <= v + c * 1e-4 && a + n as f64 * c >= w - c * 1e-4, "보조 축 {n}칸 {v:e} {w:e}: {a:e}(간격 {c:e})");
+            if i % 20 != 0 {
                 continue;
             }
             let [v2, w2] = r.pair();
             let kind = ["line", "axis2", "scatter", "bubble"][i / 20 % 4];
             let b = if kind == "axis2" { [w2, v2] } else { [v2, w2] };
-            drawn += 1;
             let bad = plot.outside(&draw(kind, "line", [v, w], b, [1.0, 9.0]));
             assert_eq!(bad, None, "{kind} {v:e} {w:e} · {v2:e} {w2:e}");
         }
-        assert!(fixed >= 10_000 && drawn >= 500, "본 것이 모자람: 고친 축 {fixed}, 그린 차트 {drawn}");
+        assert!((10_000..250_000).contains(&fixed), "고친 축의 수가 이상함: {fixed}");
+        // 전에는 끝나는 축이라 그대로 두어 점이 그림 밖으로 나갔다
+        for kind in ["line", "axis2", "scatter", "bubble"] {
+            let v = [98.00000000000003, 97.99999999999999];
+            assert_eq!(plot.outside(&draw(kind, "line", v, v, [1.0, 9.0])), None, "{kind}");
+        }
     });
 }
 
-/// 고른 눈금은 어떤 값에서도 끝나고 폭이 있다. 그대로 쓸 수 있는 눈금은 바꾸지 않는다.
+/// 고른 눈금은 어떤 값에서도 끝나고 폭이 있다. 값을 담는 눈금은 바꾸지 않는다.
 #[test]
 fn settle() {
     within(60, || {
@@ -218,15 +217,19 @@ fn settle() {
         for (lo, hi) in pairs {
             let finite = lo.abs() < 1e301 && hi.abs() < 1e301;
             let ticks = nice_ticks(lo, hi);
-            for (name, usable) in [("span", span as fn(f64, f64, f64) -> bool), ("walk", tick_walk)] {
-                let keep = usable(ticks.0, ticks.1, ticks.2);
-                let got = settle_ticks(keep, lo, hi, ticks);
-                assert!(usable(got.0, got.1, got.2) && got.3 <= 6, "{name} {lo:e} {hi:e}: {got:?}");
-                assert!(!keep || got == ticks, "{name} {lo:e} {hi:e}: 쓸 수 있는 눈금이 바뀜");
-                assert!(!finite || keep || (got.0 <= lo && got.1 >= hi), "{name} {lo:e} {hi:e}: {got:?} 가 값을 담지 않음");
-            }
+            let got = settle_ticks(lo, hi, ticks);
+            assert!(tick_walk(got.0, got.1, got.2) && got.3 <= 6, "{lo:e} {hi:e}: {got:?}");
+            // 값과 마지막 격자선을 담는가
+            let covers = |(a, b, c, _): (f64, f64, f64, usize)| {
+                let last = a + ((b - a) / c).round() * c;
+                a <= lo + c * 1e-4 && b >= hi.max(last) - c * 1e-4
+            };
+            assert!(!finite || covers(got), "{lo:e} {hi:e}: {got:?} 가 값을 담지 않음");
+            // f64 몇 칸 차이뿐이면 간격을 더해 간 격자선이 축 끝을 넘어 고치기도 한다
+            let keep = tick_walk(ticks.0, ticks.1, ticks.2) && covers(ticks) && hi - lo > 1e-12 * hi.abs().max(lo.abs());
+            assert!(!keep || got == ticks, "{lo:e} {hi:e}: 쓸 수 있는 눈금이 바뀜");
             for n in [1, 4, 6, 9] {
-                let (a, c, _) = align_ticks(n, 0, lo, hi, false);
+                let (a, c, _) = align_ticks(n, 0, lo, hi);
                 assert!(!finite || span(a, a + n as f64 * c, c), "align_ticks({n}) {lo:e} {hi:e}: {a:e} {c:e}");
             }
         }
