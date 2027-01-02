@@ -122,12 +122,16 @@ pub(crate) fn user_data(out: &mut Vec<u8>, data: &[(String, Vec<u8>)]) {
 }
 
 /// `language-…` 에 쓰는 언어 이름이다. CommonMark 대로 백슬래시 이스케이프와 엔티티를 푼다. 풀어서 나온 공백과 제어 글자는 뺀다 —
-/// class 가 둘로 갈라진다.
+/// class 가 둘로 갈라진다. 기호를 떼면 색칠하는 언어가 되는 이름(`{python}`·`diff,`)은 그 언어로 쓴다 — 화면도 이 이름으로 diff 표지 등을 단다.
 pub(crate) fn lang_name(b: &[u8]) -> String {
+    let clean = clean_lang(b);
+    if highlight_language(&highlight::go_lower(&clean)) {
+        return clean;
+    }
     String::from_utf8_lossy(&inline_value(b)).chars().filter(|c| !c.is_whitespace() && !c.is_control()).collect()
 }
 
-/// 렉서를 찾는 이름이다. 글자·숫자·+-_.# 만 남긴다 — `{python}`·`python,` 도 색칠한다.
+/// 언어 이름에서 글자·숫자·+-_.# 만 남긴다.
 pub(crate) fn clean_lang(b: &[u8]) -> String {
     let keep = |c: &u8| c.is_ascii_alphanumeric() || b"+-_.#".contains(c);
     b.iter().filter(|c| keep(c)).map(|&c| c as char).collect()
@@ -372,7 +376,7 @@ impl HtmlRenderer {
             attr(cx.out, "class", format!("language-{lang}"));
         }
         cx.push(">");
-        let tokens = if fence { st.highlight_code(&clean_lang(lang.as_bytes()), &text, n_lines) } else { None };
+        let tokens = if fence { st.highlight_code(&lang, &text, n_lines) } else { None };
         match tokens {
             Some(tokens) => {
                 // 편집기 색 토큰은 원문 펜스 안 글자에 대응한다 — 불러온 글자(src)는 원문에 없으므로 주지 않는다

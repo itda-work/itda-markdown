@@ -182,21 +182,25 @@ fn speaker_typos() {
 /// 낱말도 그냥 글이다.
 #[test]
 fn nested_image_alt() {
-    for (src, want) in
-        [("![foo ![bar](/url)](/url2)", "foo bar"), ("![left ![x](b.png)](a.png)", "left x"), ("![left](a.png)", "")]
-    {
+    for (src, want) in [
+        ("![foo ![bar](/url)](/url2)", "foo bar"),
+        ("![left ![x](b.png)](a.png)", "left x"),
+        ("![![left](b.png)](a.png)", "left"),
+        ("![left](a.png)", ""),
+    ] {
         let html = render(src).html;
         assert!(html.contains(&format!("alt=\"{want}\"")), "{src}: {html}");
     }
 }
 
-/// 언어 이름의 엔티티를 풀되 class 를 둘로 가르지 않고, 기호가 붙은 이름도 색칠한다.
+/// 언어 이름의 엔티티를 풀되 class 를 둘로 가르지 않고, 기호를 떼면 아는 언어인 이름은 그 언어다.
 #[test]
 fn fence_language() {
     for (info, class, color) in [
         ("f&ouml;&ouml;", "language-föö", false),
         ("a&#32;b&#10;c", "language-abc", false),
-        ("{python}", "language-{python}", true),
+        ("{python}", "language-python", true),
+        ("{diff},", "language-diff", false),
         ("a&quot;&lt;", "language-a&quot;&lt;", false),
     ] {
         let html = render(&format!("```{info}\nx = 1\n```\n")).html;

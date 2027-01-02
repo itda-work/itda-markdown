@@ -93,6 +93,8 @@ CommonMark 0.31.2 명세의 예제 652개 가운데 548개는 결과가 같고, 
 | 두 자리 이상 번호 목록에 자릿수 class | 의도 | 265, 271, 296, 297 |
 <!-- profile-commonmark:end -->
 
+- 예제에 없는 차이: 펜스 언어 이름에서 글자·숫자·`+-_.#` 밖의 기호를 떼면 색칠하는 언어가 되면 그 언어로 쓴다 — ```` ```{python} ```` 의 class 는 `language-python` 이다.
+
 ### 3.4 GFM 예제로 본 차이
 
 GFM 0.29 명세([cmark-gfm 의 `test/spec.txt`](https://github.com/github/cmark-gfm/blob/828322d1ee4facdab56f0d3edccb13e9af90dcd2/test/spec.txt))의 예제 672개 가운데 622개는 입력과 정답이 3.3 의 CommonMark 예제와 같다.
