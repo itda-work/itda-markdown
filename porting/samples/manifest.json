@@ -316,7 +316,7 @@
       "file": "mdoc.Render.jsonl",
       "signature": "func Render(src []byte, opts Options) (Result, error)",
       "samples": 5735,
-      "bytes": 7366411
+      "bytes": 7366476
     },
     {
       "fn": "mdoc.RenderTOC",

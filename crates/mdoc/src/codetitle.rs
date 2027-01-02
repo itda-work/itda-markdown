@@ -32,7 +32,7 @@ const MAX_CODE_TITLE: usize = 200;
 /// info string 을 가른 결과다.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct CodeInfo {
-    /// 원문 첫 낱말에서 콜론 앞까지만(정규화는 `clean_lang` 이 한다)
+    /// 원문 첫 낱말에서 콜론 앞까지만(정규화는 `lang_name` 이 한다)
     pub lang: Vec<u8>,
     /// 머리 띠 파일명(빈 값이면 띠를 그리지 않는다)
     pub title: String,

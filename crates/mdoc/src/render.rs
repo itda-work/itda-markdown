@@ -16,7 +16,7 @@ use crate::codesrc::{is_drawn, src_error_box};
 use crate::codetitle::parse_code_info;
 use crate::diagramsize::parse_diagram_size;
 use crate::gotext::{cat, runes, to_lower};
-use crate::headings::{TocItem, plain_text};
+use crate::headings::{TocItem, alt_text};
 use crate::highlight::{
     MAX_HIGHLIGHT_BLOCK_BYTES, MAX_HIGHLIGHT_BLOCK_LINES, MAX_HIGHLIGHT_DOC_BYTES, editor_token_kind, highlight_language,
     highlight_lexers, highlight_tokens,
@@ -121,7 +121,13 @@ pub(crate) fn user_data(out: &mut Vec<u8>, data: &[(String, Vec<u8>)]) {
     }
 }
 
-/// 언어 이름은 글자·숫자·+-_.# 만 남긴다.
+/// `language-…` 에 쓰는 언어 이름이다. CommonMark 대로 백슬래시 이스케이프와 엔티티를 푼다. 풀어서 나온 공백과 제어 글자는 뺀다 —
+/// class 가 둘로 갈라진다.
+pub(crate) fn lang_name(b: &[u8]) -> String {
+    String::from_utf8_lossy(&inline_value(b)).chars().filter(|c| !c.is_whitespace() && !c.is_control()).collect()
+}
+
+/// 렉서를 찾는 이름이다. 글자·숫자·+-_.# 만 남긴다 — `{python}`·`python,` 도 색칠한다.
 pub(crate) fn clean_lang(b: &[u8]) -> String {
     let keep = |c: &u8| c.is_ascii_alphanumeric() || b"+-_.#".contains(c);
     b.iter().filter(|c| keep(c)).map(|&c| c as char).collect()
@@ -311,7 +317,7 @@ impl HtmlRenderer {
             return WalkStatus::SkipChildren;
         }
         // 언어가 없으면 src 파일 이름·파일명 띠의 확장자·이름으로 짐작한다. 짐작한 언어도 아래 강조 허용 목록·상한을 그대로 통과한다.
-        let mut lang = clean_lang(&info.lang);
+        let mut lang = lang_name(&info.lang);
         if lang.is_empty() {
             lang = info.guess_lang();
         }
@@ -366,7 +372,7 @@ impl HtmlRenderer {
             attr(cx.out, "class", format!("language-{lang}"));
         }
         cx.push(">");
-        let tokens = if fence { st.highlight_code(&lang, &text, n_lines) } else { None };
+        let tokens = if fence { st.highlight_code(&clean_lang(lang.as_bytes()), &text, n_lines) } else { None };
         match tokens {
             Some(tokens) => {
                 // 편집기 색 토큰은 원문 펜스 안 글자에 대응한다 — 불러온 글자(src)는 원문에 없으므로 주지 않는다
@@ -461,7 +467,7 @@ impl HtmlRenderer {
             (None, UrlKind::Blocked) => {}
         }
         // Deckset 배치 지시는 대체 글이 아니다
-        let alt = if info.no_alt { Vec::new() } else { plain_text(cx.tree, n, cx.source) };
+        let alt = if info.no_alt { Vec::new() } else { alt_text(cx.tree, n, cx.source) };
         attr(cx.out, "alt", alt);
         let mut cls = info.classes();
         if info.box_at.is_some() && info.padding.set() && !ph {

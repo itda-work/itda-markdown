@@ -8,7 +8,7 @@ use regex::Regex;
 
 use crate::attrs::{Attrs, css_length, parse_attrs};
 use crate::gotext::{cat, clip_runes, equal_fold, fields, index, index_byte, quote, to_lower, to_string, trim_right, trim_space};
-use crate::headings::plain_text;
+use crate::headings::alt_text;
 use crate::imagebox::{BoxAt, BoxSides, is_box_key};
 use crate::mdoc::{WARN_BAD_ATTRIBUTE, WARN_FIGURE_NO_DESC, WARN_RAW_HTML, WARN_REMOTE_IMAGE, WARN_UNSAFE_URL, slide_level};
 use crate::nodes::{
@@ -642,7 +642,7 @@ impl State {
     fn image_attrs(&mut self, tree: &mut Tree, img: NodeId, line: usize, info: &mut ImageInfo) {
         let src = self.src.clone();
         // Deckset 호환: alt 가 지시 낱말로만 이루어졌으면 배치 지시다. 아래 {…} 의 배치 클래스가 있으면 그쪽이 이긴다.
-        let alt = plain_text(tree, img, &src);
+        let alt = alt_text(tree, img, &src);
         if let Some(known) = deckset_alt(&alt) {
             info.no_alt = true;
             match known {

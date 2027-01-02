@@ -178,6 +178,32 @@ fn speaker_typos() {
     }
 }
 
+/// 이미지 설명 안에 든 이미지의 설명도 `alt` 에 든다(예제 574 — `figure` 차이가 남아 아래 시험은 이것을 보지 못한다). 안쪽이 있으면 Deckset 지시
+/// 낱말도 그냥 글이다.
+#[test]
+fn nested_image_alt() {
+    for (src, want) in
+        [("![foo ![bar](/url)](/url2)", "foo bar"), ("![left ![x](b.png)](a.png)", "left x"), ("![left](a.png)", "")]
+    {
+        let html = render(src).html;
+        assert!(html.contains(&format!("alt=\"{want}\"")), "{src}: {html}");
+    }
+}
+
+/// 언어 이름의 엔티티를 풀되 class 를 둘로 가르지 않고, 기호가 붙은 이름도 색칠한다.
+#[test]
+fn fence_language() {
+    for (info, class, color) in [
+        ("f&ouml;&ouml;", "language-föö", false),
+        ("a&#32;b&#10;c", "language-abc", false),
+        ("{python}", "language-{python}", true),
+        ("a&quot;&lt;", "language-a&quot;&lt;", false),
+    ] {
+        let html = render(&format!("```{info}\nx = 1\n```\n")).html;
+        assert!(html.contains(&format!("<code class=\"{class}\">")) && html.contains("class=\"hl-") == color, "{info}: {html}");
+    }
+}
+
 /// CommonMark 예제와 다른 곳을 적은 표(3.3)와 본문의 수가 렌더 결과와 같다. 견주기 전에 빼는 것도 그 절에 적혀 있다.
 #[test]
 fn commonmark_differences() {
